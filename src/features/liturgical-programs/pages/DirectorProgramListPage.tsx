@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { generatePath, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { NoChoirNotice } from '@/features/choirs'
+import { vietnamToday } from '@/lib/api/dates'
 import { EmptyState, EmptyWeek, ErrorState, NoFilterResults, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
 import { EventFilterBar } from '../components/EventFilterBar'
@@ -33,8 +34,8 @@ export function DirectorProgramListPage() {
   const { filters, page } = useMemo(() => readEventListState(searchParams), [searchParams])
   const programs = usePrograms(filters, { pageNumber: page, pageSize })
 
-  const today = dayjs().format('YYYY-MM-DD')
-  const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD')
+  const today = vietnamToday()
+  const yesterday = dayjs(today).subtract(1, 'day').format('YYYY-MM-DD')
   const total = programs.data?.totalCount ?? 0
   const filtered = hasActiveEventFilters(filters)
   // Filters and page are in the URL, so reload and the back button keep them.

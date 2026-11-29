@@ -25,9 +25,14 @@ const toChoir = ({ id, name, description, isActive, directorId, directorFullName
   memberCount,
 })
 
-// PUT replaces every field: a missing director is sent as null, which removes the director.
-const toBody = ({ name, description, isActive, directorId }: ChoirValues) =>
-  JSON.stringify({ name: name.trim(), description: description?.trim() || undefined, isActive, directorId: directorId ?? null })
+// POST uses CreateChoirRequest (without isActive); PUT replaces every field (a missing director is sent as null).
+const toBody = (id: string | undefined, { name, description, isActive, directorId }: ChoirValues) =>
+  JSON.stringify({
+    name: name.trim(),
+    description: description?.trim() || undefined,
+    ...(id ? { isActive } : {}),
+    directorId: directorId ?? null,
+  })
 
 /** Every choir, switched-off ones included. */
 export async function listChoirs(): Promise<Choir[]> {
@@ -37,7 +42,7 @@ export async function listChoirs(): Promise<Choir[]> {
 /** Admin: creates a choir (always active), or updates one when `id` is given. */
 export async function saveChoir({ id, values }: { id?: string; values: ChoirValues }): Promise<Choir> {
   return toChoir(
-    await apiRequest<ChoirDto>(id ? `/api/choirs/${id}` : '/api/choirs', { method: id ? 'PUT' : 'POST', body: toBody(values) }),
+    await apiRequest<ChoirDto>(id ? `/api/choirs/${id}` : '/api/choirs', { method: id ? 'PUT' : 'POST', body: toBody(id, values) }),
   )
 }
 

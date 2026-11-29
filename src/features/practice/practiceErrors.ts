@@ -11,6 +11,7 @@ const messages: Record<string, string> = {
   // Automatic scoring (BE 5dc9d03).
   PRACTICE_AUDIO_UNREADABLE: 'Không chấm tự động được: bản thu không đọc được hoặc có quá ít tiếng hát.',
   PRACTICE_REFERENCE_MISSING: 'Không chấm tự động được: bài tập chưa gắn bản mẫu MIDI.',
+  EXTERNAL_STORAGE_FAILED: 'Không tải được tệp âm thanh hoặc bản mẫu để chấm tự động. Vui lòng thử lại.',
   PRACTICE_DUE_DATE_IN_PAST: 'Hạn nộp phải sau thời điểm hiện tại.',
   // Edit and withdrawal (B59, PracticeAssignmentService.DeleteAsync): a member's recording is never thrown away.
   PRACTICE_ASSIGNMENT_HAS_SUBMISSIONS: 'Bài tập đã có ca viên nộp bài nên không thu hồi được.',

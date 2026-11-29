@@ -368,4 +368,12 @@ describe('SongListProposalPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Về chương trình/ }))
     expect(await screen.findByRole('dialog', { name: 'Rời khỏi trang đề xuất?' })).toBeInTheDocument()
   })
+
+  it('caps each song note at 500 characters to match SongListItemConfiguration', async () => {
+    withList(songList({ status: 'draft', items: [item('1', 'Con Bước Lên Bàn Thờ')] }))
+    renderProposal()
+
+    const noteInput = await screen.findByRole('textbox', { name: 'Ghi chú cho Con Bước Lên Bàn Thờ' })
+    expect(noteInput).toHaveAttribute('maxLength', '500')
+  })
 })

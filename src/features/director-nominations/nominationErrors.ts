@@ -8,6 +8,7 @@ const messages: Record<string, string> = {
   MEMBER_NOT_ACTIVE: 'Ca viên hoặc tài khoản của ca viên đang không hoạt động nên chưa đề cử được.',
   CHOIR_NOT_FOUND: 'Ca đoàn đã chọn không còn tồn tại. Vui lòng chọn ca đoàn khác.',
   CHOIR_INACTIVE: 'Ca đoàn đã chọn đang ngừng hoạt động. Vui lòng chọn ca đoàn khác.',
+  CHOIR_DIRECTOR_INVALID: 'Tài khoản ca viên này đang ngừng hoạt động hoặc không hợp lệ để làm ca trưởng.',
   DIRECTOR_NOMINATION_NOT_FOUND: 'Đề cử không còn tồn tại hoặc bạn không có quyền xem.',
   DIRECTOR_NOMINATION_ALREADY_OPEN: 'Ca viên này đang có một đề cử chưa kết thúc.',
   DIRECTOR_NOMINATION_INVALID_STATUS: 'Đề cử vừa đổi trạng thái nên thao tác này không còn hợp lệ. Vui lòng xem lại đề cử.',

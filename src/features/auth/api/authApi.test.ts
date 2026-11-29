@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getSession, setSession, type Session } from '@/lib/auth/session'
-import { requestPasswordReset, resetPassword, signIn, signInWithGoogle, signOut } from './authApi'
+import { getSession, isPasswordChangeCompleted, setSession, type Session } from '@/lib/auth/session'
+import { changePassword, requestPasswordReset, resetPassword, signIn, signInWithGoogle, signOut } from './authApi'
 
 const session: Session = {
   accessToken: 'access-1',
@@ -111,5 +111,33 @@ describe('signOut', () => {
 
     await expect(signOut()).resolves.toBeUndefined()
     expect(getSession()).toBeUndefined()
+  })
+
+  it('revokes every device with POST /api/auth/logout-all when everywhere is true', async () => {
+    setSession(session)
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    await signOut(true)
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/auth\/logout-all$/)
+    expect(fetchMock.mock.calls[0][1]?.method).toBe('POST')
+    expect(fetchMock.mock.calls[0][1]?.body).toBeUndefined()
+    expect(getSession()).toBeUndefined()
+  })
+})
+
+describe('changePassword', () => {
+  it('posts current and new password and clears the session with passwordChanged flag', async () => {
+    setSession(session)
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    await changePassword({ currentPassword: 'OldPass123', newPassword: 'NewPass123' })
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/auth\/change-password$/)
+    expect(fetchMock.mock.calls[0][1]?.method).toBe('POST')
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      currentPassword: 'OldPass123',
+      newPassword: 'NewPass123',
+    })
+    expect(getSession()).toBeUndefined()
+    expect(isPasswordChangeCompleted()).toBe(true)
   })
 })

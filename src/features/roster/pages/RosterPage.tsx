@@ -30,7 +30,7 @@ export function RosterPage() {
   const isPast = Boolean(program && program.date < today)
   const eventChoirs = useEventChoirs(programId || undefined)
   const isLead = eventChoirs.data ? isPlanningDirector(eventChoirs.data) : true
-  const readOnly = isPast || !isLead
+  const readOnly = isPast || program?.status === 'cancelled' || !isLead
   const songList = useSongList(programId, { enabled: Boolean(programId) })
   const approved = songList.data?.status === 'approved'
   // Whole-service roles are staffed before the song list is approved, so the answers are read for every program.

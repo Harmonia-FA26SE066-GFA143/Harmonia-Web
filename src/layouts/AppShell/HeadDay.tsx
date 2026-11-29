@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import { generatePath, Link } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { massTimeLabels, massTimeOf, useLiturgicalDays, useNextProgram } from '@/features/liturgical-programs'
+import { vietnamToday } from '@/lib/api/dates'
 import { SeasonChip } from '@/shared/ui'
 import { getPopupContainer } from '@/shared/ui/popupContainer'
 import { colors, spacing } from '@/styles/tokens'
@@ -50,7 +51,7 @@ function NextMass({ surface }: Readonly<{ surface: 'priest' | 'director' }>) {
  * compact pill (`dd DD/MM · HH:mm`) with a hover popover showing full details.
  */
 export function HeadDay({ surface }: Readonly<{ surface?: Surface }>) {
-  const today = dayjs().format('YYYY-MM-DD')
+  const today = vietnamToday()
   const day = useLiturgicalDays(today, today).data?.get(today)
   return (
     <div className="hm-head-day">

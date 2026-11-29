@@ -5,6 +5,7 @@ import * as choirsApi from '@/features/choirs/api/choirsApi'
 import * as programsApi from '@/features/liturgical-programs/api/programsApi'
 import * as membersApi from '@/features/members/api/membersApi'
 import { ApiError } from '@/lib/api/errors'
+import * as dates from '@/lib/api/dates'
 import { renderPage } from '@/test/renderPage'
 import { programPage, testProgram } from '@/test/programs'
 import * as participationApi from '../api/participationApi'
@@ -292,5 +293,28 @@ describe('ParticipationPage', () => {
     expect(await screen.findByText('Chương trình đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Gửi thêm cho thành viên chưa được mời/ })).toBeDisabled()
     expect(screen.queryByRole('button', { name: /Gửi yêu cầu xác nhận/ })).toBeNull()
+  })
+
+  it('treats a program earlier today as already past when its start time has passed (EventParticipationService.HasPassed)', async () => {
+    vi.spyOn(dates, 'vietnamToday').mockReturnValue('2026-10-04')
+    vi.spyOn(dates, 'vietnamNow').mockReturnValue('2026-10-04T10:00')
+    vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(
+      programPage({ id: 'today-past', eventName: 'Lễ Sáng Nay', date: '2026-10-04', time: '08:00' }),
+    )
+    vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([asked('m3', 'Anna Đặng Thị Mai')])
+    renderParticipation('/director/participation?programId=today-past')
+
+    expect(await screen.findByText('Chương trình đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Gửi thêm cho thành viên chưa được mời/ })).toBeDisabled()
+  })
+
+  it('parses requestedAt as UTC even when Z suffix is omitted', async () => {
+    vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([
+      asked('m3', 'Anna Đặng Thị Mai', { requestedAt: '2026-09-27T20:00:00' }),
+    ])
+    renderParticipation('/director/participation?programId=p2')
+
+    const expected = dayjs('2026-09-27T20:00:00Z').format('DD/MM')
+    expect(await screen.findByText(new RegExp(`Lời mời gửi ngày ${expected}`))).toBeInTheDocument()
   })
 })

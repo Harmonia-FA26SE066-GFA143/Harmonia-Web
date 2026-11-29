@@ -64,7 +64,7 @@ describe('JoinChoirPage', () => {
 
   it('names the refused fields by their label on the form, not by the backend’s field names', async () => {
     vi.spyOn(api, 'submitRegistration').mockRejectedValue(
-      new ApiError(400, { code: 'VALIDATION_FAILED', errors: { Email: ['x'], FullName: ['x'] } }),
+      new ApiError(400, { code: 'VALIDATION_FAILED', errors: { Email: ['x'], FullName: ['x'], Gender: ['x'] } }),
     )
     renderPage(<JoinChoirPage />, '/join')
     fill('Họ tên', 'An')
@@ -72,7 +72,7 @@ describe('JoinChoirPage', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Nữ' }))
     send()
 
-    expect(await screen.findByText('Ô cần xem lại: Email, Họ tên.')).toBeInTheDocument()
+    expect(await screen.findByText('Ô cần xem lại: Email, Họ tên, Giới tính.')).toBeInTheDocument()
   })
 })
 
