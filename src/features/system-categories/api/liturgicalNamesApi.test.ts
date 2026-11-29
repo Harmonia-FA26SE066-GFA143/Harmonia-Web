@@ -1,21 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/lib/api/errors'
+import { jsonResponse, setupApiFetchMock } from '@/test/apiFetchMock'
 import { deleteLiturgicalName, listLiturgicalNames, listUntranslatedNames, saveLiturgicalName } from './liturgicalNamesApi'
 
-const fetchMock = vi.fn<typeof fetch>()
-
-beforeEach(() => {
-  vi.stubGlobal('fetch', fetchMock)
-  localStorage.clear()
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
-})
-
-const jsonResponse = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+const fetchMock = setupApiFetchMock()
 
 describe('listLiturgicalNames', () => {
   it('queries GET /api/liturgical-name-translations with trimmed keyword, kind, and paging', async () => {

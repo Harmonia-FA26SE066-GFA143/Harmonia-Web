@@ -1,21 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/lib/api/errors'
+import { jsonResponse, setupApiFetchMock } from '@/test/apiFetchMock'
 import { listActivityLog } from './activityLogApi'
 
-const fetchMock = vi.fn<typeof fetch>()
-
-beforeEach(() => {
-  vi.stubGlobal('fetch', fetchMock)
-  localStorage.clear()
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
-})
-
-const jsonResponse = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+const fetchMock = setupApiFetchMock()
 
 describe('listActivityLog', () => {
   it('queries GET /api/audit-logs with SearchAuditLogsRequest params and maps AuditLogDto', async () => {

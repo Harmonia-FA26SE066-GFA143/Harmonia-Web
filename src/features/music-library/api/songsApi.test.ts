@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { ApiError } from '@/lib/api/errors'
+import { jsonReply as reply, setupApiFetchMock } from '@/test/apiFetchMock'
 import {
   createSong,
   deleteMaterial,
@@ -24,19 +25,7 @@ import {
   uploadMaterial,
 } from './songsApi'
 
-const fetchMock = vi.fn<typeof fetch>()
-const reply = (status: number, body?: unknown) =>
-  new Response(body === undefined ? null : JSON.stringify(body), { status })
-
-beforeEach(() => {
-  vi.stubGlobal('fetch', fetchMock)
-  localStorage.clear()
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  fetchMock.mockReset()
-})
+const fetchMock = setupApiFetchMock()
 
 describe('songsApi', () => {
   it('sends the search, the filters set and the page as query parameters', async () => {
