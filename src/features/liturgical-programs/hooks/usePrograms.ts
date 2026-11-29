@@ -1,6 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import dayjs from 'dayjs'
-import { vietnamToday } from '@/lib/api/dates'
+import { vietnamNow, vietnamToday } from '@/lib/api/dates'
 import { getProgram, getSongCredits, listPrograms } from '../api/programsApi'
 import type { EventPage } from '../api/eventsApi'
 import type { EventFilters, LiturgicalProgram } from '../types'
@@ -32,9 +31,9 @@ export function useUpcomingPrograms() {
 /** The nearest published program still to come (date and hour after now), or undefined. */
 export function useNextProgram() {
   const programs = useUpcomingPrograms()
-  const now = dayjs()
+  const now = vietnamNow()
   return (programs.data ?? [])
-    .filter((program) => program.status === 'published' && dayjs(`${program.date}T${program.time}`).isAfter(now))
+    .filter((program) => program.status === 'published' && `${program.date}T${program.time}` > now)
     .toSorted((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`))[0]
 }
 

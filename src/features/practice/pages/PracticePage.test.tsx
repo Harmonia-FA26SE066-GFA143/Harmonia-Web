@@ -529,4 +529,61 @@ describe('PracticePage', () => {
     expect(await screen.findByText('Đã thu hồi bài tập.')).toBeInTheDocument()
     expect(remove).toHaveBeenLastCalledWith('as-9')
   })
+
+  it('matches choir members by voice-part skill even when the select shows the Vietnamese label', async () => {
+    vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([{ id: 'c1', name: 'Ca đoàn Cecilia', isActive: true }])
+    vi.spyOn(choirsApi, 'listMembersOfChoir').mockResolvedValue([
+      { memberId: 'm1', fullName: 'Giuse Vũ Đình Khôi', email: 'khoi@giaoxu.org', joinedDate: '2025-01-01' },
+    ])
+    vi.spyOn(membersApi, 'listAllChoirMembers').mockResolvedValue([
+      { id: 'm1', fullName: 'Giuse Vũ Đình Khôi', skills: ['Tenor'] },
+    ])
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+    const create = vi.spyOn(practiceApi, 'createAssignment').mockResolvedValue()
+    renderPractice('/director/practice/new')
+
+    fireEvent.change(await screen.findByLabelText('Tiêu đề'), { target: { value: 'Tập bè Nam cao' } })
+    fireEvent.click(screen.getByLabelText('Theo kỹ năng'))
+    const skillSelect = await screen.findByLabelText('Kỹ năng')
+    fireEvent.mouseDown(skillSelect)
+    fireEvent.click(await screen.findByTitle('Nam cao'))
+    const due = screen.getByPlaceholderText('Chọn ngày giờ')
+    fireEvent.mouseDown(due)
+    fireEvent.change(due, { target: { value: '20/12/2030 18:00' } })
+    fireEvent.keyDown(due, { key: 'Enter' })
+
+    expect(await screen.findByText('1 ca viên có kỹ năng Nam cao')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Giao bài cho 1 ca viên/ }))
+
+    await waitFor(() => expect(create).toHaveBeenCalled())
+    expect(create.mock.calls[0][0]).toMatchObject({ choirId: 'c1', scope: 'skillGroup', skillIds: ['k-tenor'] })
+  })
+
+  it('parses assignment dueDate without Z as UTC when opening the edit drawer', async () => {
+    const assignment = {
+      id: 'as-utc',
+      title: 'Bài tập UTC',
+      scope: 'all' as const,
+      dueDate: '2099-12-01T10:00:00',
+      skillIds: [],
+      memberIds: [],
+    }
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+    vi.spyOn(practiceApi, 'listAssignments').mockResolvedValue({ items: [assignment], pageNumber: 1, pageSize: 20, totalCount: 1, totalPages: 1 })
+    vi.spyOn(practiceApi, 'listAssignmentSubmissions').mockResolvedValue(page([]))
+    const update = vi.spyOn(practiceApi, 'updateAssignment').mockResolvedValue()
+    renderPractice('/director/practice?tab=assignments')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem chi tiết Bài tập UTC' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith('as-utc', {
+        title: 'Bài tập UTC',
+        instruction: undefined,
+        dueDate: '2099-12-01T10:00:00.000Z',
+      }),
+    )
+  })
 })

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { listAllChoirMembers, listChoirMembers, searchMembers } from './membersApi'
+import { listAllChoirMembers, listChoirMembers, searchMembers, updateMember } from './membersApi'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -90,5 +90,74 @@ describe('searchMembers', () => {
 
     const page = await searchMembers({ search: '' }, { pageNumber: 1, pageSize: 20 })
     expect(page.items[0]).toMatchObject({ id: 'mp2', status: 'inactive', role: 'director' })
+  })
+
+  it('sends keyword, PascalCase status, skillId and page query params and maps choirs and approvedSkills', async () => {
+    const dto = {
+      id: 'mp3',
+      choirs: [{ id: 'c1', name: 'Ca đoàn Cecilia' }],
+      fullName: 'Maria Lan',
+      email: 'lan@giaoxu.org',
+      phone: '0901234567',
+      saintName: 'Maria',
+      gender: 'Female',
+      dateOfBirth: '1998-05-12',
+      joinedDate: '2022-01-15',
+      status: 'Left',
+      avatarUrl: 'https://files.example/lan.jpg',
+      roleName: 'ChoirMember',
+      approvedSkills: [{ id: 'ms-1', skillId: 'sk-1', skillName: 'Soprano' }],
+    }
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ items: [dto], pageNumber: 2, pageSize: 20, totalCount: 21, totalPages: 2 }), { status: 200 }),
+    )
+
+    const page = await searchMembers({ search: '  lan ', status: 'left', skillId: 'sk-1' }, { pageNumber: 2, pageSize: 20 })
+    const url = new URL(String(fetchMock.mock.calls[0][0]), 'http://localhost')
+    expect(url.pathname).toBe('/api/member-profiles')
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      keyword: 'lan',
+      status: 'Left',
+      skillId: 'sk-1',
+      pageNumber: '2',
+      pageSize: '20',
+    })
+    expect(page.items[0]).toEqual({
+      id: 'mp3',
+      choirs: [{ id: 'c1', name: 'Ca đoàn Cecilia' }],
+      approvedSkills: [{ id: 'ms-1', name: 'Soprano' }],
+      fullName: 'Maria Lan',
+      email: 'lan@giaoxu.org',
+      phone: '0901234567',
+      saintName: 'Maria',
+      gender: 'Female',
+      dateOfBirth: '1998-05-12',
+      joinedDate: '2022-01-15',
+      status: 'left',
+      skills: ['Soprano'],
+      avatarUrl: 'https://files.example/lan.jpg',
+      role: 'member',
+    })
+  })
+})
+
+describe('updateMember', () => {
+  it('sends PUT /api/member-profiles/{id} with PascalCase status and editable fields', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'mp1' }), { status: 200 }))
+    const values = {
+      phone: '0909000111',
+      saintName: 'Giuse',
+      gender: 'Male' as const,
+      dateOfBirth: '1995-04-20',
+      joinedDate: '2023-09-01',
+      status: 'inactive' as const,
+    }
+
+    await updateMember('mp1', values)
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/member-profiles\/mp1$/)
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
+      method: 'PUT',
+      body: JSON.stringify({ ...values, status: 'Inactive' }),
+    })
   })
 })

@@ -63,6 +63,8 @@ export function remindParticipation(eventId: string): Promise<{ remindedCount: n
  * serving choirs who has not been asked yet (EventParticipationService.ResolveInviteesAsync).
  */
 export async function sendParticipationRequests(eventId: string, memberIds?: string[]): Promise<number> {
+  // Empty array on BE (Count == 0) falls through to inviting everyone; an explicit empty selection must send nothing.
+  if (memberIds?.length === 0) return 0
   // 200 with an empty list when there is nobody left to ask (EventParticipationService.cs:63-67): the count says so.
   const sent = await apiRequest<unknown[]>('/api/event-participations', { method: 'POST', body: JSON.stringify({ eventId, memberIds }) })
   return sent?.length ?? 0

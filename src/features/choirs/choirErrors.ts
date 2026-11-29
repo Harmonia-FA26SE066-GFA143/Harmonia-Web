@@ -16,6 +16,7 @@ const messages: Record<string, string> = {
   LITURGICAL_EVENT_CHOIR_REQUIRED: 'Chương trình cần ít nhất một ca đoàn phục vụ.',
   CHOIR_CHANGE_REASON_REQUIRED: 'Vui lòng nhập lý do thay đổi.',
   CHOIR_NOT_SERVING_EVENT: 'Ca đoàn không còn phục vụ chương trình này. Danh sách đã được tải lại.',
+  CHOIR_JOIN_REQUEST_ALREADY_PENDING: 'Có ca viên đã gửi yêu cầu xin vào ca đoàn này. Hãy duyệt yêu cầu của họ thay vì gửi lời mời.',
 }
 
 /** The message of the error code, or of the first field error code (400 VALIDATION_FAILED), else `fallback`. */

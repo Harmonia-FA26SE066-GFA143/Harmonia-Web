@@ -15,7 +15,7 @@ import { practiceErrorMessage } from '../practiceErrors'
 import { formatEventOption } from '../practiceFormat'
 import { MaterialPicker } from './MaterialPicker'
 import type { AssignmentScope, AssignmentValues } from '../types'
-import { CANCEL_LABEL, CREATE_ASSIGNMENT_LABEL, EmptyCell, Form, Icon, PROGRAM_NOUN_SHORT, SELECT_POPUP_PROPS } from '@/shared/ui'
+import { CANCEL_LABEL, CREATE_ASSIGNMENT_LABEL, EmptyCell, Form, Icon, PROGRAM_NOUN_SHORT, SELECT_POPUP_PROPS, voicePartName } from '@/shared/ui'
 
 interface FormValues extends Omit<AssignmentValues, 'dueDate'> {
   dueDate?: Dayjs
@@ -111,7 +111,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
   const skillsOf = new Map((profiles.data ?? []).map((member) => [member.id, member.skills]))
   const withSkill =
     members.data && profiles.data && skillNames.length > 0
-      ? members.data.filter((member) => skillsOf.get(member.memberId)?.some((name) => skillNames.includes(name))).length
+      ? members.data.filter((member) => skillsOf.get(member.memberId)?.some((name) => skillNames.includes(voicePartName(name)))).length
       : undefined
   const recipients = recipientCount(scope, members.data?.length, memberIds, withSkill)
   const choirName = activeChoirs.find((choir) => choir.id === choirId)?.name

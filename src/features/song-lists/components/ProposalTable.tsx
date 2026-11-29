@@ -174,6 +174,7 @@ export function ProposalTable({ items, editable, onChange }: Readonly<ProposalTa
         editable ? (
           <Input
             value={item.note}
+            maxLength={500}
             placeholder="Ghi chú cho ca đoàn"
             aria-label={`Ghi chú cho ${item.songTitle}`}
             onChange={(event) => update(item.key, { note: event.target.value })}

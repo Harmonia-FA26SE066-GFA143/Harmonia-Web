@@ -1,0 +1,105 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '@/lib/api/errors'
+import {
+  countUnreadNotifications,
+  getSongListEventId,
+  listNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from './notificationsApi'
+
+const fetchMock = vi.fn<typeof fetch>()
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock)
+  localStorage.clear()
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  fetchMock.mockReset()
+})
+
+const jsonResponse = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
+describe('listNotifications', () => {
+  it('queries GET /api/notifications with pageNumber and pageSize', async () => {
+    const page = {
+      items: [
+        {
+          id: 'notif-1',
+          type: 'SongListSubmitted',
+          title: 'Danh sách bài hát chờ duyệt',
+          content: 'Ca đoàn vừa gửi danh sách.',
+          referenceType: 'SongList',
+          referenceId: 'sl-1',
+          createdAt: '2026-11-29T08:00:00Z',
+          isRead: false,
+          readAt: null,
+        },
+      ],
+      pageNumber: 1,
+      pageSize: 10,
+      totalCount: 1,
+      totalPages: 1,
+    }
+    fetchMock.mockResolvedValueOnce(jsonResponse(page))
+
+    const result = await listNotifications(1, 10)
+
+    const url = new URL(String(fetchMock.mock.calls[0][0]), 'http://localhost')
+    expect(url.pathname).toBe('/api/notifications')
+    expect(Object.fromEntries(url.searchParams)).toEqual({ pageNumber: '1', pageSize: '10' })
+    expect(result).toEqual(page)
+  })
+})
+
+describe('getSongListEventId', () => {
+  it('calls GET /api/song-lists/{id} and returns eventId', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ id: 'sl-1', eventId: 'ev-1', version: 2 }))
+
+    await expect(getSongListEventId('sl-1')).resolves.toBe('ev-1')
+    expect(new URL(String(fetchMock.mock.calls[0][0]), 'http://localhost').pathname).toBe('/api/song-lists/sl-1')
+  })
+})
+
+describe('countUnreadNotifications', () => {
+  it('calls GET /api/notifications/unread-count and returns the integer count', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(7))
+
+    await expect(countUnreadNotifications()).resolves.toBe(7)
+    expect(new URL(String(fetchMock.mock.calls[0][0]), 'http://localhost').pathname).toBe('/api/notifications/unread-count')
+  })
+})
+
+describe('markNotificationRead', () => {
+  it('calls PUT /api/notifications/{id}/read and handles 204 No Content', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    await expect(markNotificationRead('notif-1')).resolves.toBeUndefined()
+    const [input, init] = fetchMock.mock.calls[0]
+    expect(new URL(String(input), 'http://localhost').pathname).toBe('/api/notifications/notif-1/read')
+    expect(init?.method).toBe('PUT')
+  })
+
+  it('propagates 404 NOTIFICATION_NOT_FOUND', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ code: 'NOTIFICATION_NOT_FOUND', message: 'Not found' }, 404))
+
+    await expect(markNotificationRead('missing')).rejects.toMatchObject<Partial<ApiError>>({
+      status: 404,
+      code: 'NOTIFICATION_NOT_FOUND',
+    })
+  })
+})
+
+describe('markAllNotificationsRead', () => {
+  it('calls PUT /api/notifications/read-all and handles 204 No Content', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    await expect(markAllNotificationsRead()).resolves.toBeUndefined()
+    const [input, init] = fetchMock.mock.calls[0]
+    expect(new URL(String(input), 'http://localhost').pathname).toBe('/api/notifications/read-all')
+    expect(init?.method).toBe('PUT')
+  })
+})

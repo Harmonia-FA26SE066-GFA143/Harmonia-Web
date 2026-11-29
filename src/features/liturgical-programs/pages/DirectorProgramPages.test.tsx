@@ -9,6 +9,7 @@ import * as rosterApi from '@/features/roster/api/rosterApi'
 import * as songListsApi from '@/features/song-lists/api/songListsApi'
 import * as accountsApi from '@/features/users/api/accountsApi'
 import * as client from '@/lib/api/client'
+import * as dates from '@/lib/api/dates'
 import { ApiError } from '@/lib/api/errors'
 import { clearSession, setSession } from '@/lib/auth/session'
 import { renderPage } from '@/test/renderPage'
@@ -98,6 +99,29 @@ describe('DirectorProgramListPage', () => {
     // Its detail cannot be read by the Choir Director, so nothing leads to a "not found" page.
     expect(screen.queryByRole('button', { name: /Lễ Bổn mạng$/ })).toBeNull()
     expect(list).toHaveBeenCalledWith({}, { pageNumber: 1, pageSize: 20 })
+  })
+
+  it('uses Vietnam wall-clock today when filtering Upcoming/Past programs', async () => {
+    vi.spyOn(dates, 'vietnamToday').mockReturnValue('2099-12-05')
+    const list = vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(programPage(program))
+    vi.spyOn(programsApi, 'getProgram').mockResolvedValue(program)
+    renderPage(<DirectorProgramListPage />, '/director/programs')
+
+    fireEvent.click(await screen.findByText('Sắp tới'))
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ fromDate: '2099-12-05' }),
+        { pageNumber: 1, pageSize: 20 },
+      ),
+    )
+
+    fireEvent.click(screen.getByText('Đã qua'))
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ toDate: '2099-12-04' }),
+        { pageNumber: 1, pageSize: 20 },
+      ),
+    )
   })
 })
 

@@ -11,6 +11,7 @@ import * as notificationsApi from '@/features/notifications/api/notificationsApi
 import * as profileApi from '@/features/profile/api/profileApi'
 import * as settingsApi from '@/features/settings/api/settingsApi'
 import * as skillsApi from '@/features/skill-approval/api/memberSkillsApi'
+import * as dates from '@/lib/api/dates'
 import { clearSession, setSession } from '@/lib/auth/session'
 import { useBackgroundTasks, type TaskOutcome } from '@/shared/tasks/BackgroundTasks'
 import type { ReactNode } from 'react'
@@ -176,6 +177,18 @@ describe('AppShell', () => {
     // Keyboard focus opens the same detail popover as hover.
     fireEvent.focus(nextMass)
     expect(await screen.findByText('Lễ Chúa Nhật')).toBeInTheDocument()
+  })
+
+  it('queries today’s liturgical season in HeadDay using Vietnam wall-clock today (VietnamTime.Today)', async () => {
+    setViewportWidth(1440)
+    vi.spyOn(dates, 'vietnamToday').mockReturnValue('2099-12-05')
+    const daysSpy = vi
+      .spyOn(daysApi, 'listLiturgicalDays')
+      .mockResolvedValue([{ date: '2099-12-05', celebrationName: 'Thứ Sáu', seasonKey: 'Advent', seasonName: 'Mùa Vọng' }])
+    renderShellAt('/director/rehearsals')
+
+    expect(await screen.findByText('Mùa Vọng')).toBeInTheDocument()
+    expect(daysSpy).toHaveBeenCalledWith('2099-12-05', '2099-12-05')
   })
 
   it('offers the role workspaces on role-neutral pages', async () => {

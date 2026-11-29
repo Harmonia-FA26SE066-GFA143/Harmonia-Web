@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router'
 import { PickedProgramFeedback, usePickedProgram } from '@/features/liturgical-programs'
 import { isPlanningDirector, LeadChoirNotice, NoChoirNotice, useEventChoirs } from '@/features/choirs'
 import { useAllChoirMembers } from '@/features/members'
-import { formatDateTime, vietnamToday } from '@/lib/api/dates'
+import { formatDateTime, parseUtc, vietnamNow, vietnamToday } from '@/lib/api/dates'
 import {
   CANCEL_LABEL,
   EmptyCell,
@@ -116,11 +116,13 @@ export function ParticipationPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { programs, lookup, program, options: allPrograms, looking, missing } = usePickedProgram(searchParams.get('programId'))
   const today = vietnamToday()
-  // No request for a program that is already past (decision 2026-09-30, 6a.3) or served by a non-lead director (D8).
-  const isPast = program !== undefined && program.date < today
+  const now = vietnamNow()
+  // No request for a program that is already past (EventParticipationService.HasPassed: EventDate+Time <= VietnamTime.Now),
+  // cancelled, or served by a non-lead director (D8).
+  const isPast = program !== undefined && `${program.date}T${program.time}` <= now
   const eventChoirs = useEventChoirs(program?.id)
   const isLead = eventChoirs.data ? isPlanningDirector(eventChoirs.data) : true
-  const canWrite = !isPast && isLead
+  const canWrite = !isPast && program?.status !== 'cancelled' && isLead
   const participation = useParticipation(program?.id)
   const send = useSendParticipationRequests(program?.id ?? '')
   const confirmAll = useConfirmAllParticipation(program?.id ?? '')
@@ -145,8 +147,11 @@ export function ParticipationPage() {
   )
   const tabCounts = useMemo(() => countResponses(searched), [searched])
   // The first send; later sends only reach members not asked yet.
-  const firstRequest = requests.reduce<string | undefined>((first, request) => (!first || request.requestedAt < first ? request.requestedAt : first), undefined)
-  const invitedOn = firstRequest ? dayjs(firstRequest).format('DD/MM') : undefined
+  const firstRequest = requests.reduce<string | undefined>(
+    (first, request) => (!first || parseUtc(request.requestedAt).getTime() < parseUtc(first).getTime() ? request.requestedAt : first),
+    undefined,
+  )
+  const invitedOn = firstRequest ? dayjs(parseUtc(firstRequest)).format('DD/MM') : undefined
   const visible = searched.filter((request) => inFilter(request, filter))
 
   const handleSend = (memberIds?: string[]) =>

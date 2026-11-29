@@ -33,10 +33,12 @@ const options = attendanceValues.map((value) => ({
   className: `attendance-mark-${value}`,
 }))
 
-/** Edits that differ from what is saved: an edit equal to the saved value is no edit. */
+/** Edits that differ from what is saved: an edit equal to the saved value, or for an inactive/removed member, is dropped. */
 const withoutSaved = (edits: Record<string, AttendanceValue>, records: AttendanceRecord[]) => {
-  const saved = new Map(records.map((record) => [record.memberId, record.value]))
-  return Object.fromEntries(Object.entries(edits).filter(([memberId, value]) => saved.get(memberId) !== value))
+  const editable = new Map(records.filter((record) => record.isActive).map((record) => [record.memberId, record.value]))
+  return Object.fromEntries(
+    Object.entries(edits).filter(([memberId, value]) => editable.has(memberId) && editable.get(memberId) !== value),
+  )
 }
 
 /** The member's voice parts, from their approved skills; none when no skill names a part. */
@@ -309,7 +311,7 @@ export function AttendanceSheet({ rehearsalId, records, readOnly = false }: Read
           <Button ghost={dirty} onClick={discard} disabled={!dirty || save.isPending}>
             Hủy thay đổi
           </Button>
-          <SaveButton saved={justSaved && !dirty} type={dirty ? 'default' : 'primary'} onClick={handleSave} disabled={!dirty} loading={save.isPending} style={dirty ? { color: colors.primary, fontWeight: 600 } : undefined}>
+          <SaveButton saved={justSaved && !dirty} type={dirty ? 'default' : 'primary'} onClick={handleSave} disabled={!dirty || readOnly} loading={save.isPending} style={dirty ? { color: colors.primary, fontWeight: 600 } : undefined}>
             Lưu điểm danh
           </SaveButton>
         </Flex>

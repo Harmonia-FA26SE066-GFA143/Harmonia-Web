@@ -173,8 +173,8 @@ export async function createRecording(rehearsalId: string, { file, songId, title
   form.append('file', file)
   if (songId) form.append('songId', songId)
   if (title) form.append('title', title)
-  // CreateRehearsalRecordingRequestValidator: 1–14 400 seconds when given.
-  if (durationSeconds) form.append('durationSeconds', String(Math.min(14_400, Math.max(1, durationSeconds))))
+  // CreateRehearsalRecordingRequestValidator: integer 1–14 400 seconds when given.
+  if (durationSeconds) form.append('durationSeconds', String(Math.min(14_400, Math.max(1, Math.round(durationSeconds)))))
   await apiRequest<unknown>(`/api/rehearsals/${rehearsalId}/recordings`, { method: 'POST', body: form })
 }
 

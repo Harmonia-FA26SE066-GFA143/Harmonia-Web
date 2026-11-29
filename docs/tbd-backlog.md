@@ -278,3 +278,22 @@ Re-checked at this commit: B49, B52 to B63 (statuses updated in the rows above).
 |---|---|---|---|
 | B65 | The Choir Director reads the detail of a cancelled event of their choir | The program list shows cancelled events, but `GET api/schedule/events/{id}` reads Published events only (`UpcomingScheduleService.cs:41-45`, `LiturgicalEventRepository.cs:72`) and answers 404 `LITURGICAL_EVENT_NOT_FOUND`. Run on the deployed API: the test event answered 404 after it was cancelled. Web (PR #333) sends the cancellation notification to the program list instead | TBD: Backend API missing. Suggested: return cancelled events of the caller's choirs, with their status and cancel reason |
 | B66 | A practice assignment tied to an event is due before the event | The validators only refuse a due date in the past (`CreatePracticeAssignmentRequestValidator.cs:17-19`, `UpdatePracticeAssignmentRequestValidator.cs:14-16`). Run on the deployed API: an assignment for a Mass on 05/12 was accepted with a due date of 20/12 | Open. Suggested: refuse a due date after the event's start when the assignment names an event (`CreatePracticeAssignmentRequest.cs:13`); the Web will limit the date picker the same way |
+
+## Full API contract audit at BE `main@1040339` (2026-11-29)
+
+Cross-check of all 24 Web feature modules against BE controllers, DTOs, validators, services, enums, and `ErrorCodes.cs` / `ErrorStatusMap.cs`:
+
+| ID | Capability Web needs | Why (evidence) | Status |
+|---|---|---|---|
+| B67 | Exclude inactive members (or expose `status`) on `GET /api/choirs/{id}/members` | `ChoirService.cs:165-183` filters only `ChoirMembership.IsActive`, returning `MemberStatus.Inactive` profiles without a `status` field. `SendRequestDrawer` lists them and fails the whole request with `409 MEMBER_NOT_ACTIVE` (`EventParticipationService.cs:472-475`) if picked | Open (`1040339`) |
+| B68 | Support `status=Overdue` on `GET /api/practice-submissions` or remove it from `SubmissionStatus` filter | `PracticeAssignment.cs:44` never stores `SubmissionStatus.Overdue` (late submissions are refused), while `PracticeSubmissionRepository.cs:58` filters `x.Status == status`, so filtering `SubmissionList` by `Quá hạn` always returns 0 rows | Open (`1040339`) |
+| B69 | Filter `GET /api/practice-assignments` by `songId` | `SearchPracticeAssignmentsRequest.cs:7-10` supports `eventId` only, forcing `SongUsagePanel.tsx:44-47` to load all pages via `useAllAssignments` and filter client-side | Open (`1040339`) |
+| B70 | Expose `choirId` (or `choirName`) on `ReportExportDto` | `ReportExportService.cs:31-33,109-121` stores `ChoirId` inside `Parameters`, but `ReportExportDto.cs:6-30` omits it (`eventId`, `liturgicalSeasonId`, `fromDate`, `toDate` only), so export history rows cannot label choir scope | Open (`1040339`) |
+| B71 | Reject >500-char song-list item notes in validators, and load `Location` on created/generated events | `SongListItemConfiguration.cs:11` sets `HasMaxLength(500)`, while `CreateSongListRequestValidator.cs:17-21` and `UpdateSongListItemRequestValidator.cs:7-13` omit `MaximumLength(500)`. `LiturgicalEventService.cs:137,275` and `MassScheduleService.cs:144` return `locationName: ""` before reload because `.Location` is not loaded | Open (`1040339`) |
+
+Additional BE-side observations at `1040339` (for BE owner review, no Web blocker):
+- `DirectorNominationService.cs:48-52` checks `ProposedChoirId` existence (`ChoirNotFound`) on create but not `Choir.IsActive`, and `AppointAsync` (`:235-255`) triggers role-change leave notifications (`UserService.cs:284-286`) before `choirService.UpdateAsync` checks `IsValidDirectorAsync` (`CHOIR_DIRECTOR_INVALID`).
+- `LiturgicalEventService.cs:360-382` (`CheckPublishableAsync`) does not check whether serving choirs remain `IsActive` before publishing.
+- `RehearsalSongService.cs:35-85` (`PUT /api/rehearsals/{id}/songs`) does not reject past rehearsals (`REHEARSAL_ALREADY_PASSED`), unlike `RehearsalService.cs:143-146`.
+- `MemberProfilesController.cs:40-45` returns parish-wide profiles to a `ChoirDirector`, while `MemberProfileService.UpdateAsync` (`:118-124`) and `MemberSkillService.RevokeAsync` (`:296-300`) restrict mutations to director-managed choirs (`404` otherwise).
+- `UpcomingScheduleService.cs:37-58` (`GET /api/schedule/events/{id}`) does not scope published events by `choirScope.CanViewEventAsync` for `ChoirDirector`, unlike `SongListService.cs:47` and `EventPreparationService.cs:70`.

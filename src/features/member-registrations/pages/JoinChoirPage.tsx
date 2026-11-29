@@ -27,6 +27,7 @@ const fieldLabels: Record<string, string> = {
   email: 'Email',
   phone: 'Số điện thoại',
   saintname: 'Tên thánh',
+  gender: 'Giới tính',
   note: 'Lời nhắn',
   preferredchoirid: 'Ca đoàn mong muốn',
 }

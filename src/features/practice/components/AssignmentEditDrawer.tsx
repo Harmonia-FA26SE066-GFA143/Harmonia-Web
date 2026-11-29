@@ -1,5 +1,6 @@
 import { App, Button, DatePicker, Input, Typography } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
+import { parseUtc } from '@/lib/api/dates'
 import { CANCEL_LABEL, Form, FormDrawer, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, component, spacing } from '@/styles/tokens'
 import { useUpdateAssignment } from '../hooks/usePractice'
@@ -54,7 +55,7 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
           layout="vertical"
           requiredMark
           onFinish={submit}
-          initialValues={{ title: assignment.title, instruction: assignment.instruction, dueDate: dayjs(assignment.dueDate) }}
+          initialValues={{ title: assignment.title, instruction: assignment.instruction, dueDate: dayjs(parseUtc(assignment.dueDate)) }}
         >
           <Form.Item label="Tiêu đề" name="title" rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập tiêu đề.' }, { max: 200, message: 'Tối đa 200 ký tự.' }]}>
             <Input />

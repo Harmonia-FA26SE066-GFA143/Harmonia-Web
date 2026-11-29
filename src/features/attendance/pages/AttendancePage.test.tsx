@@ -175,4 +175,34 @@ describe('AttendancePage', () => {
     expect(save).toHaveBeenCalled()
     expect(screen.getByText(/1 thay đổi chưa lưu/)).toBeInTheDocument()
   })
+
+  it('drops unsaved edits for a member who becomes inactive after a refetch so saving active members succeeds', async () => {
+    vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(sessions(
+      { id: 'r1', eventId: 'p1', ...today, locationName: 'Nhà thờ', songs: [] },
+    ))
+    let records: AttendanceRecord[] = [
+      { memberId: 'm1', fullName: 'Maria Nguyễn Thu Hướng', isActive: true },
+      { memberId: 'm2', fullName: 'Simon Phan Văn Đức', isActive: true },
+    ]
+    const get = vi.spyOn(attendanceApi, 'getAttendance').mockImplementation(async () => records.map((r) => ({ ...r })))
+    const save = vi.spyOn(attendanceApi, 'saveAttendance').mockResolvedValue()
+    renderAttendance('/director/attendance?rehearsalId=r1')
+
+    fireEvent.click(within(await screen.findByRole('radiogroup', { name: 'Điểm danh Maria Nguyễn Thu Hướng' })).getByText('Có mặt'))
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Điểm danh Simon Phan Văn Đức' })).getByText('Vắng'))
+    expect(screen.getByText('2 thay đổi chưa lưu')).toBeInTheDocument()
+
+    // Before saving, m2 goes inactive on the backend and the sheet reloads.
+    records = [
+      { memberId: 'm1', fullName: 'Maria Nguyễn Thu Hướng', isActive: true },
+      { memberId: 'm2', fullName: 'Simon Phan Văn Đức', isActive: false },
+    ]
+    const calls = get.mock.calls.length
+    window.dispatchEvent(new Event('visibilitychange'))
+    await waitFor(() => expect(get.mock.calls.length).toBeGreaterThan(calls))
+
+    expect(await screen.findByText('1 thay đổi chưa lưu')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu điểm danh' }))
+    await waitFor(() => expect(save).toHaveBeenCalledWith('r1', { m1: 'present' }))
+  })
 })

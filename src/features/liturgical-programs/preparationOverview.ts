@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { vietnamToday } from '@/lib/api/dates'
 import type { PreparationStatus, SongListStatus } from './types'
 
 export type PreparationState = 'done' | 'progress' | 'waiting' | 'todo'
@@ -29,7 +30,7 @@ export interface PreparationInput {
 export function preparationItems({ date, songListStatus: songList, status, failed, viewer }: PreparationInput): PreparationItem[] {
   const unknown = failed ? '—' : 'Đang tải…'
   const director = viewer === 'director'
-  const days = dayjs(date).startOf('day').diff(dayjs().startOf('day'), 'day')
+  const days = dayjs(date).diff(dayjs(vietnamToday()), 'day')
 
   const items: PreparationItem[] = [
     !songList || songList === 'draft'
