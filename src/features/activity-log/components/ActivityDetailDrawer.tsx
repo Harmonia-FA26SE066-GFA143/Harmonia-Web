@@ -1,7 +1,7 @@
 import { Descriptions, Flex, Switch, Table, Typography } from 'antd'
 import { useState } from 'react'
 import { EmptyCell, StatusTag, ViewDrawer, type StatusTagColor } from '@/shared/ui'
-import { colors, component, spacing, typography } from '@/styles/tokens'
+import { colors, component, radius, spacing, typography } from '@/styles/tokens'
 import { fieldLabel, fieldValue } from '../activityFields'
 import { actionLabel, actorName, entityLabel } from '../activityFilters'
 import { formatDateTime } from '@/lib/api/dates'
@@ -103,40 +103,48 @@ export function ActivityDetailDrawer({ record, onClose }: Readonly<ActivityDetai
           {changes.length > 0 ? (
             <>
               {hasMixedChanges && (
-                <Flex align="center" justify="flex-end" gap={spacing.xs} style={{ marginTop: spacing.md }}>
+                <Flex align="center" justify="flex-end" gap={spacing.xs} style={{ marginTop: spacing.lg }}>
                   <Switch size="small" checked={onlyChanged} onChange={setOnlyChanged} aria-label="Chỉ hiện trường thay đổi" />
                   <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>
                     Chỉ hiện trường thay đổi ({changedCount}/{changes.length})
                   </Typography.Text>
                 </Flex>
               )}
-              <Table<FieldChange>
-                rowKey="field"
-                size="small"
-                pagination={false}
-                dataSource={shownChanges}
-                rowClassName={(row) => (row.changed ? 'hm-diff-changed' : '')}
-                scroll={{ x: 'max-content' }}
-                style={{ marginTop: hasMixedChanges ? spacing.xs : spacing.md }}
-                columns={[
-                  {
-                    key: 'field',
-                    title: 'Trường',
-                    dataIndex: 'field',
-                    render: (field: string, row: FieldChange) => (
-                      <Typography.Text strong={row.changed}>{fieldLabel(record.entityType, field)}</Typography.Text>
-                    ),
-                  },
-                  { key: 'before', title: 'Trước', dataIndex: 'before', render: (value?: string) => value ?? <EmptyCell text="Không có" /> },
-                  {
-                    key: 'after',
-                    title: 'Sau',
-                    dataIndex: 'after',
-                    render: (value?: string, row?: FieldChange) =>
-                      value ? <Typography.Text strong={row?.changed}>{value}</Typography.Text> : <EmptyCell text="Không có" />,
-                  },
-                ]}
-              />
+              <div
+                style={{
+                  marginTop: hasMixedChanges ? spacing.sm : spacing.lg,
+                  border: `1px solid ${colors.border}`,
+                  borderRadius: radius.lg,
+                  overflow: 'hidden',
+                }}
+              >
+                <Table<FieldChange>
+                  rowKey="field"
+                  size="small"
+                  pagination={false}
+                  dataSource={shownChanges}
+                  rowClassName={(row) => (row.changed ? 'hm-diff-changed' : '')}
+                  scroll={{ x: 'max-content' }}
+                  columns={[
+                    {
+                      key: 'field',
+                      title: 'Trường',
+                      dataIndex: 'field',
+                      render: (field: string, row: FieldChange) => (
+                        <Typography.Text strong={row.changed}>{fieldLabel(record.entityType, field)}</Typography.Text>
+                      ),
+                    },
+                    { key: 'before', title: 'Trước', dataIndex: 'before', render: (value?: string) => value ?? <EmptyCell text="Không có" /> },
+                    {
+                      key: 'after',
+                      title: 'Sau',
+                      dataIndex: 'after',
+                      render: (value?: string, row?: FieldChange) =>
+                        value ? <Typography.Text strong={row?.changed}>{value}</Typography.Text> : <EmptyCell text="Không có" />,
+                    },
+                  ]}
+                />
+              </div>
             </>
           ) : (
             <Typography.Paragraph style={{ margin: `${spacing.md}px 0 0`, ...muted }}>

@@ -105,7 +105,7 @@ export function AccountsPage() {
 
   // The second action takes a fixed width, so "Sửa" stands in one column whichever action or note follows it.
   const renderActions = (account: Account) => (
-    <div style={{ display: 'inline-grid', gridTemplateColumns: 'auto 176px', gap: spacing.xs, alignItems: 'center' }}>
+    <div style={{ display: 'inline-grid', gridTemplateColumns: 'auto 152px', gap: spacing.sm, alignItems: 'center' }}>
       <Button onClick={() => setForm({ open: true, account })} aria-label={`Sửa ${accountName(account)}`}>
         Sửa
       </Button>

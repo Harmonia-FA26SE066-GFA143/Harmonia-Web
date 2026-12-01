@@ -132,7 +132,7 @@ function TranslationDrawer({ form, onClose }: Readonly<{ form: FormState; onClos
 function UntranslatedCard({ onTranslate }: Readonly<{ onTranslate: (name: LiturgicalNameTranslationValues) => void }>) {
   const missing = useUntranslatedNames()
   return (
-    <Card title={<CardTitle>Tên còn tiếng Anh</CardTitle>} style={{ marginBottom: spacing.lg }}>
+    <Card title={<CardTitle>Tên còn tiếng Anh</CardTitle>}>
       {missing.isPending && <SectionSkeleton rows={2} label="Đang tải tên còn tiếng Anh" />}
       {missing.isError && (
         <ErrorState headingLevel={3} title="Không thể tải tên còn tiếng Anh" error={missing.error} hasData={false} onRetry={() => missing.refetch()} retrying={missing.isFetching} />
@@ -141,13 +141,20 @@ function UntranslatedCard({ onTranslate }: Readonly<{ onTranslate: (name: Liturg
         <Typography.Text style={muted}>Mọi tên của các năm đã đồng bộ đều đã có tiếng Việt.</Typography.Text>
       )}
       {missing.data && missing.data.length > 0 && (
-        <Flex vertical gap={spacing.xs}>
-          <Typography.Text style={muted}>
+        <Flex vertical>
+          <Typography.Text style={{ ...muted, marginBottom: spacing.sm }}>
             Các tên này đang hiện tiếng Anh trên lịch phụng vụ. Thứ trong tuần và Chúa nhật theo mùa đã được dịch tự động.
           </Typography.Text>
           {missing.data.map((name) => (
-            <Flex key={`${name.kind}-${name.englishName}`} align="center" justify="space-between" gap={spacing.sm} wrap>
-              <Flex align="center" gap={spacing.xs} wrap>
+            <Flex
+              key={`${name.kind}-${name.englishName}`}
+              align="center"
+              justify="space-between"
+              gap={spacing.sm}
+              wrap
+              style={{ paddingBlock: spacing.sm, borderTop: `1px solid ${colors.border}` }}
+            >
+              <Flex align="center" gap={spacing.sm} wrap>
                 <Tag style={{ marginInlineEnd: 0 }}>{liturgicalNameKindLabels[name.kind]}</Tag>
                 <Typography.Text>{name.englishName}</Typography.Text>
               </Flex>
@@ -207,7 +214,7 @@ export function LiturgicalNamesPanel() {
   }
 
   return (
-    <>
+    <Flex vertical gap={spacing.md}>
       <UntranslatedCard onTranslate={(untranslated) => setForm({ open: true, untranslated })} />
       <FilterBar
         resultCount={names.isError ? undefined : total}
@@ -247,7 +254,7 @@ export function LiturgicalNamesPanel() {
           style={{ minWidth: 160 }}
         />
       </FilterBar>
-      <Card styles={{ body: { padding: 0 } }} style={{ marginTop: spacing.md }}>
+      <Card styles={{ body: { padding: 0 } }}>
         {names.isPending && <SectionSkeleton rows={5} label="Đang tải bản dịch" />}
         {names.isError && (
           <ErrorState title="Không thể tải bản dịch" error={names.error} hasData={names.data !== undefined} onRetry={() => names.refetch()} retrying={names.isFetching} />
@@ -266,17 +273,17 @@ export function LiturgicalNamesPanel() {
             rowKey="id"
             dataSource={names.data.items}
             loading={names.isPlaceholderData}
-            scroll={{ x: 'max-content' }}
+            scroll={{ x: 760 }}
             pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: setPage }}
             columns={[
-              { key: 'kind', title: 'Loại', render: (_, item) => liturgicalNameKindLabels[item.kind] },
+              { key: 'kind', title: 'Loại', width: 150, render: (_, item) => liturgicalNameKindLabels[item.kind] },
               { key: 'english', title: 'Tên tiếng Anh', dataIndex: 'englishName' },
               { key: 'vietnamese', title: 'Tên tiếng Việt', render: (_, item) => <Typography.Text strong>{item.vietnameseName}</Typography.Text> },
               {
                 key: 'actions',
                 title: ACTIONS_COLUMN_TITLE,
                 align: 'center',
-                width: 96,
+                width: 112,
                 fixed: 'right',
                 render: (_, item) => (
                   <Flex justify="center" gap={4}>
@@ -290,6 +297,6 @@ export function LiturgicalNamesPanel() {
         )}
       </Card>
       <TranslationDrawer form={form} onClose={() => setForm({ open: false })} />
-    </>
+    </Flex>
   )
 }

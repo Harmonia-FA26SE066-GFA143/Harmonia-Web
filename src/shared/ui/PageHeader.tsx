@@ -22,7 +22,7 @@ export function PageHeader({ title, description, breadcrumb, showBreadcrumb, tag
   const hasBreadcrumb = Boolean(breadcrumb && (showBreadcrumb ?? breadcrumb.length > 2))
 
   return (
-    <header className="hm-page-head" style={{ marginBottom: spacing.md }}>
+    <header className="hm-page-head" style={{ marginBottom: 20 }}>
       <Flex wrap align="flex-end" justify="space-between" gap={spacing.lg}>
         <div style={{ minWidth: 0, flex: '1 1 auto' }}>
           {hasBreadcrumb && (
@@ -47,7 +47,7 @@ export function PageHeader({ title, description, breadcrumb, showBreadcrumb, tag
           {description && (
             <Typography.Paragraph
               style={{
-                margin: '2px 0 0',
+                margin: '4px 0 0',
                 color: colors.textMuted,
                 fontSize: typography.label.fontSize,
                 maxWidth: 720,

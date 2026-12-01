@@ -70,7 +70,7 @@ export function NextMassPanel({ program, reviewCount }: Readonly<{ program: Prog
           <div style={{ minWidth: 0 }}>
             <span className="next-mass__when">
               {hour ? `${massTimeLabels[hour]} · ` : ''}
-              {capitalize(date.format('dddd DD/MM/YYYY'))} · {program.time}
+              {program.time} · <span style={{ whiteSpace: 'nowrap' }}>{capitalize(date.format('dddd DD/MM/YYYY'))}</span>
             </span>
             <h2 id="next-mass-heading" className="next-mass__name">
               {program.eventName}

@@ -77,15 +77,17 @@ export function ProfileDetails({ profile, editing, saving = false, onEdit, onCan
                 <Input type="tel" autoComplete="tel" placeholder="Ví dụ: 0901 234 567" />
               </Form.Item>
             </div>
-            <Typography.Paragraph className="hm-profile-form__note">Email và vai trò không chỉnh sửa tại đây.</Typography.Paragraph>
-            <Flex justify="flex-end" gap={spacing.sm}>
-              <Button onClick={onCancel} disabled={saving}>
-                {CANCEL_LABEL}
-              </Button>
-              <Button type="primary" htmlType="submit" loading={saving}>
-                Lưu thay đổi
-              </Button>
-            </Flex>
+            <div className="hm-profile-form__foot">
+              <Typography.Paragraph className="hm-profile-form__note">Email và vai trò không chỉnh sửa tại đây.</Typography.Paragraph>
+              <Flex justify="flex-end" gap={spacing.sm}>
+                <Button onClick={onCancel} disabled={saving}>
+                  {CANCEL_LABEL}
+                </Button>
+                <Button type="primary" htmlType="submit" loading={saving}>
+                  Lưu thay đổi
+                </Button>
+              </Flex>
+            </div>
           </div>
         </Form>
       ) : (

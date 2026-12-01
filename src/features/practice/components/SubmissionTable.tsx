@@ -39,7 +39,7 @@ export function SubmissionTable({
       key: 'member',
       title: 'Ca viên',
       render: (_, submission) => (
-        <Flex vertical>
+        <Flex vertical gap={2} style={{ minWidth: 0 }}>
           <Typography.Text strong>{submission.memberName}</Typography.Text>
           <Typography.Text style={muted}>
             {submission.assignmentTitle} · hạn {formatDateTime(submission.assignmentDueDate)}
@@ -50,6 +50,7 @@ export function SubmissionTable({
     {
       key: 'recording',
       title: 'Bản thu',
+      width: 204,
       render: (_, submission) => (
         <Flex vertical gap={spacing.xs}>
           <InlinePlayer submission={submission} />
@@ -63,13 +64,14 @@ export function SubmissionTable({
       key: 'status',
       title: 'Trạng thái',
       dataIndex: 'status',
+      width: 122,
       render: (status: PracticeSubmission['status']) => <PracticeStatusTag status={status} />,
     },
     {
       key: 'actions',
       title: 'Thao tác',
       align: 'center',
-      width: 132,
+      width: 156,
       render: (_, submission) => {
         const open = submission.id === selectedId
         const reviewed = submission.feedbacks.length > 0
@@ -80,6 +82,7 @@ export function SubmissionTable({
           <Button
             type={open ? 'primary' : 'default'}
             ghost={open}
+            style={{ paddingInline: 12 }}
             onClick={() => onOpen(submission)}
             aria-current={open ? 'true' : undefined}
             aria-label={`${reviewed ? 'Xem nhận xét' : 'Chấm bài'} của ${submission.memberName}`}
@@ -98,7 +101,8 @@ export function SubmissionTable({
       dataSource={submissions}
       loading={loading}
       pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: onPageChange }}
-      scroll={{ x: 'max-content' }}
+      tableLayout="fixed"
+      scroll={{ x: 740 }}
       rowClassName={(submission) => (submission.id === selectedId ? 'is-picked' : '')}
       onRow={(submission) => ({
         onClick: (event) => {

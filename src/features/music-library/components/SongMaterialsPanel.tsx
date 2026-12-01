@@ -154,17 +154,18 @@ function MaterialRow({
             {details(material)}
           </Typography.Text>
         </Flex>
-        <Flex wrap align="center" gap={spacing.xs}>
+        <Flex wrap align="center" gap={spacing.sm}>
           {/* Signed URLs expire; the list is refetched when the window regains focus, which renews them. */}
           {/* MIDI and MusicXML do not open in a browser tab; they are downloaded. */}
           {material.url &&
             (rendersPlayback(material.fileName) ? (
-              <Button type="link" icon={<Icon name="download" />} href={material.url} aria-label={`Tải xuống ${material.title}`}>
+              <Button type="link" style={{ paddingInline: 4 }} icon={<Icon name="download" />} href={material.url} aria-label={`Tải xuống ${material.title}`}>
                 Tải xuống
               </Button>
             ) : (
               <Button
                 type="link"
+                style={{ paddingInline: 4 }}
                 icon={<Icon name="export" />}
                 href={material.url}
                 target="_blank"
@@ -265,7 +266,7 @@ export function SongMaterialsPanel({ materials, readingLayout = false, uploading
                 >
                   {materialKindLabels[kind]}
                 </Typography.Title>
-                <Flex gap={spacing.xs}>
+                <Flex gap={spacing.sm}>
                   {kind === 'lyrics' && onTypeLyrics && (
                     <Button icon={<Icon name="edit" />} onClick={onTypeLyrics}>
                       Gõ lời

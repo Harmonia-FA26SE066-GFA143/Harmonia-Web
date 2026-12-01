@@ -266,7 +266,7 @@ export function ParticipationPage() {
           {participation.data !== undefined && requests.length > 0 && (
             <div className="hm-split">
               <Card styles={{ body: { padding: 0 } }}>
-                <Flex vertical gap={spacing.sm} style={{ padding: spacing.lg, borderBottom: `1px solid ${colors.border}` }}>
+                <Flex vertical gap={12} style={{ padding: spacing.lg, borderBottom: `1px solid ${colors.border}` }}>
                   <Flex wrap gap={spacing.sm} align="end" justify="space-between">
                     <Flex vertical gap={4} style={{ flex: '1 1 240px', maxWidth: 360 }}>
                       <label htmlFor="participation-search" style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>

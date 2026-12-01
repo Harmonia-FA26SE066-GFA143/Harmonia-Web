@@ -254,14 +254,14 @@ export function StaffingCard({
         const gap = missing > 0 && (coveredByWholeService(row) > 0 ? `Cần thêm ${missing}` : `Thiếu ${missing}`)
         const covered = isSaved && !shortage
         return (
-          <Flex vertical gap={spacing.xs} align="stretch">
+          <Flex vertical gap={spacing.xs} align="stretch" style={{ minWidth: 0, width: '100%' }}>
             {linesOf(row.skillId).map((line) => {
               const label = line.note ? `${line.memberName} · ${line.note}` : line.memberName
               // 69c9d47: the member's choir rehearses at this time. A warning in words, never a block.
               const rehearsing = line.hasRehearsalConflict ? ' (trùng buổi tập)' : ''
               if (locked) {
                 return (
-                  <Tag key={line.id} style={{ marginInlineEnd: 0 }}>
+                  <Tag key={line.id} style={{ marginInlineEnd: 0, alignSelf: 'flex-start', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {label}
                     {rehearsing}
                   </Tag>
@@ -271,7 +271,7 @@ export function StaffingCard({
               // The member button and the replacement select share one box (stacked in a grid cell), so choosing
               // "Thay người" swaps them in place and the neighbouring members do not move.
               return (
-                <span key={line.id} style={{ display: 'inline-grid' }}>
+                <span key={line.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', width: '100%', minWidth: 0 }}>
                   <Dropdown
                     trigger={['click']}
                     getPopupContainer={SELECT_POPUP_PROPS.getPopupContainer}
@@ -301,17 +301,22 @@ export function StaffingCard({
                         if (node) chips.current.set(key, node)
                         else chips.current.delete(key)
                       }}
+                      title={`${label}${line.source === 'suggested' ? ' · gợi ý' : ''}${rehearsing}`}
                       aria-label={`${label}${rehearsing}, ${row.skillName}: thay, ghi chú hoặc gỡ`}
                       // No transition: antd's `transition: all` would keep it hidden in the frame where Escape focuses it.
                       style={{
                         gridArea: '1 / 1',
                         visibility: inReplace ? 'hidden' : undefined,
                         transition: 'none',
+                        width: '100%',
+                        minWidth: 0,
                         maxWidth: '100%',
+                        overflow: 'hidden',
+                        paddingInline: 10,
                         justifyContent: 'space-between',
                       }}
                     >
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ minWidth: 0, flex: '1 1 auto', textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {label}
                         {line.source === 'suggested' && <Typography.Text style={muted}> · gợi ý</Typography.Text>}
                         {line.hasRehearsalConflict && (
@@ -353,8 +358,10 @@ export function StaffingCard({
             {(gap || (editable && isSaved)) && (
               <span
                 style={{
-                  display: 'inline-flex',
+                  display: 'flex',
                   alignItems: 'center',
+                  width: '100%',
+                  minWidth: 0,
                   gap: spacing.sm,
                   padding: gap ? `${spacing.xs}px ${spacing.xs}px ${spacing.xs}px ${spacing.sm}px` : 0,
                   border: gap ? `1px dashed ${colors.textMuted}` : undefined,
@@ -385,7 +392,7 @@ export function StaffingCard({
               </span>
             )}
             {covered && (
-              <StatusTag color="green" style={{ marginInlineEnd: 0 }}>
+              <StatusTag color="green" style={{ marginInlineEnd: 0, alignSelf: 'flex-start' }}>
                 {coveredByWholeService(row) >= row.requiredCount ? 'Đủ (cả buổi lễ)' : 'Đủ người'}
               </StatusTag>
             )}
@@ -460,7 +467,7 @@ export function StaffingCard({
         />
       )}
       {requirements.isSuccess && (
-        <Flex vertical gap={spacing.sm}>
+        <Flex vertical gap={spacing.md}>
           {rows.length > 0 ? (
             <div className="hm-roster-cols">
               {rows.map((row, index) => (

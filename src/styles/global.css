@@ -501,7 +501,12 @@ textarea.ant-input {
 }
 
 .ant-form-item:has(.ant-input-textarea-show-count) {
-  margin-bottom: 20px;
+  margin-bottom: 26px;
+}
+
+.ant-form-item-extra {
+  padding-top: 4px;
+  line-height: 1.45;
 }
 
 /* G4-04: Segmented control sits in a visible track sized to its items rather than stretching across the row. */
@@ -1191,6 +1196,30 @@ textarea {
   from { transform: translateY(32px); }
 }
 
+@media (max-height: 820px) and (min-width: 992px) {
+  .landing-hero {
+    --name: min(16vw, 224px);
+    min-height: max(540px, calc(100svh - 220px));
+  }
+
+  .landing-hero__name {
+    top: 28px;
+  }
+
+  .landing-hero__stage {
+    top: calc(28px + var(--name) * 0.54);
+  }
+
+  .landing-hero__lead,
+  .landing-hero__contact {
+    padding-bottom: 28px;
+  }
+
+  .landing-hero__window {
+    padding: 0 32px 28px;
+  }
+}
+
 @media (max-width: 991px) {
   .landing-hero__stage {
     position: relative;
@@ -1242,31 +1271,10 @@ textarea {
 .dash-aside {
   position: sticky;
   top: calc(var(--hm-header-height) + var(--hm-subnav-height) + 16px);
-  max-height: calc(100vh - var(--hm-header-height) - var(--hm-subnav-height) - 32px);
-  overflow-y: auto;
 }
 
-@media (max-width: 1480px) {
-  .week-list li.is-today {
-    grid-template-columns: 48px minmax(0, 1fr);
-  }
-
-  .week-list li.is-today > .ant-btn {
-    grid-column: 2;
-    justify-self: start;
-  }
-
-  .upcoming-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .upcoming-strip > li:nth-child(odd) {
-    border-left: 0;
-  }
-
-  .upcoming-strip > li:nth-child(n + 3) {
-    border-top: 1px solid var(--hm-border-default);
-  }
+.dash-aside > * {
+  flex-shrink: 0;
 }
 
 @media (max-width: 1199px) {
@@ -1277,8 +1285,6 @@ textarea {
 
   .dash-aside {
     position: static;
-    max-height: none;
-    overflow-y: visible;
   }
 }
 
@@ -1394,6 +1400,30 @@ textarea {
 
 .upcoming-strip > li + li {
   border-left: 1px solid var(--hm-border-default);
+}
+
+/* Placed after .week-list li and .upcoming-strip so the 2-column strip wins at 1366px and 1440px. */
+@media (max-width: 1480px) {
+  .week-list li.is-today {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .week-list li.is-today > .ant-btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .upcoming-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .upcoming-strip > li:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .upcoming-strip > li:nth-child(n + 3) {
+    border-top: 1px solid var(--hm-border-default);
+  }
 }
 
 .upcoming-strip__item {
@@ -2697,8 +2727,6 @@ textarea {
 .hm-preview {
   position: sticky;
   top: calc(var(--hm-header-height) + var(--hm-subnav-height) + 16px);
-  max-height: calc(100vh - var(--hm-header-height) - var(--hm-subnav-height) - 32px);
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2906,15 +2934,16 @@ textarea {
 /* Phân công: one column per required skill (artifact RosterPage). */
 .hm-roster-cols {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
 }
 
 .hm-roster-col {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 24px;
+  min-width: 0;
+  padding: 20px;
   border: 1px solid var(--hm-border-default);
   border-radius: var(--hm-radius-lg);
   background: var(--hm-surface-base);
@@ -3744,9 +3773,7 @@ a.song-next__item:hover {
 .song-peek {
   position: sticky;
   top: calc(var(--hm-header-height) + var(--hm-subnav-height) + 16px);
-  max-height: calc(100vh - var(--hm-header-height) - var(--hm-subnav-height) - 32px);
   overflow-x: hidden;
-  overflow-y: auto;
   background: var(--hm-surface-base);
   border: 1px solid var(--hm-border-hairline);
   border-radius: var(--hm-radius-lg);
@@ -4627,7 +4654,7 @@ a.song-usage__next:hover {
 }
 
 .hm-auth__body {
-  padding: 112px 32px 40px;
+  padding: 84px 32px 32px;
 }
 
 .hm-auth__icon {
@@ -4773,9 +4800,52 @@ h1.ant-typography.hm-auth__title {
   gap: 0 16px;
 }
 
+.hm-auth__pair .ant-radio-group {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+
 @media (max-width: 575px) {
   .hm-auth__pair {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On 1366x768 desktop screens, tighten the arch dome and vertical rhythm so /login + footer fit above the fold. */
+@media (max-height: 820px) {
+  .hm-auth:not(.hm-auth--compact) {
+    --name: min(148px, 14vw);
+    grid-template-rows: calc(28px + var(--name) * 0.5) max-content;
+  }
+
+  .hm-auth:not(.hm-auth--compact) .hm-auth__name {
+    top: 28px;
+  }
+
+  .hm-auth:not(.hm-auth--compact) .hm-auth__window {
+    min-height: calc(100vh - 28px - var(--name) * 0.5);
+  }
+
+  .hm-auth:not(.hm-auth--compact) .hm-auth__body {
+    padding: 56px 32px 20px;
+  }
+
+  .hm-auth:not(.hm-auth--compact) .hm-auth__content {
+    margin-top: 20px;
+  }
+
+  .hm-auth:not(.hm-auth--compact) .hm-auth__foot {
+    margin-top: 20px;
+    padding-top: 14px;
+  }
+
+  .hm-auth:not(.hm-auth--compact) .ant-form-item {
+    margin-bottom: 16px;
+  }
+
+  .hm-auth:not(.hm-auth--compact) .ant-divider {
+    margin: 14px 0;
   }
 }
 
@@ -4801,10 +4871,11 @@ h1.ant-typography.hm-auth__title {
      would push the submit button past the fold and the frame past 100vh. */
   min-height: calc(100vh - 24px - 16px - var(--name) * 0.44);
   border-radius: 220px 220px 0 0;
+  background: linear-gradient(180deg, rgb(28 12 17 / 0.56) 0%, rgb(28 12 17 / 0.9) 24%, rgb(28 12 17 / 0.96) 100%);
 }
 
 .hm-auth--compact .hm-auth__body {
-  padding: 58px 32px 18px;
+  padding: 50px 32px 16px;
 }
 
 .hm-auth--compact h1.ant-typography.hm-auth__title {
@@ -4821,16 +4892,16 @@ h1.ant-typography.hm-auth__title {
 }
 
 .hm-auth--compact .ant-form-item {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .hm-auth--compact .ant-form-item:has(.ant-input-textarea-show-count) {
-  margin-bottom: 16px;
+  margin-bottom: 28px;
 }
 
 .hm-auth--compact .hm-auth__foot {
-  margin-top: 14px;
-  padding-top: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
 }
 
 /*
@@ -5078,7 +5149,7 @@ h1.ant-typography.hm-status__title {
 }
 
 .hm-profile-form {
-  padding: 16px 24px 24px;
+  padding: 20px 24px 24px;
   border-top: 1px solid var(--hm-border-default);
 }
 
@@ -5089,7 +5160,18 @@ h1.ant-typography.hm-status__title {
 .hm-profile-form__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 16px;
+  gap: 4px 20px;
+}
+
+.hm-profile-form__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hm-border-default);
 }
 
 @media (max-width: 767px) {
@@ -5129,7 +5211,7 @@ h1.ant-typography.hm-status__title {
 }
 
 .ant-typography.hm-profile-form__note {
-  margin: 0 0 24px;
+  margin: 0;
   font-size: 13px;
   color: var(--hm-text-muted);
 }
@@ -5407,13 +5489,18 @@ h2.ant-typography.landing-close__title {
   padding-bottom: 24px;
 }
 
-/*
- * G3-03: the sticky preview of the program list keeps its due line and buttons reachable at 1366×768: taller than the
- * window, it scrolls inside itself instead of hiding its foot below the fold.
- */
+/* On shorter desktop heights (e.g. 1366x768), sticky side panels flow naturally with page scroll so bottom CTAs are never clipped or trapped behind nested scrollbars. */
 .ct-program-preview {
-  max-height: calc(100vh - var(--hm-header-height) - var(--hm-subnav-height) - 32px);
-  overflow-y: auto;
+  min-width: 0;
+}
+
+@media (max-height: 840px) {
+  .dash-aside,
+  .hm-preview,
+  .song-peek,
+  .ct-program-preview {
+    position: static;
+  }
 }
 
 /* Signature #3: a 3px hairline in the day's liturgical colour under the program head, only when the calendar gives one (B64). */
@@ -5818,7 +5905,7 @@ h2.ant-typography.landing-close__title {
 
 /* An event chip, coloured by status as EventStatusTag colours it; draft and cancelled also carry an icon. */
 .priest-event {
-  padding: 0 3px;
+  padding: 2px 5px;
   border: 1px solid transparent;
   border-radius: var(--hm-radius-sm);
 }
@@ -6690,8 +6777,13 @@ body {
   background: var(--hm-surface-reading);
 }
 
+.hm-notif-head .ant-btn-link {
+  padding: 0;
+  height: auto;
+}
+
 .hm-notif-body {
-  padding: 8px;
+  padding: 10px 10px 12px;
   max-height: min(420px, calc(100vh - 140px));
   overflow-y: auto;
 }
@@ -6699,7 +6791,7 @@ body {
 .hm-notif-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   list-style: none;
   margin: 0;
   padding: 0;

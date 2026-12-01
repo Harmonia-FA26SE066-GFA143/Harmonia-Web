@@ -12,45 +12,50 @@ import { SongListStatusTag } from './SongListStatusTag'
 const muted = { color: colors.textMuted, fontSize: typography.metadata.fontSize }
 
 /** The songs of the newest list (`/api/song-lists/event/{id}/latest`), only once the event is published. */
-function PreviewSongs({ eventId, onReview }: Readonly<{ eventId: string; onReview: () => void }>) {
+function PreviewSongs({ eventId, onReview, onOpen }: Readonly<{ eventId: string; onReview: () => void; onOpen: () => void }>) {
   const program = useProgram(eventId)
   const songs = program.data?.songs ?? []
+  const hasReviewAction = Boolean(program.data?.songListStatus && program.data.songListStatus !== 'draft')
   return (
-    <div>
-      <Flex align="center" gap={spacing.sm} wrap>
-        <p className="hm-rubric">Danh sách bài hát</p>
-        {program.data?.songListStatus && <SongListStatusTag status={program.data.songListStatus} />}
-      </Flex>
-      {program.isPending && <SectionSkeleton rows={3} label="Đang tải danh sách bài hát" />}
-      {program.isError && (
-        <Flex align="center" gap={spacing.xs} wrap>
-          <Typography.Text style={muted}>Không tải được danh sách bài hát.</Typography.Text>
-          <Button size="small" type="link" style={{ paddingInline: 0 }} onClick={() => program.refetch()} loading={program.isFetching}>
-            Thử lại
-          </Button>
+    <>
+      <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
+        <Flex align="center" gap={spacing.sm} wrap style={{ marginBottom: spacing.sm }}>
+          <p className="hm-rubric" style={{ margin: 0 }}>Danh sách bài hát</p>
+          {program.data?.songListStatus && <SongListStatusTag status={program.data.songListStatus} />}
         </Flex>
-      )}
-      {program.isSuccess && songs.length === 0 && <Typography.Text style={muted}>Ca trưởng chưa gửi danh sách bài hát.</Typography.Text>}
-      {songs.length > 0 && (
-        <ol className="hm-preview__songs">
-          {songs.map((song) => (
-            <li key={song.id}>
-              <span style={muted}>{song.liturgicalPart ?? 'Bài hát'}</span>
-              <span>{song.title}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {program.data?.songListStatus && program.data.songListStatus !== 'draft' && (
-        <Button
-          type={program.data.songListStatus === 'submitted' ? 'primary' : 'default'}
-          onClick={onReview}
-          style={{ marginTop: spacing.sm }}
-        >
-          {program.data.songListStatus === 'submitted' ? 'Duyệt danh sách bài hát' : 'Xem danh sách bài hát'}
-        </Button>
-      )}
-    </div>
+        {program.isPending && <SectionSkeleton rows={3} label="Đang tải danh sách bài hát" />}
+        {program.isError && (
+          <Flex align="center" gap={spacing.xs} wrap>
+            <Typography.Text style={muted}>Không tải được danh sách bài hát.</Typography.Text>
+            <Button size="small" type="link" style={{ paddingInline: 0 }} onClick={() => program.refetch()} loading={program.isFetching}>
+              Thử lại
+            </Button>
+          </Flex>
+        )}
+        {program.isSuccess && songs.length === 0 && <Typography.Text style={muted}>Ca trưởng chưa gửi danh sách bài hát.</Typography.Text>}
+        {songs.length > 0 && (
+          <ol className="hm-preview__songs">
+            {songs.map((song) => (
+              <li key={song.id}>
+                <span style={muted}>{song.liturgicalPart ?? 'Bài hát'}</span>
+                <span>{song.title}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <Flex gap={spacing.sm} wrap style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
+        {hasReviewAction && (
+          <Button
+            type={program.data?.songListStatus === 'submitted' ? 'primary' : 'default'}
+            onClick={onReview}
+          >
+            {program.data?.songListStatus === 'submitted' ? 'Duyệt danh sách bài hát' : 'Xem danh sách bài hát'}
+          </Button>
+        )}
+        <Button onClick={onOpen}>Mở chương trình</Button>
+      </Flex>
+    </>
   )
 }
 
@@ -78,15 +83,18 @@ export function EventPreview({ event, onOpen, onReview }: Readonly<{ event: Litu
       </Flex>
       <Typography.Text style={muted}>{event.locationName}</Typography.Text>
       {event.specialRequirements && (
-        <div>
-          <p className="hm-rubric">Yêu cầu đặc biệt</p>
+        <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
+          <p className="hm-rubric" style={{ margin: `0 0 ${spacing.xs}px` }}>Yêu cầu đặc biệt</p>
           <Typography.Paragraph style={{ margin: 0, whiteSpace: 'pre-line' }}>{event.specialRequirements}</Typography.Paragraph>
         </div>
       )}
-      {event.status === 'published' && <PreviewSongs eventId={event.id} onReview={onReview} />}
-      <Flex gap={spacing.sm} wrap>
-        <Button onClick={onOpen}>Mở chương trình</Button>
-      </Flex>
+      {event.status === 'published' ? (
+        <PreviewSongs eventId={event.id} onReview={onReview} onOpen={onOpen} />
+      ) : (
+        <Flex gap={spacing.sm} wrap style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
+          <Button onClick={onOpen}>Mở chương trình</Button>
+        </Flex>
+      )}
     </aside>
   )
 }

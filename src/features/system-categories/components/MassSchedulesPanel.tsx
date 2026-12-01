@@ -180,16 +180,17 @@ export function MassSchedulesPanel() {
               rowKey="id"
               dataSource={visible}
               pagination={{ pageSize: 20, hideOnSinglePage: true }}
-              scroll={{ x: 'max-content' }}
+              scroll={{ x: 880 }}
               columns={[
-                { key: 'day', title: 'Thứ', render: (_, schedule) => <Typography.Text strong>{dayOfWeekLabels[schedule.dayOfWeek]}</Typography.Text> },
-                { key: 'time', title: 'Giờ', dataIndex: 'time' },
+                { key: 'day', title: 'Thứ', width: 108, render: (_, schedule) => <Typography.Text strong style={{ whiteSpace: 'nowrap' }}>{dayOfWeekLabels[schedule.dayOfWeek]}</Typography.Text> },
+                { key: 'time', title: 'Giờ', dataIndex: 'time', width: 84, render: (time: string) => <span style={{ whiteSpace: 'nowrap' }}>{time}</span> },
                 { key: 'title', title: 'Tiêu đề', render: (_, schedule) => schedule.title ?? <EmptyCell text="Không có" /> },
-                { key: 'massType', title: 'Loại Thánh lễ', render: (_, schedule) => lookupCell(massTypes, schedule.massTypeId) },
-                { key: 'location', title: 'Nơi cử hành', render: (_, schedule) => lookupCell(locations, schedule.locationId) },
+                { key: 'massType', title: 'Loại Thánh lễ', width: 164, render: (_, schedule) => lookupCell(massTypes, schedule.massTypeId) },
+                { key: 'location', title: 'Nơi cử hành', width: 180, render: (_, schedule) => lookupCell(locations, schedule.locationId) },
                 {
                   key: 'status',
                   title: 'Trạng thái',
+                  width: 124,
                   fixed: 'right',
                   render: (_, schedule) => (
                     <StatusTag color={schedule.isActive ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>
@@ -201,7 +202,7 @@ export function MassSchedulesPanel() {
                   key: 'actions',
                   title: ACTIONS_COLUMN_TITLE,
                   align: 'center',
-                  width: 128,
+                  width: 148,
                   fixed: 'right',
                   render: (_, schedule) => (
                     <Button

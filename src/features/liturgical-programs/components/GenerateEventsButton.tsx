@@ -4,7 +4,7 @@ import { useRef, useState, type ComponentRef } from 'react'
 import { choirOptionLabel, useChoirs } from '@/features/choirs'
 import { dayOfWeekLabels, useLookup, useMassSchedules } from '@/features/system-categories'
 import { vietnamToday } from '@/lib/api/dates'
-import { colors, spacing } from '@/styles/tokens'
+import { colors, spacing, typography } from '@/styles/tokens'
 import { eventErrorMessage } from '../eventErrors'
 import { useGenerateEvents } from '../hooks/useEvents'
 import { FormDrawer, Icon, SELECT_POPUP_PROPS } from '@/shared/ui'
@@ -119,7 +119,7 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
               Tối đa {maxDays} ngày
             </Button>
           </div>
-          <Typography.Text style={{ color: colors.textMuted }}>Từ hôm nay, tối đa {maxDays} ngày.</Typography.Text>
+          <Typography.Text style={{ color: colors.textMuted, fontSize: typography.label.fontSize }}>Từ hôm nay, tối đa {maxDays} ngày.</Typography.Text>
         </Flex>
         <Flex vertical gap={spacing.xs}>
           <Typography.Text strong>Ca đoàn phục vụ</Typography.Text>
@@ -157,7 +157,7 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
               }
             />
           )}
-          <Typography.Text style={{ color: colors.textMuted }}>
+          <Typography.Text style={{ color: colors.textMuted, fontSize: typography.label.fontSize }}>
             Gán cho mọi sự kiện mới tạo. Sự kiện chưa có ca đoàn phụ trách thì chưa công bố được.
           </Typography.Text>
         </Flex>
@@ -174,7 +174,7 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
         {active.length > 0 && (
           <div className="hm-form-context" style={{ marginBottom: 0 }}>
             <Typography.Text strong>Giờ lễ sẽ dùng ({active.length})</Typography.Text>
-            <ul style={{ margin: `${spacing.xs}px 0 0`, paddingInlineStart: spacing.lg }}>
+            <ul style={{ margin: `${spacing.sm}px 0 0`, paddingInlineStart: spacing.lg, display: 'flex', flexDirection: 'column', gap: 6, lineHeight: 1.5 }}>
               {active.map((schedule) => (
                 <li key={schedule.id}>
                   {[

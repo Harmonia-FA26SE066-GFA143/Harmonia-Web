@@ -332,7 +332,11 @@ export function RehearsalPracticeRoomPage() {
                       disabled={current >= room.songs.length - 1}
                       onClick={() => chooseIndex(current + 1)}
                     />
-                    <Link to={generatePath(paths.director.songDetail, { songId: song.id })} className="practice-room-song-link">
+                    <Link
+                      to={generatePath(paths.director.songDetail, { songId: song.id })}
+                      className="practice-room-song-link"
+                      style={{ marginInlineStart: spacing.xs }}
+                    >
                       <Icon name="song" /> Chi tiết bài hát
                     </Link>
                   </Flex>

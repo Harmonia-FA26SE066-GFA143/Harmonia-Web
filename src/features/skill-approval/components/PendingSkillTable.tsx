@@ -51,7 +51,7 @@ export function PendingSkillTable({
       key: 'skill',
       title: 'Kỹ năng',
       render: (_, skill) => (
-        <Flex vertical>
+        <Flex vertical gap={2}>
           <Typography.Text>
             {hasVoicePart([skill.skillName]) && <VoicePartIcon name={skill.skillName} />}{' '}
             {voicePartName(skill.skillName)}
@@ -105,9 +105,9 @@ export function PendingSkillTable({
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
-      width: 184,
+      width: 196,
       render: (_, skill) => (
-        <Flex gap={spacing.xs} justify="center">
+        <Flex gap={spacing.sm} justify="center">
           <Button
             type="primary"
             data-action="approve"

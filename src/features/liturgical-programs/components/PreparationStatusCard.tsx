@@ -25,7 +25,7 @@ const ratio = (part: number, whole: number) => (
 function participation({ invited, confirmed, declined, unsure }: PreparationStatus['participation'], onShow: () => void) {
   if (invited + confirmed + declined + unsure === 0) return <Typography.Text style={muted}>Chưa gửi yêu cầu xác nhận</Typography.Text>
   return (
-    <Flex vertical align="start" gap={spacing.xs}>
+    <Flex vertical align="start" gap={6}>
       <span>{`${confirmed} xác nhận · ${declined} từ chối · ${unsure} chưa chắc chắn · ${invited} chưa phản hồi`}</span>
       {/* Named apart from the song list's own "Xem danh sách" on the same card. */}
       <Button size="small" aria-label="Xem danh sách phản hồi tham gia" onClick={onShow}>
@@ -41,8 +41,9 @@ const replyColumns: TableColumnsType<ParticipationRequest> = [
   {
     key: 'name',
     title: 'Ca viên',
+    width: 196,
     render: (_, request) => (
-      <Flex vertical align="start" gap={2}>
+      <Flex vertical align="start" gap={4}>
         <Typography.Text strong>{request.fullName}</Typography.Text>
         {request.hasTimeConflict && <Tag color="warning">Trùng lịch</Tag>}
       </Flex>
@@ -51,6 +52,7 @@ const replyColumns: TableColumnsType<ParticipationRequest> = [
   {
     key: 'response',
     title: 'Phản hồi',
+    width: 136,
     render: (_, request) => (
       <StatusTag color={request.response ? responseColors[request.response] : 'default'} style={{ marginInlineEnd: 0 }}>
         {request.response ? participationResponseLabels[request.response] : 'Chưa phản hồi'}
@@ -61,7 +63,9 @@ const replyColumns: TableColumnsType<ParticipationRequest> = [
   {
     key: 'respondedAt',
     title: 'Phản hồi lúc',
-    render: (_, request) => (request.respondedAt ? formatDateTime(request.respondedAt) : <EmptyCell text="Chưa phản hồi" />),
+    width: 152,
+    render: (_, request) =>
+      request.respondedAt ? <span style={{ whiteSpace: 'nowrap' }}>{formatDateTime(request.respondedAt)}</span> : <EmptyCell text="Chưa phản hồi" />,
   },
 ]
 
@@ -109,7 +113,7 @@ function roster({ rosterFinalized, rosterActiveAssignments, rosterShortages }: P
     state = `${stage} · ${rosterActiveAssignments} lượt phân công`
   }
   return (
-    <Flex vertical>
+    <Flex vertical gap={4}>
       <span>{state}</span>
       {shortageLines(rosterShortages)}
     </Flex>
@@ -165,7 +169,7 @@ export function PreparationStatusCard({ eventId, eventDate }: Readonly<{ eventId
         {status.data !== undefined && (
           <>
             {overviewItems && (
-              <p className="hm-rubric" style={{ marginBottom: spacing.xs }}>
+              <p className="hm-rubric" style={{ margin: `0 0 ${spacing.sm}px` }}>
                 Chi tiết tiến độ
               </p>
             )}
@@ -200,7 +204,7 @@ export function PreparationStatusCard({ eventId, eventDate }: Readonly<{ eventId
                     status.data.rehearsalsTotal === 0 ? (
                       <Typography.Text style={muted}>Chưa có buổi tập</Typography.Text>
                     ) : (
-                      <Flex vertical>
+                      <Flex vertical gap={4}>
                         <span>
                           <span>
                             {status.data.rehearsalsHeld}/{status.data.rehearsalsTotal}

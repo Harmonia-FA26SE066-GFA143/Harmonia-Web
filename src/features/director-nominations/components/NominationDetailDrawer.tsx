@@ -251,7 +251,7 @@ function TrainingRow({ training, nominationId, canManage, onResult }: Readonly<{
         {[training.organizer, [day(training.startDate), training.endDate && day(training.endDate)].filter(Boolean).join(' đến ')].filter(Boolean).join(' · ')}
       </Typography.Text>
       {training.resultNote && <Typography.Text>Ghi chú: {training.resultNote}</Typography.Text>}
-      <Flex wrap gap={spacing.sm} align="center">
+      <Flex wrap gap={spacing.sm} align="center" style={{ marginTop: 6 }}>
         {training.certificateUrl && (
           <ExternalLink href={training.certificateUrl}>Xem chứng chỉ {training.certificateFileName}</ExternalLink>
         )}

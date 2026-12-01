@@ -46,7 +46,7 @@ const statusColumn = {
   key: 'status',
   title: 'Trạng thái',
   dataIndex: 'isActive',
-  width: 130,
+  width: 124,
   // Pinned with the actions: the status and the way to change it stay in view when the table scrolls sideways.
   fixed: 'right' as const,
   render: (isActive: boolean) => (
@@ -138,7 +138,7 @@ export function CatalogTable<T extends CatalogEntry>({
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
-      width: 140,
+      width: 148,
       fixed: 'right',
       render: (_, item) => (
         <Button icon={<Icon name="edit" />} onClick={() => onEdit(item)} aria-label={`Chỉnh sửa ${item.name}`}>
@@ -194,7 +194,7 @@ export function CatalogTable<T extends CatalogEntry>({
             columns={allColumns}
             dataSource={visible}
             pagination={{ pageSize: 20, hideOnSinglePage: true }}
-            scroll={{ x: 'max-content' }}
+            scroll={{ x: 860 }}
           />
         )}
       </Card>

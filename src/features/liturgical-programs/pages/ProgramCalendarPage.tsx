@@ -105,8 +105,12 @@ export function ProgramCalendarPage() {
     const previousSeason = days.data?.get(date.subtract(1, 'day').format('YYYY-MM-DD'))?.seasonKey
     const showSeason = day?.seasonName && date.isSame(selected, 'month') && (date.date() === 1 || previousSeason !== day.seasonKey)
     return (
-      <Flex vertical gap={2}>
-        {showSeason && day?.seasonName && <SeasonChip size="small" seasonKey={day.seasonKey} seasonName={day.seasonName} />}
+      <Flex vertical gap={3}>
+        {showSeason && day?.seasonName && (
+          <div style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
+            <SeasonChip size="small" seasonKey={day.seasonKey} seasonName={day.seasonName} />
+          </div>
+        )}
         {celebration && (
           <Typography.Text ellipsis={{ tooltip: true }} style={{ fontSize: typography.metadata.fontSize, color: colors.textPrimary, fontWeight: 600 }}>
             {celebration}
@@ -265,8 +269,8 @@ export function ProgramCalendarPage() {
             </span>
             <Typography.Text style={{ color: gold.ink, fontSize: typography.label.fontSize, fontWeight: 600 }}>{dayTitle(selected)}</Typography.Text>
             <LiturgicalDayInfo date={selectedKey} days={days} />
-            <div>
-              <p className="hm-rubric">Chương trình trong ngày</p>
+            <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
+              <p className="hm-rubric" style={{ margin: `0 0 ${spacing.sm}px` }}>Chương trình trong ngày</p>
               {events.isPlaceholderData && <Typography.Text style={{ color: colors.textMuted }}>Đang tải chương trình…</Typography.Text>}
               {!events.isPlaceholderData && selectedEvents.length === 0 && (
                 <Flex vertical align="start" gap={spacing.xs}>

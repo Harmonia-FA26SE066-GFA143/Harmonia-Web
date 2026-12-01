@@ -45,11 +45,11 @@ export function FilterBar({
     <Flex
       wrap
       align="flex-end"
-      gap={spacing.sm}
+      gap={12}
       className="hm-filter-bar"
       style={{
         minHeight: sizes.controlHeight,
-        padding: `${spacing.sm}px ${spacing.md}px`,
+        padding: `12px ${spacing.md}px`,
         background: colors.surface,
         border: `1px solid ${colors.border}`,
         borderRadius: radius.lg,

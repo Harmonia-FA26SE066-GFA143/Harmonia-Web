@@ -109,7 +109,7 @@ export function TaskCenter() {
                 {task.status === 'succeeded' && task.result && <Typography.Text>{task.result.summary}</Typography.Text>}
                 {task.status === 'failed' && <Typography.Text type="danger">{task.error}</Typography.Text>}
                 {task.status !== 'running' && (
-                  <Flex gap={spacing.sm} wrap>
+                  <Flex gap={spacing.sm} wrap style={{ marginTop: spacing.xs }}>
                     {task.status === 'succeeded' && task.result?.action && (
                       <Button size="small" type="primary" onClick={() => openResult(task.result!.action!.to)}>
                         {task.result.action.label}
