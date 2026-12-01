@@ -269,7 +269,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 <MaterialPicker materials={materials.data} />
               </Form.Item>
             )}
-            <Form.Item label="Hướng dẫn" name="instruction" rules={[{ max: 1000, message: 'Tối đa 1000 ký tự.' }]} style={{ marginBottom: 0 }}>
+            <Form.Item label="Hướng dẫn" name="instruction" rules={[{ max: 1000, message: 'Tối đa 1000 ký tự.' }]}>
               <Input.TextArea rows={3} showCount maxLength={1000} placeholder="Ví dụ: Nghe kỹ đoạn chuyển giọng ở câu 2 và giữ đều nhịp." />
             </Form.Item>
           </section>

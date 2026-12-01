@@ -27,7 +27,7 @@ export function AccountFilterBar({ value, onChange, onReset, resultCount, error 
       onReset={onReset}
     >
       {/* Visible labels: once a value is typed or chosen the placeholder is gone and the fields would look alike. */}
-      <Flex vertical gap={4} style={{ flex: '1 1 260px', maxWidth: 360 }}>
+      <Flex vertical gap={4} style={{ flex: '1 1 300px', maxWidth: 420 }}>
         <label htmlFor="account-filter-search" style={labelStyle}>
           Tìm tài khoản theo email
         </label>

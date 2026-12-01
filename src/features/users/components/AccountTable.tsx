@@ -26,12 +26,12 @@ export function AccountTable({ accounts, page, pageSize, total, loading, onPageC
       key: 'account',
       title: 'Tài khoản',
       render: (_, account) => (
-        <Flex align="center" gap={spacing.sm}>
+        <Flex align="center" gap={12}>
           {/* Neutral: burgundy belongs to the brand and the liturgy, not to account data. */}
           <Avatar aria-hidden style={{ flexShrink: 0, background: colors.softSurface, color: colors.textBody, fontWeight: 600 }}>
             {nameInitial(account.fullName ?? '')}
           </Avatar>
-          <Flex vertical>
+          <Flex vertical gap={2}>
           {account.fullName ? (
             <Typography.Text strong>{personName(account.fullName, account.saintName)}</Typography.Text>
           ) : (
@@ -52,7 +52,7 @@ export function AccountTable({ accounts, page, pageSize, total, loading, onPageC
       key: 'status',
       title: 'Trạng thái',
       render: (_, account) => (
-        <Flex vertical align="flex-start" gap={2}>
+        <Flex vertical align="flex-start" gap={spacing.xs}>
           <AccountStatusTag isActive={account.isActive} />
           {account.isPasswordChangeRequired && (
             <Typography.Text style={muted}>Chưa đổi mật khẩu lần đầu</Typography.Text>
@@ -64,7 +64,7 @@ export function AccountTable({ accounts, page, pageSize, total, loading, onPageC
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
-      width: 248,
+      width: 268,
       render: (_, account) => <Flex justify="center">{renderActions(account)}</Flex>,
     },
   ]

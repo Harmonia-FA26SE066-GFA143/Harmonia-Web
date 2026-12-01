@@ -21,7 +21,7 @@ export function NominationStatsList({ stats }: Readonly<{ stats: NominationStats
   ]
   return (
     <div className="hm-form-context" style={{ marginBottom: 0 }}>
-      <Flex component="ul" vertical gap={spacing.xs} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      <Flex component="ul" vertical gap={6} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {rows.map(({ label, value, met }, index) => (
           <Flex
             component="li"
@@ -31,11 +31,11 @@ export function NominationStatsList({ stats }: Readonly<{ stats: NominationStats
             justify="space-between"
             wrap
             style={{
-              paddingTop: index > 0 ? spacing.xs : 0,
+              paddingTop: index > 0 ? 6 : 0,
               borderTop: index > 0 ? `1px solid ${colors.border}` : undefined,
             }}
           >
-            <Flex gap={spacing.xs} align="baseline" style={{ minWidth: 0 }}>
+            <Flex gap={spacing.sm} align="baseline" style={{ minWidth: 0 }}>
               <span aria-hidden style={{ color: met ? 'var(--hm-success)' : 'var(--hm-warning)', flexShrink: 0 }}>
                 {met ? <Icon name="check-circle" /> : <Icon name="warning" />}
               </span>

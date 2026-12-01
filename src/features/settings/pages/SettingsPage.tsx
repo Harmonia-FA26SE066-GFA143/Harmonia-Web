@@ -22,13 +22,15 @@ function toField({ dataType, value }: SystemSetting): FieldValue {
 const toText = ({ dataType }: SystemSetting, field: FieldValue) =>
   dataType === 'bool' ? String(Boolean(field)) : String(field ?? '').trim()
 
-function SettingField({ setting, previewText }: Readonly<{ setting: SystemSetting; previewText?: string }>) {
+function SettingField({ setting, previewText, isLast = false }: Readonly<{ setting: SystemSetting; previewText?: string; isLast?: boolean }>) {
   const { dataType, minValue, maxValue, displayName: label, description: help } = setting
+  const hasCounter = dataType === 'json' || multilineKeys.has(setting.key)
   let input: ReactNode = <Input maxLength={1000} />
   if (dataType === 'bool') input = <Switch />
   if (dataType === 'int') input = <InputNumber min={minValue} max={maxValue} precision={0} style={{ width: 160 }} />
-  if (dataType === 'json' || multilineKeys.has(setting.key)) input = <Input.TextArea rows={3} showCount maxLength={1000} />
+  if (hasCounter) input = <Input.TextArea rows={3} showCount maxLength={1000} />
   const range = dataType === 'int' && minValue !== undefined && maxValue !== undefined ? `Từ ${minValue} đến ${maxValue}.` : undefined
+  const showPreview = setting.key === 'System.Announcement' && Boolean(previewText)
 
   return (
     <>
@@ -37,6 +39,7 @@ function SettingField({ setting, previewText }: Readonly<{ setting: SystemSettin
         name={setting.id}
         extra={[help, range].filter(Boolean).join(' ') || undefined}
         valuePropName={dataType === 'bool' ? 'checked' : 'value'}
+        style={isLast && !showPreview && !hasCounter ? { marginBottom: 0 } : undefined}
         rules={[
           ...(dataType === 'int' ? [{ required: true, message: `Vui lòng nhập ${label.toLowerCase()}.` }] : []),
           ...(dataType === 'json'
@@ -57,13 +60,13 @@ function SettingField({ setting, previewText }: Readonly<{ setting: SystemSettin
       >
         {input}
       </Form.Item>
-      {setting.key === 'System.Announcement' && previewText && (
+      {showPreview && (
         <Alert
           type="info"
           showIcon
           title="Xem trước thông báo hiển thị"
           description={previewText}
-          style={{ marginTop: -spacing.sm, marginBottom: spacing.md }}
+          style={{ marginTop: -4, marginBottom: isLast ? 0 : spacing.lg }}
         />
       )}
     </>
@@ -170,13 +173,20 @@ export function SettingsPage() {
         >
           {/* The groups in the BE order, with their index and the save button kept in view on the right (artifact SettingsPage). */}
           <div className="admin-settings">
-            <Flex vertical gap={spacing.md}>
+            <Flex vertical gap={spacing.lg}>
               {sections.map((section) => (
                 <Card key={section.title} id={section.id} className="admin-settings__group" title={<CardTitle>{section.title}</CardTitle>}>
-                  {section.items.map((setting) => {
+                  {section.items.map((setting, index) => {
                     const current = watched && setting.id in watched ? watched[setting.id] : toField(setting)
                     const previewText = setting.key === 'System.Announcement' ? String(current ?? '').trim() : undefined
-                    return <SettingField key={setting.id} setting={setting} previewText={previewText} />
+                    return (
+                      <SettingField
+                        key={setting.id}
+                        setting={setting}
+                        previewText={previewText}
+                        isLast={index === section.items.length - 1}
+                      />
+                    )
                   })}
                 </Card>
               ))}

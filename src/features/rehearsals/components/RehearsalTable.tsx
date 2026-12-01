@@ -38,32 +38,49 @@ export function RehearsalTable({
     {
       key: 'time',
       title: 'Thời gian & địa điểm',
-      render: (_, rehearsal) => (
-        <Flex vertical gap={2}>
-          <Flex align="center" gap={6} wrap>
-            <Typography.Text strong>{formatRehearsalTime(rehearsal)}</Typography.Text>
-            <SessionState rehearsal={rehearsal} />
+      width: 296,
+      render: (_, rehearsal) => {
+        const formatted = formatRehearsalTime(rehearsal)
+        const [datePart, rangePart] = formatted.split(' · ')
+        return (
+          <Flex vertical gap={2} style={{ minWidth: 0 }}>
+            <Flex align="center" gap={6} wrap>
+              <Typography.Text strong>
+                {rangePart ? (
+                  <>
+                    {datePart} · <span style={{ whiteSpace: 'nowrap' }}>{rangePart}</span>
+                  </>
+                ) : (
+                  formatted
+                )}
+              </Typography.Text>
+              <SessionState rehearsal={rehearsal} />
+            </Flex>
+            {rehearsal.isJoint && (
+              <div>
+                <JointChip rehearsal={rehearsal} />
+              </div>
+            )}
+            {rehearsal.locationName && <Typography.Text style={muted}>{rehearsal.locationName}</Typography.Text>}
+            {rehearsal.note && (
+              <Typography.Text style={muted} ellipsis={{ tooltip: rehearsal.note }}>
+                {rehearsal.note}
+              </Typography.Text>
+            )}
           </Flex>
-          <div>
-            <JointChip rehearsal={rehearsal} />
-          </div>
-          {rehearsal.locationName && <Typography.Text style={muted}>{rehearsal.locationName}</Typography.Text>}
-          {rehearsal.note && (
-            <Typography.Text style={muted} ellipsis={{ tooltip: rehearsal.note }}>
-              {rehearsal.note}
-            </Typography.Text>
-          )}
-        </Flex>
-      ),
+        )
+      },
     },
     {
       key: 'choirs',
       title: 'Ca đoàn',
+      width: 172,
       render: (_, rehearsal) => <RehearsalChoirs rehearsal={rehearsal} />,
     },
     {
       key: 'program',
       title: 'Chương trình phụng vụ',
+      width: 218,
       render: (_, rehearsal) => {
         if (!rehearsal.eventId) return none
         const program = programs.get(rehearsal.eventId)
@@ -102,11 +119,12 @@ export function RehearsalTable({
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
-      width: 300,
+      width: 272,
       render: (_, rehearsal) => (
-        <Flex justify="center" align="center" wrap gap={4}>
+        <Flex vertical align="center" gap={2}>
           <Button
             type="link"
+            style={{ paddingInline: 6 }}
             icon={<Icon name="play" />}
             onClick={() => onOpenRoom(rehearsal)}
             aria-label={`${PRACTICE_ROOM_ACTION} buổi tập ${rehearsalLabel(rehearsal)}`}
@@ -114,29 +132,32 @@ export function RehearsalTable({
             {PRACTICE_ROOM_ACTION}
           </Button>
           <PlannerOnly rehearsal={rehearsal}>
-          <Button
-            type="link"
-            icon={<Icon name="check-square" />}
-            onClick={() => onTakeAttendance(rehearsal)}
-            aria-label={`${canTakeAttendance(rehearsal) ? 'Điểm danh' : 'Xem điểm danh'} buổi tập ${rehearsalLabel(rehearsal)}`}
-          >
-            {canTakeAttendance(rehearsal) ? 'Điểm danh' : 'Xem điểm danh'}
-          </Button>
-          {/* The backend refuses to edit a session that has ended (REHEARSAL_ALREADY_PASSED). */}
-          {isUpcoming(rehearsal) && (
-            <Tooltip title="Sửa buổi tập" trigger={['hover', 'focus']}>
-              <Button type="text" icon={<Icon name="edit" />} onClick={() => onEdit(rehearsal)} aria-label={`Sửa buổi tập ${rehearsalLabel(rehearsal)}`} />
-            </Tooltip>
-          )}
-          <Tooltip title="Xoá buổi tập" trigger={['hover', 'focus']}>
-            <Button
-              type="text"
-              danger
-              icon={<Icon name="delete" />}
-              onClick={() => onDelete(rehearsal)}
-              aria-label={`Xoá buổi tập ${rehearsalLabel(rehearsal)}`}
-            />
-          </Tooltip>
+            <Flex justify="center" align="center" gap={4} wrap={false}>
+              <Button
+                type="link"
+                style={{ paddingInline: 6 }}
+                icon={<Icon name="check-square" />}
+                onClick={() => onTakeAttendance(rehearsal)}
+                aria-label={`${canTakeAttendance(rehearsal) ? 'Điểm danh' : 'Xem điểm danh'} buổi tập ${rehearsalLabel(rehearsal)}`}
+              >
+                {canTakeAttendance(rehearsal) ? 'Điểm danh' : 'Xem điểm danh'}
+              </Button>
+              {/* The backend refuses to edit a session that has ended (REHEARSAL_ALREADY_PASSED). */}
+              {isUpcoming(rehearsal) && (
+                <Tooltip title="Sửa buổi tập" trigger={['hover', 'focus']}>
+                  <Button type="text" icon={<Icon name="edit" />} onClick={() => onEdit(rehearsal)} aria-label={`Sửa buổi tập ${rehearsalLabel(rehearsal)}`} />
+                </Tooltip>
+              )}
+              <Tooltip title="Xoá buổi tập" trigger={['hover', 'focus']}>
+                <Button
+                  type="text"
+                  danger
+                  icon={<Icon name="delete" />}
+                  onClick={() => onDelete(rehearsal)}
+                  aria-label={`Xoá buổi tập ${rehearsalLabel(rehearsal)}`}
+                />
+              </Tooltip>
+            </Flex>
           </PlannerOnly>
         </Flex>
       ),
@@ -150,7 +171,8 @@ export function RehearsalTable({
       dataSource={rehearsals}
       loading={loading}
       pagination={pagination}
-      scroll={{ x: 900 }}
+      tableLayout="fixed"
+      scroll={{ x: 1080 }}
     />
   )
 }

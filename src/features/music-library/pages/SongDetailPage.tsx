@@ -397,7 +397,7 @@ export function SongDetailPage() {
           <section className="hm-sheet-section" aria-labelledby="song-classification">
             <div className="hm-sheet-section__head">
               <h2 id="song-classification" className="hm-rubric">Phân loại</h2>
-              <Button type="link" icon={<Icon name="edit" />} disabled={!classification.data} onClick={() => setClassifying(true)}>
+              <Button type="link" style={{ paddingInline: 0, height: 'auto' }} icon={<Icon name="edit" />} disabled={!classification.data} onClick={() => setClassifying(true)}>
                 Sửa phân loại
               </Button>
             </div>

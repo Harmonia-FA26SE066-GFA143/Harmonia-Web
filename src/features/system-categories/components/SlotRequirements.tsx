@@ -123,7 +123,7 @@ export function SlotRequirementsCell({ slot }: Readonly<{ slot: LiturgicalSlot }
     ))
 
   return (
-    <Flex wrap align="center" gap={spacing.xs}>
+    <Flex wrap align="center" gap={6}>
       {summary}
       <Button
         size="small"

@@ -141,7 +141,7 @@ function NotesPage({ sender }: Readonly<{ sender: boolean }>) {
       {!loading && !failed && selected && (
         <Card
           className="notes-shell-card"
-          styles={{ body: { padding: 0, display: 'flex', height: 'clamp(420px, calc(100vh - 250px), 820px)' } }}
+          styles={{ body: { padding: 0, display: 'flex', height: 'clamp(420px, calc(100vh - 284px), 780px)' } }}
         >
           <nav aria-labelledby="notes-people-heading" className="notes-people hm-paper">
             <h2 id="notes-people-heading" className="hm-rubric">
@@ -167,7 +167,7 @@ function NotesPage({ sender }: Readonly<{ sender: boolean }>) {
                   </Flex>
                 </Flex>
                 {contact.preview && (
-                  <Typography.Text type="secondary" ellipsis style={{ display: 'block', fontSize: typography.metadata.fontSize }}>
+                  <Typography.Text type="secondary" ellipsis style={{ display: 'block', marginTop: 2, fontSize: typography.metadata.fontSize }}>
                     {contact.lastFromSelf ? `Bạn: ${contact.preview}` : contact.preview}
                   </Typography.Text>
                 )}

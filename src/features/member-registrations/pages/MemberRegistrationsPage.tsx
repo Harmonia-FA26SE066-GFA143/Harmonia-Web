@@ -131,16 +131,17 @@ export function MemberRegistrationsPage() {
     {
       key: 'person',
       title: 'Người đăng ký',
+      width: 308,
       render: (_, item) => (
-        <Flex align="center" gap={spacing.sm}>
+        <Flex align="center" gap={12}>
           <Avatar aria-hidden style={{ flexShrink: 0, background: colors.softSurface, color: colors.textBody, fontWeight: 600 }}>
             {nameInitial(item.fullName)}
           </Avatar>
-          <Flex vertical align="flex-start">
+          <Flex vertical align="flex-start" gap={2} style={{ minWidth: 0 }}>
             <Typography.Text strong>{personName(item.fullName, item.saintName)}</Typography.Text>
             <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>{item.email}</Typography.Text>
             {item.possibleDuplicates?.length ? (
-              <StatusTag color="gold" style={{ marginTop: spacing.xs }}>
+              <StatusTag color="gold" style={{ marginTop: spacing.xs, whiteSpace: 'normal' }}>
                 Có thể trùng {item.possibleDuplicates.length} {item.possibleDuplicates.some((d) => d.kind === 'User') ? 'tài khoản hoặc yêu cầu' : 'yêu cầu'}
               </StatusTag>
             ) : null}
@@ -148,23 +149,36 @@ export function MemberRegistrationsPage() {
         </Flex>
       ),
     },
-    { key: 'phone', title: 'Điện thoại', render: (_, item) => item.phone ?? <EmptyCell text="Chưa có" /> },
+    {
+      key: 'phone',
+      title: 'Điện thoại',
+      width: 132,
+      render: (_, item) =>
+        item.phone ? <span style={{ whiteSpace: 'nowrap' }}>{item.phone}</span> : <EmptyCell text="Chưa có" />,
+    },
     {
       key: 'preferredChoir',
       title: 'Ca đoàn mong muốn',
+      width: 196,
       render: (_, item) => item.preferredChoirName ?? <EmptyCell text="Chưa chọn" />,
     },
-    { key: 'note', title: 'Lời nhắn', ellipsis: true, render: (_, item) => item.note ?? <EmptyCell text="Không có" /> },
-    { key: 'createdAt', title: 'Gửi lúc', render: (_, item) => when(item.createdAt) },
+    { key: 'note', title: 'Lời nhắn', ellipsis: { showTitle: true }, render: (_, item) => item.note ?? <EmptyCell text="Không có" /> },
+    {
+      key: 'createdAt',
+      title: 'Gửi lúc',
+      width: 144,
+      render: (_, item) => <span style={{ whiteSpace: 'nowrap' }}>{when(item.createdAt)}</span>,
+    },
     {
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
-      width: 280,
+      width: 272,
+      fixed: 'right',
       render: (_, item) => {
         const hasDuplicates = Boolean(item.possibleDuplicates?.length)
         return (
-          <Flex justify="center" gap={spacing.xs}>
+          <Flex justify="center" gap={6}>
             <Button onClick={() => setViewing(item)} aria-label={`Xem yêu cầu của ${item.fullName}`}>Xem</Button>
             <Button
               type={hasDuplicates ? 'default' : 'primary'}
@@ -217,6 +231,7 @@ export function MemberRegistrationsPage() {
                 id="registration-search"
                 allowClear
                 prefix={<Icon name="search" />}
+                placeholder="Nhập họ tên hoặc email…"
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value)
@@ -235,7 +250,7 @@ export function MemberRegistrationsPage() {
               dataSource={registrations.data.items}
               loading={registrations.isPlaceholderData}
               pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: setPage }}
-              scroll={{ x: 'max-content' }}
+              scroll={{ x: 1120 }}
             />
           )}
           </Card>
@@ -315,7 +330,7 @@ export function MemberRegistrationsPage() {
               { required: true, whitespace: true, message: 'Vui lòng nhập lý do từ chối.' },
               { max: 500, message: 'Vui lòng nhập tối đa 500 ký tự.' },
             ]}
-            style={{ marginBottom: 0 }}
+            style={{ marginBottom: 28 }}
           >
             <Input.TextArea rows={3} showCount maxLength={500} />
           </Form.Item>

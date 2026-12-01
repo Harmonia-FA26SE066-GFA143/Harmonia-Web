@@ -316,7 +316,7 @@ export function SongListReviewPage() {
                 <h2 id="review-list-heading" className="hm-rubric">{`Danh sách bài hát (${list.items.length} bài)`}</h2>
               </header>
               <div className="priest-sheet__body">
-              <div style={{ marginBottom: spacing.md }}>
+              <div style={{ paddingBottom: spacing.md, borderBottom: `1px solid ${colors.border}` }}>
                 <ListState list={list} />
               </div>
               <ProgramItemList
@@ -327,7 +327,7 @@ export function SongListReviewPage() {
               </div>
             </section>
           </ConfigProvider>
-          <aside className="dash-aside dash-main" aria-label="Quyết định và tình hình chuẩn bị">
+          <aside className="dash-main" aria-label="Quyết định và tình hình chuẩn bị">
             {list.status === 'submitted' && list.version > 1 && Boolean(list.previousVersionId) && <RevisionContextBanner list={list} />}
             {/* No review once the event is cancelled or its Mass has begun (BE 61b3aa6). */}
             {list.status === 'submitted' &&

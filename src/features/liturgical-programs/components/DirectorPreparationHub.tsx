@@ -48,7 +48,7 @@ function StepCard({
       >
         <div>
           <Flex align="center" justify="space-between" gap={spacing.sm} style={{ marginBottom: spacing.sm }}>
-            <Flex align="center" gap={spacing.xs} style={{ color: tone.ink, fontSize: typography.cardHeading.fontSize }}>
+            <Flex align="center" gap={spacing.sm} style={{ color: tone.ink, fontSize: typography.cardHeading.fontSize }}>
               {icon}
               <Typography.Text strong style={{ fontSize: typography.cardHeading.fontSize, color: colors.textPrimary }}>
                 {title}
@@ -58,7 +58,7 @@ function StepCard({
           </Flex>
           <div style={{ minHeight: 44 }}>{children}</div>
         </div>
-        <div style={{ marginTop: spacing.md, paddingTop: spacing.sm, borderTop: `1px solid ${colors.border}` }}>{actions}</div>
+        <div style={{ marginTop: spacing.md, paddingTop: 12, borderTop: `1px solid ${colors.border}` }}>{actions}</div>
       </div>
     </Col>
   )
@@ -274,7 +274,7 @@ function RehearsalStep({ programId, prep, onNavigate }: Readonly<{ programId: st
         )
       }
       actions={
-        <Flex wrap gap={spacing.xs}>
+        <Flex wrap gap={spacing.sm}>
           <Button
             icon={<Icon name="calendar" />}
             onClick={() => onNavigate(`${paths.director.rehearsals}?programId=${programId}`)}
@@ -325,7 +325,7 @@ function PracticeStep({ programId, prep, onNavigate }: Readonly<{ programId: str
       title="Bài tập và luyện tập"
       tag={tag}
       actions={
-        <Flex wrap gap={spacing.xs}>
+        <Flex wrap gap={spacing.sm}>
           <Button
             icon={<Icon name="arrow-right" />}
             iconPlacement="end"
@@ -439,13 +439,11 @@ export function DirectorPreparationHub({ program }: Readonly<DirectorPreparation
       <SongListReviewAlert status={program.songListStatus} decidedAt={decidedAt} reviewNotes={reviewNotes} />
 
       <Card
-        title={
-          <Flex align="center" justify="space-between" wrap gap={spacing.sm}>
-            <CardTitle>Các bước chuẩn bị phục vụ</CardTitle>
-            <Typography.Text style={muted}>
-              Giữ nhịp chuẩn bị toàn diện cho ca đoàn
-            </Typography.Text>
-          </Flex>
+        title={<CardTitle>Các bước chuẩn bị phục vụ</CardTitle>}
+        extra={
+          <Typography.Text style={muted}>
+            Giữ nhịp chuẩn bị toàn diện cho ca đoàn
+          </Typography.Text>
         }
       >
         {prepStatus.isPending && <SectionSkeleton rows={4} label="Đang tải tình hình chuẩn bị" />}

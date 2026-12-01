@@ -88,7 +88,12 @@ function songListTask(program: ProgramListItem, open: () => void): Task | undefi
       program.specialRequirements && <Typography.Text style={{ fontSize: 13 }}>Yêu cầu: {program.specialRequirements}</Typography.Text>
     ),
     action: (
-      <Button type="link" style={{ paddingInline: 0, fontWeight: sentBack ? 600 : 500 }} aria-label={`${wording.aria} danh sách bài hát: ${program.eventName}`} onClick={open}>
+      <Button
+        type="link"
+        style={{ paddingInline: 0, height: 'auto', lineHeight: 1.5, fontWeight: sentBack ? 600 : 500 }}
+        aria-label={`${wording.aria} danh sách bài hát: ${program.eventName}`}
+        onClick={open}
+      >
         {wording.button} <Icon name="arrow-right" />
       </Button>
     ),
@@ -152,7 +157,7 @@ function PendingSubmissions({ submissions }: Readonly<{ submissions: ReturnType<
                     {item.assignmentTitle} · lần {item.attemptNo} · nộp {dayjs(parseUtc(item.submittedAt)).format('HH:mm DD/MM')}
                   </Typography.Text>
                 </Flex>
-                <Link to={paths.director.practice} aria-label={`Chấm bản thu của ${item.memberName}`} style={{ fontWeight: 500 }}>
+                <Link to={paths.director.practice} aria-label={`Chấm bản thu của ${item.memberName}`} style={{ fontWeight: 500, flexShrink: 0, whiteSpace: 'nowrap' }}>
                   Chấm bài
                 </Link>
               </Flex>

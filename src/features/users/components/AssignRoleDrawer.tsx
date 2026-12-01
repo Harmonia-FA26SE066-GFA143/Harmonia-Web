@@ -65,10 +65,10 @@ export function AssignRoleDrawer({ account, saving = false, onSubmit, onCancel }
         rules={[{ required: true, message: 'Vui lòng chọn vai trò.' }]}
         extra="Người dùng sẽ phải đăng nhập lại sau khi đổi vai trò."
       >
-        <Radio.Group style={{ display: 'flex', flexDirection: 'column', gap: spacing.xs, width: '100%' }}>
+        <Radio.Group style={{ display: 'flex', flexDirection: 'column', gap: spacing.sm, width: '100%' }}>
           {assignableRoles.map((role) => (
             <Radio key={role} value={role} className="hm-choice-card">
-              <Flex vertical>
+              <Flex vertical gap={2}>
                 <Flex align="center" gap={spacing.xs}>
                   <Typography.Text strong>{roleLabels[role]}</Typography.Text>
                   {role === current && <Tag style={{ marginInlineEnd: 0 }}>Hiện tại</Tag>}

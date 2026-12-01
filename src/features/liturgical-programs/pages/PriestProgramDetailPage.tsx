@@ -298,7 +298,7 @@ export function PriestProgramDetailPage() {
               <PriestProgramSongs eventId={data.id} />
               <EventChoirsCard eventId={data.id} canEdit locked={cancelled || !upcoming} published />
             </div>
-            <aside className="dash-aside dash-main" aria-label="Tình hình chuẩn bị">
+            <aside className="dash-main" aria-label="Tình hình chuẩn bị">
               <PreparationStatusCard eventId={data.id} eventDate={data.date} />
             </aside>
           </div>

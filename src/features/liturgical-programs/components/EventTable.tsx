@@ -46,7 +46,7 @@ export function EventTable({ events, onOpen, pagination = false, loading, select
         </Flex>
       ),
     },
-    { key: 'location', title: 'Nơi cử hành', width: 168, render: (_, event) => event.locationName },
+    { key: 'location', title: 'Nơi cử hành', width: 196, render: (_, event) => event.locationName },
     { key: 'status', title: 'Trạng thái', width: 116, render: (_, event) => <EventStatusTag status={event.status} /> },
     {
       key: 'actions',

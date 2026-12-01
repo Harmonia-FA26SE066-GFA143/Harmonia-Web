@@ -101,7 +101,7 @@ function DirectorChoirCard({ choir, index, onOpenMembers }: Readonly<{ choir: Ch
     <li className="ct-choir hm-lift" style={{ '--i': index } as CSSProperties}>
       <Flex align="flex-start" justify="space-between" gap={spacing.sm}>
         <h2 className="ct-choir__name">{choir.name}</h2>
-        <StatusTag color={choir.isActive ? 'green' : 'default'} mark={choir.isActive ? undefined : 'draft'} style={{ marginInlineEnd: 0 }}>
+        <StatusTag color={choir.isActive ? 'green' : 'default'} mark={choir.isActive ? undefined : 'draft'} style={{ marginInlineEnd: 0, marginTop: 2, flexShrink: 0 }}>
           {choir.isActive ? 'Đang hoạt động' : 'Ngừng hoạt động'}
         </StatusTag>
       </Flex>
@@ -109,7 +109,7 @@ function DirectorChoirCard({ choir, index, onOpenMembers }: Readonly<{ choir: Ch
       <Typography.Paragraph style={{ ...(choir.description ? {} : muted), margin: 0, flex: 1 }}>
         {choir.description ?? 'Chưa có mô tả'}
       </Typography.Paragraph>
-      <Flex wrap align="center" gap={spacing.sm}>
+      <Flex wrap align="center" gap={spacing.md} style={{ marginTop: spacing.sm, paddingTop: 12, borderTop: `1px solid ${colors.border}` }}>
         <Button icon={<Icon name="choir" />} onClick={() => onOpenMembers(choir)} aria-label={`Ca viên của ${choir.name}`}>
           Ca viên
         </Button>

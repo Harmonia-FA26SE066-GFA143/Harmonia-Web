@@ -8,7 +8,7 @@ import { EventStatusTag, formatProgramDate, SongListStatusTag, useEvent, useEven
 import { usePendingSongLists } from '@/features/song-list-review'
 import { parseUtc, vietnamToday } from '@/lib/api/dates'
 import { AllDone, EmptyState, EmptyWeek, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
-import { colors, sections, spacing } from '@/styles/tokens'
+import { colors, sections } from '@/styles/tokens'
 import { TodaySeason } from '../components/TodaySeason'
 
 const upcomingLimit = 5
@@ -44,6 +44,7 @@ function PendingSongList({
       {/* Every row has this button, so the event is part of its name; only the first takes the filled primary weight. */}
       <Button
         type={primary ? 'primary' : 'default'}
+        style={{ marginTop: 4 }}
         aria-label={`Xem danh sách bài hát: ${label}`}
         onClick={() => navigate(generatePath(paths.priest.songListReview, { programId: eventId }))}
       >
@@ -227,7 +228,7 @@ export function PriestDashboardPage() {
               }
             >
               <div className="priest-sheet__body">
-                <Typography.Paragraph style={{ margin: `0 0 ${spacing.sm}px`, color: colors.textBody }}>
+                <Typography.Paragraph style={{ margin: '0 0 12px', color: colors.textBody }}>
                   Có {pendingNominations} đề cử Ca trưởng đang chờ Cha xứ xem xét và quyết định.
                 </Typography.Paragraph>
                 <Button onClick={() => navigate(paths.priest.nominations)}>Xem đề cử Ca trưởng</Button>

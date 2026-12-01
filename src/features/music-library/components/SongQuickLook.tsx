@@ -105,7 +105,7 @@ export function SongQuickLook({ song, number, part }: Readonly<{ song: Song; num
               title={learnable ? `Xem tiến độ học của “${learnable.title}”` : 'Bài hát chưa có tài liệu để theo dõi tiến độ'}
               trigger={['hover', 'focus']}
             >
-              <Button type="link" disabled={!learnable} onClick={() => setProgressOf(learnable)}>
+              <Button type="link" style={{ paddingInline: 0 }} disabled={!learnable} onClick={() => setProgressOf(learnable)}>
                 Tiến độ học
               </Button>
             </Tooltip>

@@ -105,7 +105,7 @@ function ColorSwatch({ colorHex }: Readonly<{ colorHex: string | null }>) {
   if (!colorHex) return <EmptyCell text="Chưa chọn" />
   // The code is shown next to the swatch, so the colour is never the only cue.
   return (
-    <Flex align="center" gap={spacing.xs}>
+    <Flex align="center" gap={spacing.sm}>
       <span
         aria-hidden
         style={{ width: 16, height: 16, borderRadius: radius.sm, background: colorHex, border: `1px solid ${colors.border}` }}
@@ -148,7 +148,7 @@ function SlotsPanel() {
       save={useSaveSlot()}
       nameMax={100}
       columns={[
-        { key: 'order', title: 'Thứ tự mặc định', dataIndex: 'defaultOrder' },
+        { key: 'order', title: 'Thứ tự mặc định', dataIndex: 'defaultOrder', width: 132, align: 'center' },
         { key: 'requirements', title: 'Người cần mặc định', render: (_, slot: LiturgicalSlot) => <SlotRequirementsCell slot={slot} /> },
       ]}
       fields={

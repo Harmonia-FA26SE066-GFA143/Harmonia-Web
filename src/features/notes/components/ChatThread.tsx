@@ -19,11 +19,12 @@ function Bubble({ note, mine, eventPathTemplate }: Readonly<{ note: DirectorNote
   const sentTime = dayjs(parseUtc(note.sentAt)).format('HH:mm')
   const fullSentAt = formatDateTime(note.sentAt)
   return (
-    <Flex vertical align={mine ? 'flex-end' : 'flex-start'}>
+    <Flex vertical gap={4} align={mine ? 'flex-end' : 'flex-start'}>
       <div
         style={{
           maxWidth: '75%',
-          padding: '8px 12px',
+          padding: '10px 14px',
+          lineHeight: 1.55,
           borderRadius: token.borderRadiusLG,
           background: mine ? token.colorPrimary : token.colorFillTertiary,
           color: mine ? token.colorTextLightSolid : token.colorText,
@@ -37,9 +38,9 @@ function Bubble({ note, mine, eventPathTemplate }: Readonly<{ note: DirectorNote
               fontSize: token.fontSizeSM,
               fontWeight: 600,
               opacity: 0.9,
-              borderBottom: '1px solid currentColor',
-              paddingBottom: 4,
-              marginBottom: 6,
+              borderBottom: mine ? '1px solid rgba(255, 255, 255, 0.28)' : '1px solid var(--hm-border-strong)',
+              paddingBottom: 6,
+              marginBottom: 8,
             }}
           >
             Ghi chú về {noteDate}

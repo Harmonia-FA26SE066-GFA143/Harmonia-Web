@@ -92,17 +92,18 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
           .catch((error: Error) => message.error(choirErrorMessage(error, 'Không thể rút ca viên. Vui lòng thử lại.'))),
     })
 
+  const addButton = (
+    <Button type="primary" icon={<Icon name="add" />} disabled={!choir?.isActive || adding} onClick={() => setAdding(true)}>
+      {invites ? 'Mời ca viên' : 'Thêm ca viên'}
+    </Button>
+  )
+
   return (
     <ViewDrawer
       open={Boolean(choir)}
       title={`Ca viên của ${choirName}`}
       onClose={handleClose}
       size={component.drawer.lg}
-      extra={
-        <Button type="primary" icon={<Icon name="add" />} disabled={!choir?.isActive || adding} onClick={() => setAdding(true)}>
-          {invites ? 'Mời ca viên' : 'Thêm ca viên'}
-        </Button>
-      }
       destroyOnHidden
     >
       {choir && !choir.isActive && (
@@ -160,23 +161,27 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
           headingLevel={3}
           title="Ca đoàn chưa có ca viên"
           description="Thêm ca viên đang sinh hoạt vào ca đoàn này."
+          action={addButton}
         />
       )}
       {members.data !== undefined && members.data.length > 0 && (
-        <Flex vertical gap={spacing.sm}>
+        <Flex vertical gap={12}>
           <Flex wrap align="center" justify="space-between" gap={spacing.sm}>
-            <Input
-              allowClear
-              aria-label="Tìm ca viên trong ca đoàn"
-              prefix={<Icon name="search" />}
-              placeholder="Tìm theo họ tên hoặc email…"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              style={{ width: 260, maxWidth: '100%' }}
-            />
-            <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>
-              {search.trim() ? `${visibleMembers.length} / ${members.data.length} ca viên` : `${members.data.length} ca viên`}
-            </Typography.Text>
+            <Flex wrap align="center" gap={spacing.sm}>
+              <Input
+                allowClear
+                aria-label="Tìm ca viên trong ca đoàn"
+                prefix={<Icon name="search" />}
+                placeholder="Tìm theo họ tên hoặc email…"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                style={{ width: 260, maxWidth: '100%' }}
+              />
+              <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>
+                {search.trim() ? `${visibleMembers.length} / ${members.data.length} ca viên` : `${members.data.length} ca viên`}
+              </Typography.Text>
+            </Flex>
+            {addButton}
           </Flex>
           {visibleMembers.length === 0 ? (
             <NoFilterResults onClearFilters={() => setSearch('')} />
