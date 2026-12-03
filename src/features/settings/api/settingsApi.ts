@@ -51,6 +51,7 @@ export async function getPublicSettings(): Promise<PublicSettings> {
   const value = (key: string) => rows.find((row) => row.key === key)?.value.trim() || undefined
   const check = value('Rehearsal.AttendanceStartCheckEnabled')
   const minutes = Number(value('Rehearsal.AttendanceOpensMinutesBefore'))
+  const lockDays = Number(value('Rehearsal.AttendanceLockDaysAfter'))
   return {
     parishName: value('Parish.Name'),
     choirName: value('Choir.Name'),
@@ -58,5 +59,6 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     contactEmail: value('Contact.Email'),
     attendanceStartCheck: check === undefined ? undefined : check.toLowerCase() === 'true',
     attendanceOpensMinutesBefore: Number.isFinite(minutes) ? minutes : undefined,
+    attendanceLockDaysAfter: Number.isFinite(lockDays) ? lockDays : undefined,
   }
 }

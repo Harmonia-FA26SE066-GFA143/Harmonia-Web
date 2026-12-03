@@ -1,6 +1,6 @@
 import { Checkbox, Flex, Input, Typography, type CheckboxRef } from 'antd'
 import { useRef, useState } from 'react'
-import { useChoirs, useEventChoirs, useMembersOfChoirs } from '@/features/choirs'
+import { isActiveChoirMember, useChoirs, useEventChoirs, useMembersOfChoirs } from '@/features/choirs'
 import { SkillTags, useChoirMembers } from '@/features/members'
 import { CANCEL_LABEL, EmptyState, ErrorState, FormDrawer, Icon, SectionSkeleton } from '@/shared/ui'
 import { matchesSearch } from '@/shared/utils/search'
@@ -47,7 +47,8 @@ export function SendRequestDrawer({ open, programId, excludedMemberIds, sending 
   const failed = [eventChoirs, myChoirs, members].find((query) => query.isError)
   const loaded = eventChoirs.data !== undefined && myChoirs.data !== undefined && members.data !== undefined
   const available = (members.data ?? [])
-    .filter((member) => !excludedMemberIds.includes(member.memberId))
+    // An inactive member would fail the whole request (MEMBER_NOT_ACTIVE, B67).
+    .filter((member) => isActiveChoirMember(member) && !excludedMemberIds.includes(member.memberId))
     .map((member) => ({ id: member.memberId, fullName: member.fullName, skills: skillsOf.get(member.memberId) ?? [] }))
   const visible = search.trim()
     ? available.filter((member) => matchesSearch(search, member.fullName) || member.skills.some((skill) => matchesSearch(search, skill)))

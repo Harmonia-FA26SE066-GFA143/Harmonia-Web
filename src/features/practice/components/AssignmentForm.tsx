@@ -1,4 +1,4 @@
-import { Alert, App, Button, Card, DatePicker, Flex, Input, Radio, Select, Typography, type SelectProps } from 'antd'
+import { App, Button, Card, DatePicker, Flex, Input, Radio, Select, Typography, type SelectProps } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
@@ -134,7 +134,6 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
   const eventStart = event ? dayjs(`${event.eventDate}T${event.time}`) : undefined
   const beforeEventPreset = eventStart?.subtract(1, 'day').hour(21).minute(0).second(0).millisecond(0)
   const canSuggestBeforeEvent = Boolean(beforeEventPreset && beforeEventPreset.isAfter(dayjs()))
-  const dueAfterEvent = Boolean(dueDate && eventStart && dueDate.isAfter(eventStart))
 
   const applyDuePreset = (target: Dayjs) => {
     form.setFieldValue('dueDate', target)
@@ -304,11 +303,19 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               label="Hạn nộp"
               name="dueDate"
               style={{ marginBottom: spacing.xs }}
+              dependencies={['eventId']}
               rules={[
                 { required: true, message: 'Vui lòng chọn hạn nộp.' },
                 {
                   validator: (_, value?: Dayjs) =>
                     !value || value.isAfter(dayjs()) ? Promise.resolve() : Promise.reject(new Error('Hạn nộp phải sau thời điểm hiện tại.')),
+                },
+                {
+                  // BE 47a05a9: refused with PRACTICE_DUE_DATE_AFTER_EVENT (PracticeAssignmentService.cs:359-361).
+                  validator: (_, value?: Dayjs) =>
+                    !value || !eventStart || !value.isAfter(eventStart)
+                      ? Promise.resolve()
+                      : Promise.reject(new Error(`Hạn nộp phải trước giờ cử hành của chương trình đã chọn (${eventStart.format('HH:mm DD/MM/YYYY')}).`)),
                 },
               ]}
             >
@@ -339,14 +346,6 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 </Button>
               )}
             </div>
-            {dueAfterEvent && (
-              <Alert
-                type="warning"
-                showIcon
-                style={{ marginTop: spacing.sm }}
-                title="Hạn nộp đang trễ hơn giờ cử hành của chương trình phụng vụ đã chọn."
-              />
-            )}
           </section>
         </Card>
         <Card className="hm-assign-summary">

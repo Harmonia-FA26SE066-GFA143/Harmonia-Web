@@ -78,6 +78,24 @@ describe('ParticipationPage', () => {
     await waitFor(() => expect(send).toHaveBeenCalledWith('p2', ['m1', 'm3']))
   })
 
+  it('leaves out an inactive member, who would fail the whole request (MEMBER_NOT_ACTIVE, B67)', async () => {
+    vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([])
+    vi.spyOn(choirsApi, 'listMembersOfChoir').mockResolvedValue([
+      { ...member('m1', 'Maria Nguyễn Thu Hướng'), status: 'Active' },
+      { ...member('m2', 'Simon Phan Văn Đức'), status: 'Inactive' },
+    ])
+    const send = vi.spyOn(participationApi, 'sendParticipationRequests').mockResolvedValue(1)
+    renderParticipation()
+
+    fireEvent.click((await screen.findAllByRole('button', { name: /Gửi yêu cầu xác nhận/ }))[0])
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByRole('checkbox', { name: /Maria Nguyễn Thu Hướng/ })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('checkbox', { name: /Simon Phan Văn Đức/ })).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
+
+    await waitFor(() => expect(send).toHaveBeenCalledWith('p2', ['m1']))
+  })
+
   it('offers only members of the serving choirs, and asks another director’s choir as a whole', async () => {
     vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([])
     const send = vi.spyOn(participationApi, 'sendParticipationRequests').mockResolvedValue(3)

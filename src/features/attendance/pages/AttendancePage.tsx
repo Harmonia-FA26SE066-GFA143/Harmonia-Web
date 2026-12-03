@@ -6,6 +6,7 @@ import { paths } from '@/app/router/paths'
 import { useProgram, useUpcomingPrograms } from '@/features/liturgical-programs'
 import { isRehearsalDay, useRecentRehearsals, type Rehearsal } from '@/features/rehearsals'
 import { usePublicSettings } from '@/features/settings'
+import { vietnamToday } from '@/lib/api/dates'
 import { ApiError } from '@/lib/api/errors'
 import { EmptyState, EmptyWeek, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
@@ -17,6 +18,14 @@ const breadcrumb = [{ title: 'Ca trưởng' }, { title: 'Điểm danh' }]
 
 const hasNotStarted = (rehearsal: Rehearsal) => Date.parse(rehearsal.startAt) > Date.now()
 const isBefore = (time?: number) => time !== undefined && Date.now() < time
+
+/**
+ * The last parish date attendance can be saved: the session's end day plus Rehearsal.AttendanceLockDaysAfter
+ * (RehearsalAttendanceService.cs:60-63, BE 2e6de91). Saving after it is refused with REHEARSAL_ATTENDANCE_LOCKED.
+ */
+const lastOpenDate = (rehearsal: Rehearsal, lockDays: number) =>
+  dayjs(vietnamToday(Date.parse(rehearsal.endAt))).add(lockDays, 'day').format('YYYY-MM-DD')
+const isPastDate = (date?: string) => date !== undefined && vietnamToday() > date
 
 /** Today's session, otherwise the latest one that has started, otherwise the next one. */
 function defaultSession(rehearsals: Rehearsal[]): Rehearsal | undefined {
@@ -60,6 +69,8 @@ export function AttendancePage() {
       ? Date.parse(selected.startAt) - (settings.attendanceOpensMinutesBefore ?? 0) * 60_000
       : undefined
   const notOpen = isBefore(opensAt)
+  const lastDate = selected && settings?.attendanceStartCheck ? lastOpenDate(selected, settings.attendanceLockDaysAfter ?? 0) : undefined
+  const locked = isPastDate(lastDate)
   const settingsKnown = settings?.attendanceStartCheck !== undefined
 
   const pick = (nextId: string) => {
@@ -147,6 +158,14 @@ export function AttendancePage() {
               description="Trước giờ này chỉ xem được danh sách; máy chủ chưa nhận điểm danh."
             />
           )}
+          {attendance.data !== undefined && locked && (
+            <Alert
+              type="info"
+              showIcon
+              title={`Đã khoá điểm danh từ sau ngày ${dayjs(lastDate).format('DD/MM/YYYY')}.`}
+              description="Buổi tập này chỉ còn xem được danh sách điểm danh."
+            />
+          )}
           {attendance.data !== undefined && beforeStart && !settingsKnown && (
             <Alert
               type="info"
@@ -161,7 +180,7 @@ export function AttendancePage() {
               key={selected.id}
               rehearsalId={selected.id}
               records={attendance.data}
-              readOnly={notOpen}
+              readOnly={notOpen || locked}
             />
           )}
         </Flex>
