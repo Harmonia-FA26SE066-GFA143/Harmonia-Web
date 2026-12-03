@@ -50,6 +50,11 @@ export const adminRoutes: RouteObject[] = [
     async () => (await import('@/features/choirs')).AdminChoirsPage,
   ),
   pageRoute(
+    paths.admin.joinRequests,
+    { title: 'Yêu cầu vào ca đoàn', breadcrumb: [area, 'Yêu cầu vào ca đoàn'] },
+    async () => (await import('@/features/choirs')).AdminJoinRequestsPage,
+  ),
+  pageRoute(
     paths.admin.settings,
     { title: 'Cấu hình chung', breadcrumb: [area, 'Cấu hình chung'] },
     async () => (await import('@/features/settings')).SettingsPage,

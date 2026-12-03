@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as skillsApi from '@/features/skill-approval/api/memberSkillsApi'
+import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
+import { clearSession, setSession } from '@/lib/auth/session'
 import { renderPage } from '@/test/renderPage'
 import * as api from '../api/membersApi'
 import type { MemberProfile } from '../types'
@@ -113,6 +115,31 @@ describe('MembersPage', () => {
     await waitFor(() => expect(revoke).toHaveBeenCalledWith('ms1', 'Chưa đạt bè nữ cao'))
     expect(await screen.findByText('Đã thu hồi kỹ năng Nữ cao. Ca viên sẽ nhận được thông báo.')).toBeInTheDocument()
     expect(view.queryByRole('button', { name: 'Thu hồi kỹ năng Nữ cao' })).toBeNull()
+  })
+
+  it('lets a Choir Director record a skill they heard, approved at once (POST member-skills/assign)', async () => {
+    setSession({ accessToken: 't', accessTokenExpiresAt: '2099-01-01T00:00:00Z', refreshToken: 'r', user: { id: 'd1', email: 'd@b.c', roleName: 'ChoirDirector' } })
+    vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([
+      { id: 'k-sop', name: 'Soprano' },
+      { id: 'k-org', name: 'Organ' },
+    ])
+    vi.spyOn(api, 'searchMembers').mockResolvedValue(page([member({ skills: ['Organ'], approvedSkills: [{ id: 'ms1', name: 'Organ' }] })]))
+    vi.spyOn(api, 'listAllChoirMembers').mockResolvedValue([])
+    const assign = vi.spyOn(skillsApi, 'assignSkill').mockResolvedValue({ id: 'ms2', name: 'Soprano' })
+    renderPage(<MembersPage />, '/m')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem hồ sơ Nguyễn Thị Lan' }))
+    const view = within(await screen.findByRole('dialog', { name: 'Hồ sơ ca viên' }))
+    fireEvent.mouseDown(view.getByRole('combobox', { name: 'Kỹ năng ghi nhận' }))
+    // A skill already held is not offered again.
+    expect(await screen.findByTitle('Nữ cao')).toBeInTheDocument()
+    expect(screen.queryByTitle('Organ')).toBeNull()
+    fireEvent.click(screen.getByTitle('Nữ cao'))
+    fireEvent.click(view.getByRole('button', { name: 'Ghi nhận' }))
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('m1', 'k-sop'))
+    expect(await view.findByRole('button', { name: 'Thu hồi kỹ năng Nữ cao' })).toBeInTheDocument()
+    clearSession()
   })
 
   it('warns before a member stops serving that upcoming invitations and roster lines go (BE origin/main 1040339)', async () => {

@@ -1,10 +1,11 @@
-import { App } from 'antd'
+import { App, Button, Flex } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatedSwap } from '@/shared/motion'
+import { spacing } from '@/styles/tokens'
 import { AllDone, CANCEL_LABEL, EmptyState, ErrorState, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { PendingSkillTable } from '../components/PendingSkillTable'
 import { RejectSkillModal } from '../components/RejectSkillModal'
-import { useApproveSkill, usePendingSkills, useRejectSkill } from '../hooks/usePendingSkills'
+import { useApproveSkill, useApproveSkills, usePendingSkills, useRejectSkill } from '../hooks/usePendingSkills'
 import { isStaleReview, reviewErrorMessage } from '../skillReviewErrors'
 import type { PendingSkill } from '../types'
 
@@ -27,6 +28,8 @@ export function SkillApprovalPage() {
   const [page, setPage] = useState(1)
   const pending = usePendingSkills({ pageNumber: page, pageSize })
   const approve = useApproveSkill()
+  const approveMany = useApproveSkills()
+  const [selected, setSelected] = useState<string[]>([])
   const reject = useRejectSkill()
   const [rejecting, setRejecting] = useState<PendingSkill>()
   const results = useRef<HTMLElement>(null)
@@ -67,6 +70,31 @@ export function SkillApprovalPage() {
             afterDecision()
           })
           .catch((error: Error) => message.error(reviewErrorMessage(error, 'Không thể duyệt kỹ năng. Vui lòng thử lại.'))),
+    })
+  }
+
+  // Each row is reviewed on its own (ApproveMemberSkillsResponse): some may pass while others fail.
+  const handleApproveSelected = () => {
+    const ids = selected.filter((id) => pending.data?.items.some((skill) => skill.id === id))
+    if (ids.length === 0) return
+    modal.confirm({
+      title: `Duyệt ${ids.length} kỹ năng đã chọn?`,
+      content: 'Các ca viên sẽ được ghi nhận kỹ năng để dùng trong phân công và nhận thông báo. Nếu cần, bạn vẫn thu hồi được trong hồ sơ ca viên.',
+      okText: `Duyệt ${ids.length} kỹ năng`,
+      cancelText: CANCEL_LABEL,
+      onOk: () =>
+        approveMany
+          .mutateAsync(ids)
+          .then(({ approved, failed }) => {
+            setSelected([])
+            setPage(1)
+            if (failed.length === 0) message.success(`Đã duyệt ${approved} kỹ năng.`)
+            else
+              message.warning(
+                `Đã duyệt ${approved} kỹ năng; ${failed.length} khai báo không duyệt được (đã được xử lý trước, hoặc ca viên không còn sinh hoạt). Danh sách đã được tải lại.`,
+              )
+          })
+          .catch((error: Error) => message.error(reviewErrorMessage(error, 'Không thể duyệt các kỹ năng đã chọn. Vui lòng thử lại.'))),
     })
   }
 
@@ -120,6 +148,12 @@ export function SkillApprovalPage() {
             <p className="ct-waiting hm-attention-once" aria-live="polite">
               <b>{total}</b> kỹ năng chờ duyệt
             </p>
+            <Flex align="center" gap={spacing.sm} wrap style={{ marginBottom: spacing.md }}>
+              <Button type="primary" disabled={selected.length === 0} loading={approveMany.isPending} onClick={handleApproveSelected}>
+                {selected.length > 0 ? `Duyệt ${selected.length} mục đã chọn` : 'Duyệt các mục đã chọn'}
+              </Button>
+              {selected.length > 0 && <Button onClick={() => setSelected([])}>Bỏ chọn</Button>}
+            </Flex>
             <div className="hm-sheet-section">
               <AnimatedSwap swapKey={page} direction="up">
                 <PendingSkillTable
@@ -132,6 +166,8 @@ export function SkillApprovalPage() {
                   onPageChange={setPage}
                   onApprove={handleApprove}
                   onReject={setRejecting}
+                  selectedIds={selected}
+                  onSelect={setSelected}
                 />
               </AnimatedSwap>
             </div>

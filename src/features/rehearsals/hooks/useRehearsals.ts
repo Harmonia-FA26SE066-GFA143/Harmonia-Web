@@ -64,18 +64,27 @@ export function useAllRehearsals(filters: RehearsalFilters) {
 }
 
 /**
- * Sessions from 30 days back to 7 days ahead, earliest first, for the attendance picker.
- * ponytail: fixed window of one page of 100; widen or page it if older sheets need correcting from the picker.
+ * Sessions from 30 days back to 60 days ahead, earliest first, for the attendance picker; with `eventId`, every session
+ * of that program too, wherever it falls, so a session just planned for a later Mass is never missing from its link.
+ * ponytail: one page of 100 per query; page it if a choir ever plans more in that window.
  */
-export function useRecentRehearsals() {
+export function useRecentRehearsals(eventId?: string) {
   const today = dayjs(vietnamToday())
   const filters: RehearsalFilters = {
     fromDate: today.subtract(30, 'day').format('YYYY-MM-DD'),
-    toDate: today.add(7, 'day').format('YYYY-MM-DD'),
+    toDate: today.add(60, 'day').format('YYYY-MM-DD'),
   }
   return useQuery({
-    queryKey: [...rehearsalsKey, 'recent', filters],
-    queryFn: async () => (await listRehearsals(filters, { pageNumber: 1, pageSize: 100 })).items.toReversed(),
+    queryKey: [...rehearsalsKey, 'recent', filters, eventId ?? null],
+    queryFn: async () => {
+      const page = { pageNumber: 1, pageSize: 100 }
+      const [recent, ofProgram] = await Promise.all([
+        listRehearsals(filters, page),
+        eventId ? listRehearsals({ eventId }, page) : undefined,
+      ])
+      const byId = new Map([...recent.items, ...(ofProgram?.items ?? [])].map((item) => [item.id, item]))
+      return [...byId.values()].toSorted((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt))
+    },
   })
 }
 

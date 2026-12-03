@@ -243,6 +243,17 @@ describe('DirectorDashboardPage', () => {
     expect(await screen.findByTestId('location')).toHaveTextContent('/director/rehearsals/r1')
   })
 
+  it('gives no song-list task for a program another choir leads (canLead, BE 48b3a5d)', async () => {
+    counts(0, 0)
+    vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(
+      programPage({ id: 'p1', eventName: 'Lễ Chúa Nhật XXXIII', date: '2099-11-01', isSongListOverdue: true, canLead: false }),
+    )
+    vi.spyOn(eventsApi, 'getPreparationStatus').mockResolvedValue(status())
+    renderPage(<DirectorDashboardPage />, '/director')
+
+    expect(await screen.findByText('Bạn đã xử lý hết. Không còn việc nào đang chờ.')).toBeInTheDocument()
+  })
+
   it('confirms when nothing waits, and shows the season of today', async () => {
     counts(0, 0)
     const today = vietnamToday()

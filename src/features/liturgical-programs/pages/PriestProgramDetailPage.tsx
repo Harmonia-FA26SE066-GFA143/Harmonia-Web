@@ -1,4 +1,4 @@
-import { Alert, App, Button, ConfigProvider, Flex, Typography } from 'antd'
+import { Alert, App, Button, ConfigProvider, Flex, Input, Typography } from 'antd'
 import { useState } from 'react'
 import { generatePath, Link, useNavigate, useParams } from 'react-router'
 import { readingTheme } from '@/app/theme'
@@ -121,6 +121,8 @@ export function PriestProgramDetailPage() {
   const draft = data.status === 'draft'
   const pastDraft = draft && !upcoming
   const canCancel = !cancelled && upcoming
+  // A celebrated Mass is history (409 LITURGICAL_EVENT_ALREADY_PASSED, BE 48b3a5d); a past draft may still be moved.
+  const canEdit = !cancelled && (draft || upcoming)
   // The backend refuses to publish a past event, or one without a season (LITURGICAL_EVENT_SEASON_REQUIRED).
   const canPublish = draft && upcoming
   const needsSeason = canPublish && !data.seasonId
@@ -202,14 +204,24 @@ export function PriestProgramDetailPage() {
           .catch((error: Error) => message.error(eventErrorMessage(error, 'Không thể công bố sự kiện. Vui lòng thử lại.'))),
     })
 
-  const confirmCancel = () =>
+  const confirmCancel = () => {
+    // Read when the dialog is confirmed; the dialog lives outside React state.
+    let reason = ''
     modal.confirm({
       title: `Hủy sự kiện “${eventName(data)}”?`,
-      content:
-        data.status === 'published'
-          ? // BE origin/main 1040339 (LiturgicalEventService.CancelAsync) deletes what would be stuck on a cancelled event.
-            'Sự kiện đã công bố: Ca trưởng và ca viên sẽ nhận thông báo hủy. Các buổi tập chưa diễn ra và bài tập chưa có ai nộp của sự kiện sẽ bị xoá. Không thể hoàn tác.'
-          : 'Bản nháp sẽ bị hủy. Không thể hoàn tác.',
+      content: (
+        <Flex vertical gap={spacing.sm}>
+          <span>
+            {data.status === 'published'
+              ? // BE origin/main 1040339 (LiturgicalEventService.CancelAsync) deletes what would be stuck on a cancelled event.
+                'Sự kiện đã công bố: Ca trưởng và ca viên sẽ nhận thông báo hủy. Các buổi tập chưa diễn ra (trừ buổi đã có điểm danh hoặc bản thu) và bài tập chưa có ai nộp của sự kiện sẽ bị xoá. Không thể hoàn tác.'
+              : 'Bản nháp sẽ bị hủy. Không thể hoàn tác.'}
+          </span>
+          {/* B65: CancelLiturgicalEventRequest.Reason, ≤ 500 characters, optional; added to the cancel notice. */}
+          <label htmlFor="cancel-reason">Lý do hủy (không bắt buộc)</label>
+          <Input.TextArea id="cancel-reason" rows={3} maxLength={500} showCount onChange={(e) => (reason = e.target.value)} />
+        </Flex>
+      ),
       okText: 'Hủy sự kiện',
       okButtonProps: { danger: true },
       cancelText: 'Quay lại',
@@ -217,10 +229,11 @@ export function PriestProgramDetailPage() {
       focusable: { autoFocusButton: 'cancel' },
       onOk: () =>
         cancel
-          .mutateAsync(data.id)
+          .mutateAsync({ id: data.id, reason })
           .then(() => message.success('Đã hủy sự kiện.'))
           .catch((error: Error) => message.error(eventErrorMessage(error, 'Không thể hủy sự kiện. Vui lòng thử lại.'))),
     })
+  }
 
   return (
     <>
@@ -236,7 +249,7 @@ export function PriestProgramDetailPage() {
         actions={
           <>
             <PriestAdjacentNav id={data.id} date={data.date} />
-            {!cancelled && (
+            {canEdit && (
               <Button icon={<Icon name="edit" />} onClick={() => setEditing(true)}>
                 Sửa sự kiện
               </Button>
@@ -265,6 +278,14 @@ export function PriestProgramDetailPage() {
         <ErrorState title="Không thể cập nhật chương trình" error={event.error} hasData onRetry={() => event.refetch()} retrying={event.isFetching} />
       )}
       <Flex vertical gap={spacing.lg}>
+        {cancelled && (
+          <Alert
+            type="error"
+            showIcon
+            title={`Sự kiện đã hủy${data.cancelledAt ? ` lúc ${formatDateTime(data.cancelledAt)}` : ''}`}
+            description={data.cancelReason ? `Lý do: ${data.cancelReason}` : undefined}
+          />
+        )}
         {pastDraft && (
           <Alert
             type="warning"

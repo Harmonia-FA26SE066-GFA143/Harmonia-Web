@@ -65,6 +65,8 @@ export interface ReportExport {
   fromDate?: string
   toDate?: string
   seasonId?: string
+  /** B70: the choir the export was narrowed to. */
+  choirId?: string
   exportedByName: string
   /** Backend `DateTime`; read it with `parseUtc`. */
   exportedAt: string

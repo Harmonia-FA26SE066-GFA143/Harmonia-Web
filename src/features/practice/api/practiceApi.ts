@@ -91,9 +91,13 @@ export interface SubmissionPage {
   pageSize: number
 }
 
-/** Assignments given, latest due date first; all of them or those of one event (FE-41). */
-export async function listAssignments(eventId: string | undefined, page: SubmissionPage): Promise<PagedList<PracticeAssignment>> {
-  const result = await apiRequest<PagedList<PracticeAssignmentDto>>(`/api/practice-assignments${toQuery({ eventId, ...page })}`)
+/** Assignments given, latest due date first; all of them, or those of one event and/or one song (FE-41, B69). */
+export async function listAssignments(
+  eventId: string | undefined,
+  page: SubmissionPage,
+  songId?: string,
+): Promise<PagedList<PracticeAssignment>> {
+  const result = await apiRequest<PagedList<PracticeAssignmentDto>>(`/api/practice-assignments${toQuery({ eventId, songId, ...page })}`)
   return {
     ...result,
     items: result.items.map((dto) => ({

@@ -488,7 +488,7 @@ describe('PracticePage', () => {
 
     fireEvent.click(await screen.findByRole('tab', { name: 'Bài tập đã giao' }))
     expect(await screen.findByText('Tập bè Tenor')).toBeInTheDocument()
-    expect(assignments).toHaveBeenCalledWith(undefined, { pageNumber: 1, pageSize: 20 })
+    expect(assignments).toHaveBeenCalledWith(undefined, { pageNumber: 1, pageSize: 20 }, undefined)
     expect(screen.getByText('1 kỹ năng')).toBeInTheDocument()
     expect(await screen.findByText(/Lễ Bổn mạng · 25\/10\/2026/)).toBeInTheDocument()
     expect(screen.getByText('Chương trình đã qua')).toBeInTheDocument()

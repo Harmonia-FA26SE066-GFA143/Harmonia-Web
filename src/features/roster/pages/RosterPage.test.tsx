@@ -251,10 +251,11 @@ describe('RosterPage', () => {
     fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' }))
     expect(await screen.findByRole('option', { name: 'Giuse Nguyễn Hoàng Long' })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'Phêrô Lê Minh Tâm' })).toBeInTheDocument()
-    // Already on the position, declined, or without the skill.
+    // Already on the position, or declined.
     expect(screen.queryByRole('option', { name: 'Giuse Vũ Đình Khôi' })).toBeNull()
-    expect(screen.queryByRole('option', { name: 'Vinhsơn Nguyễn Văn Hưng' })).toBeNull()
-    expect(screen.queryByRole('option', { name: 'Simon Phan Văn Đức' })).toBeNull()
+    expect(screen.queryByRole('option', { name: /Vinhsơn Nguyễn Văn Hưng/ })).toBeNull()
+    // Without the skill approved: offered, marked (BE 08e9a40 accepts it and warns with hasApprovedSkill).
+    expect(screen.getByTitle('Simon Phan Văn Đức · chưa duyệt kỹ năng này')).toBeInTheDocument()
 
     fireEvent.click(await screen.findByTitle('Giuse Nguyễn Hoàng Long'))
     await waitFor(() =>
@@ -296,18 +297,43 @@ describe('RosterPage', () => {
     expect(await screen.findByText('Đã gợi ý phân công theo quy tắc dự phòng của hệ thống.')).toBeInTheDocument()
   })
 
-  it('finalizes with shortages, and only then notifies', async () => {
+  it('finalizes with shortages and notifies everyone not told yet in the same step (owner 2026-12-03)', async () => {
     withRoster(roster)
     const finalize = vi.spyOn(rosterApi, 'finalizeRoster').mockResolvedValue()
+    const notify = vi.spyOn(rosterApi, 'sendRosterNotifications').mockResolvedValue()
     renderRoster()
 
     expect(await screen.findByRole('button', { name: /Gửi thông báo phân công/ })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: /Chốt phân công/ }))
-    const confirm = await confirmDialog('Chốt phân công?')
+    const confirm = await confirmDialog('Chốt phân công và gửi thông báo?')
     expect(within(confirm).getByText(/Còn 1 vị trí thiếu người/)).toBeInTheDocument()
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Chốt phân công' }))
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Chốt và gửi thông báo' }))
 
     await waitFor(() => expect(finalize).toHaveBeenCalledWith('r1'))
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('r1', []))
+  })
+
+  it('keeps the finalization and says so when the notice cannot be sent', async () => {
+    withRoster(roster)
+    vi.spyOn(rosterApi, 'finalizeRoster').mockResolvedValue()
+    vi.spyOn(rosterApi, 'sendRosterNotifications').mockRejectedValue(new Error('offline'))
+    renderRoster()
+
+    fireEvent.click(await screen.findByRole('button', { name: /Chốt phân công/ }))
+    fireEvent.click(within(await confirmDialog('Chốt phân công và gửi thông báo?')).getByRole('button', { name: 'Chốt và gửi thông báo' }))
+
+    expect(await screen.findByText(/Đã chốt phân công nhưng chưa gửi được thông báo/)).toBeInTheDocument()
+  })
+
+  it('reopens a finalized roster after confirmation (B58)', async () => {
+    withRoster({ ...roster, status: 'finalized' })
+    const reopen = vi.spyOn(rosterApi, 'reopenRoster').mockResolvedValue()
+    renderRoster()
+
+    fireEvent.click(await screen.findByRole('button', { name: /Mở lại phân công/ }))
+    fireEvent.click(within(await confirmDialog('Mở lại phân công?')).getByRole('button', { name: 'Mở lại' }))
+
+    await waitFor(() => expect(reopen).toHaveBeenCalledWith('r1'))
   })
 
   it('is read-only once finalized and notifies the chosen members', async () => {
@@ -315,7 +341,7 @@ describe('RosterPage', () => {
     const notify = vi.spyOn(rosterApi, 'sendRosterNotifications').mockResolvedValue()
     renderRoster()
 
-    expect(await screen.findByText('Phân công đã chốt. Yêu cầu nhân sự và phân công chỉ còn xem.')).toBeInTheDocument()
+    expect(await screen.findByText('Phân công đã chốt. Yêu cầu nhân sự và phân công chỉ còn xem; bấm Mở lại phân công nếu cần sửa.')).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Thêm ca viên cho Tenor' })).toBeNull()
     expect(screen.getByRole('button', { name: /Gợi ý (phân công|lại)/ })).toBeDisabled()
 

@@ -159,6 +159,8 @@ interface ReportExportDto {
   liturgicalSeasonId: string | null
   fromDate: string | null
   toDate: string | null
+  /** B70: the choir filter of a per-member report; null when none was chosen. */
+  choirId?: string | null
   exportedByName: string
   exportedAt: string
   downloadUrl: string
@@ -176,6 +178,7 @@ export async function listExports(page: ReportPage): Promise<PagedList<ReportExp
       seasonId: dto.liturgicalSeasonId ?? undefined,
       fromDate: dto.fromDate ?? undefined,
       toDate: dto.toDate ?? undefined,
+      choirId: dto.choirId ?? undefined,
       exportedByName: dto.exportedByName,
       exportedAt: dto.exportedAt,
       downloadUrl: dto.downloadUrl,

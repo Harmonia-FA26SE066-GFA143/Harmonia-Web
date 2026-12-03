@@ -108,7 +108,7 @@ export function AdminReportsPage() {
           }))}
         />
         <ActivityTrendCard query={trendQuery} title={`Điểm danh và bài tập 12 tháng đến ${trendEnd.format('MM/YYYY')}`} />
-        <ExportHistory seasons={seasons} />
+        <ExportHistory seasons={seasons} choirs={choirOptions} />
       </Flex>
       <ExportReportDrawer
         open={exporting}

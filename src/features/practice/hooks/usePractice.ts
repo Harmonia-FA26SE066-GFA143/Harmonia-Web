@@ -33,11 +33,11 @@ export function useSubmissions(status: PracticeStatus | undefined, page: Submiss
   })
 }
 
-/** One page of the assignments given, all or those of one event. */
-export function useAssignments(eventId: string | undefined, page: SubmissionPage) {
+/** One page of the assignments given, all or those of one event and/or one song. */
+export function useAssignments(eventId: string | undefined, page: SubmissionPage, songId?: string) {
   return useQuery({
-    queryKey: [...practiceKey, 'assignments', eventId, page],
-    queryFn: () => listAssignments(eventId, page),
+    queryKey: [...practiceKey, 'assignments', eventId, page, songId],
+    queryFn: () => listAssignments(eventId, page, songId),
     placeholderData: keepPreviousData,
   })
 }

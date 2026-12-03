@@ -27,6 +27,11 @@ export const directorRoutes: RouteObject[] = [
     async () => (await import('@/features/choirs')).DirectorChoirsPage,
   ),
   pageRoute(
+    paths.director.joinRequests,
+    { title: 'Yêu cầu vào ca đoàn', breadcrumb: [area, 'Yêu cầu vào ca đoàn'] },
+    async () => (await import('@/features/choirs')).DirectorJoinRequestsPage,
+  ),
+  pageRoute(
     paths.director.skillApproval,
     { title: 'Duyệt kỹ năng', breadcrumb: [area, 'Duyệt kỹ năng'] },
     async () => (await import('@/features/skill-approval')).SkillApprovalPage,

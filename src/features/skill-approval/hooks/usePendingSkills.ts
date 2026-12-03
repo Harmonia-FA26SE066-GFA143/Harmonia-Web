@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { approveSkill, listPendingSkills, rejectSkill, revokeSkill, type PendingSkillPage } from '../api/memberSkillsApi'
+import { approveSkill, approveSkills, assignSkill, listPendingSkills, rejectSkill, revokeSkill, type PendingSkillPage } from '../api/memberSkillsApi'
 
 const pendingKey = ['skill-approval', 'pending'] as const
 
@@ -16,7 +16,7 @@ export function usePendingSkills(page: PendingSkillPage) {
  * Reloads the pending list after every attempt: a decision removes the row, and a refusal usually means another
  * Choir Director already decided it. Approved skills also change the member lists of other pages.
  */
-function useReview<TVariables>(mutationFn: (variables: TVariables) => Promise<void>) {
+function useReview<TVariables, TData = void>(mutationFn: (variables: TVariables) => Promise<TData>) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
@@ -34,3 +34,7 @@ export const useApproveSkill = () => useReview((id: string) => approveSkill(id))
 export const useRejectSkill = () => useReview(({ id, reason }: { id: string; reason: string }) => rejectSkill(id, reason))
 
 export const useRevokeSkill = () => useReview(({ id, reason }: { id: string; reason: string }) => revokeSkill(id, reason))
+
+export const useApproveSkills = () => useReview((ids: string[]) => approveSkills(ids))
+
+export const useAssignSkill = () => useReview(({ memberId, skillId }: { memberId: string; skillId: string }) => assignSkill(memberId, skillId))

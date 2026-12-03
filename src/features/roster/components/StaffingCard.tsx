@@ -117,17 +117,20 @@ export function StaffingCard({
   const failed = (fallback: string) => (error: Error) => message.error(rosterErrorMessage(error, fallback))
 
   const linesOf = (skillId: string) => assignments.filter((line) => line.skillId === skillId)
-  // Members who answered Confirmed or Unsure and hold the skill, not on this position yet; those holding it in the
-  // other tier are listed but disabled, so the Director sees why they cannot be picked.
+  // Members who answered Confirmed or Unsure, not on this position yet; those with the skill approved first. Since BE
+  // 08e9a40 a member without it may be picked too, marked so (hasApprovedSkill = false on the line). Those holding it
+  // in the other tier are listed but disabled, so the Director sees why they cannot be picked.
   const candidates = (row: Pick<PersonnelRequirement, 'skillId' | 'skillName'>) =>
     eligible
-      .filter((member) => member.skills.includes(row.skillName) && !linesOf(row.skillId).some((line) => line.memberId === member.memberId))
+      .filter((member) => !linesOf(row.skillId).some((line) => line.memberId === member.memberId))
+      .toSorted((a, b) => Number(b.skills.includes(row.skillName)) - Number(a.skills.includes(row.skillName)))
       .map((member) => {
         const elsewhere = otherLines.some((line) => line.skillId === row.skillId && line.memberId === member.memberId)
         let why: string | undefined
         if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
         else if (elsewhere) why = song ? 'đã giữ cả buổi lễ' : 'đang giữ ở bài, gỡ trước'
-        return { value: member.memberId, label: why ? `${member.fullName} (${why})` : member.fullName, disabled: Boolean(why) }
+        const unskilled = member.skills.includes(row.skillName) ? '' : ' · chưa duyệt kỹ năng này'
+        return { value: member.memberId, label: why ? `${member.fullName} (${why})` : `${member.fullName}${unskilled}`, disabled: Boolean(why) }
       })
 
   const handleSave = () =>
@@ -258,7 +261,7 @@ export function StaffingCard({
             {linesOf(row.skillId).map((line) => {
               const label = line.note ? `${line.memberName} · ${line.note}` : line.memberName
               // 69c9d47: the member's choir rehearses at this time. A warning in words, never a block.
-              const rehearsing = line.hasRehearsalConflict ? ' (trùng buổi tập)' : ''
+              const rehearsing = `${line.hasRehearsalConflict ? ' (trùng buổi tập)' : ''}${line.hasApprovedSkill === false ? ' (chưa duyệt kỹ năng)' : ''}`
               if (locked) {
                 return (
                   <Tag key={line.id} style={{ marginInlineEnd: 0, alignSelf: 'flex-start', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -321,6 +324,9 @@ export function StaffingCard({
                         {line.source === 'suggested' && <Typography.Text style={muted}> · gợi ý</Typography.Text>}
                         {line.hasRehearsalConflict && (
                           <Typography.Text style={{ color: 'var(--hm-area-attention-ink)', fontWeight: 600 }}> · trùng buổi tập</Typography.Text>
+                        )}
+                        {line.hasApprovedSkill === false && (
+                          <Typography.Text style={{ color: 'var(--hm-area-attention-ink)', fontWeight: 600 }}> · chưa duyệt kỹ năng</Typography.Text>
                         )}
                       </span>
                       <Icon name="chevron-down" className="hm-dropdown-chevron" />

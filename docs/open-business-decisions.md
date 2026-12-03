@@ -60,6 +60,10 @@ Stored in the business files (`roles-permissions.md`, `choir-skills.md`, `liturg
 
 The owner's "Confirmed Business Decisions" of 2026-10-01 (kept locally, not published) is the owner-supplied record of intent for the event lifecycle, music program versioning, readiness and emergency handling. It carries a BE-override note at the top; follow the BE where they differ.
 
+## Owner decisions 2026-12-03
+
+- Finalizing a roster sends the assignment notices in the same step ("Chốt phân công" = finalize, then `POST /api/service-rosters/{id}/notifications` with `memberIds: []`). The manual "Gửi thông báo phân công" stays for re-sending. The BE could do this inside `FinalizeAsync` instead; until then the Web makes the second call.
+
 ## Use of this register
 
 When implementation depends on something neither the BE nor an owner decision settles, record the dependency and ask the owner. Do not turn an interpretation into a requirement or fill gaps with general Catholic liturgical assumptions, UI conventions or guessed API behavior.

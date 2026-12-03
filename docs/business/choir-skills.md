@@ -1,6 +1,6 @@
 # Harmonia Choir Skills
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e` , 2026-11-04 at `main@9b1f587` 2026-11-16 at `main@69c9d47` (revocation only) and 2026-11-25 at `main@1040339` (revocation). Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e` , 2026-11-04 at `main@9b1f587` 2026-11-16 at `main@69c9d47` (revocation only) and 2026-11-25 at `main@1040339` (revocation), and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 FE-02–FE-04, FE-25, FE-49
 
@@ -23,3 +23,8 @@ Report 1 names Soprano, Alto, Tenor, Bass, Guitar, Organ, Solo Singing, and Psal
 ## Re-checked at BE `main@69c9d47` (2026-11-16, revocation)
 
 - The Choir Director revokes an approved skill with a required reason of at most 500 characters (`PATCH api/member-skills/{id}/revoke`, `MemberSkillsController.cs:93`, `RevokeMemberSkillRequestValidator.cs`); only an `Approved` skill can be revoked (`MEMBER_SKILL_NOT_APPROVED`, `MemberSkillService.cs:182-184`), the member is notified and so are the lead directors of events it affects (`:201-207`). The id comes from `MemberProfileSummaryDto.approvedSkills[].id` (`MemberSkillSummaryDto.cs:7`, `14dabd3`; backlog B63); the Web offers revoke in the member profile.
+
+## Re-checked at BE `main@48b3a5d` (2026-12-03)
+
+- **Bulk approve:** `POST /api/member-skills/bulk-approve` `{ ids }` reviews each row on its own and answers `{ approved, failed: [{ id, code }] }` (`MemberSkillService.cs:88-107`). Web: tick rows on "Duyệt kỹ năng", then "Duyệt N mục đã chọn".
+- **Assign:** `POST /api/member-skills/assign` `{ memberId, skillId }` saves an Approved skill the Choir Director heard and notifies the member (`MemberSkillService.cs:55-85`; refusals `MEMBER_NOT_ACTIVE`, `SKILL_INACTIVE`, `MEMBER_SKILL_GENDER_*`, `MEMBER_SKILL_ALREADY_DECLARED`). Web: "Ghi nhận kỹ năng" in the member profile, Choir Director only.

@@ -15,15 +15,16 @@ const numeric = { whiteSpace: 'nowrap' as const }
 const day = (date: string) => dayjs(date).format('DD/MM/YYYY')
 
 /** Files the Admins exported (`GET /api/reports/exports`), newest first; each link expires soon after loading. */
-export function ExportHistory({ seasons }: Readonly<{ seasons: FilterOption[] }>) {
+export function ExportHistory({ seasons, choirs = [] }: Readonly<{ seasons: FilterOption[]; choirs?: FilterOption[] }>) {
   const [page, setPage] = useState(1)
   const exports = useReportExports({ pageNumber: page, pageSize })
   const total = exports.data?.totalCount ?? 0
 
-  const scope = ({ fromDate, toDate, seasonId }: ReportExport) => {
+  const scope = ({ fromDate, toDate, seasonId, choirId }: ReportExport) => {
     const parts = [
       fromDate && toDate ? `${day(fromDate)} – ${day(toDate)}` : undefined,
       seasonId ? (seasons.find((season) => season.value === seasonId)?.label ?? 'Một mùa phụng vụ') : undefined,
+      choirId ? (choirs.find((choir) => choir.value === choirId)?.label ?? 'Một ca đoàn') : undefined,
     ].filter(Boolean)
     return parts.length > 0 ? parts.join(' · ') : <span style={muted}>Toàn bộ</span>
   }

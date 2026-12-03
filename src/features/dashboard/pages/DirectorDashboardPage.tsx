@@ -59,6 +59,8 @@ interface Task {
 
 /** The song-list task of one upcoming program, if its list waits on the Choir Director. */
 function songListTask(program: ProgramListItem, open: () => void): Task | undefined {
+  // Another choir leads it: its director plans the list (CHOIR_NOT_LEAD for anyone else).
+  if (program.canLead === false) return undefined
   const status = program.songListStatus
   const wording = !status
     ? { verb: 'Soạn danh sách bài hát', button: 'Soạn danh sách', aria: 'Đề xuất' }

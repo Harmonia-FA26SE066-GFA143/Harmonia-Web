@@ -142,6 +142,15 @@ describe('DirectorProgramDetailPage', () => {
     expect(screen.queryByRole('button', { name: 'Chỉnh sửa danh sách bài hát' })).toBeNull()
   })
 
+  it('opens a cancelled program read-only with the Parish Priest’s reason (B65)', async () => {
+    vi.spyOn(programsApi, 'getProgram').mockResolvedValue({ ...program, date: '2099-09-27', status: 'cancelled', cancelReason: 'Mưa bão' })
+    renderDetail()
+
+    expect(await screen.findByText('Cha xứ đã hủy chương trình này')).toBeInTheDocument()
+    expect(screen.getByText('Lý do: Mưa bão')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Xem danh sách đề xuất' })).toBeInTheDocument()
+  })
+
   it('reads the published event and its newest song list, which may not exist yet', async () => {
     vi.spyOn(client, 'apiRequest').mockImplementation(async (path: string) => {
       if (path === '/api/schedule/events/p1') {

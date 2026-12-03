@@ -51,6 +51,8 @@ export interface LiturgicalProgram {
   specialRequirements?: string
   /** Newest song-list version; absent until the Choir Director proposes one. */
   songListStatus?: SongListStatus
+  /** B65: the Parish Priest's reason, on a cancelled program only. */
+  cancelReason?: string
 }
 
 /**
@@ -65,6 +67,11 @@ export interface ProgramListItem extends LiturgicalProgram {
    * Approved; a Submitted list still counts as late (`LiturgicalEvent.IsSongListOverdue`, Harmonia-BE LiturgicalEvent.cs:45-48).
    */
   isSongListOverdue: boolean
+  /**
+   * The caller directs (or substitutes for) the lead choir, so the song list and roster are theirs to plan (BE 48b3a5d,
+   * LiturgicalEventListItemDto.CanLead). Absent from an older backend: then treat the program as the caller's.
+   */
+  canLead?: boolean
 }
 
 export interface ProgramSong {
@@ -121,6 +128,9 @@ export interface LiturgicalEvent {
   status: EventStatus
   /** UTC timestamp; read with `parseUtc`. */
   publishedAt?: string
+  /** B65: when and why the Parish Priest cancelled it; the reason is optional. */
+  cancelledAt?: string
+  cancelReason?: string
   /** Latest song-list status when returned by list rows (`GET /api/liturgical-events`). */
   songListStatus?: SongListStatus
   /** YYYY-MM-DD reminder due date for the song list, when returned by list rows. */

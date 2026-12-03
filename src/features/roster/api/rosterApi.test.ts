@@ -81,6 +81,7 @@ describe('rosterApi', () => {
               note: null,
               source: 'Suggested',
               hasRehearsalConflict: true,
+              hasApprovedSkill: false,
             },
             {
               id: 'a2',
@@ -119,6 +120,7 @@ describe('rosterApi', () => {
           note: undefined,
           source: 'suggested',
           hasRehearsalConflict: true,
+          hasApprovedSkill: false,
         },
         {
           id: 'a2',
@@ -130,6 +132,7 @@ describe('rosterApi', () => {
           note: 'Lĩnh xướng',
           source: 'manual',
           hasRehearsalConflict: false,
+          hasApprovedSkill: true,
         },
       ],
     })
@@ -194,6 +197,7 @@ describe('rosterApi', () => {
             note: undefined,
             source: 'suggested',
             hasRehearsalConflict: false,
+          hasApprovedSkill: true,
           },
         ],
       },

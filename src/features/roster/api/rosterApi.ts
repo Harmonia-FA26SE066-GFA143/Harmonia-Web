@@ -39,6 +39,8 @@ export interface RosterAssignmentDto {
   source: 'Suggested' | 'Manual'
   /** 69c9d47: the member's choir rehearses at the time of this event (`RosterAssignmentDto.cs:26`). A warning only. */
   hasRehearsalConflict?: boolean
+  /** 08e9a40: false when the Director hand-picked a member without this skill approved (`RosterAssignmentDto.cs:29`). */
+  hasApprovedSkill?: boolean
 }
 
 export interface ServiceRosterDto {
@@ -69,6 +71,8 @@ const toAssignment = (dto: RosterAssignmentDto): RosterAssignment => ({
   note: dto.note ?? undefined,
   source: dto.source === 'Suggested' ? 'suggested' : 'manual',
   hasRehearsalConflict: dto.hasRehearsalConflict ?? false,
+  // Absent from an older backend, which only accepted approved skills.
+  hasApprovedSkill: dto.hasApprovedSkill ?? true,
 })
 
 const toRoster = (
@@ -190,6 +194,14 @@ export async function finalizeWholeService(rosterId: string): Promise<void> {
 /** Locks the roster (FE-39); shortages do not block it. */
 export async function finalizeRoster(rosterId: string): Promise<void> {
   await apiRequest<unknown>(`/api/service-rosters/${rosterId}/finalization`, { method: 'POST' })
+}
+
+/**
+ * Takes a finalized roster (or its locked whole-service lines) back to Draft (B58, RosterService.ReopenAsync). Members
+ * already told are notified that it is being adjusted; re-finalizing tells only newcomers.
+ */
+export async function reopenRoster(rosterId: string): Promise<void> {
+  await apiRequest<unknown>(`/api/service-rosters/${rosterId}/reopen`, { method: 'POST' })
 }
 
 /**
