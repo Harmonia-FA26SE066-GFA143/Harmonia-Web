@@ -1,10 +1,12 @@
-import { App, Avatar, Button, Flex, Typography } from 'antd'
+import { App, Avatar, Button, Flex, Select, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
-import { RejectSkillModal, useRevokeSkill } from '@/features/skill-approval'
+import { RejectSkillModal, useAssignSkill, useRevokeSkill } from '@/features/skill-approval'
+import { useLookup } from '@/features/system-categories'
+import { getSession } from '@/lib/auth/session'
 import { errorMessage } from '@/lib/api/errors'
 import { StaffGlowDivider, StaggerGroup } from '@/shared/motion'
-import { CLOSE_LABEL, EDIT_MEMBER_ACTION, EmptyCell, hasVoicePart, UnassignedVoiceCell, VIEW_MEMBER_DRAWER_TITLE, ViewDrawer, voicePartName } from '@/shared/ui'
+import { CLOSE_LABEL, EDIT_MEMBER_ACTION, SELECT_POPUP_PROPS, EmptyCell, hasVoicePart, UnassignedVoiceCell, VIEW_MEMBER_DRAWER_TITLE, ViewDrawer, voicePartName } from '@/shared/ui'
 import { genderLabel, personName } from '@/shared/utils/personName'
 import { colors, component, spacing, typography } from '@/styles/tokens'
 import '../members-motion.css'
@@ -29,6 +31,17 @@ const revokeMessages: Record<string, string> = {
   MEMBER_NOT_ACTIVE: 'Ca viên không còn sinh hoạt.',
 }
 
+/** Refusals of a skill the Choir Director records (MemberSkillService.AssignAsync / AddCheckedAsync). */
+const assignMessages: Record<string, string> = {
+  MEMBER_NOT_FOUND: 'Ca viên không thuộc ca đoàn bạn phụ trách.',
+  MEMBER_NOT_ACTIVE: 'Ca viên không còn sinh hoạt.',
+  SKILL_NOT_FOUND: 'Kỹ năng không còn tồn tại.',
+  SKILL_INACTIVE: 'Kỹ năng đã ngừng dùng.',
+  MEMBER_SKILL_GENDER_REQUIRED: 'Ca viên chưa khai giới tính; kỹ năng này chỉ dành cho một giới.',
+  MEMBER_SKILL_GENDER_MISMATCH: 'Kỹ năng này dành cho giới khác với ca viên.',
+  MEMBER_SKILL_ALREADY_DECLARED: 'Ca viên đã có hoặc đang khai kỹ năng này. Duyệt khai báo ở trang Duyệt kỹ năng.',
+}
+
 /**
  * Profile of one member (G2-09). An approved skill can be revoked with a reason (B63: the list now carries the
  * `MemberSkill.Id`, PATCH api/member-skills/{id}/revoke).
@@ -37,6 +50,12 @@ export function MemberDetailDrawer({ member, onClose, onEdit }: Readonly<MemberD
   const editable = member?.role === 'member'
   const { message } = App.useApp()
   const revoke = useRevokeSkill()
+  // Only a Choir Director records a skill they heard themselves (POST /api/member-skills/assign).
+  const canAssign = editable && getSession()?.user.roleName === 'ChoirDirector'
+  const assign = useAssignSkill()
+  const skillLookup = useLookup('skills')
+  const [skillToAdd, setSkillToAdd] = useState<string>()
+  const [added, setAdded] = useState<{ id: string; name: string }[]>([])
   const [revoking, setRevoking] = useState<{ id: string; name: string }>()
   // The drawer shows the row it was opened with; a revoked skill leaves it at once, the list reloads behind it.
   const [revoked, setRevoked] = useState<string[]>([])
@@ -45,8 +64,28 @@ export function MemberDetailDrawer({ member, onClose, onEdit }: Readonly<MemberD
     setSeenMemberId(member?.id)
     setRevoked([])
     setRevoking(undefined)
+    setAdded([])
+    setSkillToAdd(undefined)
   }
-  const approved = (member?.approvedSkills ?? []).filter((skill) => !revoked.includes(skill.id))
+  const approved = [...(member?.approvedSkills ?? []), ...added].filter((skill) => !revoked.includes(skill.id))
+  const addable = (skillLookup.data ?? [])
+    .filter((skill) => !approved.some((held) => held.name === skill.name))
+    .map((skill) => ({ value: skill.id, label: voicePartName(skill.name) }))
+
+  const submitAssign = () => {
+    if (!member || !skillToAdd || assign.isPending) return
+    assign.mutate(
+      { memberId: member.id, skillId: skillToAdd },
+      {
+        onSuccess: (skill) => {
+          message.success(`Đã ghi nhận kỹ năng ${voicePartName(skill.name)}. Ca viên sẽ nhận được thông báo.`)
+          setAdded((list) => [...list, skill])
+          setSkillToAdd(undefined)
+        },
+        onError: (error) => message.error(errorMessage(error, assignMessages, 'Không thể ghi nhận kỹ năng. Vui lòng thử lại.')),
+      },
+    )
+  }
   const remainingSkillNames = member
     ? member.skills.filter((name) => approved.some((skill) => skill.name === name) || !member.approvedSkills)
     : []
@@ -140,6 +179,25 @@ export function MemberDetailDrawer({ member, onClose, onEdit }: Readonly<MemberD
               <Flex vertical gap={spacing.xs} align="flex-start">
                 <VoicePartTags skills={remainingSkillNames} showUnassigned={editable} />
                 {remainingSkillNames.length === 0 && <EmptyCell text="Chưa có kỹ năng được duyệt" />}
+              </Flex>
+            )}
+            {canAssign && (
+              <Flex gap={spacing.sm} wrap style={{ marginTop: spacing.sm }}>
+                <Select
+                  {...SELECT_POPUP_PROPS}
+                  aria-label="Kỹ năng ghi nhận"
+                  placeholder="Ghi nhận kỹ năng bạn đã nghe ca viên"
+                  showSearch
+                  optionFilterProp="label"
+                  value={skillToAdd}
+                  onChange={setSkillToAdd}
+                  loading={skillLookup.isPending}
+                  options={addable}
+                  style={{ minWidth: 240, flex: 1 }}
+                />
+                <Button onClick={submitAssign} disabled={!skillToAdd} loading={assign.isPending}>
+                  Ghi nhận
+                </Button>
               </Flex>
             )}
           </section>

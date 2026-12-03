@@ -2,6 +2,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import {
   addAssignment,
   finalizeRoster,
+  reopenRoster,
   finalizeWholeService,
   getEventRequirements,
   getPersonnelRequirements,
@@ -90,6 +91,8 @@ export const useFinalizeWholeService = (programId: string) =>
 
 export const useFinalizeRoster = (programId: string) =>
   useRosterChange(programId, (rosterId: string) => finalizeRoster(rosterId))
+
+export const useReopenRoster = (programId: string) => useRosterChange(programId, (rosterId: string) => reopenRoster(rosterId))
 
 export function useSendRosterNotifications() {
   return useMutation({

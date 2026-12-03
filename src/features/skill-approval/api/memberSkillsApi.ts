@@ -34,6 +34,36 @@ export async function listPendingSkills(page: PendingSkillPage): Promise<PagedLi
   return { ...result, items: result.items.map(toPendingSkill) }
 }
 
+/** One refused row of `POST /api/member-skills/bulk-approve` (`MemberSkillReviewFailureDto`). */
+export interface SkillReviewFailure {
+  id: string
+  code: string
+}
+
+/**
+ * Approves several Pending declarations; each is reviewed on its own, so some may pass while others fail
+ * (`ApproveMemberSkillsResponse`, MemberSkillService.ApproveManyAsync).
+ */
+export async function approveSkills(ids: string[]): Promise<{ approved: number; failed: SkillReviewFailure[] }> {
+  const result = await apiRequest<{ approved: unknown[]; failed: SkillReviewFailure[] }>('/api/member-skills/bulk-approve', {
+    method: 'POST',
+    body: JSON.stringify({ ids }),
+  })
+  return { approved: result.approved.length, failed: result.failed }
+}
+
+/**
+ * Records a skill the Choir Director heard themselves: saved as Approved at once and the member is notified
+ * (`POST /api/member-skills/assign`, MemberSkillService.AssignAsync).
+ */
+export async function assignSkill(memberId: string, skillId: string): Promise<{ id: string; name: string }> {
+  const dto = await apiRequest<{ id: string; skillName: string }>('/api/member-skills/assign', {
+    method: 'POST',
+    body: JSON.stringify({ memberId, skillId }),
+  })
+  return { id: dto.id, name: dto.skillName }
+}
+
 export async function approveSkill(id: string): Promise<void> {
   await apiRequest<unknown>(`/api/member-skills/${id}/approve`, { method: 'PATCH' })
 }

@@ -40,6 +40,21 @@ describe('SkillApprovalPage', () => {
     expect(await screen.findByText('Đã duyệt Tenor của Giuse Vũ Đình Khôi.')).toBeInTheDocument()
   })
 
+  it('approves the ticked declarations at once and says which could not be approved', async () => {
+    const bass = { ...tenor, id: 's2', skillName: 'Bass' }
+    vi.spyOn(api, 'listPendingSkills').mockResolvedValue(page([tenor, bass]))
+    const approveMany = vi.spyOn(api, 'approveSkills').mockResolvedValue({ approved: 1, failed: [{ id: 's2', code: 'MEMBER_SKILL_ALREADY_REVIEWED' }] })
+    renderApproval()
+
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Chọn Tenor của Giuse Vũ Đình Khôi' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Chọn Bass của Giuse Vũ Đình Khôi' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Duyệt 2 mục đã chọn' }))
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Duyệt 2 kỹ năng' }))
+
+    await waitFor(() => expect(approveMany).toHaveBeenCalledWith(['s1', 's2']))
+    expect(await screen.findByText(/Đã duyệt 1 kỹ năng; 1 khai báo không duyệt được/)).toBeInTheDocument()
+  })
+
   it('asks for the reason of a rejection and sends it trimmed', async () => {
     vi.spyOn(api, 'listPendingSkills').mockResolvedValue(page([tenor]))
     const reject = vi.spyOn(api, 'rejectSkill').mockResolvedValue()

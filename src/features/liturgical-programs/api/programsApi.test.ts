@@ -172,6 +172,22 @@ describe('getProgram', () => {
     expect(result?.songs).toEqual([])
   })
 
+  it('reads a cancelled program, with its reason, from /api/liturgical-events (B65)', async () => {
+    fetchMock.mockImplementation(async (input) => {
+      const path = new URL(String(input), 'http://localhost').pathname
+      if (path === '/api/liturgical-events/e1') {
+        return new Response(
+          JSON.stringify({ ...memberEventDto, liturgicalSeasonId: 's1', status: 'Cancelled', cancelReason: 'Mưa bão' }),
+          { status: 200 },
+        )
+      }
+      return new Response(JSON.stringify({ code: 'LITURGICAL_EVENT_NOT_FOUND' }), { status: 404 })
+    })
+
+    const result = await getProgram('e1')
+    expect(result).toMatchObject({ id: 'e1', eventName: 'Lễ Giáng Sinh', status: 'cancelled', cancelReason: 'Mưa bão', songs: [] })
+  })
+
   it('returns null when event returns 404 LITURGICAL_EVENT_NOT_FOUND and rethrows non-404 errors', async () => {
     fetchMock.mockImplementation(async (input) => {
       const path = new URL(String(input), 'http://localhost').pathname

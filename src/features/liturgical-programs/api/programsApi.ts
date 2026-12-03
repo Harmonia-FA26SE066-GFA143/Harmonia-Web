@@ -31,6 +31,7 @@ interface EventListItemDto extends ProgramFields {
   latestSongListStatus: ApiSongListStatus | null
   songListDueDate: string
   isSongListOverdue: boolean
+  canLead?: boolean
 }
 
 interface SongListDto {
@@ -68,19 +69,43 @@ export async function listPrograms(filters: EventFilters, page: EventPage): Prom
       ...toProgram(dto, dto.status, dto.latestSongListStatus),
       songListDueDate: dto.songListDueDate,
       isSongListOverdue: dto.isSongListOverdue,
+      canLead: dto.canLead,
     })),
   }
 }
 
-/** `null` when the event does not exist or is not published (404 LITURGICAL_EVENT_NOT_FOUND). */
+/** `LiturgicalEventDto` fields a cancelled program shows; it carries ids, not catalog names. */
+interface CancelledEventDto {
+  id: string
+  eventDate: string
+  time: string
+  title: string | null
+  locationName: string
+  specialRequirements: string | null
+  status: ApiEventStatus
+  cancelReason?: string | null
+}
+
+/**
+ * `null` when the event does not exist, is a draft or is outside the caller's choirs. `schedule/events` answers
+ * published events only, so a cancelled one is read from `GET /api/liturgical-events/{id}` (B65: the Choir Director
+ * reads the Published and Cancelled events of their choirs there).
+ */
 export async function getProgram(id: string): Promise<LiturgicalProgramDetail | null> {
-  const [event, songList] = await Promise.all([
+  const [published, songList] = await Promise.all([
     orNullOn404(apiRequest<ProgramFields>(`/api/schedule/events/${id}`)),
     orNullOn404(apiRequest<SongListDto>(`/api/song-lists/event/${id}/latest`)),
   ])
+  const cancelled = published ? null : await orNullOn404(apiRequest<CancelledEventDto>(`/api/liturgical-events/${id}`))
+  const event: ProgramFields | null =
+    published ??
+    (cancelled?.status === 'Cancelled'
+      ? { ...cancelled, liturgicalSeasonName: null, massTypeName: null, ceremonyTypeName: null }
+      : null)
   if (!event) return null
   return {
-    ...toProgram(event, 'Published', songList?.status ?? null),
+    ...toProgram(event, published ? 'Published' : 'Cancelled', songList?.status ?? null),
+    cancelReason: cancelled?.cancelReason ?? undefined,
     // The backend does not order the items.
     songs: (songList?.items ?? [])
       .toSorted((a, b) => a.displayOrder - b.displayOrder)

@@ -6,6 +6,7 @@ import { colors, spacing, typography } from '@/styles/tokens'
 import {
   useFinalizeRoster,
   useFinalizeWholeService,
+  useReopenRoster,
   usePersonnelRequirements,
   useRoster,
   useSendRosterNotifications,
@@ -95,6 +96,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const suggest = useSuggestRoster(programId)
   const finalize = useFinalizeRoster(programId)
   const finalizeWholeService = useFinalizeWholeService(programId)
+  const reopen = useReopenRoster(programId)
   const notify = useSendRosterNotifications()
   const [notifying, setNotifying] = useState(false)
   // One scope at a time: the whole service, or one song of the approved list.
@@ -180,16 +182,29 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     if (!current) return
     const short = shortages.data.length
     const shortNote = short ? `Còn ${short} vị trí thiếu người. ` : ''
+    const people = uniqueMembers(lines).length
     modal.confirm({
-      title: 'Chốt phân công?',
-      content: `${shortNote}Sau khi chốt, yêu cầu nhân sự và phân công không thể thay đổi.`,
-      okText: 'Chốt phân công',
+      title: 'Chốt phân công và gửi thông báo?',
+      content: `${shortNote}Sau khi chốt, yêu cầu nhân sự và phân công không thể thay đổi. ${
+        people ? `Hệ thống gửi thông báo phân công ngay cho ${people} ca viên được xếp (người đã được báo trước đó không nhận lại).` : ''
+      }`,
+      okText: 'Chốt và gửi thông báo',
       cancelText: CANCEL_LABEL,
       onOk: () =>
         finalize
           .mutateAsync(current.id)
-          .then(() => message.success('Đã chốt phân công.'))
-          .catch(finalizeFailed('Không thể chốt phân công. Vui lòng thử lại.')),
+          .then(
+            // Owner 2026-12-03: finalizing announces at once. Empty `memberIds` = every member with a line not notified
+            // yet (SendRosterNotificationsRequest); a failed send keeps the finalization and leaves the manual button.
+            () =>
+              notify
+                .mutateAsync({ rosterId: current.id, memberIds: [] })
+                .then(() => message.success(people ? 'Đã chốt phân công và gửi thông báo cho ca viên.' : 'Đã chốt phân công.'))
+                .catch(() =>
+                  message.warning('Đã chốt phân công nhưng chưa gửi được thông báo. Bấm “Gửi thông báo phân công” để gửi lại.'),
+                ),
+            finalizeFailed('Không thể chốt phân công. Vui lòng thử lại.'),
+          ),
     })
   }
 
@@ -206,6 +221,23 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
           .mutateAsync(current.id)
           .then(() => message.success('Đã chốt nhạc công.'))
           .catch(finalizeFailed('Không thể chốt nhạc công. Vui lòng thử lại.')),
+    })
+  }
+
+  const handleReopen = () => {
+    if (!current) return
+    modal.confirm({
+      title: 'Mở lại phân công?',
+      content:
+        'Phân công trở về bản nháp để bạn sửa yêu cầu nhân sự và người phục vụ. Ca viên đã được báo sẽ nhận thông báo phân công đang được điều chỉnh; khi chốt lại, chỉ người mới được xếp nhận thông báo.',
+      okText: 'Mở lại',
+      cancelText: CANCEL_LABEL,
+      focusable: { autoFocusButton: 'cancel' },
+      onOk: () =>
+        reopen
+          .mutateAsync(current.id)
+          .then(() => message.success('Đã mở lại phân công.'))
+          .catch(failed('Không thể mở lại phân công. Vui lòng thử lại.')),
     })
   }
 
@@ -271,6 +303,11 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
           Gửi thông báo phân công
         </Button>
       </Tooltip>
+      {(locked || wholeServiceLocked) && !readOnly && (
+        <Button icon={<Icon name="edit" />} onClick={handleReopen} loading={reopen.isPending}>
+          Mở lại phân công
+        </Button>
+      )}
       <Tooltip
         title={approved ? undefined : 'Chốt phân công được sau khi danh sách bài hát được duyệt.'}
         trigger={['hover', 'focus']}
@@ -340,7 +377,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         </Flex>
       )}
       {children}
-      {locked && <Alert type="success" showIcon title="Phân công đã chốt. Yêu cầu nhân sự và phân công chỉ còn xem." />}
+      {locked && <Alert type="success" showIcon title="Phân công đã chốt. Yêu cầu nhân sự và phân công chỉ còn xem; bấm Mở lại phân công nếu cần sửa." />}
       {!locked && wholeServiceLocked && current?.wholeServiceFinalizedAt && (
         <Alert
           type="info"

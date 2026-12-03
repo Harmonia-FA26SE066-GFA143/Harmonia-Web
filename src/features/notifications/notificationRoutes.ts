@@ -25,11 +25,13 @@ const routes: Partial<Record<ApiRoleName, Record<string, Route>>> = {
     PracticeSubmission: paths.director.practice,
     MemberSkill: paths.director.skillApproval,
     Choir: paths.director.choirs,
+    ChoirJoinRequest: paths.director.joinRequests,
     DirectorNote: paths.director.notes,
     DirectorNomination: paths.director.nominations,
   },
   Admin: {
     MemberRegistration: paths.admin.memberRegistrations,
+    ChoirJoinRequest: paths.admin.joinRequests,
     DirectorNomination: paths.admin.nominations,
   },
 }
@@ -56,10 +58,7 @@ export async function resolveNotificationPath(notification: AppNotification, rol
   }
 }
 
-export function notificationPath({ referenceType, referenceId, type }: AppNotification, roleName?: ApiRoleName): string | undefined {
-  // A cancelled event has no detail page for the Choir Director (GET api/schedule/events/{id} reads published ones
-  // only, LiturgicalEventRepository.cs:72): the list shows it as cancelled instead of a "not found" page.
-  if (type === 'EventCancelled' && referenceType === 'LiturgicalEvent' && roleName === 'ChoirDirector') return paths.director.programs
+export function notificationPath({ referenceType, referenceId }: AppNotification, roleName?: ApiRoleName): string | undefined {
   const route = roleName && referenceType ? routes[roleName]?.[referenceType] : undefined
   if (typeof route === 'function') return referenceId ? route(referenceId) : undefined
   return route

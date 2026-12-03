@@ -17,6 +17,9 @@ export interface PendingSkillTableProps {
   onPageChange: (page: number) => void
   onApprove: (skill: PendingSkill) => void
   onReject: (skill: PendingSkill) => void
+  /** Ids ticked for a bulk approval (B: POST /api/member-skills/bulk-approve). */
+  selectedIds?: string[]
+  onSelect?: (ids: string[]) => void
 }
 
 const muted = { color: colors.textMuted }
@@ -31,6 +34,8 @@ export function PendingSkillTable({
   onPageChange,
   onApprove,
   onReject,
+  selectedIds,
+  onSelect,
 }: Readonly<PendingSkillTableProps>) {
   const [clip, setClip] = useState<{ skill: PendingSkill; evidence: SkillEvidence }>()
   const [clipFailed, setClipFailed] = useState(false)
@@ -137,6 +142,15 @@ export function PendingSkillTable({
         columns={columns}
         dataSource={skills}
         loading={loading}
+        rowSelection={
+          onSelect
+            ? {
+                selectedRowKeys: selectedIds,
+                onChange: (keys) => onSelect(keys.map(String)),
+                getCheckboxProps: (skill) => ({ 'aria-label': `Chọn ${skill.skillName} của ${skill.memberName}` }),
+              }
+            : undefined
+        }
         pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: onPageChange }}
         scroll={{ x: 'max-content' }}
       />

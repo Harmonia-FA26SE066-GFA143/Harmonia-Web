@@ -6,9 +6,11 @@ import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import { clearSession, setSession } from '@/lib/auth/session'
 import * as api from '../api/choirsApi'
+import * as joinRequestsApi from '../api/joinRequestsApi'
 import { EventChoirsCard } from '../components/EventChoirsCard'
 import type { Choir, ChoirMembership } from '../types'
 import { AdminChoirsPage, DirectorChoirsPage } from './ChoirsPage'
+import { DirectorJoinRequestsPage } from './JoinRequestsPage'
 
 const choir = (overrides: Partial<Choir> = {}): Choir => ({
   id: 'c1',
@@ -186,5 +188,64 @@ describe('ChoirsPage', () => {
     fireEvent.click(editBtn)
     expect(await screen.findByRole('button', { name: 'Hủy' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Lưu' })).toBeInTheDocument()
+  })
+})
+
+describe('JoinRequestsPage', () => {
+  const request = (overrides: Partial<joinRequestsApi.JoinRequest> = {}): joinRequestsApi.JoinRequest => ({
+    id: 'j1',
+    memberId: 'm1',
+    memberFullName: 'Anna Lê',
+    currentChoirName: 'Ca đoàn Têrêsa',
+    choirId: 'c1',
+    choirName: 'Ca đoàn Cecilia',
+    isInvitation: false,
+    status: 'Pending',
+    message: 'Con muốn hát bè nữ cao',
+    rejectReason: null,
+    reviewedAt: null,
+    createdAt: '2026-12-01T02:00:00Z',
+    ...overrides,
+  })
+  const pageOf = (items: joinRequestsApi.JoinRequest[]) => ({ items, pageNumber: 1, pageSize: 20, totalCount: items.length, totalPages: 1 })
+
+  it('lists pending members’ requests, takes a member in, and asks a reason to refuse', async () => {
+    const list = vi.spyOn(joinRequestsApi, 'listJoinRequests').mockResolvedValue(pageOf([request()]))
+    const approve = vi.spyOn(joinRequestsApi, 'approveJoinRequest').mockResolvedValue()
+    const reject = vi.spyOn(joinRequestsApi, 'rejectJoinRequest').mockResolvedValue()
+    renderPage(<DirectorJoinRequestsPage />, '/director/choir-join-requests')
+
+    expect(await screen.findByText('Đang ở Ca đoàn Têrêsa')).toBeInTheDocument()
+    expect(list).toHaveBeenCalledWith({ status: 'Pending', isInvitation: false }, { pageNumber: 1, pageSize: 20 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nhận Anna Lê' }))
+    const confirm = (await screen.findAllByText('Nhận Anna Lê vào Ca đoàn Cecilia?'))[0].closest('.ant-modal') as HTMLElement
+    expect(within(confirm).getByText(/chuyển từ Ca đoàn Têrêsa sang Ca đoàn Cecilia/)).toBeInTheDocument()
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Nhận vào ca đoàn' }))
+    await waitFor(() => expect(approve).toHaveBeenCalledWith('j1', expect.anything()))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Từ chối yêu cầu của Anna Lê' }))
+    const modal = (await screen.findAllByText('Từ chối yêu cầu của Anna Lê?'))[0].closest('.ant-modal') as HTMLElement
+    fireEvent.click(within(modal).getByRole('button', { name: 'Từ chối yêu cầu' }))
+    expect(await within(modal).findByText('Vui lòng nhập lý do từ chối.')).toBeInTheDocument()
+    fireEvent.change(within(modal).getByLabelText('Lý do từ chối'), { target: { value: ' Ca đoàn đã đủ bè ' } })
+    fireEvent.click(within(modal).getByRole('button', { name: 'Từ chối yêu cầu' }))
+    await waitFor(() => expect(reject).toHaveBeenCalledWith('j1', 'Ca đoàn đã đủ bè'))
+  })
+
+  it('withdraws an invitation the member has not answered', async () => {
+    const list = vi.spyOn(joinRequestsApi, 'listJoinRequests').mockImplementation(async (filters) =>
+      pageOf(filters.isInvitation ? [request({ id: 'j2', isInvitation: true, currentChoirName: null, message: null })] : []),
+    )
+    const cancel = vi.spyOn(joinRequestsApi, 'cancelJoinRequest').mockResolvedValue()
+    renderPage(<DirectorJoinRequestsPage />, '/director/choir-join-requests')
+
+    expect(await screen.findByText('Không có yêu cầu nào')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Lời mời đã gửi'))
+    await waitFor(() => expect(list).toHaveBeenCalledWith({ status: 'Pending', isInvitation: true }, { pageNumber: 1, pageSize: 20 }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Rút lời mời Anna Lê' }))
+    const confirm = (await screen.findAllByText('Rút lời mời Anna Lê?'))[0].closest('.ant-modal') as HTMLElement
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Rút lời mời' }))
+    await waitFor(() => expect(cancel).toHaveBeenCalledWith('j2', expect.anything()))
   })
 })

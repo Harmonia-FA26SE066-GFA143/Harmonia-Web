@@ -2,6 +2,8 @@ import { Alert, App, Button, Card, Flex, Select, Table, Typography, type TableCo
 import { useMemo, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { useAllChoirMembers } from '@/features/members'
+import { useSong, useSongs } from '@/features/music-library'
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { useLookup } from '@/features/system-categories'
 import {
   EmptyCell,
@@ -90,6 +92,24 @@ export function AssignmentsTab() {
   const { message, modal } = App.useApp()
   const remove = useDeleteAssignment()
 
+  // B69: `songId` narrows the list to one song, kept in the link like the program.
+  const songId = params.get('songId') ?? undefined
+  const [songSearch, setSongSearch] = useState('')
+  const songs = useSongs({ search: useDebouncedValue(songSearch) }, { pageNumber: 1, pageSize: 50 })
+  const pickedSong = useSong(songId ?? '', Boolean(songId))
+  const songOptions = [
+    ...(pickedSong.data && !songs.data?.items.some((song) => song.id === songId) ? [{ value: pickedSong.data.id, label: pickedSong.data.title }] : []),
+    ...(songs.data?.items ?? []).map((song) => ({ value: song.id, label: song.title })),
+  ]
+  const changeSongId = (value?: string) => {
+    setPage(1)
+    setSongSearch('')
+    const next = new URLSearchParams(params)
+    if (value) next.set('songId', value)
+    else next.delete('songId')
+    setParams(next, { replace: true })
+  }
+
   const changeEventId = (value?: string) => {
     setEventId(value)
     setPage(1)
@@ -125,7 +145,7 @@ export function AssignmentsTab() {
           },
         ),
     })
-  const assignments = useAssignments(eventId, { pageNumber: page, pageSize })
+  const assignments = useAssignments(eventId, { pageNumber: page, pageSize }, songId)
   const events = useUpcomingEvents()
   const eventsById = useMemo(() => new Map((events.data ?? []).map((event) => [event.id, event])), [events.data])
   const total = assignments.data?.totalCount ?? 0
@@ -188,30 +208,56 @@ export function AssignmentsTab() {
           description="Bài tập mới được làm nổi bật trong danh sách; ca viên đã nhận được thông báo."
         />
       )}
-      <Flex vertical gap={4} style={{ maxWidth: 420 }}>
-      <label htmlFor="assignment-filter-event" style={muted}>
-        {PROGRAM_NOUN_SHORT}
-      </label>
-      <Select
-        {...SELECT_POPUP_PROPS}
-        id="assignment-filter-event"
-        allowClear
-        showSearch
-        optionFilterProp="label"
-        placeholder={filterAllPlaceholder('chương trình')}
-        value={eventId}
-        onChange={changeEventId}
-        loading={events.isPending}
-        options={(events.data ?? []).map((event) => ({ value: event.id, label: formatEventOption(event) }))}
-      />
+      <Flex gap={spacing.md} wrap>
+        <Flex vertical gap={4} style={{ width: 420, maxWidth: '100%' }}>
+          <label htmlFor="assignment-filter-event" style={muted}>
+            {PROGRAM_NOUN_SHORT}
+          </label>
+          <Select
+            {...SELECT_POPUP_PROPS}
+            id="assignment-filter-event"
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            placeholder={filterAllPlaceholder('chương trình')}
+            value={eventId}
+            onChange={changeEventId}
+            loading={events.isPending}
+            options={(events.data ?? []).map((event) => ({ value: event.id, label: formatEventOption(event) }))}
+          />
+        </Flex>
+        <Flex vertical gap={4} style={{ width: 320, maxWidth: '100%' }}>
+          <label htmlFor="assignment-filter-song" style={muted}>
+            Bài hát
+          </label>
+          <Select
+            {...SELECT_POPUP_PROPS}
+            id="assignment-filter-song"
+            allowClear
+            showSearch={{ filterOption: false, onSearch: setSongSearch }}
+            placeholder={filterAllPlaceholder('bài hát')}
+            value={songId}
+            onChange={changeSongId}
+            loading={songs.isFetching}
+            options={songOptions}
+          />
+        </Flex>
       </Flex>
       {assignments.isPending && <SectionSkeleton rows={6} label="Đang tải bài đã giao" />}
       {assignments.isError && (
         <ErrorState title="Không thể tải bài đã giao" error={assignments.error} hasData={assignments.data !== undefined} onRetry={() => assignments.refetch()} retrying={assignments.isFetching} />
       )}
       {assignments.data !== undefined && total === 0 &&
-        (eventId ? (
-          <NoFilterResults onClearFilters={() => changeEventId(undefined)} />
+        (eventId || songId ? (
+          <NoFilterResults
+            onClearFilters={() => {
+              const next = new URLSearchParams(params)
+              for (const key of ['programId', 'eventId', 'songId']) next.delete(key)
+              setEventId(undefined)
+              setPage(1)
+              setParams(next, { replace: true })
+            }}
+          />
         ) : (
           <EmptyState title="Chưa giao bài tập nào" description="Dùng nút “Giao bài tập”; bài đã giao sẽ xuất hiện tại đây." />
         ))}

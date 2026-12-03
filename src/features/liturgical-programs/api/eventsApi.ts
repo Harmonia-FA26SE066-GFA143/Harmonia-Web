@@ -35,6 +35,9 @@ interface LiturgicalEventDto {
   specialRequirements: string | null
   status: ApiEventStatus
   publishedAt: string | null
+  /** B65: set when cancelled; the reason is optional (≤ 500 characters). */
+  cancelledAt?: string | null
+  cancelReason?: string | null
   latestSongListStatus?: ApiSongListStatus | null
   songListDueDate?: string | null
   isSongListOverdue?: boolean
@@ -54,6 +57,8 @@ const toEvent = (dto: LiturgicalEventDto): LiturgicalEvent => ({
   specialRequirements: dto.specialRequirements ?? undefined,
   status: statusByApi[dto.status],
   publishedAt: dto.publishedAt ?? undefined,
+  cancelledAt: dto.cancelledAt ?? undefined,
+  cancelReason: dto.cancelReason ?? undefined,
   songListStatus: dto.latestSongListStatus ? songListStatusByApi[dto.latestSongListStatus] : undefined,
   songListDueDate: dto.songListDueDate ?? undefined,
   isSongListOverdue: dto.isSongListOverdue ?? undefined,
@@ -117,8 +122,12 @@ export async function publishEvent(id: string): Promise<void> {
 }
 
 /** Refused once the date has passed (LITURGICAL_EVENT_ALREADY_PASSED); members are notified if it was published. */
-export async function cancelEvent(id: string): Promise<void> {
-  await apiRequest<unknown>(`/api/liturgical-events/${id}/cancel`, { method: 'PATCH' })
+/** `reason` (≤ 500 characters, B65) is kept on the event and added to the cancel notice; blank sends none. */
+export async function cancelEvent(id: string, reason?: string): Promise<void> {
+  await apiRequest<unknown>(`/api/liturgical-events/${id}/cancel`, {
+    method: 'PATCH',
+    body: JSON.stringify({ reason: reason?.trim() || undefined }),
+  })
 }
 
 export type ApiSongListStatus = 'Draft' | 'Submitted' | 'Approved' | 'Rejected' | 'NeedsRevision'

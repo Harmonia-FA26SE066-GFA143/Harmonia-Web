@@ -91,6 +91,9 @@ export function EventForm({
   publishRef,
 }: Readonly<EventFormProps>) {
   const [form] = Form.useForm<FormFields>()
+  // Publishing needs a season, so an edit of a published event may not take it away (400 LITURGICAL_EVENT_SEASON_REQUIRED,
+  // BE 48b3a5d); events published before that rule may stay without one.
+  const keepSeason = event?.status === 'published' && Boolean(event.seasonId)
   // Which button submitted: the plain save or "save and publish". Read once validation passes, then reset (also on a
   // failed validation), so a later Enter in a field never publishes.
   const ownPublishRef = useRef(false)
@@ -215,13 +218,14 @@ export function EventForm({
           <Form.Item
             label="Mùa phụng vụ"
             name="seasonId"
+            rules={keepSeason ? [{ required: true, message: 'Sự kiện đã công bố phải giữ mùa phụng vụ.' }] : undefined}
             extra={
               event
                 ? undefined
                 : 'Để trống thì hệ thống ưu tiên điền mùa từ lịch phụng vụ đã đồng bộ (gồm lễ vọng), hoặc theo khoảng ngày của danh mục mùa.'
             }
           >
-            <Select {...SELECT_POPUP_PROPS} allowClear placeholder="Chọn mùa phụng vụ" options={seasons} notFoundContent={emptyCatalog} />
+            <Select {...SELECT_POPUP_PROPS} allowClear={!keepSeason} placeholder="Chọn mùa phụng vụ" options={seasons} notFoundContent={emptyCatalog} />
           </Form.Item>
           <Form.Item label="Loại sự kiện" name="categoryId">
             <Select {...SELECT_POPUP_PROPS} allowClear placeholder="Chọn loại sự kiện" options={categories} notFoundContent={emptyCatalog} />

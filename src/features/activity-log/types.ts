@@ -53,6 +53,9 @@ export const entityTypeLabels: Record<string, string> = {
   DirectorNomination: 'Đề cử ca trưởng',
   DirectorTraining: 'Đào tạo ca trưởng',
   LiturgicalEventChoir: 'Ca đoàn phục vụ sự kiện',
+  // BE 48b3a5d; translations log edits and deletions only.
+  MassSchedule: 'Lịch lễ định kỳ',
+  LiturgicalNameTranslation: 'Bản dịch tên phụng vụ',
 }
 
 export type ActivityPeriod = 'today' | 'last7Days' | 'last30Days'

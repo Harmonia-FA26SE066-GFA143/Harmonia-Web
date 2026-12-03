@@ -72,7 +72,7 @@ export const usePublishEvent = () =>
     return { invited: await inviteServingMembers(id) }
   })
 
-export const useCancelEvent = () => useEventMutation((id: string) => cancelEvent(id))
+export const useCancelEvent = () => useEventMutation(({ id, reason }: { id: string; reason?: string }) => cancelEvent(id, reason))
 
 /**
  * Publishes the events one after another and invites their members. A refusal stops that event only; the answer

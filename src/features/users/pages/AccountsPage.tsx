@@ -84,11 +84,14 @@ export function AccountsPage() {
 
   const handleToggleActive = (account: Account) => {
     const active = !account.isActive
+    // BE 48b3a5d (UserService.SetActiveAsync): a member's profile turns Inactive and they leave upcoming invitations and
+    // rosters; reactivating the account leaves the profile Inactive until their Choir Director turns it back on.
+    const member = account.role === 'member'
     modal.confirm({
       title: active ? `Kích hoạt lại tài khoản ${accountName(account)}?` : `Ngừng hoạt động tài khoản ${accountName(account)}?`,
       content: active
-        ? `${accountName(account)} sẽ đăng nhập lại được.`
-        : `${accountName(account)} sẽ bị đăng xuất và không đăng nhập được cho tới khi được kích hoạt lại.`,
+        ? `${accountName(account)} sẽ đăng nhập lại được.${member ? ' Hồ sơ ca viên vẫn ngừng sinh hoạt cho tới khi ca trưởng bật lại.' : ''}`
+        : `${accountName(account)} sẽ bị đăng xuất ngay và không đăng nhập được cho tới khi được kích hoạt lại.${member ? ' Hồ sơ ca viên chuyển sang ngừng sinh hoạt và bị gỡ khỏi lời mời, phân công sắp tới; ca trưởng sẽ được báo.' : ''}`,
       okText: active ? 'Kích hoạt' : 'Ngừng hoạt động',
       okButtonProps: { danger: !active },
       cancelText: CANCEL_LABEL,

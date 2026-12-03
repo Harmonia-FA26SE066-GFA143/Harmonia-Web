@@ -47,6 +47,8 @@ export interface RosterAssignment {
   source: 'suggested' | 'manual'
   /** The member's choir has a rehearsal at the time of the event (BE 69c9d47); the line stays, the Director is warned. */
   hasRehearsalConflict?: boolean
+  /** False when the Director picked a member without this skill approved (BE 08e9a40); a warning, the line stays. */
+  hasApprovedSkill?: boolean
 }
 
 /**
@@ -72,9 +74,10 @@ export interface ServiceRoster {
 }
 
 /**
- * A member offered for a line: answered Confirmed or Unsure for the program, with approved skills (the backend checks
- * both again). ponytail: skills are matched by name, as `listChoirMembers` keeps names only; keep skill ids there if
- * two skills ever share a name.
+ * A member offered for a line: answered Confirmed or Unsure for the program (the backend checks the answer again).
+ * Members with the skill approved come first; the others may still be picked since BE 08e9a40 (Suggested lines are
+ * checked at finalization). ponytail: skills are matched by name, as `listChoirMembers` keeps names only; keep skill
+ * ids there if two skills ever share a name.
  */
 export interface EligibleMember {
   memberId: string

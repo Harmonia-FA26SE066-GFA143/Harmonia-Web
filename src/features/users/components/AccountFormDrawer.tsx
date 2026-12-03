@@ -76,6 +76,8 @@ export function AccountFormDrawer({ open, account, saving = false, emailError, o
           rules={[
             { required: true, message: 'Vui lòng nhập email.' },
             { type: 'email', message: 'Email không hợp lệ.' },
+            // CreateUserRequestValidator / UpdateUserRequestValidator (BE 48b3a5d).
+            { max: 256, message: 'Email tối đa 256 ký tự.' },
           ]}
         >
           <Input ref={emailRef} inputMode="email" autoComplete="off" placeholder="ten@giaoxu.org" />

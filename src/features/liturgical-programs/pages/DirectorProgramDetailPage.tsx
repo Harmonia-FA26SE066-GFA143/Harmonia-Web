@@ -1,4 +1,4 @@
-import { Button, ConfigProvider, Flex, Typography } from 'antd'
+import { Alert, Button, ConfigProvider, Flex, Typography } from 'antd'
 import { generatePath, Link, useNavigate, useParams } from 'react-router'
 import { readingTheme } from '@/app/theme'
 import { paths } from '@/app/router/paths'
@@ -129,7 +129,7 @@ export function DirectorProgramDetailPage() {
           <EmptyState
             icon={<LostLeaf />}
             title="Không tìm thấy chương trình phụng vụ"
-            description="Chương trình không tồn tại, đã bị hủy hoặc đường dẫn không đúng."
+            description="Chương trình không tồn tại, không thuộc ca đoàn của bạn hoặc đường dẫn không đúng."
             action={backButton}
           />
         )}
@@ -149,6 +149,8 @@ function ProgramDetail({
   const tone = useDayTone(data.date)
   const choirs = useEventChoirs(data.id)
   const planner = choirs.data ? isPlanningDirector(choirs.data) : true
+  // B65: a cancelled program is read from `GET /api/liturgical-events/{id}`; nothing on it can be prepared any more.
+  const cancelled = data.status === 'cancelled'
   const readOnly = isSongListClosed(data) || !planner
   const canActOnList = !readOnly && (!data.songListStatus || canEditSongList(data.songListStatus))
   const openProposal = () => navigate(generatePath(paths.director.songListProposal, { programId: data.id }))
@@ -181,7 +183,15 @@ function ProgramDetail({
       {program.isError && (
         <ErrorState title="Không thể cập nhật chương trình" error={program.error} hasData onRetry={() => program.refetch()} retrying={program.isFetching} />
       )}
-      <LeadChoirNotice eventId={data.id} />
+      {cancelled && (
+        <Alert
+          type="error"
+          showIcon
+          title="Cha xứ đã hủy chương trình này"
+          description={data.cancelReason ? `Lý do: ${data.cancelReason}` : 'Chương trình chỉ còn xem; không chuẩn bị thêm được.'}
+        />
+      )}
+      {!cancelled && <LeadChoirNotice eventId={data.id} />}
       <div className="hm-split ct-detail">
         <div className="ct-main">
           <ConfigProvider theme={readingTheme}>
@@ -226,12 +236,12 @@ function ProgramDetail({
               </div>
             </section>
           </ConfigProvider>
-          <DirectorPreparationHub program={data} />
+          {!cancelled && <DirectorPreparationHub program={data} />}
         </div>
         <aside className="ct-aside" aria-label="Chuẩn bị và ca đoàn phục vụ">
           <StaggerGroup as="div" staggerMs={60} style={{ display: 'flex', flexDirection: 'column', gap: spacing.lg }}>
-            <DirectorSteps program={data} />
-            <EventChoirsCard eventId={data.id} locked={data.date < vietnamToday()} />
+            {!cancelled && <DirectorSteps program={data} />}
+            <EventChoirsCard eventId={data.id} locked={cancelled || data.date < vietnamToday()} />
           </StaggerGroup>
         </aside>
       </div>

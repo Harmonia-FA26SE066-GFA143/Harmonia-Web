@@ -181,7 +181,7 @@ describe('PriestProgramDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Công bố' }))
     fireEvent.click(within(await confirmDialog('Công bố sự kiện?')).getByRole('button', { name: 'Công bố' }))
 
-    expect(await screen.findByText('Chọn mùa phụng vụ cho sự kiện (bấm Sửa sự kiện) rồi công bố lại.')).toBeInTheDocument()
+    expect(await screen.findByText('Sự kiện cần có mùa phụng vụ: chọn mùa trong Sửa sự kiện rồi thử lại.')).toBeInTheDocument()
   })
 
   it('explains why a past draft cannot be published and offers to correct its date', async () => {
@@ -371,9 +371,18 @@ describe('PriestProgramDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Hủy sự kiện/ }))
     const dialog = await confirmDialog(/^Hủy sự kiện “.+”?$/)
     expect(within(dialog).getByText(/sẽ nhận thông báo hủy/)).toBeInTheDocument()
+    fireEvent.change(within(dialog).getByLabelText('Lý do hủy (không bắt buộc)'), { target: { value: 'Mưa bão' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy sự kiện' }))
 
-    await waitFor(() => expect(cancel.mock.calls[0]?.[0]).toBe('e1'))
+    await waitFor(() => expect(cancel).toHaveBeenCalledWith('e1', 'Mưa bão'))
+  })
+
+  it('shows when and why a cancelled event was cancelled (B65)', async () => {
+    vi.spyOn(eventsApi, 'getEvent').mockResolvedValue({ ...draft, status: 'cancelled', cancelledAt: '2026-09-21T02:00:00Z', cancelReason: 'Mưa bão' })
+    renderDetail()
+
+    expect(await screen.findByText(/^Sự kiện đã hủy lúc/)).toBeInTheDocument()
+    expect(screen.getByText('Lý do: Mưa bão')).toBeInTheDocument()
   })
 
   it('shows how ready the choir is for a published event only', async () => {
@@ -429,9 +438,16 @@ describe('PriestProgramDetailPage', () => {
     unmount()
 
     get.mockResolvedValue({ ...draft, date: '2020-01-05' })
-    renderDetail()
+    const second = renderDetail()
     expect(await screen.findByRole('button', { name: /Sửa sự kiện$/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Hủy sự kiện/ })).toBeNull()
+    second.unmount()
+
+    // A celebrated Mass is history (BE 48b3a5d: 409 LITURGICAL_EVENT_ALREADY_PASSED); only a past draft may be moved.
+    get.mockResolvedValue({ ...draft, date: '2020-01-05', status: 'published' })
+    renderDetail()
+    expect(await screen.findByText('Đã công bố')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Sửa sự kiện/ })).toBeNull()
   })
 
   it('edits the event in a dialog with its current values', async () => {

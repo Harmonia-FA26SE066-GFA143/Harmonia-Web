@@ -228,9 +228,15 @@ describe('publishEvent & cancelEvent', () => {
     expect(fetchMock.mock.calls[0][1]?.method).toBe('PATCH')
 
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ...dto, status: 'Cancelled' }), { status: 200 }))
-    await cancelEvent('e1')
+    await cancelEvent('e1', '  Mưa bão ')
     expect(new URL(String(fetchMock.mock.calls[1][0]), 'http://localhost').pathname).toBe('/api/liturgical-events/e1/cancel')
     expect(fetchMock.mock.calls[1][1]?.method).toBe('PATCH')
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({ reason: 'Mưa bão' })
+
+    // B65: a blank reason sends none.
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ...dto, status: 'Cancelled' }), { status: 200 }))
+    await cancelEvent('e1', '   ')
+    expect(JSON.parse(String(fetchMock.mock.calls[2][1]?.body))).toEqual({})
   })
 })
 

@@ -38,13 +38,13 @@ function defaultSession(rehearsals: Rehearsal[]): Rehearsal | undefined {
 
 /**
  * Choir Director: attendance of one rehearsal session (FE-45) on `/api/rehearsals/{id}/attendances`, with the four
- * Harmonia-BE `AttendanceStatus` values. The picker offers sessions from 30 days back to 7 days ahead;
+ * Harmonia-BE `AttendanceStatus` values. The picker offers sessions from 30 days back to 60 days ahead, plus every session of a linked program;
  * `?rehearsalId=` selects the session (link from the rehearsal schedule).
  */
 export function AttendancePage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const rehearsals = useRecentRehearsals()
+  const rehearsals = useRecentRehearsals(searchParams.get('programId') ?? undefined)
   const programs = useUpcomingPrograms()
   const sessions = useMemo(() => rehearsals.data ?? [], [rehearsals.data])
   const rehearsalId = searchParams.get('rehearsalId')
@@ -109,7 +109,7 @@ export function AttendancePage() {
               ? `Chương trình “${program.eventName}” chưa có buổi tập nào trong lịch điểm danh gần đây.`
               : 'Chương trình này chưa có buổi tập nào trong lịch điểm danh gần đây.'
           }
-          description="Chỉ những buổi tập từ 30 ngày trước đến 7 ngày tới mới xuất hiện để điểm danh."
+          description="Tạo buổi tập cho chương trình trong Lịch tập rồi quay lại đây để điểm danh."
           action={
             <Button
               size="small"

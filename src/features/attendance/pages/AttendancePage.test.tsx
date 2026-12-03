@@ -46,6 +46,19 @@ describe('AttendancePage', () => {
     expect(await screen.findByRole('heading', { name: 'Chưa có buổi tập để điểm danh' })).toBeInTheDocument()
   })
 
+  it('opens a session just planned for a later Mass from its link, even outside the recent window', async () => {
+    const later = { id: 'r9', eventId: 'p1', startAt: at(90, 19), endAt: at(90, 21), locationName: 'Nhà thờ', songs: [] }
+    const list = vi.spyOn(rehearsalsApi, 'listRehearsals').mockImplementation(async (filters) =>
+      filters.eventId === 'p1' ? sessions(later) : sessions(),
+    )
+    const get = vi.spyOn(attendanceApi, 'getAttendance').mockResolvedValue([])
+    renderAttendance('/director/attendance?rehearsalId=r9&programId=p1')
+
+    await waitFor(() => expect(get).toHaveBeenCalledWith('r9'))
+    expect(list).toHaveBeenCalledWith({ eventId: 'p1' }, { pageNumber: 1, pageSize: 100 })
+    expect(screen.queryByRole('heading', { name: 'Chưa có buổi tập để điểm danh' })).toBeNull()
+  })
+
   it('marks members and saves only the changes', async () => {
     vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(sessions(
       { id: 'r0', eventId: 'p1', startAt: at(-1, 19), endAt: at(-1, 21), locationName: 'Nhà thờ', songs: [] },

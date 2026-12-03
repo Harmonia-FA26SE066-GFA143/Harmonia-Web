@@ -88,6 +88,12 @@ describe('practiceApi', () => {
       skillIds: ['sk1'],
       memberIds: [],
     })
+
+    // B69: narrowed to one song.
+    fetchMock.mockResolvedValueOnce(reply(200, { items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 }))
+    await listAssignments(undefined, { pageNumber: 1, pageSize: 20 }, 's1')
+    const songUrl = new URL(String(fetchMock.mock.calls[1][0]), 'http://localhost')
+    expect(Object.fromEntries(songUrl.searchParams)).toEqual({ songId: 's1', pageNumber: '1', pageSize: '20' })
   })
 
   it('lists submissions of one assignment with PascalCase status query and maps nested feedbacks', async () => {

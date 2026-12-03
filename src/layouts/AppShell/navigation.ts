@@ -1,4 +1,5 @@
 import { paths } from '@/app/router/paths'
+import { usePendingJoinRequestCount } from '@/features/choirs'
 import { usePendingNominationCount, useTrainedNominationCount } from '@/features/director-nominations'
 import { useWaitingRegistrationCount } from '@/features/member-registrations'
 import { usePendingSkills } from '@/features/skill-approval'
@@ -69,6 +70,7 @@ export const surfaces: Record<Surface, SurfaceConfig> = {
         items: [
           { path: paths.director.members, label: 'Danh sách ca viên', icon: 'choir-member' },
           { path: paths.director.choirs, label: 'Quản lý ca đoàn', icon: 'choir' },
+          { path: paths.director.joinRequests, label: 'Yêu cầu vào ca đoàn', icon: 'member-add', useCount: usePendingJoinRequestCount },
           { path: paths.director.skillApproval, label: 'Duyệt kỹ năng', icon: 'skill-approval', useCount: usePendingSkillCount },
           { path: paths.director.nominations, label: 'Đề cử Ca trưởng', icon: 'nomination' },
         ],
@@ -113,7 +115,10 @@ export const surfaces: Record<Surface, SurfaceConfig> = {
       },
       {
         label: 'Tổ chức',
-        items: [{ path: paths.admin.choirs, label: 'Ca đoàn', icon: 'choir' }],
+        items: [
+          { path: paths.admin.choirs, label: 'Ca đoàn', icon: 'choir' },
+          { path: paths.admin.joinRequests, label: 'Yêu cầu vào ca đoàn', icon: 'member-add', useCount: usePendingJoinRequestCount },
+        ],
       },
       {
         label: 'Danh mục',
