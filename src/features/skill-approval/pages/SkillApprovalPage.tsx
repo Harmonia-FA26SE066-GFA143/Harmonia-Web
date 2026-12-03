@@ -1,5 +1,6 @@
 import { App } from 'antd'
 import { useEffect, useRef, useState } from 'react'
+import { AnimatedSwap } from '@/shared/motion'
 import { AllDone, CANCEL_LABEL, EmptyState, ErrorState, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { PendingSkillTable } from '../components/PendingSkillTable'
 import { RejectSkillModal } from '../components/RejectSkillModal'
@@ -120,17 +121,19 @@ export function SkillApprovalPage() {
               <b>{total}</b> kỹ năng chờ duyệt
             </p>
             <div className="hm-sheet-section">
-              <PendingSkillTable
-                skills={pending.data.items}
-                page={page}
-                pageSize={pageSize}
-                total={total}
-                loading={pending.isPlaceholderData}
-                busyId={approve.isPending ? approve.variables : undefined}
-                onPageChange={setPage}
-                onApprove={handleApprove}
-                onReject={setRejecting}
-              />
+              <AnimatedSwap swapKey={page} direction="up">
+                <PendingSkillTable
+                  skills={pending.data.items}
+                  page={page}
+                  pageSize={pageSize}
+                  total={total}
+                  loading={pending.isPlaceholderData}
+                  busyId={approve.isPending ? approve.variables : undefined}
+                  onPageChange={setPage}
+                  onApprove={handleApprove}
+                  onReject={setRejecting}
+                />
+              </AnimatedSwap>
             </div>
           </>
         )}

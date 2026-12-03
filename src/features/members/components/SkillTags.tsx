@@ -1,5 +1,6 @@
 import { Flex, Tag } from 'antd'
 import { EmptyCell, hasVoicePart, UnassignedVoiceCell, VoicePartIcon, voicePartName } from '@/shared/ui'
+import '../members-motion.css'
 
 /** A member's approved skills as neutral tags; muted placeholder when none are recorded. */
 export function SkillTags({ skills }: Readonly<{ skills: string[] }>) {
@@ -7,7 +8,7 @@ export function SkillTags({ skills }: Readonly<{ skills: string[] }>) {
   return (
     <Flex wrap gap={4}>
       {skills.map((skill) => (
-        <Tag key={skill} style={{ marginInlineEnd: 0 }}>
+        <Tag key={skill} className="hm-skill-tag" style={{ marginInlineEnd: 0 }}>
           {voicePartName(skill)}
         </Tag>
       ))}
@@ -31,7 +32,7 @@ export function VoicePartTags({
     <Flex wrap gap={4} align="center">
       {unassigned && <UnassignedVoiceCell />}
       {shown.map((skill) => (
-        <Tag key={skill} icon={hasVoicePart([skill]) ? <VoicePartIcon name={skill} /> : undefined} style={{ marginInlineEnd: 0 }}>
+        <Tag key={skill} className="hm-skill-tag" icon={hasVoicePart([skill]) ? <VoicePartIcon name={skill} /> : undefined} style={{ marginInlineEnd: 0 }}>
           {voicePartName(skill)}
         </Tag>
       ))}

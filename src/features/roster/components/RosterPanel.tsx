@@ -14,6 +14,7 @@ import {
   useSuggestRoster,
 } from '../hooks/useRoster'
 import { ApiError } from '@/lib/api/errors'
+import { AnimatedSwap } from '@/shared/motion'
 import { rosterErrorMessage } from '../rosterErrors'
 import { rosterStatusLabels, type EligibleMember, type RosterAssignment } from '../types'
 import { NotifyDrawer } from './NotifyDrawer'
@@ -348,35 +349,37 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
           description="Vai cả buổi lễ chỉ còn thay người được; gửi thông báo được cho họ ngay. Phần theo bài vẫn sửa được."
         />
       )}
-      {scope === 'service' ? (
-        <StaffingCard
-          programId={programId}
-          assignments={wholeServiceLines}
-          otherLines={songLines}
-          shortages={shortages.data.filter((item) => item.songListItemId === null)}
-          eligible={eligible}
-          skills={skills}
-          locked={effectiveLocked}
-          linesLocked={wholeServiceLocked}
-          onDirtyChange={setCardDirty}
-        />
-      ) : (
-        pickedSong && (
+      <AnimatedSwap swapKey={`${scope}:${pickedSong?.id ?? 'service'}`} direction="up">
+        {scope === 'service' ? (
           <StaffingCard
-            key={pickedSong.id}
             programId={programId}
-            song={pickedSong}
-            assignments={songLines.filter((line) => line.songListItemId === pickedSong.id)}
-            otherLines={wholeServiceLines}
-            shortages={shortages.data.filter((item) => item.songListItemId === pickedSong.id)}
-            wholeServiceCounts={wholeServiceCounts}
+            assignments={wholeServiceLines}
+            otherLines={songLines}
+            shortages={shortages.data.filter((item) => item.songListItemId === null)}
             eligible={eligible}
             skills={skills}
             locked={effectiveLocked}
+            linesLocked={wholeServiceLocked}
             onDirtyChange={setCardDirty}
           />
-        )
-      )}
+        ) : (
+          pickedSong && (
+            <StaffingCard
+              key={pickedSong.id}
+              programId={programId}
+              song={pickedSong}
+              assignments={songLines.filter((line) => line.songListItemId === pickedSong.id)}
+              otherLines={wholeServiceLines}
+              shortages={shortages.data.filter((item) => item.songListItemId === pickedSong.id)}
+              wholeServiceCounts={wholeServiceCounts}
+              eligible={eligible}
+              skills={skills}
+              locked={effectiveLocked}
+              onDirtyChange={setCardDirty}
+            />
+          )
+        )}
+      </AnimatedSwap>
       {!approved && songListNotice}
       <NotifyDrawer
         open={notifying}

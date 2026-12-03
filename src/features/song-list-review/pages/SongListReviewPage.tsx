@@ -17,6 +17,7 @@ import {
   type ProgramItem,
 } from '@/features/liturgical-programs'
 import { parseUtc } from '@/lib/api/dates'
+import { StaffGlowDivider, StaggerGroup } from '@/shared/motion'
 import { EmptyState, ErrorState, Icon, LostLeaf, PageHeader, PageSkeleton, SectionSkeleton } from '@/shared/ui'
 import { colors, sections, spacing } from '@/styles/tokens'
 import { ReviewForm } from '../components/ReviewForm'
@@ -316,9 +317,10 @@ export function SongListReviewPage() {
                 <h2 id="review-list-heading" className="hm-rubric">{`Danh sách bài hát (${list.items.length} bài)`}</h2>
               </header>
               <div className="priest-sheet__body">
-              <div style={{ paddingBottom: spacing.md, borderBottom: `1px solid ${colors.border}` }}>
+              <div style={{ paddingBottom: spacing.md }}>
                 <ListState list={list} />
               </div>
+              <StaffGlowDivider tone="gold" />
               <ProgramItemList
                 items={items}
                 showMaterials
@@ -328,30 +330,32 @@ export function SongListReviewPage() {
             </section>
           </ConfigProvider>
           <aside className="dash-main" aria-label="Quyết định và tình hình chuẩn bị">
-            {list.status === 'submitted' && list.version > 1 && Boolean(list.previousVersionId) && <RevisionContextBanner list={list} />}
-            {/* No review once the event is cancelled or its Mass has begun (BE 61b3aa6). */}
-            {list.status === 'submitted' &&
-              (isSongListClosed(event.data) ? (
-                <Alert
-                  type="warning"
-                  showIcon
-                  title={event.data.status === 'cancelled' ? 'Chương trình đã bị hủy' : 'Thánh lễ đã bắt đầu'}
-                  description="Danh sách bài hát không còn duyệt được."
-                />
-              ) : (
-                <ReviewForm saving={review.isPending} onSubmit={handleReview} />
-              ))}
-            <section className="hm-sheet-section priest-queue hm-paper" aria-labelledby="review-prep-heading">
-              <header className="hm-sheet-section__head">
-                <h2 id="review-prep-heading" className="hm-rubric">
-                  Tình hình chuẩn bị
-                </h2>
-              </header>
-              <div className="priest-sheet__body">
-                <ReviewSteps eventId={programId} date={event.data.date} list={list} />
-              </div>
-            </section>
-            <ReviewHistory list={list} />
+            <StaggerGroup as="div" className="dash-main" staggerMs={55}>
+              {list.status === 'submitted' && list.version > 1 && Boolean(list.previousVersionId) && <RevisionContextBanner list={list} />}
+              {/* No review once the event is cancelled or its Mass has begun (BE 61b3aa6). */}
+              {list.status === 'submitted' &&
+                (isSongListClosed(event.data) ? (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    title={event.data.status === 'cancelled' ? 'Chương trình đã bị hủy' : 'Thánh lễ đã bắt đầu'}
+                    description="Danh sách bài hát không còn duyệt được."
+                  />
+                ) : (
+                  <ReviewForm saving={review.isPending} onSubmit={handleReview} />
+                ))}
+              <section className="hm-sheet-section priest-queue hm-paper" aria-labelledby="review-prep-heading">
+                <header className="hm-sheet-section__head">
+                  <h2 id="review-prep-heading" className="hm-rubric">
+                    Tình hình chuẩn bị
+                  </h2>
+                </header>
+                <div className="priest-sheet__body">
+                  <ReviewSteps eventId={programId} date={event.data.date} list={list} />
+                </div>
+              </section>
+              <ReviewHistory list={list} />
+            </StaggerGroup>
           </aside>
           <SongMaterialsDrawer item={viewing} onClose={() => setViewing(undefined)} />
         </div>

@@ -6,6 +6,7 @@ import { PickedProgramFeedback, usePickedProgram } from '@/features/liturgical-p
 import { isPlanningDirector, LeadChoirNotice, NoChoirNotice, useEventChoirs } from '@/features/choirs'
 import { useAllChoirMembers } from '@/features/members'
 import { formatDateTime, parseUtc, vietnamNow, vietnamToday } from '@/lib/api/dates'
+import { AnimatedSwap } from '@/shared/motion'
 import {
   CANCEL_LABEL,
   EmptyCell,
@@ -319,24 +320,26 @@ export function ParticipationPage() {
                     )}
                   </Flex>
                 </Flex>
-                {visible.length === 0 ? (
-                  <div style={{ padding: `0 ${spacing.md}px ${spacing.md}px` }}>
-                    <NoFilterResults
-                      onClearFilters={() => {
-                        setFilter('all')
-                        setSearch('')
-                      }}
+                <AnimatedSwap swapKey={filter} direction="up">
+                  {visible.length === 0 ? (
+                    <div style={{ padding: `0 ${spacing.md}px ${spacing.md}px` }}>
+                      <NoFilterResults
+                        onClearFilters={() => {
+                          setFilter('all')
+                          setSearch('')
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <Table<ParticipationRequest>
+                      rowKey="memberId"
+                      columns={columns}
+                      dataSource={visible}
+                      pagination={false}
+                      scroll={{ x: 720 }}
                     />
-                  </div>
-                ) : (
-                  <Table<ParticipationRequest>
-                    rowKey="memberId"
-                    columns={columns}
-                    dataSource={visible}
-                    pagination={false}
-                    scroll={{ x: 720 }}
-                  />
-                )}
+                  )}
+                </AnimatedSwap>
               </Card>
               <ResponsesByPart requests={requests} skillsOf={skillsOf} programId={program.id} />
             </div>

@@ -1,7 +1,9 @@
 import { Card, Flex, Segmented } from 'antd'
 import { useState } from 'react'
+import { AnimatedSwap } from '@/shared/motion'
 import { EmptyState, ErrorState, SectionSkeleton } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
+import '../practice-motion.css'
 import { useSubmissions } from '../hooks/usePractice'
 import { practiceStatusLabels, practiceStatuses, type PracticeStatus } from '../types'
 import { ReviewPanel } from './ReviewPanel'
@@ -67,7 +69,7 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
       )}
       {submissions.data !== undefined && total > 0 && (
         <div className={stacked ? 'hm-split hm-split--review is-stacked' : 'hm-split hm-split--review'}>
-          <Card styles={{ body: { padding: 0 } }}>
+          <Card styles={{ body: { padding: 0 } }} className="hm-review-queue-card">
             <SubmissionTable
               selectedId={shown?.id}
               submissions={submissions.data.items}
@@ -79,11 +81,13 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
               onOpen={(submission) => openReview({ id: submission.id })}
             />
           </Card>
-          <ReviewPanel
-            key={`${shown?.id ?? 'none'}:${opening}`}
-            submissionId={shown?.id}
-            onDone={pickNext}
-          />
+          <AnimatedSwap swapKey={`${shown?.id ?? 'none'}:${opening}`} direction="up" className="hm-review-panel-slot">
+            <ReviewPanel
+              key={`${shown?.id ?? 'none'}:${opening}`}
+              submissionId={shown?.id}
+              onDone={pickNext}
+            />
+          </AnimatedSwap>
         </div>
       )}
     </Flex>

@@ -7,6 +7,7 @@ import { useSongList } from '@/features/song-lists'
 import { parseUtc } from '@/lib/api/dates'
 import { CardTitle, CREATE_ASSIGNMENT_LABEL, ErrorState, Icon, SectionSkeleton, StatusTag } from '@/shared/ui'
 import { colors, radius, sections, spacing, typography, type SectionKey } from '@/styles/tokens'
+import '../programs-motion.css'
 import { usePreparationStatus } from '../hooks/useEvents'
 import type { LiturgicalProgramDetail } from '../types'
 
@@ -33,6 +34,7 @@ function StepCard({
   return (
     <Col xs={24} lg={12}>
       <div
+        className="hm-prep-step-card"
         style={{
           height: '100%',
           boxSizing: 'border-box',

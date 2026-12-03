@@ -74,8 +74,7 @@ export const theme: ThemeConfig = {
     motionDurationSlow: seconds(motion.panel),
     motionEaseOut: motion.ease,
     motionEaseOutCirc: motion.ease,
-    // antd's back curves overshoot (checkbox and radio marks, zoom-out); Harmonia does not bounce.
-    motionEaseOutBack: motion.ease,
+    motionEaseOutBack: motion.springGentle,
     motionEaseInBack: motion.easeInOut,
   },
   components: {
@@ -138,7 +137,7 @@ export const theme: ThemeConfig = {
       paddingInlineSM: 10,
     },
     Card: {
-      colorBorderSecondary: semantic.border.hairline,
+      colorBorderSecondary: semantic.border.default,
       headerHeight: component.card.headHeight,
       headerPadding: component.card.padding,
       bodyPadding: component.card.padding,

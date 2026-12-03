@@ -129,10 +129,15 @@ body {
   color: var(--hm-text-muted);
 }
 
-/* A linked card says it is clickable by its border, not by lifting or casting a shadow. */
+/* Linked cards lift slightly with warm paper elevation on hover and crisp border contrast. */
+.ant-card-hoverable.ant-card-hoverable.ant-card-hoverable {
+  transition: transform var(--hm-dur-fast) var(--hm-ease), box-shadow var(--hm-dur-base) var(--hm-ease), border-color var(--hm-dur-fast) var(--hm-ease);
+}
+
 .ant-card-hoverable.ant-card-hoverable.ant-card-hoverable:hover {
   border-color: var(--hm-border-control);
-  box-shadow: none;
+  box-shadow: var(--hm-shadow-md);
+  transform: translateY(-1.5px);
 }
 
 /* A day holds its celebration and two events on two lines each, without scrolling inside the cell. antd sets the
@@ -215,17 +220,6 @@ body {
 
 .ant-menu-inline .ant-menu-item-selected {
   font-weight: 600;
-}
-
-/* Hover lifts and fades are decoration: people who ask for less motion get none (`0s` avoids trapping @rc-component/motion offscreen). */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0s !important;
-    animation-duration: 0s !important;
-    animation-iteration-count: 1 !important;
-  }
 }
 
 /* Landing hero and sign-in image: controls on dark media take a white focus ring; hover states stay light too. */
@@ -342,19 +336,6 @@ body {
   animation: hm-lobe 1200ms step-end infinite;
 }
 
-/* Reduced motion: the ring and the rose stand still; the words beside them say what is happening. */
-@media (prefers-reduced-motion: reduce) {
-  .hm-neume-spinner rect {
-    animation: none;
-    opacity: 0.55;
-  }
-
-  .hm-rose-spinner .hm-lobe {
-    animation: none;
-    fill-opacity: 0.35;
-  }
-}
-
 /* A small acknowledgement: the result appears in place of the button that made it. */
 .hm-pop {
   animation: hm-pop var(--hm-dur-fast) var(--hm-ease) both;
@@ -366,13 +347,6 @@ body {
  */
 .hm-reveal.is-visible {
   animation: hm-reveal-in var(--hm-dur-reveal) var(--hm-ease) var(--hm-delay, 0ms) backwards;
-}
-
-/* Reduced motion: visible at once, no stagger (the global rule shortens the duration but keeps the delay). */
-@media (prefers-reduced-motion: reduce) {
-  .hm-reveal.is-visible {
-    animation: none;
-  }
 }
 
 @keyframes hm-reveal-in {
@@ -442,12 +416,6 @@ body {
  */
 .hm-skeleton-in {
   animation: hm-rise var(--hm-dur-slow) var(--hm-ease) calc(var(--hm-dur-instant) + var(--hm-delay, 0ms)) backwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-skeleton-in {
-    animation-delay: var(--hm-dur-instant);
-  }
 }
 
 /* A form drawer wraps its panel in the Form (drawerRender), so the footer's submit button submits it; the Form must
@@ -1085,12 +1053,6 @@ textarea {
   pointer-events: none;
   z-index: 0;
   opacity: 0.35;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-ground {
-    animation: none;
-  }
 }
 
 .hm-ground__rose {
@@ -1784,21 +1746,19 @@ textarea {
   font-weight: 500;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .prep-step__marker,
-  .prep-step__arrow {
-    transition: transform var(--hm-dur-fast) var(--hm-ease), opacity var(--hm-dur-fast) var(--hm-ease);
-  }
+.prep-step__marker,
+.prep-step__arrow {
+  transition: transform var(--hm-dur-fast) var(--hm-ease), opacity var(--hm-dur-fast) var(--hm-ease);
+}
 
-  .prep-step:has(.prep-step__title:hover, .prep-step__title:focus-visible) .prep-step__marker {
-    transform: scale(1.08);
-  }
+.prep-step:has(.prep-step__title:hover, .prep-step__title:focus-visible) .prep-step__marker {
+  transform: scale(1.08);
+}
 
-  .prep-step__title:hover .prep-step__arrow,
-  .prep-step__title:focus-visible .prep-step__arrow {
-    transform: translateX(3px);
-    opacity: 1;
-  }
+.prep-step__title:hover .prep-step__arrow,
+.prep-step__title:focus-visible .prep-step__arrow {
+  transform: translateX(3px);
+  opacity: 1;
 }
 
 .next-mass__more {
@@ -2309,14 +2269,6 @@ textarea {
   transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .landing-sheet__in {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
 .landing-sheet__note {
   min-height: 24px;
   margin: 16px 0 0;
@@ -2427,26 +2379,24 @@ textarea {
 }
 
 /* Depth: the page steps back while a drawer or dialog is open, and a drawer's content follows its panel. */
-@media (prefers-reduced-motion: no-preference) {
-  #main-content {
-    transform-origin: 50% 240px;
-    transition: transform var(--hm-dur-panel) var(--hm-ease), opacity var(--hm-dur-panel) var(--hm-ease);
-  }
+#main-content {
+  transform-origin: 50% 240px;
+  transition: transform var(--hm-dur-panel) var(--hm-ease), opacity var(--hm-dur-panel) var(--hm-ease);
+}
 
-  body:has(.ant-drawer-open, .ant-modal-wrap:not([style*='display: none'])) #main-content {
-    transform: scale(0.985);
-    opacity: 0.92;
-  }
+body:has(.ant-drawer-open, .ant-modal-wrap:not([style*='display: none'])) #main-content {
+  transform: scale(0.985);
+  opacity: 0.92;
+}
 
-  .ant-drawer-open .ant-drawer-body > * {
-    animation: hm-rise-small var(--hm-dur-panel) var(--hm-ease) 60ms both;
-  }
+.ant-drawer-open .ant-drawer-body > * {
+  animation: hm-rise-small var(--hm-dur-panel) var(--hm-ease) 60ms both;
+}
 
-  /* A dialog opens from 0.97, not antd's zoom from 0.2 (DS "Motion": modals, hm-pop-in); closing keeps antd's zoom. */
-  .ant-modal-root .ant-modal.ant-zoom-enter,
-  .ant-modal-root .ant-modal.ant-zoom-appear {
-    animation-name: hm-pop-in;
-  }
+/* A dialog opens from 0.97, not antd's zoom from 0.2 (DS "Motion": modals, hm-pop-in); closing keeps antd's zoom. */
+.ant-modal-root .ant-modal.ant-zoom-enter,
+.ant-modal-root .ant-modal.ant-zoom-appear {
+  animation-name: hm-pop-in;
 }
 
 @keyframes hm-pop-in {
@@ -2464,12 +2414,9 @@ textarea {
 }
 
 /*
- * Arrival motion (owner 2026-11-24; motion + frontend-design skills). One authored moment per page stays RouteStage's
- * rise; beyond it only what answers the user moves: a detail panel keyed by the picked record or the chosen view
- * (.hm-swap), and the few lists built to arrive in order (.hm-stagger: song cards, the week's rehearsals, a
- * program's songs). Every block and table row rising on each page read as the generic default, so they do not.
- * 8px, --hm-dur-base ease-out, 30ms apart capped at 180ms. Transform only, never opacity: a paused or skipped
- * animation can never leave content hidden (05-qa-report SYS-02).
+ * CSS arrival helpers (transform-only so skipped animations never leave elements at opacity: 0):
+ * used on lists/panels that do not wrap children in <StaggerGroup> or <AnimatedSwap>.
+ * Never combine `.hm-stagger` with `<StaggerGroup>` on the same element.
  */
 @keyframes hm-arrive {
   from {
@@ -2488,13 +2435,6 @@ textarea {
 .hm-stagger > :nth-child(5) { animation-delay: 120ms; }
 .hm-stagger > :nth-child(6) { animation-delay: 150ms; }
 .hm-stagger > :nth-child(n + 7) { animation-delay: 180ms; }
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-stagger > *,
-  .hm-swap {
-    animation: none;
-  }
-}
 
 .hm-week__choirs:empty,
 .week-list__choirs:empty {
@@ -3964,17 +3904,6 @@ a.song-usage__next:hover {
   margin: 8px auto;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .song-card:hover .song-card__page,
-  .song-card:focus-visible .song-card__page {
-    transform: none;
-  }
-
-  .song-peek__in {
-    animation: none;
-  }
-}
-
 /* Running head from 1024 to 1279px (below 1024 the page list is a drawer, AppShell): both bands tighten so a
    Director's five tabs and an Admin's six areas stay whole. After the .hm-head-day rules, so it wins. */
 @media (min-width: 1024px) and (max-width: 1279px) {
@@ -4077,22 +4006,6 @@ a.song-usage__next:hover {
   transform-origin: left;
   animation: mg-fill 520ms var(--hm-ease) backwards;
   animation-delay: min(calc(120ms + var(--i, 0) * 40ms), 480ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-just-saved],
-  [data-just-saved] > td,
-  .ant-tabs-content-active > *,
-  .hm-tab__count,
-  .mg-rise,
-  .mg-fill {
-    animation: none;
-  }
-
-  .hm-week__card:hover,
-  .hm-week__card:focus-visible {
-    transform: none;
-  }
 }
 
 /* Cha xứ pages (artifact PriestDashboard, PriestCalendar, PriestPrograms, PriestProgramDetail, PriestCreateProgram,
@@ -4965,22 +4878,6 @@ h1.ant-typography.hm-auth__title {
   from { opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  /* The named selectors match the rules above, so coming later wins without !important. */
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(hm-window),
-  ::view-transition-group(hm-name),
-  ::view-transition-group(hm-brand),
-  ::view-transition-old(hm-window),
-  ::view-transition-new(hm-window),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
-}
-
 /* Status pages (404, 403, render error): the brand top left, one reading leaf in the middle. */
 .hm-status {
   position: relative;
@@ -5058,12 +4955,6 @@ h1.ant-typography.hm-status__title {
   max-width: 420px;
   margin: 16px auto 0;
   color: var(--hm-text-muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-status__leaf {
-    animation: none;
-  }
 }
 
 /* Profile: identity card on a reading surface beside the details sheet. */
@@ -5515,12 +5406,6 @@ h2.ant-typography.landing-close__title {
 
 .ct-order__item:hover {
   background-color: var(--hm-order-hover-bg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ct-order__item {
-    transition: none;
-  }
 }
 
 .ct-reading__body,

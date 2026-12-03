@@ -6,6 +6,7 @@ import { paths } from '@/app/router/paths'
 import { parseUtc } from '@/lib/api/dates'
 import { ApiError, requestFailureMessage } from '@/lib/api/errors'
 import { useBackgroundTasks } from '@/shared/tasks/BackgroundTasks'
+import { StaffGlowDivider } from '@/shared/motion'
 import { CREATE_ASSIGNMENT_LABEL, EmptyState, ErrorState, Icon, LostLeaf, PageHeader, PageSkeleton, SectionSkeleton } from '@/shared/ui'
 import { colors } from '@/styles/tokens'
 import { LearningProgressDrawer } from '../components/LearningProgressDrawer'
@@ -50,6 +51,7 @@ import {
   type SongMaterial,
   type SongValues,
 } from '../types'
+import '../music-library-motion.css'
 
 
 const breadcrumbFor = (listSearch: string) => [
@@ -141,12 +143,24 @@ export function SongDetailPage() {
   const listSearch = listSearchOf(location.state)
   const breadcrumb = breadcrumbFor(listSearch)
 
-  // Quick-look material links land on #materials-<kind>: scroll the target group into view once loaded.
+  // Quick-look material links land on #materials-<kind>: scroll the target group into view and pulse highlight once loaded.
   useEffect(() => {
     if (!location.hash.startsWith('#materials-') || !materials.data) return
     const target = document.getElementById(location.hash.slice(1))
-    if (target && typeof target.scrollIntoView === 'function') {
+    if (!target) return
+    if (typeof target.scrollIntoView === 'function') {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+    const section = target.closest('section') ?? target
+    section.removeAttribute('data-target-pulse')
+    section.getBoundingClientRect()
+    section.setAttribute('data-target-pulse', '')
+    const timer = window.setTimeout(() => {
+      section.removeAttribute('data-target-pulse')
+    }, 2200)
+    return () => {
+      window.clearTimeout(timer)
+      section.removeAttribute('data-target-pulse')
     }
   }, [location.hash, materials.data])
 
@@ -324,11 +338,36 @@ export function SongDetailPage() {
           .catch((error: Error) => message.error(requestFailureMessage(error, 'Không thể xoá tài liệu. Vui lòng thử lại.'))),
     })
 
+  const hasBadges = Boolean(data.tempo || materials.data !== undefined || (data.timesUsed !== undefined && data.timesUsed > 0))
+  const headerBadges = hasBadges ? (
+    <span className="hm-song-badges">
+      {data.tempo && (
+        <span className="hm-song-badge">
+          <Icon name="history" size="xs" />
+          Nhịp {data.tempo}
+        </span>
+      )}
+      {materials.data !== undefined && (
+        <span className="hm-song-badge hm-song-badge--materials">
+          <Icon name="sheet-music" size="xs" />
+          {materials.data.length} tài liệu
+        </span>
+      )}
+      {data.timesUsed !== undefined && data.timesUsed > 0 && (
+        <span className="hm-song-badge hm-song-badge--usage">
+          <Icon name="program" size="xs" />
+          Dùng {data.timesUsed} lần
+        </span>
+      )}
+    </span>
+  ) : undefined
+
   return (
     <>
       <PageHeader
         title={data.title}
         breadcrumb={breadcrumb}
+        tags={headerBadges}
         description={metadata || undefined}
         extra={
           <>
@@ -346,6 +385,7 @@ export function SongDetailPage() {
           </>
         }
       />
+      <StaffGlowDivider tone="gold" className="hm-song-detail__divider" />
       {song.isError && (
         <ErrorState title="Không thể cập nhật bài hát" error={song.error} hasData onRetry={() => song.refetch()} retrying={song.isFetching} />
       )}

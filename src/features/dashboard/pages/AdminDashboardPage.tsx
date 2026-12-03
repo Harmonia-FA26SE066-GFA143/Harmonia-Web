@@ -1,4 +1,3 @@
-import { Flex } from 'antd'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { paths } from '@/app/router/paths'
@@ -6,9 +5,10 @@ import { ActivityDetailDrawer, ActivityTable, useActivityLog, type ActivityRecor
 import { useTrainedNominationCount } from '@/features/director-nominations'
 import { useWaitingRegistrationCount } from '@/features/member-registrations'
 import { useRoleCounts } from '@/features/users'
+import { StaggerGroup } from '@/shared/motion'
 import { roleLabels, type SystemRole } from '@/shared/types/account'
 import { EmptyState, ErrorState, PageHeader, SectionSkeleton, SummaryStrip } from '@/shared/ui'
-import { spacing } from '@/styles/tokens'
+import '../dashboard-motion.css'
 import { TodaySeason } from '../components/TodaySeason'
 
 // Enough rows to fill the first screen.
@@ -35,7 +35,7 @@ export function AdminDashboardPage() {
         breadcrumb={[{ title: 'Quản trị hệ thống' }, { title: 'Tổng quan' }]}
         description="Hoạt động của hệ thống và việc đang chờ bạn."
       />
-      <Flex vertical gap={spacing.md}>
+      <StaggerGroup as="div" className="dash-admin-stack" staggerMs={55}>
         {/* The Admin keeps the liturgical calendar in sync; every overview opens on the same season. */}
         <TodaySeason />
         <SummaryStrip
@@ -72,7 +72,7 @@ export function AdminDashboardPage() {
           )}
           {recent.length > 0 && <ActivityTable records={recent} onShowDetail={setSelected} />}
         </section>
-      </Flex>
+      </StaggerGroup>
       <ActivityDetailDrawer record={selected} onClose={() => setSelected(undefined)} />
     </>
   )

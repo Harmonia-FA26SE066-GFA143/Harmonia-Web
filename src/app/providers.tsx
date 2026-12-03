@@ -3,22 +3,20 @@ import { App as AntApp, ConfigProvider } from 'antd'
 import viVN from 'antd/locale/vi_VN'
 import dayjs from 'dayjs'
 import 'dayjs/locale/vi'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ApiError } from '@/lib/api/errors'
-import { highlightSavedRow, savedId } from '@/shared/motion/savedRow'
+import { highlightSavedRow, isJsdomEnv, savedId } from '@/shared/motion'
 import { BackgroundTaskProvider } from '@/shared/tasks/BackgroundTasks'
-import { NeumeSpinner, useReducedMotion } from '@/shared/ui'
+import { NeumeSpinner } from '@/shared/ui'
 import { theme } from './theme'
 
 // Vietnamese month/day names for Ant Design date pickers and dayjs formatting.
 dayjs.locale('vi')
 
+const jsdomNoMotionTheme = { ...theme, token: { ...theme.token, motion: false } }
+
 export function AppProviders({ children }: Readonly<{ children: ReactNode }>) {
-  const reducedMotion = useReducedMotion()
-  const resolvedTheme = useMemo(
-    () => (reducedMotion ? { ...theme, token: { ...theme.token, motion: false } } : theme),
-    [reducedMotion],
-  )
+  const resolvedTheme = isJsdomEnv() ? jsdomNoMotionTheme : theme
   const [queryClient] = useState(
     () =>
       new QueryClient({

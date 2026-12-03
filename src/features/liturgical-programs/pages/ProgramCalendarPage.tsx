@@ -4,8 +4,10 @@ import { useId, useMemo, useState, type KeyboardEvent } from 'react'
 import { generatePath, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { vietnamToday } from '@/lib/api/dates'
+import { AnimatedSwap } from '@/shared/motion'
 import { ErrorState, Icon, PageHeader, SeasonChip, SectionSkeleton, SELECT_POPUP_PROPS, visuallyHidden } from '@/shared/ui'
 import { colors, gold, spacing, typography } from '@/styles/tokens'
+import '../programs-motion.css'
 import { EventStatusTag } from '../components/EventStatusTag'
 import { GenerateEventsButton } from '../components/GenerateEventsButton'
 import { LiturgicalDayInfo, SyncCalendarButton } from '../components/LiturgicalDayInfo'
@@ -83,15 +85,23 @@ export function ProgramCalendarPage() {
   const selectedKey = selected.format('YYYY-MM-DD')
   const selectedEvents = byDate.get(selectedKey) ?? []
   const openEvent = (event: LiturgicalEvent) => navigate(generatePath(paths.priest.programDetail, { programId: event.id }))
+  const monthKey = selected.format('YYYY-MM')
+  const [monthDirection, setMonthDirection] = useState<'left' | 'right'>('right')
+  const changeMonth = (nextDate: Dayjs) => {
+    const nextMonthKey = nextDate.format('YYYY-MM')
+    if (nextMonthKey !== monthKey) {
+      setMonthDirection(nextMonthKey > monthKey ? 'right' : 'left')
+    }
+    setSelected(nextDate)
+  }
   const moveByKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = keySteps[event.key]
     // Only the day grid itself: the selects and the view switch keep their own keys.
     if (!step || !(event.target as HTMLElement).classList.contains('ant-picker-panel')) return
     event.preventDefault()
-    setSelected(selected.add(step[0], step[1]))
+    changeMonth(selected.add(step[0], step[1]))
   }
-  const pickDate = setSelected
-  const changeMonth = setSelected
+  const pickDate = changeMonth
   const createForDate = () => navigate(`${paths.priest.programCreate}?date=${selectedKey}`)
 
   const renderDate = (date: Dayjs) => {
@@ -235,15 +245,17 @@ export function ProgramCalendarPage() {
                   <span id={hintId} style={visuallyHidden}>
                     Dùng phím mũi tên để đổi ngày, PageUp và PageDown để đổi tháng.
                   </span>
-                  <Calendar
-                    fullscreen={Boolean(screens.md)}
-                    value={selected}
-                    mode="month"
-                    onSelect={pickDate}
-                    onPanelChange={changeMonth}
-                    headerRender={() => null}
-                    cellRender={(date, info) => (info.type === 'date' ? renderDate(date) : info.originNode)}
-                  />
+                  <AnimatedSwap swapKey={monthKey} direction={monthDirection}>
+                    <Calendar
+                      fullscreen={Boolean(screens.md)}
+                      value={selected}
+                      mode="month"
+                      onSelect={pickDate}
+                      onPanelChange={changeMonth}
+                      headerRender={() => null}
+                      cellRender={(date, info) => (info.type === 'date' ? renderDate(date) : info.originNode)}
+                    />
+                  </AnimatedSwap>
                 </div>
               </Spin>
               {/* The key under the grid, each drawn the way the cells draw it. */}
@@ -267,53 +279,59 @@ export function ProgramCalendarPage() {
             <span role="status" style={visuallyHidden}>
               {events.isPlaceholderData ? '' : `Ngày ${selected.format('DD/MM/YYYY')}: ${selectedEvents.length} sự kiện`}
             </span>
-            <Typography.Text style={{ color: gold.ink, fontSize: typography.label.fontSize, fontWeight: 600 }}>{dayTitle(selected)}</Typography.Text>
-            <LiturgicalDayInfo date={selectedKey} days={days} />
-            <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
-              <p className="hm-rubric" style={{ margin: `0 0 ${spacing.sm}px` }}>Chương trình trong ngày</p>
-              {events.isPlaceholderData && <Typography.Text style={{ color: colors.textMuted }}>Đang tải chương trình…</Typography.Text>}
-              {!events.isPlaceholderData && selectedEvents.length === 0 && (
-                <Flex vertical align="start" gap={spacing.xs}>
-                  <Typography.Text style={{ color: colors.textMuted }}>
-                    {statusFilter === 'all'
-                      ? 'Chưa có chương trình nào.'
-                      : `Không có chương trình ở trạng thái “${eventStatusLabels[statusFilter]}” trong ngày này.`}
-                  </Typography.Text>
-                  {statusFilter !== 'all' && (
-                    <Button size="small" type="link" style={{ paddingInline: 0 }} onClick={() => setStatusFilter('all')}>
-                      Hiện tất cả trạng thái
-                    </Button>
+            <AnimatedSwap swapKey={selectedKey} direction="up">
+              <Flex vertical gap={spacing.sm}>
+                <Typography.Text style={{ color: gold.ink, fontSize: typography.label.fontSize, fontWeight: 600 }}>{dayTitle(selected)}</Typography.Text>
+                <LiturgicalDayInfo date={selectedKey} days={days} />
+                <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
+                  <p className="hm-rubric" style={{ margin: `0 0 ${spacing.sm}px` }}>Chương trình trong ngày</p>
+                  {events.isPlaceholderData && <Typography.Text style={{ color: colors.textMuted }}>Đang tải chương trình…</Typography.Text>}
+                  {!events.isPlaceholderData && selectedEvents.length === 0 && (
+                    <Flex vertical align="start" gap={spacing.xs}>
+                      <Typography.Text style={{ color: colors.textMuted }}>
+                        {statusFilter === 'all'
+                          ? 'Chưa có chương trình nào.'
+                          : `Không có chương trình ở trạng thái “${eventStatusLabels[statusFilter]}” trong ngày này.`}
+                      </Typography.Text>
+                      {statusFilter !== 'all' && (
+                        <Button size="small" type="link" style={{ paddingInline: 0 }} onClick={() => setStatusFilter('all')}>
+                          Hiện tất cả trạng thái
+                        </Button>
+                      )}
+                    </Flex>
                   )}
-                </Flex>
-              )}
-              {!events.isPlaceholderData && selectedEvents.length > 0 && (
-                <ul className="priest-day-events">
-                  {selectedEvents.map((event) => (
-                    <li key={event.id}>
-                      <Flex vertical gap={2} style={{ minWidth: 0 }}>
-                        <Typography.Text strong delete={event.status === 'cancelled'}>
-                          {event.time} · {eventName(event)}
-                        </Typography.Text>
-                        <Flex align="center" gap={spacing.xs} wrap style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
-                          <EventStatusTag status={event.status} /> {event.locationName}
-                        </Flex>
-                      </Flex>
-                      <Button onClick={() => openEvent(event)} aria-label={`Xem chi tiết ${eventName(event)} lúc ${event.time}`}>
-                        Xem
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            {/* A day already gone takes no new program: BE refuses it (LITURGICAL_EVENT_ALREADY_PASSED). */}
-            {selected.isBefore(today, 'day') ? (
-              <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>Ngày đã qua, không tạo thêm chương trình.</Typography.Text>
-            ) : (
-              <Button icon={<Icon name="add" />} onClick={createForDate}>
-                Tạo chương trình cho ngày này
-              </Button>
-            )}
+                  {!events.isPlaceholderData && selectedEvents.length > 0 && (
+                    <ul className="priest-day-events">
+                      {selectedEvents.map((event) => (
+                        <li key={event.id}>
+                          <Flex vertical gap={2} style={{ minWidth: 0 }}>
+                            <Typography.Text strong delete={event.status === 'cancelled'}>
+                              {event.time} · {eventName(event)}
+                            </Typography.Text>
+                            <Flex align="center" gap={spacing.xs} wrap style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
+                              <EventStatusTag status={event.status} /> {event.locationName}
+                            </Flex>
+                          </Flex>
+                          <Button onClick={() => openEvent(event)} aria-label={`Xem chi tiết ${eventName(event)} lúc ${event.time}`}>
+                            Xem
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                {/* A day already gone takes no new program: BE refuses it (LITURGICAL_EVENT_ALREADY_PASSED). */}
+                {selected.isBefore(today, 'day') ? (
+                  <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>Ngày đã qua, không tạo thêm chương trình.</Typography.Text>
+                ) : (
+                  <div>
+                    <Button icon={<Icon name="add" />} onClick={createForDate}>
+                      Tạo chương trình cho ngày này
+                    </Button>
+                  </div>
+                )}
+              </Flex>
+            </AnimatedSwap>
           </aside>
           </div>
         </Flex>

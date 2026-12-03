@@ -1,0 +1,109 @@
+/* Attendance motion, tactile Radio.Group spring pop, completion bar & sticky save bar */
+
+/* Tactile spring pop & color-wash on attendance status Radio.Group buttons */
+.attendance-marks .ant-radio-button-wrapper {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease-spring-snappy, cubic-bezier(0.2, 1.24, 0.32, 1)),
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.attendance-marks .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-disabled):active {
+  transform: scale(0.95);
+}
+
+.attendance-marks .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  animation: hm-attendance-pop 240ms var(--hm-ease-spring-snappy, cubic-bezier(0.2, 1.24, 0.32, 1)) both;
+}
+
+@keyframes hm-attendance-pop {
+  0% {
+    transform: scale(0.93);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Live visual attendance completion progress indicator under SummaryStrip */
+.hm-attendance-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hm-attendance-progress__track {
+  display: flex;
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--hm-surface-soft);
+  border: 1px solid var(--hm-border-hairline);
+}
+
+.hm-attendance-progress__fill {
+  height: 100%;
+  transition:
+    width var(--hm-dur-panel) var(--hm-ease),
+    flex-grow var(--hm-dur-panel) var(--hm-ease);
+}
+
+.hm-attendance-progress__fill--present {
+  background: var(--hm-outcome-good);
+}
+
+.hm-attendance-progress__fill--late {
+  background: var(--hm-outcome-late);
+}
+
+.hm-attendance-progress__fill--excused {
+  background: var(--hm-outcome-excused);
+}
+
+.hm-attendance-progress__fill--absent {
+  background: var(--hm-outcome-missed);
+}
+
+/* Row subtle highlight for edited (unsaved) attendance rows */
+.hm-attendance-table .ant-table-tbody > tr.hm-attendance-row > td {
+  transition: background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-attendance-table .ant-table-tbody > tr.hm-attendance-row.is-edited > td {
+  background-color: color-mix(in srgb, var(--hm-warning-tint) 55%, var(--hm-surface-base));
+}
+
+@media (hover: hover) {
+  .hm-attendance-table .ant-table-tbody > tr.hm-attendance-row:hover > td {
+    background-color: var(--hm-surface-reading);
+  }
+}
+
+/* Smooth sticky unsaved-changes save bar entrance */
+.hm-attendance-save-bar {
+  transition:
+    background-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    border-color var(--hm-dur-base) var(--hm-ease);
+}
+
+.hm-attendance-save-bar.is-dirty {
+  animation: hm-save-bar-enter var(--hm-dur-panel) var(--hm-ease-spring-gentle, cubic-bezier(0.22, 1.12, 0.36, 1)) both;
+}
+
+@keyframes hm-save-bar-enter {
+  from {
+    opacity: 0.3;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}

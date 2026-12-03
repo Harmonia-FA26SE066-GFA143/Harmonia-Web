@@ -1,0 +1,591 @@
+/*
+ * Landing Page, Illuminated Story & Status Pages Motion Stylesheet
+ * Preserves global.css contracts while adding liturgical editorial depth,
+ * sanctuary halo lighting, gilt hairlines, and scroll choreography.
+ */
+
+/* ================================================================
+   1. Hero Sanctuary Aperture & Typography Depth
+   ================================================================ */
+.landing-hero__sanctuary-aura {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 46% at 50% 62%, rgb(197 164 109 / 0.16) 0%, transparent 72%),
+    radial-gradient(ellipse 80% 34% at 50% 100%, rgb(28 12 17 / 0.48) 0%, transparent 100%);
+}
+
+.landing-hero__motes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.landing-hero__mote {
+  position: absolute;
+  width: var(--mote-size, 4px);
+  height: var(--mote-size, 4px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(230 215 181 / 0.85) 0%, rgb(197 164 109 / 0) 72%);
+  opacity: 0.35;
+  animation: landing-mote-drift var(--mote-dur, 3.6s) var(--hm-ease-in-out, ease-in-out) var(--mote-delay, 0s) 1 both;
+}
+
+.landing-hero__mote--1 {
+  left: 43%;
+  top: 46%;
+  --mote-size: 5px;
+  --mote-dur: 3.4s;
+  --mote-delay: 0s;
+}
+
+.landing-hero__mote--2 {
+  left: 55%;
+  top: 52%;
+  --mote-size: 4px;
+  --mote-dur: 3.9s;
+  --mote-delay: 0.2s;
+}
+
+.landing-hero__mote--3 {
+  left: 49%;
+  top: 38%;
+  --mote-size: 6px;
+  --mote-dur: 4.2s;
+  --mote-delay: 0.4s;
+}
+
+.landing-hero__mote--4 {
+  left: 58%;
+  top: 41%;
+  --mote-size: 3px;
+  --mote-dur: 3.6s;
+  --mote-delay: 0.3s;
+}
+
+@keyframes landing-mote-drift {
+  0%, 100% {
+    transform: translate3d(0, 8px, 0) scale(0.85);
+    opacity: 0.18;
+  }
+  50% {
+    transform: translate3d(4px, -18px, 0) scale(1.15);
+    opacity: 0.62;
+  }
+}
+
+.landing-hero__header {
+  animation: landing-header-in var(--hm-dur-reveal) var(--hm-ease) backwards;
+}
+
+@keyframes landing-header-in {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.landing-hero__name {
+  text-shadow: 0 14px 44px rgb(28 12 17 / 0.48);
+}
+
+.landing-hero__name-depth {
+  display: inline-block;
+  will-change: transform;
+}
+
+.landing-hero__lead-reveal {
+  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 140ms backwards;
+}
+
+.landing-hero__window {
+  box-shadow:
+    0 0 0 1px rgb(197 164 109 / 0.28),
+    0 28px 68px rgb(28 12 17 / 0.56),
+    0 0 54px rgb(197 164 109 / 0.16);
+}
+
+.landing-hero__window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 74% 48% at 50% 16%, rgb(197 164 109 / 0.22) 0%, transparent 72%);
+}
+
+.landing-hero__window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgb(230 215 181 / 0.42);
+}
+
+.landing-hero__divider {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 184px;
+  margin-bottom: 14px;
+  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 160ms backwards;
+}
+
+.landing-hero__window-heading {
+  position: relative;
+  z-index: 2;
+  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 200ms backwards;
+}
+
+.landing-hero__window-cta {
+  position: relative;
+  z-index: 2;
+  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 270ms backwards;
+}
+
+@keyframes landing-stage-in {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+.landing-hero .ant-btn.landing-hero-sign-in.landing-hero-sign-in.landing-hero-sign-in {
+  box-shadow: 0 8px 24px rgb(28 12 17 / 0.34);
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .landing-hero .ant-btn.landing-hero-sign-in.landing-hero-sign-in.landing-hero-sign-in:not(:disabled):hover {
+    transform: translate3d(0, -1px, 0);
+    box-shadow:
+      0 12px 30px rgb(197 164 109 / 0.32),
+      0 4px 12px rgb(28 12 17 / 0.36);
+  }
+
+  .landing-hero .ant-btn.ant-btn-background-ghost.ant-btn-background-ghost.ant-btn-background-ghost:not(:disabled):hover {
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: 0 0 20px rgb(197 164 109 / 0.18);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+/* ================================================================
+   2. Advent Season Band
+   ================================================================ */
+.landing-season-intro {
+  position: relative;
+}
+
+.landing-season-ribbon {
+  box-shadow: 0 4px 12px rgb(94 68 105 / 0.22);
+}
+
+.landing-season-ribbon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 12%;
+  left: 4px;
+  width: 1px;
+  background: rgb(230 215 181 / 0.55);
+}
+
+.landing-season-grid__day {
+  position: relative;
+  transition:
+    transform var(--hm-dur-base) var(--hm-ease),
+    background-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.landing-season-grid__day::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--hm-gilt), var(--hm-gilt-soft), var(--hm-gilt));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--hm-dur-panel) var(--hm-ease);
+}
+
+.landing-season-day__numeral {
+  display: inline-block;
+  transition:
+    color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .landing-season-grid__day:hover {
+    background-color: var(--hm-surface-base);
+    transform: translate3d(0, -3px, 0);
+    box-shadow: var(--hm-shadow-md);
+  }
+
+  .landing-season-grid__day:hover::before,
+  .landing-season-grid__day:focus-within::before {
+    transform: scaleX(1);
+  }
+
+  .landing-season-grid__day:hover .landing-season-day__numeral {
+    color: var(--hm-action-primary-hover);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+/* ================================================================
+   3. Interactive Illuminated Programme Storytelling (LandingStory)
+   ================================================================ */
+.landing-story__chapters-wrap {
+  position: relative;
+  margin-top: 36px;
+}
+
+.landing-story__chapters {
+  position: relative;
+  margin-top: 0;
+  padding-left: 24px;
+}
+
+.landing-story__track {
+  position: absolute;
+  top: 32px;
+  bottom: 32px;
+  left: 4px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--hm-border-default);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.landing-story__track-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, var(--hm-gilt) 0%, var(--hm-action-primary) 100%);
+  transform-origin: top;
+  transform: scaleY(var(--story-progress, 0.25));
+  transition: transform var(--hm-dur-panel) var(--hm-ease);
+}
+
+.landing-chapter {
+  position: relative;
+  padding-inline: 16px;
+  border-radius: 0 var(--hm-radius-md) var(--hm-radius-md) 0;
+  transition:
+    background-color var(--hm-dur-base) var(--hm-ease),
+    border-color var(--hm-dur-base) var(--hm-ease);
+}
+
+.landing-chapter__dot {
+  position: absolute;
+  left: -24px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--hm-border-strong);
+  background: var(--hm-surface-page);
+  transform: translate3d(0, -50%, 0);
+  transition:
+    border-color var(--hm-dur-base) var(--hm-ease),
+    background-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    transform var(--hm-dur-base) var(--hm-ease);
+}
+
+.landing-chapter.is-reached .landing-chapter__dot {
+  border-color: var(--hm-gilt);
+  background: var(--hm-gilt-soft);
+}
+
+.landing-chapter.is-active {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--hm-gilt-soft) 32%, var(--hm-surface-reading)) 0%,
+    transparent 94%
+  );
+  border-top-color: var(--hm-gilt);
+}
+
+.landing-chapter.is-active .landing-chapter__dot {
+  border-color: var(--hm-action-primary);
+  background: var(--hm-action-primary);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--hm-gilt) 28%, transparent);
+  transform: translate3d(0, -50%, 0) scale(1.15);
+}
+
+.landing-chapter__numeral {
+  display: inline-block;
+  transform-origin: left center;
+  transition:
+    color var(--hm-dur-base) var(--hm-ease),
+    transform var(--hm-dur-base) var(--hm-ease),
+    text-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.landing-chapter.is-active .landing-chapter__numeral {
+  transform: scale(1.08);
+  text-shadow: 0 2px 14px color-mix(in srgb, var(--hm-gilt) 36%, transparent);
+}
+
+.landing-sheet {
+  transition: box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.landing-sheet__top-rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--hm-gilt), var(--hm-gilt-soft), var(--hm-gilt));
+  transform-origin: left;
+  animation: landing-rule-draw var(--hm-dur-entrance) var(--hm-ease) 120ms backwards;
+}
+
+@keyframes landing-rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.landing-sheet__leader {
+  transform-origin: left;
+  animation: landing-leader-draw var(--hm-dur-panel) var(--hm-ease) calc(var(--k, 0) * 65ms + 140ms) backwards;
+}
+
+@keyframes landing-leader-draw {
+  from {
+    transform: translateY(-3px) scaleX(0);
+    opacity: 0.2;
+  }
+}
+
+.landing-sheet__note {
+  padding-left: 12px;
+  border-left: 2px solid var(--hm-gilt);
+  transform: translate3d(-12px, 0, 0);
+}
+
+.landing-sheet__note.is-in {
+  transform: translate3d(0, 0, 0);
+}
+
+.landing-sheet__chips .landing-sheet__in {
+  transform: translate3d(0, 8px, 0) scale(0.96);
+}
+
+.landing-sheet__chips .landing-sheet__in.is-in {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.landing-sheet__ribbon {
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--hm-gilt) 32%, transparent);
+}
+
+.landing-sheet__ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--hm-radius-sm);
+  transition:
+    opacity var(--hm-dur-panel) var(--hm-ease),
+    transform var(--hm-dur-panel) var(--hm-ease),
+    border-color var(--hm-dur-panel) var(--hm-ease),
+    background-color var(--hm-dur-panel) var(--hm-ease),
+    box-shadow var(--hm-dur-panel) var(--hm-ease);
+}
+
+.landing-sheet__ready.is-in {
+  border-color: var(--hm-gilt);
+  background: color-mix(in srgb, var(--hm-gilt-soft) 28%, var(--hm-surface-base));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--hm-gilt) 26%, transparent);
+}
+
+.landing-sheet__ready-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hm-action-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hm-gilt) 34%, transparent);
+}
+
+/* ================================================================
+   4. Roles Band & Closing Nave Doorway
+   ================================================================ */
+.landing-parish-plate__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(125deg, transparent 35%, rgb(230 215 181 / 0.22) 50%, transparent 65%);
+  transform: translateX(-100%);
+  transition: transform var(--hm-dur-entrance) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .landing-parish-plate__frame:hover::after {
+    transform: translateX(100%);
+  }
+}
+
+.landing-parish-plate__parallax {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.landing-parish-plate__frame img {
+  transform: scale(1.08);
+}
+
+.landing-role-card {
+  position: relative;
+  padding-bottom: 20px;
+  border-radius: 0 0 var(--hm-radius-sm) var(--hm-radius-sm);
+  transition:
+    transform var(--hm-dur-base) var(--hm-ease),
+    background-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.landing-role-card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--hm-gilt), var(--hm-gilt-soft), var(--hm-gilt));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--hm-dur-panel) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .landing-role-card:hover {
+    transform: translate3d(0, -4px, 0);
+    background-color: color-mix(in srgb, var(--hm-surface-chrome-hover) 68%, transparent);
+    box-shadow: 0 12px 28px rgb(28 12 17 / 0.3);
+  }
+
+  .landing-role-card:hover::before,
+  .landing-role-card:focus-within::before {
+    transform: scaleX(1);
+  }
+}
+
+.landing-close__photo-wrap {
+  position: absolute;
+  inset: -32px 0;
+  will-change: transform;
+}
+
+.landing-close__window {
+  position: relative;
+  box-shadow:
+    0 0 0 1px rgb(197 164 109 / 0.26),
+    0 28px 72px rgb(28 12 17 / 0.65),
+    0 0 56px rgb(197 164 109 / 0.14);
+}
+
+.landing-close__window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 72% 42% at 50% 14%, rgb(197 164 109 / 0.18) 0%, transparent 72%);
+}
+
+.landing-close__portal-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.landing-close__divider {
+  width: 100%;
+  max-width: 176px;
+  margin-bottom: 16px;
+}
+
+@media (hover: hover) {
+  .landing-close .ant-btn.landing-hero-sign-in.landing-hero-sign-in:not(:disabled):hover {
+    transform: translate3d(0, -1px, 0);
+    box-shadow: 0 10px 26px rgb(197 164 109 / 0.26);
+  }
+
+  .landing-close .ant-btn.ant-btn-background-ghost.ant-btn-background-ghost:not(:disabled):hover {
+    background: rgb(255 255 255 / 0.09);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+/* ================================================================
+   5. Status Pages Entrance Refinement
+   ================================================================ */
+.hm-status__leaf {
+  box-shadow: var(--hm-shadow-md);
+}
+
+.hm-status__stagger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hm-status__picture {
+  animation: hm-status-picture-in var(--hm-dur-reveal) var(--hm-ease) backwards;
+}
+
+.hm-status__divider {
+  width: 100%;
+  max-width: 180px;
+  margin: 14px auto 8px;
+}
+
+@keyframes hm-status-picture-in {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+}
+
+@media (max-width: 1023px) {
+  .landing-story__chapters-wrap,
+  .landing-story__chapters {
+    padding-left: 0;
+  }
+
+  .landing-story__track,
+  .landing-chapter__dot {
+    display: none;
+  }
+
+  .landing-chapter {
+    padding-inline: 0;
+  }
+}

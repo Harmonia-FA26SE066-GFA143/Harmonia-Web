@@ -6,6 +6,7 @@ import { isPlanningDirector, LeadChoirNotice, useEventChoirs } from '@/features/
 import { canEditSongList, formatProgramDate, isSongListClosed, ProgramInfo, useProgram, type LiturgicalProgram } from '@/features/liturgical-programs'
 import type { SongFilters } from '@/features/music-library'
 import { useCatalogOptions, type CatalogOption } from '@/features/system-categories'
+import { AnimatedSwap } from '@/shared/motion'
 import { EmptyState, ErrorState, Icon, LostLeaf, PageHeader, PageSkeleton, SaveButton, useJustSaved } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import { ProposalTable, type DraftItem } from '../components/ProposalTable'
@@ -135,23 +136,25 @@ function ProposalEditor({ program, list }: Readonly<{ program: LiturgicalProgram
               </Flex>
             )}
           </div>
-          {items.length > 0 ? (
-            <ProposalTable items={items} editable={editable} onChange={change} />
-          ) : (
-            <EmptyState
-              headingLevel={3}
-              title="Chưa có bài hát nào trong đề xuất"
-              description="Chọn các bài hát phù hợp từ kho bài hát của ca đoàn rồi gán phần phụng vụ cho từng bài; một phần có thể có nhiều bài."
-              action={
-                editable ? (
-                  <Flex wrap justify="center" gap={spacing.sm}>
-                    {suggestButton}
-                    {addButton}
-                  </Flex>
-                ) : undefined
-              }
-            />
-          )}
+          <AnimatedSwap swapKey={items.length > 0 ? 'table' : 'empty'} direction="up">
+            {items.length > 0 ? (
+              <ProposalTable items={items} editable={editable} onChange={change} />
+            ) : (
+              <EmptyState
+                headingLevel={3}
+                title="Chưa có bài hát nào trong đề xuất"
+                description="Chọn các bài hát phù hợp từ kho bài hát của ca đoàn rồi gán phần phụng vụ cho từng bài; một phần có thể có nhiều bài."
+                action={
+                  editable ? (
+                    <Flex wrap justify="center" gap={spacing.sm}>
+                      {suggestButton}
+                      {addButton}
+                    </Flex>
+                  ) : undefined
+                }
+              />
+            )}
+          </AnimatedSwap>
         </section>
         <aside className="hm-preview hm-paper" aria-label="Tình trạng và gửi duyệt">
           {closed && (

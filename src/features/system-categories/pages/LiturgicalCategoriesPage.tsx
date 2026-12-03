@@ -2,6 +2,7 @@ import { ColorPicker, DatePicker, Flex, Input, InputNumber, Select, Typography }
 import dayjs from 'dayjs'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useUrlTab } from '@/shared/hooks/useUrlTab'
+import { AnimatedSwap } from '@/shared/motion'
 import { EmptyCell, Form, PageHeader, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { dateOnlyFieldProps } from '@/shared/utils/dateField'
 import { colors, radius, spacing } from '@/styles/tokens'
@@ -317,13 +318,14 @@ export function LiturgicalCategoriesPage() {
           ))}
         </div>
         <div
-          key={active.key}
           role="tabpanel"
           id={`catalog-panel-${active.key}`}
           aria-labelledby={`catalog-tab-${active.key}`}
           className="admin-catalogs__panel"
         >
-          {active.children}
+          <AnimatedSwap swapKey={active.key} direction="up">
+            <div key={active.key}>{active.children}</div>
+          </AnimatedSwap>
         </div>
       </div>
     </>

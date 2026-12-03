@@ -1,4 +1,6 @@
+import { CountUp, StaggerGroup } from '@/shared/motion'
 import { ATTENDANCE_LATE_LABEL, ErrorState, SectionSkeleton, UNKNOWN_METRIC_LABEL } from '@/shared/ui'
+import '../reports-motion.css'
 import { memberScope, participationTotals, percent } from '../directorReport'
 import { useActivityTrend, useReport } from '../hooks/useReports'
 import type { ActivityTrendPoint, ActivityTrendQuery, DirectorReportKind } from '../types'
@@ -37,18 +39,33 @@ function figuresOf(kind: Exclude<DirectorReportKind, 'participation'>, sum: Coun
   ]
 }
 
+function FigureValue({ value }: Readonly<{ value: string }>) {
+  if (value === UNKNOWN_METRIC_LABEL) return <>{value}</>
+  if (value.endsWith('%')) {
+    const parsed = Number(value.slice(0, -1))
+    if (Number.isFinite(parsed)) return <CountUp value={parsed} suffix="%" />
+  }
+  const numeric = Number(value)
+  if (value.trim() !== '' && Number.isFinite(numeric)) {
+    return <CountUp value={numeric} />
+  }
+  return <>{value}</>
+}
+
 /** `busy`: the previous period's figures stay while the new ones load (keepPreviousData); said to assistive tech. */
 function Figures({ figures, busy }: Readonly<{ figures: Figure[]; busy: boolean }>) {
   return (
-    <div className="ctb-figures" aria-busy={busy}>
+    <StaggerGroup as="div" className="ctb-figures" staggerMs={45} triggerKey={figures.map((f) => f.value).join('|')}>
       {figures.map((figure) => (
-        <div key={figure.label} className="ctb-figure">
+        <div key={figure.label} className="ctb-figure" aria-busy={busy}>
           <span>{figure.label}</span>
-          <b className={figure.value === UNKNOWN_METRIC_LABEL ? 'is-unknown' : undefined}>{figure.value}</b>
+          <b className={figure.value === UNKNOWN_METRIC_LABEL ? 'is-unknown' : undefined}>
+            <FigureValue value={figure.value} />
+          </b>
           <small>{figure.note}</small>
         </div>
       ))}
-    </div>
+    </StaggerGroup>
   )
 }
 

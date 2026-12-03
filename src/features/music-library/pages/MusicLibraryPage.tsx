@@ -4,6 +4,7 @@ import { generatePath, useLocation, useNavigate, useSearchParams } from 'react-r
 import { paths } from '@/app/router/paths'
 import { requestFailureMessage } from '@/lib/api/errors'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
+import { AnimatedSwap } from '@/shared/motion'
 import { CardGridSkeleton, EmptySongbook, EmptyState, ErrorState, Icon, NoFilterResults, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { useNextProgram } from '@/features/liturgical-programs'
 import { useSongList } from '@/features/song-lists'
@@ -20,6 +21,7 @@ import { useSaveSong, useSongs } from '../hooks/useSongs'
 import { duplicateTitleMessage, isDuplicateTitle } from '../songErrors'
 import { emptySongFilters, hasActiveSongFilters, readSongListState, songListState, writeSongListState } from '../songFilters'
 import type { Song, SongFilters, SongValues } from '../types'
+import '../music-library-motion.css'
 
 // Divisible by 2, 3 and 4: the card grid ends on a full row at every width.
 const pageSize = 24
@@ -137,25 +139,28 @@ export function MusicLibraryPage() {
             <EmptyState icon={<EmptySongbook />} title="Chưa có bài hát nào" description="Thêm bài hát để bắt đầu quản lý kho nhạc." action={addButton} />
           )}
           {songs.data !== undefined && total === 0 && filtered && <NoFilterResults onClearFilters={resetFilters} />}
-          {songs.data !== undefined && total > 0 && viewMode === 'grid' && (
-            <SongCardGrid
-              songs={songs.data.items}
-              page={page}
-              pageSize={pageSize}
-              total={total}
-              loading={songs.isPlaceholderData}
-              selectedId={selected?.id}
-              partOf={partOf}
-              animationKey={animationKey}
-              onSelect={selectSong}
-              onOpen={(song) => openSong(song.id)}
-              onPageChange={setPage}
-            />
-          )}
-          {songs.data !== undefined && total > 0 && viewMode === 'index' && (
-            <div className="song-layout__sheet">
-              <SongIndexList songs={songs.data.items} page={page} pageSize={pageSize} total={total} loading={songs.isPlaceholderData} onPageChange={setPage} />
-            </div>
+          {songs.data !== undefined && total > 0 && (
+            <AnimatedSwap swapKey={viewMode} direction="up">
+              {viewMode === 'grid' ? (
+                <SongCardGrid
+                  songs={songs.data.items}
+                  page={page}
+                  pageSize={pageSize}
+                  total={total}
+                  loading={songs.isPlaceholderData}
+                  selectedId={selected?.id}
+                  partOf={partOf}
+                  animationKey={animationKey}
+                  onSelect={selectSong}
+                  onOpen={(song) => openSong(song.id)}
+                  onPageChange={setPage}
+                />
+              ) : (
+                <div className="song-layout__sheet">
+                  <SongIndexList songs={songs.data.items} page={page} pageSize={pageSize} total={total} loading={songs.isPlaceholderData} onPageChange={setPage} />
+                </div>
+              )}
+            </AnimatedSwap>
           )}
         </div>
         {showPeek && selected && <SongQuickLook song={selected} number={(page - 1) * pageSize + selectedIndex + 1} part={partOf(selected)} />}

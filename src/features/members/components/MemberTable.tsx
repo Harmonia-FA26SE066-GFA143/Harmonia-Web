@@ -4,6 +4,7 @@ import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { ACTIONS_COLUMN_TITLE, EDIT_MEMBER_ACTION, EmptyCell, StatusTag, VIEW_MEMBER_ACTION, type StatusTagProps } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
+import '../members-motion.css'
 import { memberStatusLabels, type MemberProfile, type MemberStatus } from '../types'
 import { personName } from '@/shared/utils/personName'
 import { VoicePartTags } from './SkillTags'
@@ -114,6 +115,8 @@ export function MemberTable({ members, page, pageSize, total, loading, onPageCha
   return (
     <Table<MemberProfile>
       rowKey="id"
+      className="hm-member-table"
+      rowClassName="hm-member-row"
       aria-label="Danh sách ca viên"
       columns={columns}
       dataSource={members}

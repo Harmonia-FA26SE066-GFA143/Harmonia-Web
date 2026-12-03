@@ -1,0 +1,447 @@
+/*
+ * Harmonia GPU-Accelerated Motion System & Elevated Editorial Surfaces
+ * Imported once from main.tsx after global.css.
+ * Rules: transform/opacity/box-shadow/background transitions only; zero opacity: 0 traps.
+ */
+
+/* ============================================================================
+ * 1. Musical Motifs (StaffGlowDivider & LiveWaveformEq)
+ * ========================================================================== */
+
+.hm-staff-glow-divider {
+  --hm-staff-color: color-mix(in srgb, var(--hm-gilt) 55%, transparent);
+  --hm-staff-punctum: var(--hm-gilt);
+  --hm-staff-sheen: color-mix(in srgb, var(--hm-gilt-soft) 95%, white);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 10px 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hm-staff-glow-divider--burgundy {
+  --hm-staff-color: color-mix(in srgb, var(--hm-action-primary) 32%, transparent);
+  --hm-staff-punctum: var(--hm-action-primary);
+  --hm-staff-sheen: color-mix(in srgb, var(--hm-action-primary) 75%, white);
+}
+
+.hm-staff-glow-divider--light {
+  --hm-staff-color: rgba(255, 255, 255, 0.28);
+  --hm-staff-punctum: rgba(230, 215, 181, 0.92);
+  --hm-staff-sheen: rgba(255, 255, 255, 0.85);
+}
+
+.hm-staff-glow-divider__lines {
+  position: relative;
+  flex: 1 1 auto;
+  height: 13px;
+  overflow: hidden;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--hm-staff-color) 0,
+    var(--hm-staff-color) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+}
+
+.hm-staff-glow-divider__lines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--hm-staff-sheen) 50%, transparent 100%);
+  opacity: 0.55;
+  transform: translateX(-100%);
+  animation: hm-staff-sheen 1.6s var(--hm-ease-in-out) 1 both;
+}
+
+.hm-staff-glow-divider__punctum {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--hm-staff-punctum);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hm-staff-punctum) 18%, transparent);
+}
+
+@keyframes hm-staff-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.hm-waveform-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 16px;
+  padding-inline: 1px;
+  vertical-align: middle;
+}
+
+.hm-waveform-eq__bar {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 9999px;
+  background: currentColor;
+  transform-origin: bottom center;
+  transform: scaleY(0.28);
+  transition: transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-waveform-eq.is-active .hm-waveform-eq__bar {
+  animation: hm-eq-pulse 920ms var(--hm-ease-in-out) infinite alternate;
+  animation-delay: calc(var(--hm-eq-i, 0) * -170ms);
+}
+
+.hm-waveform-eq.is-idle .hm-waveform-eq__bar {
+  opacity: 0.55;
+}
+
+.hm-waveform-eq.is-idle .hm-waveform-eq__bar:nth-child(odd) {
+  transform: scaleY(0.36);
+}
+
+.hm-waveform-eq.is-idle .hm-waveform-eq__bar:nth-child(even) {
+  transform: scaleY(0.22);
+}
+
+@keyframes hm-eq-pulse {
+  0% {
+    transform: scaleY(0.24);
+  }
+  45% {
+    transform: scaleY(0.95);
+  }
+  100% {
+    transform: scaleY(0.42);
+  }
+}
+
+/* ============================================================================
+ * 2. Shell, RunningHead, RouteStage & WorkspaceGround
+ * ========================================================================== */
+
+.hm-head {
+  box-shadow: 0 1px 0 rgba(74, 29, 39, 0.06);
+}
+
+.hm-route-progress {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2.5px;
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, var(--hm-gilt) 40%, var(--hm-gilt-soft) 55%, var(--hm-gilt) 70%, transparent 100%);
+  background-size: 200% 100%;
+  animation: hm-gilt-shimmer 1.1s linear infinite;
+}
+
+@keyframes hm-gilt-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.hm-pill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.hm-head-day__mass {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-head-day__mass:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--hm-shadow-sm);
+}
+
+.ant-btn.hm-chrome-btn.hm-chrome-btn {
+  transition:
+    transform var(--hm-dur-instant) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.ant-btn.hm-chrome-btn.hm-chrome-btn:active {
+  transform: scale(0.95);
+}
+
+/* Static subtle workspace rose window in corner (no continuous rotation loop per WCAG 2.2.2) */
+.hm-ground {
+  opacity: 0.4;
+  transition: opacity var(--hm-dur-reveal) var(--hm-ease);
+}
+
+/* ============================================================================
+ * 3. NotificationBell Swing & Dropdown Entrance
+ * ========================================================================== */
+
+.hm-bell-icon {
+  display: inline-flex;
+  transform-origin: 50% 3px;
+}
+
+.hm-bell-btn.has-unread .hm-bell-icon {
+  animation: hm-bell-swing 900ms var(--hm-ease-spring-gentle) 1;
+}
+
+.hm-bell-btn:hover .hm-bell-icon,
+.hm-bell-btn:focus-visible .hm-bell-icon {
+  animation: hm-bell-swing 720ms var(--hm-ease-spring-gentle) 1;
+}
+
+@keyframes hm-bell-swing {
+  0% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(13deg);
+  }
+  36% {
+    transform: rotate(-11deg);
+  }
+  54% {
+    transform: rotate(7deg);
+  }
+  72% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.hm-notif-dialog {
+  transform-origin: top right;
+  animation: hm-notif-in var(--hm-dur-base) var(--hm-ease-spring-gentle) both;
+}
+
+@keyframes hm-notif-in {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, -6px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hm-notif-item {
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-notif-item .hm-notif-chevron {
+  transition: transform var(--hm-dur-fast) var(--hm-ease), color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-notif-item.is-actionable:hover .hm-notif-chevron,
+.hm-notif-item.is-actionable:focus-visible .hm-notif-chevron {
+  transform: translateX(3px);
+  color: var(--hm-action-primary);
+}
+
+/* ============================================================================
+ * 4. Layered Card Surfaces, Tactile Buttons & Form Controls
+ * ========================================================================== */
+
+.ant-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--hm-shadow-sm);
+  transition:
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.ant-btn:not(:disabled) {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease-spring-gentle),
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.ant-btn-primary:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(74, 29, 39, 0.14);
+}
+
+@media (hover: hover) {
+  .ant-btn-primary:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(142, 59, 75, 0.24);
+  }
+
+  .ant-btn-default:not(:disabled):hover {
+    transform: translateY(-0.5px);
+    box-shadow: var(--hm-shadow-sm);
+  }
+}
+
+.ant-btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--hm-dur-instant);
+}
+
+.ant-btn:focus-visible {
+  outline: 2px solid var(--hm-action-focus);
+  outline-offset: 2px;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-picker {
+  transition:
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.ant-segmented-thumb {
+  transition:
+    transform var(--hm-dur-base) var(--hm-ease-spring-gentle),
+    width var(--hm-dur-base) var(--hm-ease-spring-gentle);
+}
+
+.ant-tabs-ink-bar {
+  transition:
+    width var(--hm-dur-base) var(--hm-ease-spring-gentle),
+    left var(--hm-dur-base) var(--hm-ease-spring-gentle),
+    transform var(--hm-dur-base) var(--hm-ease-spring-gentle);
+}
+
+/* ============================================================================
+ * 5. SummaryStrip, FilterBar & StatusTag
+ * ========================================================================== */
+
+.hm-summary {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), var(--hm-shadow-sm);
+}
+
+.hm-summary__cell {
+  transition:
+    background-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-summary__cell.is-interactive:hover {
+  background: var(--hm-surface-reading);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--hm-action-primary) 42%, transparent);
+}
+
+.hm-summary__cell.is-active {
+  background: var(--hm-action-selected-wash);
+  box-shadow: inset 0 2px 0 var(--hm-action-primary);
+}
+
+.hm-summary__cell.is-waiting {
+  box-shadow: inset 0 2px 0 var(--hm-area-attention-cloth);
+}
+
+.hm-filter-bar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--hm-shadow-sm);
+  transition: border-color var(--hm-dur-fast) var(--hm-ease), box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.hm-filter-bar:focus-within {
+  border-color: var(--hm-border-strong);
+  box-shadow: var(--hm-shadow-md);
+}
+
+.hm-status-tag {
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    color var(--hm-dur-fast) var(--hm-ease);
+}
+
+/* ============================================================================
+ * 6. Drawers, Modals, Skeletons, Empty States & SaveButton
+ * ========================================================================== */
+
+.ant-drawer .ant-drawer-content {
+  box-shadow: -8px 0 32px rgba(30, 26, 28, 0.12);
+}
+
+.ant-skeleton.ant-skeleton-active .ant-skeleton-content .ant-skeleton-title,
+.ant-skeleton.ant-skeleton-active .ant-skeleton-content .ant-skeleton-paragraph > li,
+.ant-skeleton.ant-skeleton-active .ant-skeleton-input,
+.ant-skeleton.ant-skeleton-active .ant-skeleton-avatar {
+  background: linear-gradient(
+    90deg,
+    var(--hm-surface-soft) 25%,
+    var(--hm-surface-reading) 37%,
+    var(--hm-surface-soft) 63%
+  );
+  background-size: 400% 100%;
+  animation: hm-warm-shimmer 1.6s ease infinite;
+}
+
+@keyframes hm-warm-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hm-state-icon--float {
+  display: inline-flex;
+  animation: hm-float-gentle var(--hm-dur-reveal) var(--hm-ease) 1 both;
+}
+
+@keyframes hm-float-gentle {
+  from {
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hm-save-btn.is-saved {
+  border-color: var(--hm-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hm-success) 16%, transparent);
+}
+
+.hm-save-label__saved.hm-pop {
+  animation: hm-save-pop var(--hm-dur-base) var(--hm-ease-spring-snappy) both;
+}
+
+@keyframes hm-save-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.hm-season-ribbon {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), var(--hm-shadow-sm);
+}

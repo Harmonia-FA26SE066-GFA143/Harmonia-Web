@@ -8,8 +8,10 @@ import { isRehearsalDay, useRecentRehearsals, type Rehearsal } from '@/features/
 import { usePublicSettings } from '@/features/settings'
 import { vietnamToday } from '@/lib/api/dates'
 import { ApiError } from '@/lib/api/errors'
+import { AnimatedSwap } from '@/shared/motion'
 import { EmptyState, EmptyWeek, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
+import '../attendance-motion.css'
 import { AttendanceSheet } from '../components/AttendanceSheet'
 import { SessionPicker, SessionSummary } from '../components/SessionPicker'
 import { useAttendance } from '../hooks/useAttendance'
@@ -135,54 +137,58 @@ export function AttendancePage() {
           <div className="ctb-filters">
             <SessionPicker session={selected} sessions={sessions} onPick={pick} />
           </div>
-          {attendance.isPending && <SectionSkeleton rows={8} label="Đang tải danh sách điểm danh" />}
-          {/* The session is listed for every director of a serving choir; its sheet is the lead director's. */}
-          {attendance.isError && attendance.error instanceof ApiError && attendance.error.code === 'CHOIR_NOT_LEAD' && (
-            <Alert type="info" showIcon title="Buổi tập chung do ca trưởng của ca đoàn phụ trách chương trình điểm danh" description="Chọn một buổi tập khác của ca đoàn bạn ở ô phía trên." />
-          )}
-          {attendance.isError && !(attendance.error instanceof ApiError && attendance.error.code === 'CHOIR_NOT_LEAD') && (
-            <ErrorState
-              title="Không thể tải danh sách điểm danh"
-              error={attendance.error} hasData={attendance.data !== undefined} onRetry={() => attendance.refetch()}
-              retrying={attendance.isFetching}
-            />
-          )}
-          {attendance.data !== undefined && attendance.data.length === 0 && (
-            <EmptyState title="Chưa có thành viên trong danh sách điểm danh" />
-          )}
-          {attendance.data !== undefined && notOpen && (
-            <Alert
-              type="info"
-              showIcon
-              title={`Điểm danh mở lúc ${dayjs(opensAt).format('HH:mm DD/MM/YYYY')}.`}
-              description="Trước giờ này chỉ xem được danh sách; máy chủ chưa nhận điểm danh."
-            />
-          )}
-          {attendance.data !== undefined && locked && (
-            <Alert
-              type="info"
-              showIcon
-              title={`Đã khoá điểm danh từ sau ngày ${dayjs(lastDate).format('DD/MM/YYYY')}.`}
-              description="Buổi tập này chỉ còn xem được danh sách điểm danh."
-            />
-          )}
-          {attendance.data !== undefined && beforeStart && !settingsKnown && (
-            <Alert
-              type="info"
-              showIcon
-              title={`Buổi tập bắt đầu lúc ${dayjs(selected.startAt).format('HH:mm DD/MM/YYYY')}.`}
-              description="Giờ mở điểm danh tuỳ cấu hình của Admin. Nếu chưa tới giờ, máy chủ sẽ từ chối khi lưu và các đánh dấu vẫn giữ trên trang."
-            />
-          )}
-          {showSheet && (
-            // One sheet per session: its unsaved marks stay through a reload of the records.
-            <AttendanceSheet
-              key={selected.id}
-              rehearsalId={selected.id}
-              records={attendance.data}
-              readOnly={notOpen || locked}
-            />
-          )}
+          <AnimatedSwap swapKey={selected.id} direction="up">
+            <Flex vertical gap={spacing.lg}>
+              {attendance.isPending && <SectionSkeleton rows={8} label="Đang tải danh sách điểm danh" />}
+              {/* The session is listed for every director of a serving choir; its sheet is the lead director's. */}
+              {attendance.isError && attendance.error instanceof ApiError && attendance.error.code === 'CHOIR_NOT_LEAD' && (
+                <Alert type="info" showIcon title="Buổi tập chung do ca trưởng của ca đoàn phụ trách chương trình điểm danh" description="Chọn một buổi tập khác của ca đoàn bạn ở ô phía trên." />
+              )}
+              {attendance.isError && !(attendance.error instanceof ApiError && attendance.error.code === 'CHOIR_NOT_LEAD') && (
+                <ErrorState
+                  title="Không thể tải danh sách điểm danh"
+                  error={attendance.error} hasData={attendance.data !== undefined} onRetry={() => attendance.refetch()}
+                  retrying={attendance.isFetching}
+                />
+              )}
+              {attendance.data !== undefined && attendance.data.length === 0 && (
+                <EmptyState title="Chưa có thành viên trong danh sách điểm danh" />
+              )}
+              {attendance.data !== undefined && notOpen && (
+                <Alert
+                  type="info"
+                  showIcon
+                  title={`Điểm danh mở lúc ${dayjs(opensAt).format('HH:mm DD/MM/YYYY')}.`}
+                  description="Trước giờ này chỉ xem được danh sách; máy chủ chưa nhận điểm danh."
+                />
+              )}
+              {attendance.data !== undefined && locked && (
+                <Alert
+                  type="info"
+                  showIcon
+                  title={`Đã khoá điểm danh từ sau ngày ${dayjs(lastDate).format('DD/MM/YYYY')}.`}
+                  description="Buổi tập này chỉ còn xem được danh sách điểm danh."
+                />
+              )}
+              {attendance.data !== undefined && beforeStart && !settingsKnown && (
+                <Alert
+                  type="info"
+                  showIcon
+                  title={`Buổi tập bắt đầu lúc ${dayjs(selected.startAt).format('HH:mm DD/MM/YYYY')}.`}
+                  description="Giờ mở điểm danh tuỳ cấu hình của Admin. Nếu chưa tới giờ, máy chủ sẽ từ chối khi lưu và các đánh dấu vẫn giữ trên trang."
+                />
+              )}
+              {showSheet && (
+                // One sheet per session: its unsaved marks stay through a reload of the records.
+                <AttendanceSheet
+                  key={selected.id}
+                  rehearsalId={selected.id}
+                  records={attendance.data}
+                  readOnly={notOpen || locked}
+                />
+              )}
+            </Flex>
+          </AnimatedSwap>
         </Flex>
       )}
     </>

@@ -3,9 +3,11 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 import { RejectSkillModal, useRevokeSkill } from '@/features/skill-approval'
 import { errorMessage } from '@/lib/api/errors'
+import { StaffGlowDivider, StaggerGroup } from '@/shared/motion'
 import { CLOSE_LABEL, EDIT_MEMBER_ACTION, EmptyCell, hasVoicePart, UnassignedVoiceCell, VIEW_MEMBER_DRAWER_TITLE, ViewDrawer, voicePartName } from '@/shared/ui'
 import { genderLabel, personName } from '@/shared/utils/personName'
 import { colors, component, spacing, typography } from '@/styles/tokens'
+import '../members-motion.css'
 import type { MemberProfile } from '../types'
 import { initials } from '../utils/initials'
 import { MemberStatusTag } from './MemberTable'
@@ -83,8 +85,8 @@ export function MemberDetailDrawer({ member, onClose, onEdit }: Readonly<MemberD
     >
       {member && (
         <Flex vertical gap={spacing.lg}>
-          <Flex align="center" gap={spacing.md}>
-            <Avatar aria-hidden size={56} src={member.avatarUrl} style={{ flexShrink: 0, background: colors.softSurface, color: colors.textBody, fontWeight: 600 }}>
+          <Flex align="center" gap={spacing.md} className="hm-member-drawer-head">
+            <Avatar aria-hidden size={56} src={member.avatarUrl} className="hm-member-drawer-avatar" style={{ flexShrink: 0, background: colors.softSurface, color: colors.textBody, fontWeight: 600 }}>
               {initials(member.fullName)}
             </Avatar>
             <Flex vertical gap={4} align="flex-start">
@@ -94,6 +96,7 @@ export function MemberDetailDrawer({ member, onClose, onEdit }: Readonly<MemberD
               <MemberStatusTag member={member} />
             </Flex>
           </Flex>
+          <StaffGlowDivider tone="gold" />
           <dl className="hm-facts" aria-label="Thông tin ca viên">
             <dt>Email</dt>
             <dd>{member.email}</dd>
@@ -122,7 +125,7 @@ export function MemberDetailDrawer({ member, onClose, onEdit }: Readonly<MemberD
               // One row per skill, its tag beside its revoke action, so each skill is listed once.
               <>
                 {!hasVoicePart(approved.map((skill) => skill.name)) && <UnassignedVoiceCell />}
-                <ul className="hm-revoke-list" aria-label="Thu hồi kỹ năng đã duyệt">
+                <StaggerGroup as="ul" className="hm-revoke-list" aria-label="Thu hồi kỹ năng đã duyệt" staggerMs={36} triggerKey={approved.length}>
                   {approved.map((skill) => (
                     <li key={skill.id}>
                       <VoicePartTags skills={[skill.name]} />
@@ -131,7 +134,7 @@ export function MemberDetailDrawer({ member, onClose, onEdit }: Readonly<MemberD
                       </Button>
                     </li>
                   ))}
-                </ul>
+                </StaggerGroup>
               </>
             ) : (
               <Flex vertical gap={spacing.xs} align="flex-start">

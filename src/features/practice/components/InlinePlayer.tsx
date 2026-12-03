@@ -1,7 +1,9 @@
-import { App, Button, Flex, Typography } from 'antd'
+import { App, Button, Typography } from 'antd'
 import { useRef, useState } from 'react'
+import { LiveWaveformEq } from '@/shared/motion'
 import { Icon } from '@/shared/ui'
-import { colors, spacing, typography } from '@/styles/tokens'
+import { colors, typography } from '@/styles/tokens'
+import '../practice-motion.css'
 import { useFetchSubmission } from '../hooks/usePractice'
 import { formatDuration } from '../practiceFormat'
 import type { PracticeSubmission } from '../types'
@@ -44,19 +46,32 @@ export function InlinePlayer({ submission, onTime }: Readonly<InlinePlayerProps>
     })
   }
 
+  const durationSeconds = submission.durationSeconds ?? 0
+  const progressPct =
+    durationSeconds > 0 ? Math.min(100, Math.max(0, Math.round((time / durationSeconds) * 100))) : 0
+
   return (
-    <Flex align="center" gap={spacing.sm}>
-      <Button
-        icon={<Icon name={playing ? 'pause-circle' : 'play'} />}
-        loading={state === 'loading'}
-        onClick={toggle}
-        aria-label={`${playing ? 'Tạm dừng' : 'Nghe'} bản thu của ${submission.memberName}`}
-      >
-        {playing ? 'Tạm dừng' : 'Nghe'}
-      </Button>
-      <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize, whiteSpace: 'nowrap' }}>
-        {formatDuration(Math.floor(time))} / {formatDuration(submission.durationSeconds)}
-      </Typography.Text>
+    <div className="hm-inline-player" data-state={state}>
+      <div className="hm-inline-player__controls">
+        <Button
+          className="hm-inline-player__btn"
+          icon={<Icon name={playing ? 'pause-circle' : 'play'} />}
+          loading={state === 'loading'}
+          onClick={toggle}
+          aria-label={`${playing ? 'Tạm dừng' : 'Nghe'} bản thu của ${submission.memberName}`}
+        >
+          {playing ? 'Tạm dừng' : 'Nghe'}
+        </Button>
+        {(playing || state === 'paused') && <LiveWaveformEq active={playing} bars={3} className="hm-inline-player__eq" />}
+        <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize, whiteSpace: 'nowrap' }}>
+          {formatDuration(Math.floor(time))} / {formatDuration(submission.durationSeconds)}
+        </Typography.Text>
+      </div>
+      {(playing || state === 'paused') && durationSeconds > 0 && (
+        <div className="hm-inline-player__track" aria-hidden="true">
+          <div className="hm-inline-player__fill" style={{ width: `${progressPct}%` }} />
+        </div>
+      )}
       <audio
         ref={audio}
         preload="none"
@@ -67,6 +82,6 @@ export function InlinePlayer({ submission, onTime }: Readonly<InlinePlayerProps>
           onTime?.(event.currentTarget.currentTime)
         }}
       />
-    </Flex>
+    </div>
   )
 }

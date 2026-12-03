@@ -1,5 +1,6 @@
 import { Pagination, Spin } from 'antd'
 import { useState } from 'react'
+import { useFlipList } from '@/shared/motion'
 import { Icon, MATERIAL_LABELS, paginationTotal, visuallyHidden } from '@/shared/ui'
 import { materialKinds, songMeta, usageText } from '../songCard'
 import type { Song } from '../types'
@@ -49,7 +50,8 @@ export function ScorePage({
   keySignature,
   className = 'song-card__page',
 }: Readonly<{ url?: string | null; hasScore?: boolean; interactive?: boolean; keySignature?: string | null; className?: string }>) {
-  const [failed, setFailed] = useState(false)
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const failed = Boolean(url && failedUrl === url)
   if (!url || failed) {
     return hasScore ? (
       <ManuscriptScorePage className={className} interactive={interactive} keySignature={keySignature} />
@@ -57,7 +59,7 @@ export function ScorePage({
       <BlankScorePage className={className} />
     )
   }
-  return <img className={className} src={url} alt="" width={160} height={220} loading="lazy" onError={() => setFailed(true)} />
+  return <img className={className} src={url} alt="" width={160} height={220} loading="lazy" onError={() => url && setFailedUrl(url)} />
 }
 
 export interface SongCardGridProps {
@@ -81,10 +83,12 @@ export interface SongCardGridProps {
  * title, credits, materials as filled or empty dots with words, and how often the song was sung. A card picks the song
  * for the quick look beside the grid.
  */
-export function SongCardGrid({ songs, page, pageSize, total, loading, selectedId, partOf, animationKey, onSelect, onOpen, onPageChange }: Readonly<SongCardGridProps>) {
+export function SongCardGrid({ songs, page, pageSize, total, loading, selectedId, partOf, onSelect, onOpen, onPageChange }: Readonly<SongCardGridProps>) {
+  const renderedIdsKey = songs.map((song) => song.id).join(',')
+  const listRef = useFlipList<HTMLUListElement>(renderedIdsKey)
   return (
     <Spin spinning={loading}>
-      <ul key={animationKey} className="song-cards hm-stagger" aria-label="Bài hát">
+      <ul ref={listRef} className="song-cards hm-stagger" aria-label="Bài hát">
         {songs.map((song, index) => {
           const part = partOf(song)
           return (

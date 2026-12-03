@@ -9,8 +9,10 @@ import { useSubmissions } from '@/features/practice'
 import { usePendingSkills } from '@/features/skill-approval'
 import { useSongList } from '@/features/song-lists'
 import { parseUtc } from '@/lib/api/dates'
+import { CountUp, StaggerGroup } from '@/shared/motion'
 import { AllDone, EmptyState, ErrorState, Icon, PageHeader, PRACTICE_AREA_LABEL, PROGRAM_NOUN, PROGRAM_NOUN_SHORT, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
+import '../dashboard-motion.css'
 import { NextMassPanel, UpcomingStrip } from '../components/NextMass'
 import { TodaySeason } from '../components/TodaySeason'
 import { WeekRehearsals } from '../components/WeekRehearsals'
@@ -102,7 +104,7 @@ function songListTask(program: ProgramListItem, open: () => void): Task | undefi
 
 function TaskList({ tasks, overflow }: Readonly<{ tasks: Task[]; overflow: number }>) {
   return (
-    <ul className="hm-stagger" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+    <StaggerGroup as="ul" staggerMs={42} triggerKey={tasks.map((t) => t.key).join(',')} style={{ margin: 0, padding: 0, listStyle: 'none' }}>
       {tasks.map((task, index) => (
         <li key={task.key} style={rowStyle(index)} className="dash-task">
           <span className={`hm-chip dash-chip--${areas[task.area].tone}`}>{areas[task.area].label}</span>
@@ -125,13 +127,13 @@ function TaskList({ tasks, overflow }: Readonly<{ tasks: Task[]; overflow: numbe
         </li>
       ))}
       {overflow > 0 && (
-        <li style={rowStyle(tasks.length)}>
+        <li style={rowStyle(tasks.length)} className="dash-task">
           <Link to={paths.director.programs} style={{ fontWeight: 500 }}>
             và {overflow} việc khác <Icon name="arrow-right" />
           </Link>
         </li>
       )}
-    </ul>
+    </StaggerGroup>
   )
 }
 
@@ -147,9 +149,9 @@ function PendingSubmissions({ submissions }: Readonly<{ submissions: ReturnType<
       {items.length === 0 ? (
         <Typography.Paragraph className="hm-sheet-section__empty">Không có bản thu nào chờ chấm.</Typography.Paragraph>
       ) : (
-        <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
+        <StaggerGroup as="ul" staggerMs={38} triggerKey={items.length} style={{ margin: 0, padding: 0, listStyle: 'none' }}>
           {items.map((item, index) => (
-            <li key={item.id} style={rowStyle(index)}>
+            <li key={item.id} style={rowStyle(index)} className="dash-submission-row">
               <Flex align="center" justify="space-between" gap={spacing.md}>
                 <Flex vertical style={{ minWidth: 0 }}>
                   <Typography.Text style={{ fontWeight: 600 }}>{item.memberName}</Typography.Text>
@@ -163,7 +165,7 @@ function PendingSubmissions({ submissions }: Readonly<{ submissions: ReturnType<
               </Flex>
             </li>
           ))}
-        </ul>
+        </StaggerGroup>
       )}
     </>
   )
@@ -234,10 +236,10 @@ export function DirectorDashboardPage() {
       <PageHeader title="Tổng quan" breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Tổng quan' }]} />
       <NoChoirNotice />
       <div className="dash-grid">
-        <div className="dash-main">
+        <StaggerGroup as="div" className="dash-main" staggerMs={55}>
           <TodaySeason />
           <div className="dash-pair">
-            <Section id="todo-heading" title="Cần bạn xử lý" extra={countsLoaded && waiting > 0 && <span className="hm-tab__count">{waiting}</span>}>
+            <Section id="todo-heading" title="Cần bạn xử lý" extra={countsLoaded && waiting > 0 && <span className="hm-tab__count"><CountUp value={waiting} /></span>}>
               {programs.isPending && <SectionSkeleton rows={3} label="Đang tải việc cần xử lý" />}
               {programs.isError && waiting === 0 && (
                 <ErrorState
@@ -282,7 +284,7 @@ export function DirectorDashboardPage() {
           <Section id="practice-heading" title="Bài tập chờ chấm" extra={submissionCount > 5 && <Typography.Text style={muted}>5 trong {submissionCount} bản thu</Typography.Text>}>
             <PendingSubmissions submissions={submissions} />
           </Section>
-        </div>
+        </StaggerGroup>
         <aside className="dash-aside" aria-label="Thánh lễ kế tiếp">
           {programs.isPending && <SectionSkeleton rows={5} label="Đang tải Thánh lễ kế tiếp" />}
           {programs.isError && !next && (

@@ -20,6 +20,7 @@ import {
 import { nameInitial } from '@/shared/utils/personName'
 import { matchesSearch } from '@/shared/utils/search'
 import { colors, media, outcomeColors, radius, shadows, spacing, spine, typography } from '@/styles/tokens'
+import '../attendance-motion.css'
 import { attendanceErrorMessage } from '../attendanceErrors'
 import { useSaveAttendance } from '../hooks/useAttendance'
 import { attendanceLabels, attendanceShortLabels, attendanceValues, type AttendanceRecord, type AttendanceValue } from '../types'
@@ -217,24 +218,43 @@ export function AttendanceSheet({ rehearsalId, records, readOnly = false }: Read
 
   return (
     <Flex vertical gap={spacing.lg}>
-      <SummaryStrip
-        label={`Điểm danh: ${marked} trên ${records.length} ca viên`}
-        cells={[
-          ...attendanceValues.map((value) => ({
-            label: attendanceLabels[value],
-            value: counts[value],
-            active: statusFilter === value,
-            onClick: () => toggleStatusFilter(value),
-          })),
-          {
-            label: 'Chưa điểm danh',
-            value: records.length - marked,
-            waiting: 'Còn chờ',
-            active: statusFilter === 'unmarked',
-            onClick: () => toggleStatusFilter('unmarked'),
-          },
-        ]}
-      />
+      <Flex vertical gap={spacing.xs}>
+        <SummaryStrip
+          label={`Điểm danh: ${marked} trên ${records.length} ca viên`}
+          cells={[
+            ...attendanceValues.map((value) => ({
+              label: attendanceLabels[value],
+              value: counts[value],
+              active: statusFilter === value,
+              onClick: () => toggleStatusFilter(value),
+            })),
+            {
+              label: 'Chưa điểm danh',
+              value: records.length - marked,
+              waiting: 'Còn chờ',
+              active: statusFilter === 'unmarked',
+              onClick: () => toggleStatusFilter('unmarked'),
+            },
+          ]}
+        />
+        {records.length > 0 && (
+          <div className="hm-attendance-progress" aria-hidden="true">
+            <div className="hm-attendance-progress__track">
+              {attendanceValues.map((value) => {
+                const count = counts[value]
+                if (!count) return null
+                return (
+                  <span
+                    key={value}
+                    className={`hm-attendance-progress__fill hm-attendance-progress__fill--${value}`}
+                    style={{ width: `${(count / records.length) * 100}%` }}
+                  />
+                )
+              })}
+            </div>
+          </div>
+        )}
+      </Flex>
       <Flex wrap gap={spacing.sm} align="center" className="ctb-filters">
         <Input
           aria-label="Tìm ca viên"
@@ -276,13 +296,21 @@ export function AttendanceSheet({ rehearsalId, records, readOnly = false }: Read
             <NoFilterResults onClearFilters={clearFilters} />
           </div>
         ) : (
-          <Table<AttendanceRecord> rowKey="memberId" columns={columns} dataSource={visible} pagination={false} scroll={{ x: 720 }} />
+          <Table<AttendanceRecord>
+            rowKey="memberId"
+            className="hm-attendance-table"
+            rowClassName={(record) => (record.memberId in edits ? 'hm-attendance-row is-edited' : 'hm-attendance-row')}
+            columns={columns}
+            dataSource={visible}
+            pagination={false}
+            scroll={{ x: 720 }}
+          />
         )}
       </Card>
       {/* Sticks to the viewport only while unsaved changes exist so clean sheets keep full scroll height. */}
       <Flex
         ref={saveBar}
-        className={dirty ? 'hm-dark-bar' : undefined}
+        className={dirty ? 'hm-dark-bar hm-attendance-save-bar is-dirty' : 'hm-attendance-save-bar'}
         align="center"
         justify="space-between"
         gap={spacing.md}

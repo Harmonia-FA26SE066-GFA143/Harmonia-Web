@@ -5,6 +5,7 @@ import { generatePath, Link } from 'react-router'
 import { formatDateTime, parseUtc } from '@/lib/api/dates'
 import { colors } from '@/styles/tokens'
 import { ChatDateDivider, ChatHeader, ErrorState, Icon, PROGRAM_NOUN, SectionSkeleton, visuallyHidden } from '@/shared/ui'
+import '../notes-motion.css'
 import { useSendMessage, useThread } from '../hooks/useNotes'
 import { noteErrorMessage } from '../notesErrors'
 import type { DirectorNote } from '../types'
@@ -19,8 +20,9 @@ function Bubble({ note, mine, eventPathTemplate }: Readonly<{ note: DirectorNote
   const sentTime = dayjs(parseUtc(note.sentAt)).format('HH:mm')
   const fullSentAt = formatDateTime(note.sentAt)
   return (
-    <Flex vertical gap={4} align={mine ? 'flex-end' : 'flex-start'}>
+    <Flex vertical gap={4} align={mine ? 'flex-end' : 'flex-start'} className={`hm-chat-bubble-wrap ${mine ? 'is-mine' : 'is-theirs'}`}>
       <div
+        className="hm-chat-bubble"
         style={{
           maxWidth: '75%',
           padding: '10px 14px',

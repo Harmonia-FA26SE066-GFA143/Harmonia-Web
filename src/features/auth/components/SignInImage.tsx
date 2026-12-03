@@ -4,6 +4,7 @@ import apseLancets from '@/assets/images/brand/parish-apse-lancets.webp'
 import vaultArcade from '@/assets/images/brand/parish-vault-arcade.webp'
 import { BrandMark, visuallyHidden } from '@/shared/ui'
 import { media } from '@/styles/tokens'
+import '../auth-motion.css'
 
 export type AuthScene = 'vault' | 'apse'
 
@@ -21,14 +22,17 @@ export function SignInImage({ scene = 'vault' }: Readonly<{ scene?: AuthScene }>
   return (
     <>
       <div aria-hidden className="hm-auth__scene">
-        <img
-          src={src}
-          alt=""
-          decoding="async"
-          className="hm-auth__photo"
-          style={{ objectPosition: position }}
-        />
+        <div className="hm-auth__photo-wrap">
+          <img
+            src={src}
+            alt=""
+            decoding="async"
+            className="hm-auth__photo"
+            style={{ objectPosition: position }}
+          />
+        </div>
         <div style={{ position: 'absolute', inset: 0, background: media.heroScrim }} />
+        <div className="hm-auth__halo" />
         <div className="hm-auth__vignette" />
       </div>
       {/* The landing's header mark, in the same place; the name is written across the page. */}

@@ -3,6 +3,7 @@ import { generatePath, Link } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { massTimeLabels, massTimeOf, songListStatusLabels, type LiturgicalProgram } from '@/features/liturgical-programs'
 import type { SongList } from '@/features/song-lists'
+import { StaggerGroup } from '@/shared/motion'
 import { Icon } from '@/shared/ui'
 
 /**
@@ -25,7 +26,7 @@ export function NextMassSongs({ program, list }: Readonly<{ program: LiturgicalP
           Mở đề xuất <Icon name="arrow-right" />
         </Link>
       </header>
-      <ul className="song-next__row">
+      <StaggerGroup as="ul" className="song-next__row" staggerMs={35} triggerKey={items.map((item) => item.id).join(',')}>
         {items.length === 0 ? (
           <li className="song-next__item is-gap">
             <span className="song-next__part">Danh sách bài hát</span>
@@ -41,7 +42,7 @@ export function NextMassSongs({ program, list }: Readonly<{ program: LiturgicalP
             </li>
           ))
         )}
-      </ul>
+      </StaggerGroup>
     </section>
   )
 }

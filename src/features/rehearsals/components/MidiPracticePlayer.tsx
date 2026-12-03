@@ -8,9 +8,11 @@ import {
   type SongMaterial,
 } from '@/features/music-library'
 import { ApiError } from '@/lib/api/errors'
+import { LiveWaveformEq } from '@/shared/motion'
 import { clock } from '@/shared/utils/media'
 import { ErrorState, Icon, SectionSkeleton } from '@/shared/ui'
-import { colors, radius, spacing, typography } from '@/styles/tokens'
+import { colors, spacing, typography } from '@/styles/tokens'
+import '../rehearsals-motion.css'
 import { usePlaybackClock } from '../score/clock/usePlaybackClock'
 import { PlaybackControls } from '../score/controls/PlaybackControls'
 import { useScoreShortcuts } from '../score/controls/useScoreShortcuts'
@@ -235,18 +237,27 @@ function SynchronizedPlayer({ title, score, audioUrl, durationSeconds, timedMate
   const untimed = untimedLyrics ? <div className="karaoke-lyrics" aria-live="off">{untimedLyrics}</div> : undefined
 
   return (
-    <div ref={setRoot} tabIndex={-1} style={{ outline: 'none' }}>
+    <div
+      ref={setRoot}
+      tabIndex={-1}
+      className="hm-studio-player-card hm-midi-player-card"
+      data-playing={playbackClock.playing ? 'true' : 'false'}
+      style={{ outline: 'none' }}
+    >
       <Flex justify="space-between" align="baseline" wrap gap={spacing.sm} style={{ marginBottom: spacing.sm }}>
-        <Typography.Title level={3} style={{ margin: 0, fontSize: typography.cardHeading.fontSize }}>
-          Bản nốt đồng bộ
-        </Typography.Title>
+        <Flex align="center" gap={spacing.sm}>
+          <LiveWaveformEq active={playbackClock.playing} bars={5} />
+          <Typography.Title level={3} style={{ margin: 0, fontSize: typography.cardHeading.fontSize }}>
+            Bản nốt đồng bộ
+          </Typography.Title>
+        </Flex>
         <Typography.Text type="secondary">
           {score.notes.length.toLocaleString('vi-VN')} nốt · {score.tracks.length} kênh
         </Typography.Text>
       </Flex>
       <figure
+        className="hm-midi-stage"
         aria-label={`Bản nốt MIDI của ${title}. Đường dọc màu đỏ sẫm chỉ vị trí đang phát.`}
-        style={{ margin: 0, border: `1px solid ${colors.border}`, borderRadius: radius.lg, overflow: 'hidden', background: colors.ivory }}
       >
         <canvas
           ref={canvas}

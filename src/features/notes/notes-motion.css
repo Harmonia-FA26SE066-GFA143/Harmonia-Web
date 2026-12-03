@@ -1,0 +1,49 @@
+/* Notes real-time chat bubbles & conversation switcher motion */
+
+.notes-person {
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .notes-person:hover {
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+.hm-chat-bubble-wrap {
+  animation: hm-bubble-in 240ms var(--hm-ease-spring-gentle, cubic-bezier(0.22, 1.12, 0.36, 1)) both;
+}
+
+.hm-chat-bubble-wrap.is-mine {
+  transform-origin: bottom right;
+}
+
+.hm-chat-bubble-wrap.is-theirs {
+  transform-origin: bottom left;
+}
+
+@keyframes hm-bubble-in {
+  from {
+    opacity: 0.2;
+    transform: translate3d(0, 8px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hm-chat-bubble {
+  transition:
+    box-shadow var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-chat-bubble:hover {
+    box-shadow: var(--hm-shadow-sm);
+  }
+}

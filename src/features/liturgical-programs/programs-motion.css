@@ -1,0 +1,75 @@
+/* Liturgical programs, Calendar & Preparation Hub motion */
+
+.hm-program-header__divider {
+  margin-top: 12px;
+}
+
+/* Elevated clickable event chips on Priest calendar */
+.priest-event-btn {
+  border-radius: var(--hm-radius-sm);
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease),
+    filter var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .priest-event-btn:hover {
+    transform: translate3d(0, -1px, 0);
+    box-shadow: var(--hm-shadow-sm);
+    filter: brightness(0.97);
+  }
+}
+
+.priest-event-btn:active {
+  transform: translate3d(0, 0, 0) scale(0.985);
+}
+
+/* Priest calendar day cells subtle interactive highlight */
+.priest-calendar-page .ant-picker-calendar-date {
+  border-radius: var(--hm-radius-sm);
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.priest-day-events li {
+  transition: background-color var(--hm-dur-fast) var(--hm-ease);
+  border-radius: var(--hm-radius-sm);
+  padding-inline: 6px;
+}
+
+@media (hover: hover) {
+  .priest-day-events li:hover {
+    background-color: var(--hm-surface-soft);
+  }
+}
+
+/* Elevated preparation cards in DirectorPreparationHub */
+.hm-prep-step-card {
+  box-shadow: none;
+  transition:
+    transform var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    border-color var(--hm-dur-base) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-prep-step-card:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--hm-shadow-md);
+    border-color: var(--hm-border-strong) !important;
+  }
+}
+
+.ct-reading {
+  box-shadow: var(--hm-shadow-sm);
+  transition: box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.ct-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}

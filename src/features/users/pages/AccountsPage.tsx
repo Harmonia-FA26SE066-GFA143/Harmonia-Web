@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { getSession } from '@/lib/auth/session'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
+import { AnimatedSwap } from '@/shared/motion'
 import { CANCEL_LABEL, EmptyChoir, EmptyState, ErrorState, Icon, NoFilterResults, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import { accountErrorMessage, duplicateEmailMessage, isDuplicateEmail } from '../accountErrors'
@@ -168,21 +169,23 @@ export function AccountsPage() {
         <Flex vertical gap={spacing.lg}>
           <AccountFilterBar value={filters} onChange={changeFilters} onReset={resetFilters} resultCount={total} error={accounts.isError} />
           <Card styles={{ body: { padding: 0 } }}>
-          {total === 0 ? (
-            <div style={{ padding: `0 ${spacing.md}px ${spacing.md}px` }}>
-              <NoFilterResults onClearFilters={resetFilters} />
-            </div>
-          ) : (
-            <AccountTable
-              accounts={accounts.data.items}
-              page={page}
-              pageSize={pageSize}
-              total={total}
-              loading={accounts.isPlaceholderData}
-              onPageChange={setPage}
-              renderActions={renderActions}
-            />
-          )}
+            <AnimatedSwap swapKey={`${page}:${filters.role ?? ''}:${filters.isActive ?? ''}:${query.search}`} direction="up">
+              {total === 0 ? (
+                <div style={{ padding: `0 ${spacing.md}px ${spacing.md}px` }}>
+                  <NoFilterResults onClearFilters={resetFilters} />
+                </div>
+              ) : (
+                <AccountTable
+                  accounts={accounts.data.items}
+                  page={page}
+                  pageSize={pageSize}
+                  total={total}
+                  loading={accounts.isPlaceholderData}
+                  onPageChange={setPage}
+                  renderActions={renderActions}
+                />
+              )}
+            </AnimatedSwap>
           </Card>
         </Flex>
       )}

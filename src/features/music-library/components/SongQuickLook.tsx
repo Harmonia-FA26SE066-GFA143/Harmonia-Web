@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { MouseEvent } from 'react'
 import { generatePath, Link, useLocation, useNavigate } from 'react-router'
 import { paths } from '@/app/router/paths'
+import { AnimatedSwap, LiveWaveformEq } from '@/shared/motion'
 import { CREATE_ASSIGNMENT_LABEL, Icon, MATERIAL_LABELS, type IconName } from '@/shared/ui'
 import { useSongMaterials } from '../hooks/useSongs'
 import { songListState } from '../songFilters'
@@ -41,7 +42,9 @@ export function SongQuickLook({ song, number, part }: Readonly<{ song: Song; num
   }
   const materials = useSongMaterials(song.id)
   const [progressOf, setProgressOf] = useState<SongMaterial>()
+  const [playingUrl, setPlayingUrl] = useState<string>()
   const audio = materials.data?.find((material) => material.kind === 'sampleAudio' && material.url && isPlayableAudio(material))
+  const isAudioPlaying = Boolean(audio?.url && playingUrl === audio.url)
   // Learning progress is per material; the sheet music is what a singer learns first.
   const learnable = materials.data?.find((material) => material.kind === 'sheetMusic') ?? materials.data?.[0]
   const detail = generatePath(paths.director.songDetail, { songId: song.id })
@@ -50,9 +53,10 @@ export function SongQuickLook({ song, number, part }: Readonly<{ song: Song; num
 
   return (
     <aside className="song-peek" aria-label="Xem nhanh bài hát">
-      <div key={song.id} className="song-peek__in">
+      <AnimatedSwap swapKey={song.id} direction="up" className="song-peek__in">
         <div className="song-peek__page" aria-hidden>
           <ScorePage
+            key={song.id}
             url={song.sheetMusicThumbnailUrl}
             hasScore={(song.materialCounts?.sheetMusic ?? 0) > 0 || (song.materialCounts?.interactiveScore ?? 0) > 0}
             interactive={(song.materialCounts?.interactiveScore ?? 0) > 0}
@@ -68,26 +72,46 @@ export function SongQuickLook({ song, number, part }: Readonly<{ song: Song; num
           </p>
           {audio?.url && (
             // The signed URL renews when the materials are fetched again; no captions exist for a sample recording.
-            <audio className="song-peek__audio" controls preload="none" src={audio.url} aria-label={`Audio mẫu: ${audio.title}`}>
-              <track kind="captions" />
-            </audio>
+            <div className={`song-peek__audio-box${isAudioPlaying ? ' is-playing' : ''}`}>
+              <div className="song-peek__audio-head">
+                <LiveWaveformEq active={isAudioPlaying} bars={5} />
+                <span>{isAudioPlaying ? 'Đang phát audio mẫu' : 'Audio mẫu'}</span>
+              </div>
+              <audio
+                key={audio.url}
+                className="song-peek__audio"
+                controls
+                preload="none"
+                src={audio.url}
+                aria-label={`Audio mẫu: ${audio.title}`}
+                onPlay={() => setPlayingUrl(audio.url ?? undefined)}
+                onPause={() => setPlayingUrl(undefined)}
+                onEnded={() => setPlayingUrl(undefined)}
+              >
+                <track kind="captions" />
+              </audio>
+            </div>
           )}
           <ul className="song-peek__files">
             {materialKinds.map((kind) => {
               const count = song.materialCounts?.[kind] ?? 0
               return (
                 <li key={kind} className={count ? undefined : 'is-miss'}>
-                  <Icon name={kindIcons[kind]} />
-                  <span>
+                  <span className="song-peek__file-icon" aria-hidden>
+                    <Icon name={kindIcons[kind]} />
+                  </span>
+                  <span className="song-peek__file-label">
                     {MATERIAL_LABELS[kind]}
                     <small>{count ? `${count} tệp` : 'Chưa có'}</small>
                   </span>
                   <Link
+                    className="song-peek__file-link"
                     to={`${detail}#materials-${kind}`}
                     state={songListState(search)}
                     aria-label={`${materialAction(kind, count)} ${MATERIAL_LABELS[kind].toLowerCase()} của ${song.title}`}
                   >
                     {materialAction(kind, count)}
+                    <Icon name="arrow-right" size="xs" className="song-peek__file-arrow" />
                   </Link>
                 </li>
               )
@@ -111,7 +135,7 @@ export function SongQuickLook({ song, number, part }: Readonly<{ song: Song; num
             </Tooltip>
           </Flex>
         </div>
-      </div>
+      </AnimatedSwap>
       <LearningProgressDrawer material={progressOf} onClose={() => setProgressOf(undefined)} />
     </aside>
   )

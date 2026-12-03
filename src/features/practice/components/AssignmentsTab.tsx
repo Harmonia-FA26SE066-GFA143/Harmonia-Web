@@ -17,6 +17,7 @@ import {
   voicePartName,
 } from '@/shared/ui'
 import { colors, component, spacing, typography } from '@/styles/tokens'
+import '../practice-motion.css'
 import { useAssignments, useDeleteAssignment, useUpcomingEvents } from '../hooks/usePractice'
 import { practiceErrorMessage } from '../practiceErrors'
 import { AssignmentEditDrawer } from './AssignmentEditDrawer'
@@ -215,7 +216,7 @@ export function AssignmentsTab() {
           <EmptyState title="Chưa giao bài tập nào" description="Dùng nút “Giao bài tập”; bài đã giao sẽ xuất hiện tại đây." />
         ))}
       {assignments.data !== undefined && total > 0 && (
-        <Card styles={{ body: { padding: 0 } }}>
+        <Card styles={{ body: { padding: 0 } }} className="hm-assignments-table-card">
           <Table<PracticeAssignment>
             rowKey="id"
             columns={columns}
