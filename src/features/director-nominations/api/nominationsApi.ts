@@ -18,7 +18,8 @@ export const approveNomination = (id: string) => post<NominationDetail>(`/${id}/
 export const rejectNomination = (id: string, note: string) => post<NominationDetail>(`/${id}/reject`, { note })
 export const cancelNomination = (id: string, note: string) => post<NominationDetail>(`/${id}/cancel`, { note })
 export const waiveTraining = (id: string, note: string) => post<NominationDetail>(`/${id}/waive-training`, { note })
-export const appointNomination = (id: string, choirId: string) => post<NominationDetail>(`/${id}/appoint`, { choirId })
+/** Changes the role only; the Admin gives the new director a choir afterwards on `PUT /api/choirs/{id}` (BE 116e177). */
+export const appointNomination = (id: string) => post<NominationDetail>(`/${id}/appoint`)
 
 export const listTrainings = (id: string) => apiRequest<Training[]>(`${base}/${id}/trainings`)
 export const createTraining = (id: string, values: { courseName: string; organizer?: string; startDate: string; endDate?: string }) =>

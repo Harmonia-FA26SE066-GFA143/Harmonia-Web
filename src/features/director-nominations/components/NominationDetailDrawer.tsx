@@ -1,8 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, App, Button, DatePicker, Flex, Input, Modal, Radio, Select, Steps, Timeline, Typography } from 'antd'
+import { Alert, App, Button, DatePicker, Flex, Input, Modal, Radio, Steps, Timeline, Typography } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useRef, useState, type ReactNode } from 'react'
-import { useChoirs } from '@/features/choirs'
 import { parseUtc } from '@/lib/api/dates'
 import { getSession } from '@/lib/auth/session'
 import { CANCEL_LABEL, CLOSE_LABEL, ErrorState, ExternalLink, Form, Icon, SectionSkeleton, SELECT_POPUP_PROPS, StatusTag, ViewDrawer, visuallyHidden, type StatusTagColor } from '@/shared/ui'
@@ -71,7 +70,7 @@ function historyOf(item: NominationDetail) {
   if (item.status === 'Cancelled') {
     entries.push({ key: 'cancelled', content: item.reviewNote ? <>Cha xứ hủy đề cử. Lý do: {item.reviewNote}</> : <>Người đề cử đã rút đề cử.</> })
   }
-  if (item.appointedAt) entries.push({ key: 'appointed', content: <><strong>{moment(item.appointedAt)}</strong> · Admin bổ nhiệm làm Ca trưởng ca đoàn {item.appointedChoirName}.</> })
+  if (item.appointedAt) entries.push({ key: 'appointed', content: <><strong>{moment(item.appointedAt)}</strong> · Admin bổ nhiệm làm Ca trưởng{item.appointedChoirName ? ` ca đoàn ${item.appointedChoirName}` : ''}.</> })
   return entries
 }
 
@@ -95,7 +94,6 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
   const queryClient = useQueryClient()
   const [form] = Form.useForm()
   const [problem, setProblem] = useState<string>()
-  const choirs = useChoirs(dialog.kind === 'appoint')
   const run = useMutation({
     mutationFn: async (values: Record<string, unknown>) => {
       const note = (values.note as string | undefined)?.trim()
@@ -103,7 +101,7 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
         case 'reject': return rejectNomination(item.id, note!)
         case 'cancel': return cancelNomination(item.id, note!)
         case 'waive': return waiveTraining(item.id, note!)
-        case 'appoint': return appointNomination(item.id, values.choirId as string)
+        case 'appoint': return appointNomination(item.id)
         case 'training': return createTraining(item.id, {
           courseName: (values.courseName as string).trim(),
           organizer: (values.organizer as string | undefined)?.trim() || undefined,
@@ -126,7 +124,7 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
 
   const copy = (() => {
     switch (dialog.kind) {
-      case 'appoint': return { title: `Bổ nhiệm ${item.memberFullName}`, ok: 'Bổ nhiệm', done: `Đã bổ nhiệm ${item.memberFullName}. Người này cần đăng nhập lại để dùng quyền Ca trưởng.`, danger: false }
+      case 'appoint': return { title: `Bổ nhiệm ${item.memberFullName}`, ok: 'Bổ nhiệm', done: `Đã bổ nhiệm ${item.memberFullName}. Hãy gán ca đoàn cho Ca trưởng mới ở trang Ca đoàn.`, danger: false }
       case 'training': return { title: 'Cử đi học', ok: 'Cử đi học', done: 'Đã ghi khoá học. Ca viên và người đề cử sẽ nhận được thông báo.', danger: false }
       case 'result': return { title: `Ghi kết quả: ${dialog.training.courseName}`, ok: 'Ghi kết quả', done: 'Đã ghi kết quả khoá học.', danger: false }
       default: return noteDialogs[dialog.kind]
@@ -134,7 +132,7 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
   })()
 
   const fallback = dialog.kind === 'appoint'
-    ? 'Không bổ nhiệm được. Vui lòng xem lại đề cử: nếu tài khoản đã là Ca trưởng nhưng chưa có ca đoàn, hãy gán ở trang Ca đoàn.'
+    ? 'Không bổ nhiệm được. Vui lòng tải lại đề cử rồi thử lại.'
     : 'Không thể lưu. Vui lòng thử lại.'
 
   return (
@@ -172,12 +170,13 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
           <>
             <div className="hm-form-context">
               <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-                Tài khoản sẽ đổi sang vai trò Ca trưởng, phiên đăng nhập bị thu hồi, người này rời các ca đoàn với tư cách ca viên, và thay Ca trưởng hiện tại của ca đoàn được chọn.
+                {/* BE 116e177: appointing changes the role only; the Admin gives the choir afterwards on the choir. */}
+                Tài khoản sẽ đổi sang vai trò Ca trưởng và bị đăng xuất khỏi mọi thiết bị; người này rời các ca đoàn đang tham gia với tư cách ca viên. Bổ nhiệm không gán ca đoàn: sau đó, chọn Ca trưởng cho ca đoàn ở trang Ca đoàn.
               </Typography.Paragraph>
+              {item.proposedChoirName && (
+                <Typography.Paragraph style={{ margin: `${spacing.xs}px 0 0` }}>Ca đoàn được đề xuất: {item.proposedChoirName}</Typography.Paragraph>
+              )}
             </div>
-            <Form.Item name="choirId" label="Ca đoàn" initialValue={item.proposedChoirId ?? undefined} extra={item.proposedChoirName ? `Đề xuất: ${item.proposedChoirName}` : undefined} rules={[{ required: true, message: 'Vui lòng chọn ca đoàn.' }]}>
-              <Select {...SELECT_POPUP_PROPS} loading={choirs.isPending} placeholder="Chọn ca đoàn đang hoạt động" options={choirs.data?.filter((choir) => choir.isActive).map((choir) => ({ value: choir.id, label: choir.directorName ? `${choir.name} (Ca trưởng hiện tại: ${choir.directorName})` : choir.name }))} />
-            </Form.Item>
           </>
         )}
         {dialog.kind === 'training' && (

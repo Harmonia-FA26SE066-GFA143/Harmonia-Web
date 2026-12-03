@@ -85,6 +85,21 @@ describe('NominationsPage', () => {
     expect(screen.getByText(/50% \(20\/40 buổi\), cần 80%/)).toHaveTextContent('Chưa đạt')
   })
 
+  it('appoints without choosing a choir, which the Admin gives afterwards (BE 116e177)', async () => {
+    asRole('Admin')
+    withNomination(detail('Trained', { proposedChoirId: 'c1', proposedChoirName: 'Ca đoàn Cecilia' }))
+    const appoint = vi.spyOn(api, 'appointNomination').mockResolvedValue(detail('Appointed', { appointedAt: '2026-12-03T02:00:00Z' }))
+    await open()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bổ nhiệm' }))
+    const dialog = (await screen.findByText('Bổ nhiệm An Nguyễn')).closest('.ant-modal') as HTMLElement
+    expect(within(dialog).queryByRole('combobox')).toBeNull()
+    expect(within(dialog).getByText('Ca đoàn được đề xuất: Ca đoàn Cecilia')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Bổ nhiệm' }))
+
+    await waitFor(() => expect(appoint).toHaveBeenCalledWith('n1'))
+  })
+
   it('requires a reason to reject and shows it in the call', async () => {
     withNomination(detail('Pending'))
     const reject = vi.spyOn(api, 'rejectNomination').mockResolvedValue(detail('Rejected'))

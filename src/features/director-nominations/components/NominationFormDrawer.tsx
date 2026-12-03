@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, App, Input, Select, Skeleton, Typography, type RefSelectProps } from 'antd'
 import { useMemo, useRef, useState } from 'react'
-import { useChoirs, useMembersOfChoirs } from '@/features/choirs'
+import { isActiveChoirMember, useChoirs, useMembersOfChoirs } from '@/features/choirs'
 import { searchMembers } from '@/features/members'
 import { getSession } from '@/lib/auth/session'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
@@ -49,7 +49,7 @@ export function NominationFormDrawer({ open, onClose }: Readonly<{ open: boolean
     const list = isPriest
       ? (parishMembers.data?.items ?? []).map((member) => ({ value: member.id, label: member.fullName }))
       : [...new Map((ownChoirMembers.data ?? []).map((member) => [member.memberId, member])).values()]
-          .filter((member) => matchesSearch(keyword, member.fullName, member.email))
+          .filter((member) => isActiveChoirMember(member) && matchesSearch(keyword, member.fullName, member.email))
           .map((member) => ({ value: member.memberId, label: member.fullName }))
     if (chosen && !list.some((option) => option.value === chosen.value)) return [chosen, ...list]
     return list

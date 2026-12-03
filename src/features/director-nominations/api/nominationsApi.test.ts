@@ -170,9 +170,10 @@ describe('director nominations endpoints', () => {
     expect(fetchMock.mock.calls[2][0]).toMatch(/\/api\/director-nominations\/n1\/waive-training$/)
     expect(JSON.parse(String(fetchMock.mock.calls[2][1]?.body))).toEqual({ note: 'Đã có bằng' })
 
-    await appointNomination('n1', 'c1')
+    // BE 116e177: no body; the choir is given afterwards on the choir.
+    await appointNomination('n1')
     expect(fetchMock.mock.calls[3][0]).toMatch(/\/api\/director-nominations\/n1\/appoint$/)
-    expect(JSON.parse(String(fetchMock.mock.calls[3][1]?.body))).toEqual({ choirId: 'c1' })
+    expect(fetchMock.mock.calls[3][1]?.body).toBeUndefined()
   })
 })
 

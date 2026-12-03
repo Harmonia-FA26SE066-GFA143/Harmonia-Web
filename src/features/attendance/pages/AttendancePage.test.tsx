@@ -125,7 +125,8 @@ describe('AttendancePage', () => {
     expect(screen.getAllByText('Chưa phân bè')).toHaveLength(3)
   })
 
-  it('corrects a past session, as the backend allows any time after the start', async () => {
+  it('corrects a past session while the lock window is open (Rehearsal.AttendanceLockDaysAfter, BE 2e6de91)', async () => {
+    vi.spyOn(settingsApi, 'getPublicSettings').mockResolvedValue({ attendanceStartCheck: true, attendanceOpensMinutesBefore: 0, attendanceLockDaysAfter: 3 })
     vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(sessions(
       { id: 'r0', eventId: 'p1', startAt: at(-1, 19), endAt: at(-1, 21), locationName: 'Nhà thờ', songs: [] },
     ))
@@ -139,6 +140,19 @@ describe('AttendancePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Lưu điểm danh' }))
 
     await waitFor(() => expect(save).toHaveBeenCalledWith('r0', { m1: 'late' }))
+  })
+
+  it('locks the sheet once the session day is over, as the server refuses it (REHEARSAL_ATTENDANCE_LOCKED, BE 2e6de91)', async () => {
+    vi.spyOn(settingsApi, 'getPublicSettings').mockResolvedValue({ attendanceStartCheck: true, attendanceOpensMinutesBefore: 0, attendanceLockDaysAfter: 0 })
+    vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(sessions(
+      { id: 'r0', eventId: 'p1', startAt: at(-2, 19), endAt: at(-2, 21), locationName: 'Nhà thờ', songs: [] },
+    ))
+    vi.spyOn(attendanceApi, 'getAttendance').mockResolvedValue([{ memberId: 'm1', fullName: 'Maria Nguyễn Thu Hướng', isActive: true, value: 'present' }])
+    renderAttendance('/director/attendance?rehearsalId=r0')
+
+    expect(await screen.findByText(`Đã khoá điểm danh từ sau ngày ${dayjs(at(-2, 21)).format('DD/MM/YYYY')}.`)).toBeInTheDocument()
+    const maria = within(screen.getByRole('radiogroup', { name: 'Điểm danh Maria Nguyễn Thu Hướng' }))
+    expect(maria.getByRole('radio', { name: 'Đi trễ' })).toBeDisabled()
   })
 
   it('locks the sheet until attendance opens, as the public settings say (B49, BE 14dabd3)', async () => {

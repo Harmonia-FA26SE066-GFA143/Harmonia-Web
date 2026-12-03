@@ -53,4 +53,12 @@ export interface ChoirMembership {
   email: string
   /** Calendar date in Vietnam, YYYY-MM-DD. */
   joinedDate: string
+  /**
+   * The profile's status (`ChoirMemberDto.Status`, BE 3531e0e, B67): an Inactive member keeps the membership but cannot
+   * be invited, rostered or nominated (409 MEMBER_NOT_ACTIVE). Absent on an older backend.
+   */
+  status?: 'Active' | 'Inactive' | 'Left'
 }
+
+/** A member who can be invited, rostered or nominated; an older backend without `status` listed active ones only. */
+export const isActiveChoirMember = (member: Pick<ChoirMembership, 'status'>) => (member.status ?? 'Active') === 'Active'

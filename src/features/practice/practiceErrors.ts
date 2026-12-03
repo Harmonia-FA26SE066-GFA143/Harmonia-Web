@@ -13,6 +13,8 @@ const messages: Record<string, string> = {
   PRACTICE_REFERENCE_MISSING: 'Không chấm tự động được: bài tập chưa gắn bản mẫu MIDI.',
   EXTERNAL_STORAGE_FAILED: 'Không tải được tệp âm thanh hoặc bản mẫu để chấm tự động. Vui lòng thử lại.',
   PRACTICE_DUE_DATE_IN_PAST: 'Hạn nộp phải sau thời điểm hiện tại.',
+  // BE 47a05a9: an assignment for an event is due before the Mass starts.
+  PRACTICE_DUE_DATE_AFTER_EVENT: 'Hạn nộp phải trước giờ cử hành của chương trình phụng vụ đã chọn.',
   // Edit and withdrawal (B59, PracticeAssignmentService.DeleteAsync): a member's recording is never thrown away.
   PRACTICE_ASSIGNMENT_HAS_SUBMISSIONS: 'Bài tập đã có ca viên nộp bài nên không thu hồi được.',
   PRACTICE_ASSIGNMENT_NOT_FOUND: 'Bài tập không còn tồn tại. Danh sách đã được tải lại.',

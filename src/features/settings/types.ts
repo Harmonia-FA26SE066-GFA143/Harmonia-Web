@@ -35,4 +35,9 @@ export interface PublicSettings {
    */
   attendanceStartCheck?: boolean
   attendanceOpensMinutesBefore?: number
+  /**
+   * Days after the session's day that attendance may still be recorded or corrected; 0 locks it once the day is over
+   * (Rehearsal.AttendanceLockDaysAfter, BE 2e6de91). Only applies while the start check is on.
+   */
+  attendanceLockDaysAfter?: number
 }
