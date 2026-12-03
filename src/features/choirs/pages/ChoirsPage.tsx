@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { accountName, useActiveDirectors } from '@/features/users'
 import { ApiError } from '@/lib/api/errors'
+import { StaggerGroup } from '@/shared/motion'
 import {
   ACTIONS_COLUMN_TITLE,
   CHOIR_NAV_LABEL,
@@ -227,11 +228,11 @@ export function ChoirsPage({ role }: Readonly<{ role: 'admin' | 'director' }>) {
       {admin && choirs.isSuccess && choirs.data.length > 0 && <UnplacedMembersNotice choirs={choirs.data} />}
       {/* A Director leads one to a few choirs, so one member request per card stays small. */}
       {!admin && choirs.isSuccess && choirs.data.length > 0 && (
-        <ul className="ct-choirs hm-stagger" aria-label="Ca đoàn bạn phụ trách">
+        <StaggerGroup as="ul" className="ct-choirs" aria-label="Ca đoàn bạn phụ trách" staggerMs={50} triggerKey={choirs.data.length}>
           {choirs.data.map((choir, index) => (
             <DirectorChoirCard key={choir.id} choir={choir} index={index} onOpenMembers={setMembersOf} />
           ))}
-        </ul>
+        </StaggerGroup>
       )}
       {admin && choirs.isSuccess && choirs.data.length > 0 && (
         <Card styles={{ body: { padding: 0 } }}>

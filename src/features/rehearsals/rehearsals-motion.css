@@ -1,0 +1,501 @@
+/* Rehearsal Schedule & Practice Room Studio motion & editorial surfaces */
+
+/* ============================================================================
+ * 1. Rehearsal Schedule (RehearsalsPage, RehearsalWeek, RehearsalTable)
+ * ========================================================================== */
+
+.hm-today-band.ctb-today.hm-today-live {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  border: 1px solid var(--hm-area-rehearsal-border);
+  border-top: 2px solid var(--hm-gilt);
+  background:
+    radial-gradient(
+      110% 140% at 8% 0%,
+      color-mix(in srgb, var(--hm-area-rehearsal-cloth) 12%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      135deg,
+      var(--hm-area-rehearsal-tint) 0%,
+      var(--hm-surface-reading) 100%
+    );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), var(--hm-shadow-sm);
+  transition:
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    border-color var(--hm-dur-base) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-today-band.ctb-today.hm-today-live:hover {
+    box-shadow: var(--hm-shadow-md);
+    border-color: color-mix(in srgb, var(--hm-area-rehearsal-cloth) 45%, var(--hm-gilt));
+  }
+}
+
+.hm-today-live__row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.hm-today-live__row > .ant-btn {
+  margin-inline-start: auto;
+}
+
+.hm-today-live__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--hm-area-rehearsal-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.hm-today-live__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hm-area-rehearsal-cloth);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--hm-area-rehearsal-cloth) 45%, transparent);
+  animation: hm-rehearsal-live-pulse 1.4s var(--hm-ease-in-out) 2;
+}
+
+@keyframes hm-rehearsal-live-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--hm-area-rehearsal-cloth) 45%, transparent);
+  }
+  50% {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+.hm-today-live__divider {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.hm-week-stage {
+  overflow: hidden;
+}
+
+.hm-week-next {
+  animation: hm-week-slide-next var(--hm-dur-panel) var(--hm-ease) both;
+}
+
+.hm-week-prev {
+  animation: hm-week-slide-prev var(--hm-dur-panel) var(--hm-ease) both;
+}
+
+@keyframes hm-week-slide-next {
+  from {
+    opacity: 0.3;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hm-week-slide-prev {
+  from {
+    opacity: 0.3;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hm-week__day.is-today {
+  background: linear-gradient(180deg, var(--hm-surface-reading) 0%, color-mix(in srgb, var(--hm-surface-reading) 55%, var(--hm-surface-base)) 100%);
+}
+
+.hm-week__day.is-today .hm-week__head {
+  background: color-mix(in srgb, var(--hm-surface-band) 72%, var(--hm-surface-reading));
+  box-shadow: inset 0 -2px 0 var(--hm-action-primary), inset 0 2px 0 var(--hm-gilt);
+}
+
+.hm-week__card {
+  position: relative;
+  transition:
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease-spring-gentle),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-week__card:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--hm-shadow-sm);
+  }
+
+  .hm-week__card.is-rehearsal:hover {
+    border-color: var(--hm-area-rehearsal-cloth);
+  }
+
+  .hm-week__card.is-mass:hover {
+    border-color: var(--hm-area-liturgy-cloth);
+  }
+}
+
+.hm-week__card:active {
+  transform: translate3d(0, 0, 0) scale(0.985);
+  transition-duration: var(--hm-dur-instant);
+}
+
+.hm-week__card.is-rehearsal[aria-pressed='true'] {
+  transform: translate3d(0, -1px, 0);
+  border-color: var(--hm-area-rehearsal-ink);
+  box-shadow:
+    0 0 0 2px var(--hm-area-rehearsal-ink),
+    var(--hm-shadow-md);
+}
+
+.hm-rehearsal-detail-card {
+  border-top: 2px solid var(--hm-gilt);
+}
+
+.hm-rehearsal-detail-card .ctb-songs li {
+  padding: 4px 6px;
+  margin-inline: -6px;
+  border-radius: var(--hm-radius-sm);
+  transition: background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-rehearsal-detail-card .ctb-songs li:hover {
+    background-color: var(--hm-surface-reading);
+  }
+}
+
+.hm-rehearsal-table-card .ant-table-tbody > tr.ant-table-row:hover > td {
+  background-color: color-mix(in srgb, var(--hm-surface-reading) 68%, var(--hm-surface-base));
+}
+
+/* ============================================================================
+ * 2. Practice Room Studio (RehearsalPracticeRoomPage, Players, Lyrics, Recording)
+ * ========================================================================== */
+
+.practice-room-layout .practice-room-player {
+  border-top: 2px solid var(--hm-gilt);
+  background: var(--hm-surface-base);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--hm-shadow-sm);
+  transition:
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    border-color var(--hm-dur-base) var(--hm-ease);
+}
+
+.practice-room-controls {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hm-border-default);
+}
+
+.practice-room-nav-btn {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.practice-room-toggle-btn {
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.practice-room-toggle-btn.is-active {
+  background: var(--hm-action-selected-wash);
+  border-color: var(--hm-action-primary);
+  color: var(--hm-action-primary);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.practice-room-recording-btn.is-recording {
+  border-color: var(--hm-error);
+  color: var(--hm-error);
+  background: var(--hm-error-tint);
+}
+
+.practice-room-recording-btn__dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hm-error);
+  margin-inline-start: 2px;
+  animation: hm-mic-dot-blink 1.1s var(--hm-ease-in-out) infinite;
+}
+
+@keyframes hm-mic-dot-blink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.practice-room-status-bar {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--hm-border-hairline);
+  border-radius: var(--hm-radius-md);
+  background: color-mix(in srgb, var(--hm-surface-reading) 70%, var(--hm-surface-base));
+}
+
+.practice-room-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hm-border-default);
+  background: var(--hm-surface-base);
+  color: var(--hm-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    border-color var(--hm-dur-base) var(--hm-ease),
+    background-color var(--hm-dur-base) var(--hm-ease),
+    color var(--hm-dur-base) var(--hm-ease);
+}
+
+.practice-room-status-pill[data-player='score'] {
+  border-color: var(--hm-area-rehearsal-border);
+  background: var(--hm-area-rehearsal-tint);
+  color: var(--hm-area-rehearsal-ink);
+}
+
+.practice-room-status-pill[data-player='fallback'] {
+  border-color: color-mix(in srgb, var(--hm-action-primary) 28%, var(--hm-border-default));
+  background: color-mix(in srgb, var(--hm-action-selected-wash) 75%, var(--hm-surface-base));
+  color: var(--hm-action-primary-hover);
+}
+
+.practice-room-status-pill[data-player='idle'] {
+  color: var(--hm-text-muted);
+}
+
+.practice-room-status-pill[data-player='loading'] {
+  border-color: var(--hm-gilt-soft);
+  background: var(--hm-surface-reading);
+}
+
+/* Layered studio audio & MIDI player cards */
+.hm-studio-player-card {
+  margin: 16px 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--hm-border-default);
+  border-top: 2px solid var(--hm-gilt-soft);
+  border-radius: var(--hm-radius-lg);
+  background: linear-gradient(180deg, var(--hm-surface-reading) 0%, var(--hm-surface-base) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--hm-shadow-sm);
+  transition:
+    border-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.hm-studio-player-card[data-playing='true'] {
+  border-color: color-mix(in srgb, var(--hm-action-primary) 42%, var(--hm-gilt));
+  border-top-color: var(--hm-action-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--hm-action-primary) 10%, transparent),
+    var(--hm-shadow-md);
+}
+
+.hm-studio-player-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.hm-studio-player-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--hm-text-body);
+}
+
+.hm-studio-player-card[data-playing='true'] .hm-studio-player-card__badge {
+  color: var(--hm-action-primary);
+}
+
+.hm-midi-stage {
+  margin: 0;
+  border: 1px solid var(--hm-border-strong);
+  border-radius: var(--hm-radius-lg);
+  overflow: hidden;
+  background: var(--hm-surface-reading);
+  box-shadow: inset 0 1px 3px rgba(30, 26, 28, 0.04);
+  transition:
+    border-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.hm-studio-player-card[data-playing='true'] .hm-midi-stage {
+  border-color: color-mix(in srgb, var(--hm-action-primary) 38%, var(--hm-border-strong));
+}
+
+.hm-studio-player-card .ant-slider-track {
+  transition: background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-studio-player-card .ant-slider-handle::after {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+/* Timed & untimed lyrics */
+.hm-timed-lyrics {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--hm-border-hairline);
+  border-radius: var(--hm-radius-lg);
+  background: var(--hm-surface-reading);
+  text-align: center;
+}
+
+.hm-timed-lyrics__current {
+  margin: 6px 0 0;
+  min-height: 1.35em;
+  color: var(--hm-text-primary);
+  transition:
+    color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-base) var(--hm-ease);
+}
+
+.hm-timed-lyrics__current.is-sounding {
+  color: var(--hm-action-primary-hover);
+}
+
+.hm-timed-lyrics__next {
+  margin: 6px 0 0;
+  min-height: 1.6em;
+  color: var(--hm-text-muted);
+  transition: color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.karaoke-lyrics {
+  border: 1px solid var(--hm-border-hairline);
+  border-radius: var(--hm-radius-lg);
+  background: var(--hm-surface-reading);
+}
+
+/* Recording Studio Panel */
+.hm-recording-studio {
+  margin-top: 16px;
+}
+
+.hm-recording-live-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--hm-radius-lg);
+  border: 1px solid color-mix(in srgb, var(--hm-error) 34%, var(--hm-border-default));
+  background: var(--hm-error-tint);
+}
+
+.hm-recording-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--hm-error) 14%, var(--hm-surface-base));
+  color: var(--hm-error);
+  flex: none;
+}
+
+.hm-recording-ring::before,
+.hm-recording-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--hm-error) 55%, transparent);
+  animation: hm-mic-ring 1.8s var(--hm-ease) infinite;
+}
+
+.hm-recording-ring::after {
+  animation-delay: 900ms;
+}
+
+@keyframes hm-mic-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.hm-recording-meter {
+  margin-top: 10px;
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hm-error) 16%, transparent);
+  overflow: hidden;
+}
+
+.hm-recording-meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--hm-error);
+  transform-origin: left center;
+  transition: width 400ms linear;
+}
+
+.hm-recording-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hm-recording-item {
+  padding: 12px 14px;
+  border: 1px solid var(--hm-border-default);
+  border-radius: var(--hm-radius-md);
+  background: var(--hm-surface-reading);
+  transition:
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-recording-item:hover {
+    border-color: var(--hm-border-strong);
+    background: var(--hm-surface-base);
+    box-shadow: var(--hm-shadow-sm);
+    transform: translate3d(0, -1px, 0);
+  }
+}

@@ -4,6 +4,7 @@ import { generatePath, Link } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { formatProgramDate, type LiturgicalProgram } from '@/features/liturgical-programs'
 import { vietnamToday } from '@/lib/api/dates'
+import { StaggerGroup } from '@/shared/motion'
 import { Icon, PRACTICE_ROOM_ACTION, StatusTag } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import { formatRehearsalTime, rehearsalLabel } from '../rehearsalFormat'
@@ -61,7 +62,7 @@ export function RehearsalWeek({ weekStart, direction, rehearsals, programs, sele
               <span>{capitalize(day.format('dd'))}</span>
               <b>{day.format('DD')}</b>
             </div>
-            <div className="hm-week__items">
+            <StaggerGroup as="div" staggerMs={32} triggerKey={weekStart} className="hm-week__items">
               {items.map((rehearsal) => (
                 <WeekRehearsalCard
                   key={rehearsal.id}
@@ -78,7 +79,7 @@ export function RehearsalWeek({ weekStart, direction, rehearsals, programs, sele
                   <small>Thánh lễ</small>
                 </Link>
               ))}
-            </div>
+            </StaggerGroup>
           </li>
         )
       })}
@@ -124,7 +125,7 @@ export interface RehearsalDetailProps {
 export function RehearsalDetail({ rehearsal, program, onOpenRoom, onTakeAttendance, onEdit, onDelete }: Readonly<RehearsalDetailProps>) {
   const label = rehearsalLabel(rehearsal)
   return (
-    <section className="hm-rehearsal-detail ctb-detail hm-swap" aria-label={`Chi tiết buổi tập ${label}`}>
+    <section className="hm-rehearsal-detail ctb-detail" aria-label={`Chi tiết buổi tập ${label}`}>
       <div>
         <p className="hm-rubric">Buổi tập đang chọn</p>
         <Flex align="center" gap={spacing.sm} wrap>

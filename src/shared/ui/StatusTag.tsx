@@ -47,7 +47,7 @@ export function StatusTag({ color = 'default', mark, style, className, children,
   return (
     <Tag
       key={changed ? tracked.generation : undefined}
-      className={[className, changed && 'hm-pop'].filter(Boolean).join(' ') || undefined}
+      className={['hm-status-tag', className, changed && 'hm-pop'].filter(Boolean).join(' ') || undefined}
       style={{
         borderRadius: 9999,
         padding: '2px 10px',

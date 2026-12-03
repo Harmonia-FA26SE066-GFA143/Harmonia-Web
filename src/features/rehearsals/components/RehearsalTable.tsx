@@ -167,6 +167,7 @@ export function RehearsalTable({
   return (
     <Table<Rehearsal>
       rowKey="id"
+      className="hm-rehearsal-table"
       columns={columns}
       dataSource={rehearsals}
       loading={loading}

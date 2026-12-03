@@ -1,7 +1,9 @@
 import { Typography } from 'antd'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { AnimatedSwap, ScrollReveal } from '@/shared/motion'
 import { StatusTag } from '@/shared/ui'
 import { gold } from '@/styles/tokens'
+import './landing-motion.css'
 
 const chapters = [
   { numeral: 'I', title: 'Chương trình hình thành', who: 'Ca trưởng', text: 'Ca trưởng chọn bài cho từng phần của Thánh lễ, ngay trên lịch phụng vụ của giáo xứ.' },
@@ -57,48 +59,58 @@ export function LandingStory() {
   }, [noObserver])
 
   const shown = (from: number) => (reached >= from ? ' is-in' : '')
+  const progress = ((active + 1) / chapters.length).toFixed(2)
 
   return (
     <section aria-labelledby="steps-heading" className="landing-story">
       <div>
-        <Typography.Title id="steps-heading" level={2} className="landing-story__heading">
-          Từ danh sách bài hát đến ngày cử hành
-        </Typography.Title>
-        <Typography.Paragraph className="landing-story__lead">
-          Mỗi Chúa Nhật trên lịch là một chương trình. Mỗi phần việc có người lo, và ai cũng thấy phần nào còn thiếu.
-        </Typography.Paragraph>
-        <ol className="landing-story__chapters">
-          {chapters.map((chapter, index) => (
-            <li
-              key={chapter.title}
-              ref={(element) => {
-                chapterRefs.current[index] = element
-              }}
-              className={`landing-chapter${index === active ? ' is-active' : ''}`}
-            >
-              <span aria-hidden className="landing-chapter__numeral">
-                {chapter.numeral}
-              </span>
-              <div>
-                <h3 className="landing-chapter__title">{chapter.title}</h3>
-                <p className="landing-chapter__who">{chapter.who}</p>
-                <p className="landing-chapter__text">{chapter.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <ScrollReveal variant="rise">
+          <Typography.Title id="steps-heading" level={2} className="landing-story__heading">
+            Từ danh sách bài hát đến ngày cử hành
+          </Typography.Title>
+          <Typography.Paragraph className="landing-story__lead">
+            Mỗi Chúa Nhật trên lịch là một chương trình. Mỗi phần việc có người lo, và ai cũng thấy phần nào còn thiếu.
+          </Typography.Paragraph>
+        </ScrollReveal>
+        <div className="landing-story__chapters-wrap" style={{ '--story-progress': progress } as CSSProperties}>
+          <span aria-hidden className="landing-story__track">
+            <span className="landing-story__track-fill" />
+          </span>
+          <ol className="landing-story__chapters">
+            {chapters.map((chapter, index) => (
+              <li
+                key={chapter.title}
+                ref={(element) => {
+                  chapterRefs.current[index] = element
+                }}
+                className={`landing-chapter${index === active ? ' is-active' : ''}${reached >= index ? ' is-reached' : ''}`}
+              >
+                <span aria-hidden className="landing-chapter__dot" />
+                <span aria-hidden className="landing-chapter__numeral">
+                  {chapter.numeral}
+                </span>
+                <ScrollReveal as="div" variant="rise" delayMs={index * 30}>
+                  <h3 className="landing-chapter__title">{chapter.title}</h3>
+                  <p className="landing-chapter__who">{chapter.who}</p>
+                  <p className="landing-chapter__text">{chapter.text}</p>
+                </ScrollReveal>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
 
       <aside aria-label="Tờ chương trình minh hoạ" className="landing-sheet">
+        <span aria-hidden className="landing-sheet__top-rule" />
         <span aria-hidden className={`landing-sheet__ribbon${shown(3)}`} style={{ background: gold.line }} />
         <div className="landing-sheet__head">
           <div>
             <p className="landing-sheet__title">Lễ Đêm Giáng Sinh</p>
             <p className="landing-sheet__hour">Lễ tối 19:00</p>
           </div>
-          <span key={reached >= 1 ? 'approved' : 'draft'} className="hm-pop">
+          <AnimatedSwap swapKey={reached >= 1 ? 'approved' : 'draft'} direction="scale">
             {reached >= 1 ? <StatusTag color="green">Đã duyệt</StatusTag> : <StatusTag mark="draft">Bản nháp</StatusTag>}
-          </span>
+          </AnimatedSwap>
         </div>
         <ul className="landing-sheet__songs">
           {songs.map((song, index) => (
@@ -119,7 +131,10 @@ export function LandingStory() {
             </span>
           ))}
         </div>
-        <p className={`landing-sheet__ready landing-sheet__in${shown(3)}`}>Sẵn sàng cử hành</p>
+        <p className={`landing-sheet__ready landing-sheet__in${shown(3)}`}>
+          <span aria-hidden className="landing-sheet__ready-dot" />
+          Sẵn sàng cử hành
+        </p>
         <p className="landing-sheet__label">Minh hoạ, không phải dữ liệu thật</p>
       </aside>
     </section>

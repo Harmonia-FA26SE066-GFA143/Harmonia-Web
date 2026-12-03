@@ -6,6 +6,7 @@ import '@fontsource/be-vietnam-pro/500.css'
 import '@fontsource/be-vietnam-pro/600.css'
 import '@fontsource/be-vietnam-pro/700.css'
 import '@/styles/global.css'
+import '@/styles/motion-system.css'
 import { cssVariables } from '@/styles/tokens'
 import { App } from '@/app/App'
 

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { CountUp } from '@/shared/motion'
 import { UNKNOWN_METRIC_LABEL } from './glossary'
 
 export interface SummaryCell {
@@ -67,7 +68,9 @@ export function SummaryStrip({
               )}
             </dt>
             <dd>
-              <span className={hasValue ? 'hm-summary__figure' : 'hm-summary__figure is-unknown'}>{figure}</span>
+              <span className={hasValue ? 'hm-summary__figure' : 'hm-summary__figure is-unknown'}>
+                {hasValue ? <CountUp value={cell.value as number} /> : figure}
+              </span>
               {waiting ? (
                 <span className="hm-summary__action">{cell.waiting}</span>
               ) : (

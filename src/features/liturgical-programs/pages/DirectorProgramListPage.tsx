@@ -5,6 +5,7 @@ import { generatePath, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { NoChoirNotice } from '@/features/choirs'
 import { vietnamToday } from '@/lib/api/dates'
+import { AnimatedSwap } from '@/shared/motion'
 import { EmptyState, EmptyWeek, ErrorState, NoFilterResults, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
 import { EventFilterBar } from '../components/EventFilterBar'
@@ -134,7 +135,11 @@ export function DirectorProgramListPage() {
               />
             )}
           </Card>
-          {picked && <ProgramPreview program={picked} today={today} onOpen={() => openProgram(picked.id)} onPropose={() => propose(picked.id)} />}
+          {picked && (
+            <AnimatedSwap swapKey={picked.id} direction="up">
+              <ProgramPreview program={picked} today={today} onOpen={() => openProgram(picked.id)} onPropose={() => propose(picked.id)} />
+            </AnimatedSwap>
+          )}
         </div>
         </>
       )}

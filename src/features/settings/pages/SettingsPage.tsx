@@ -1,6 +1,7 @@
-import { Alert, App, Button, Card, Flex, Input, InputNumber, Modal, Switch, Typography } from 'antd'
+import { Alert, App, Button, Card, Input, InputNumber, Modal, Switch, Typography } from 'antd'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useBeforeUnload, useBlocker } from 'react-router'
+import { StaggerGroup } from '@/shared/motion'
 import { CardTitle, EmptyState, ErrorState, Form, PageHeader, SaveButton, SectionSkeleton, useJustSaved } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import { useSettings, useUpdateSettings } from '../hooks/useSettings'
@@ -173,7 +174,7 @@ export function SettingsPage() {
         >
           {/* The groups in the BE order, with their index and the save button kept in view on the right (artifact SettingsPage). */}
           <div className="admin-settings">
-            <Flex vertical gap={spacing.lg}>
+            <StaggerGroup as="div" staggerMs={50} style={{ display: 'flex', flexDirection: 'column', gap: spacing.lg }}>
               {sections.map((section) => (
                 <Card key={section.title} id={section.id} className="admin-settings__group" title={<CardTitle>{section.title}</CardTitle>}>
                   {section.items.map((setting, index) => {
@@ -190,7 +191,7 @@ export function SettingsPage() {
                   })}
                 </Card>
               ))}
-            </Flex>
+            </StaggerGroup>
             <aside className="admin-settings__aside">
               <nav aria-labelledby="settings-index-heading" className="hm-sheet-section">
                 <header className="hm-sheet-section__head">

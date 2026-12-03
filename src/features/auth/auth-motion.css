@@ -1,0 +1,117 @@
+/*
+ * Auth Doorways Motion Stylesheet (AuthCard, SignInImage, JoinChoirPage)
+ * Coordinated sanctuary threshold entrance, architectural parallax depth,
+ * and luminous arch framing without altering compact 768px fold geometry.
+ */
+
+.hm-auth__photo-wrap {
+  position: absolute;
+  inset: -24px 0;
+  will-change: transform;
+  transform: translate3d(0, calc(var(--auth-scroll-y, 0px) * -0.05), 0);
+}
+
+.hm-auth__photo {
+  animation: hm-auth-photo-settle 1200ms var(--hm-ease) backwards;
+}
+
+@keyframes hm-auth-photo-settle {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hm-auth__halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 46% 52% at 50% 34%, rgb(197 164 109 / 0.14) 0%, transparent 72%);
+}
+
+.hm-auth__name {
+  text-shadow: 0 12px 36px rgb(28 12 17 / 0.45);
+}
+
+.hm-auth__verse {
+  animation: hm-auth-verse-in var(--hm-dur-reveal) var(--hm-ease) 160ms backwards;
+}
+
+@keyframes hm-auth-verse-in {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+.hm-auth__window {
+  box-shadow:
+    0 0 0 1px rgb(197 164 109 / 0.25),
+    0 24px 68px rgb(28 12 17 / 0.66),
+    0 0 44px rgb(197 164 109 / 0.12);
+}
+
+.hm-auth__window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 74% 44% at 50% 10%, rgb(197 164 109 / 0.18) 0%, transparent 72%);
+}
+
+.hm-auth__window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgb(230 215 181 / 0.36);
+}
+
+.hm-auth__body {
+  position: relative;
+  z-index: 1;
+}
+
+.hm-auth__body-stagger {
+  display: flex;
+  flex-direction: column;
+}
+
+.hm-auth__divider {
+  width: 100%;
+  max-width: 148px;
+  margin: 0 auto 12px;
+}
+
+.hm-auth__icon {
+  box-shadow: 0 0 24px rgb(197 164 109 / 0.24);
+  animation: hm-auth-icon-in var(--hm-dur-panel) var(--hm-ease) backwards;
+}
+
+@keyframes hm-auth-icon-in {
+  from {
+    opacity: 0.01;
+    transform: scale(0.86);
+  }
+}
+
+.hm-auth__window .ant-btn-primary.ant-btn-primary {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-auth__window .ant-btn-primary.ant-btn-primary:not(:disabled):hover {
+    transform: translate3d(0, -1px, 0);
+    box-shadow: 0 8px 22px rgb(197 164 109 / 0.24);
+  }
+}

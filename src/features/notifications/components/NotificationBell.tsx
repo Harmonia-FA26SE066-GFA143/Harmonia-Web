@@ -242,7 +242,7 @@ export function NotificationBell() {
       >
         <Button
           ref={bell}
-          className="hm-chrome-btn"
+          className={unread > 0 ? 'hm-chrome-btn hm-bell-btn has-unread' : 'hm-chrome-btn hm-bell-btn'}
           type="text"
           aria-label={unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'}
           aria-haspopup="dialog"
@@ -250,7 +250,9 @@ export function NotificationBell() {
           style={{ width: sizes.touchTarget, height: sizes.touchTarget }}
           icon={
             <Badge className="hm-notif-badge" count={unread} overflowCount={99} size="small">
-              <Icon name="notification" size={20} />
+              <span className="hm-bell-icon">
+                <Icon name="notification" size={20} />
+              </span>
             </Badge>
           }
         />

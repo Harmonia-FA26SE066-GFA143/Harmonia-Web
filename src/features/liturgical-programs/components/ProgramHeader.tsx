@@ -1,8 +1,10 @@
 import { Breadcrumb, Flex, Typography, type BreadcrumbProps } from 'antd'
 import dayjs from 'dayjs'
 import type { ReactNode } from 'react'
+import { StaffGlowDivider } from '@/shared/motion'
 import { SeasonChip, seasonTone } from '@/shared/ui'
 import { colors, gold, spacing, typography } from '@/styles/tokens'
+import '../programs-motion.css'
 import { formatProgramDate } from '../programFilters'
 import { massTimeLabels, massTimeOf } from '../massTime'
 import { MassTimeMark } from './MassTimeMark'
@@ -85,6 +87,7 @@ export function ProgramHeader({ title, date, time, place, seasonName, seasonKey,
           </Flex>
         </Flex>
       </Flex>
+      <StaffGlowDivider tone="gold" className="hm-program-header__divider" />
     </header>
   )
 }

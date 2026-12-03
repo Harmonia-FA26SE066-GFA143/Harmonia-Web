@@ -11,8 +11,10 @@ import {
   type LiturgicalProgram,
   type ProgramListItem,
 } from '@/features/liturgical-programs'
+import { StaffGlowDivider, StaggerGroup } from '@/shared/motion'
 import { ChantStaff, ErrorState, Icon } from '@/shared/ui'
 import { gold } from '@/styles/tokens'
+import '../dashboard-motion.css'
 import { preparationSteps, type PreparationStep } from './preparationSteps'
 
 const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
@@ -84,6 +86,7 @@ export function NextMassPanel({ program, reviewCount }: Readonly<{ program: Prog
           <span className="next-mass__staff-run" />
           <ChantStaff color={gold.soft} />
         </div>
+        <StaffGlowDivider tone="gold" className="next-mass__glow-divider" />
       </div>
       <div className="next-mass__body">
         {/* The question the screen answers; "Chúa nhật" only when the Mass falls on a Sunday. */}
@@ -108,7 +111,12 @@ export function NextMassPanel({ program, reviewCount }: Readonly<{ program: Prog
             {next.action}
           </Button>
         ) : (
-          prep.data && <span className="next-mass__ready">Đã đủ mọi mục cho Thánh lễ này.</span>
+          prep.data && (
+            <span className="next-mass__ready">
+              <Icon name="check-circle" />
+              Đã đủ mọi mục cho Thánh lễ này.
+            </span>
+          )
         )}
         <Link to={generatePath(paths.director.programDetail, { programId: program.id })} className="next-mass__more">
           Xem chương trình <Icon name="arrow-right" />
@@ -121,7 +129,7 @@ export function NextMassPanel({ program, reviewCount }: Readonly<{ program: Prog
 /** The Masses after the next one, side by side in four columns with their date in the display serif. */
 export function UpcomingStrip({ programs }: Readonly<{ programs: LiturgicalProgram[] }>) {
   return (
-    <ul className="upcoming-strip hm-stagger">
+    <StaggerGroup as="ul" className="upcoming-strip" staggerMs={45} triggerKey={programs.map((p) => p.id).join(',')}>
       {programs.map((program) => {
         const date = dayjs(program.date)
         const hour = massTimeOf(program.time)
@@ -144,6 +152,6 @@ export function UpcomingStrip({ programs }: Readonly<{ programs: LiturgicalProgr
           </li>
         )
       })}
-    </ul>
+    </StaggerGroup>
   )
 }

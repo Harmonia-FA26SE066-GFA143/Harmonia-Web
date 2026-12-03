@@ -4,8 +4,10 @@ import { readingTheme } from '@/app/theme'
 import { paths } from '@/app/router/paths'
 import { EventChoirsCard, isPlanningDirector, LeadChoirNotice, useEventChoirs } from '@/features/choirs'
 import { vietnamToday } from '@/lib/api/dates'
+import { StaggerGroup } from '@/shared/motion'
 import { EmptyState, ErrorState, Icon, LostLeaf, PageHeader, PageSkeleton, SectionSkeleton, StatusTag, voicePartName } from '@/shared/ui'
 import { colors, spacing } from '@/styles/tokens'
+import '../programs-motion.css'
 import { DirectorPreparationHub } from '../components/DirectorPreparationHub'
 import { PreparationOverview } from '../components/PreparationOverview'
 import { DirectorAdjacentNav } from '../components/AdjacentProgramNav'
@@ -227,8 +229,10 @@ function ProgramDetail({
           <DirectorPreparationHub program={data} />
         </div>
         <aside className="ct-aside" aria-label="Chuẩn bị và ca đoàn phục vụ">
-          <DirectorSteps program={data} />
-          <EventChoirsCard eventId={data.id} locked={data.date < vietnamToday()} />
+          <StaggerGroup as="div" staggerMs={60} style={{ display: 'flex', flexDirection: 'column', gap: spacing.lg }}>
+            <DirectorSteps program={data} />
+            <EventChoirsCard eventId={data.id} locked={data.date < vietnamToday()} />
+          </StaggerGroup>
         </aside>
       </div>
     </>

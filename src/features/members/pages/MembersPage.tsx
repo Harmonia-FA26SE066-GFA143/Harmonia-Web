@@ -5,6 +5,7 @@ import { paths } from '@/app/router/paths'
 import { usePendingSkills } from '@/features/skill-approval'
 import { errorMessage } from '@/lib/api/errors'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
+import { AnimatedSwap } from '@/shared/motion'
 import {
   countVoiceParts,
   EmptyChoir,
@@ -19,6 +20,7 @@ import {
   type SummaryCell,
 } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
+import '../members-motion.css'
 import { MemberDetailDrawer } from '../components/MemberDetailDrawer'
 import { MemberFilterBar } from '../components/MemberFilterBar'
 import { MemberFormDrawer } from '../components/MemberFormDrawer'
@@ -136,6 +138,27 @@ export function MembersPage() {
       <Flex vertical gap={spacing.sm} style={{ marginBottom: spacing.lg }}>
         <SummaryStrip label="Tình trạng ca viên" cells={statusCells} />
         <SummaryStrip compact label="Phân bố theo bè (ca viên đang sinh hoạt)" cells={voiceCells} />
+        {voices && allActive.data && allActive.data.length > 0 && (
+          <div className="hm-voice-rhythm" aria-hidden="true">
+            {voiceParts.map(({ label }) => {
+              const count = voices[label]
+              if (!count) return null
+              return (
+                <span
+                  key={label}
+                  className={`hm-voice-rhythm__seg hm-voice-rhythm__seg--${label.toLowerCase()}`}
+                  style={{ flexGrow: count }}
+                />
+              )
+            })}
+            {voices.unassigned > 0 && (
+              <span
+                className="hm-voice-rhythm__seg hm-voice-rhythm__seg--unassigned"
+                style={{ flexGrow: voices.unassigned }}
+              />
+            )}
+          </div>
+        )}
       </Flex>
 
       {members.isPending && <SectionSkeleton rows={6} label="Đang tải danh sách ca viên" />}
@@ -152,22 +175,24 @@ export function MembersPage() {
         <>
         <MemberFilterBar value={filters} onChange={changeFilters} onReset={resetFilters} resultCount={members.data?.totalCount} error={members.isError} />
         <Card styles={{ body: { padding: 0 } }}>
-          {total === 0 ? (
-            <div style={{ padding: spacing.lg }}>
-              <NoFilterResults onClearFilters={resetFilters} />
-            </div>
-          ) : (
-            <MemberTable
-              members={members.data.items}
-              page={page}
-              pageSize={pageSize}
-              total={total}
-              loading={members.isPlaceholderData}
-              onPageChange={setPage}
-              onView={setViewing}
-              onEdit={setEditing}
-            />
-          )}
+          <AnimatedSwap swapKey={`${page}:${filters.status ?? ''}:${filters.skillId ?? ''}:${search}`} direction="up">
+            {total === 0 ? (
+              <div style={{ padding: spacing.lg }}>
+                <NoFilterResults onClearFilters={resetFilters} />
+              </div>
+            ) : (
+              <MemberTable
+                members={members.data.items}
+                page={page}
+                pageSize={pageSize}
+                total={total}
+                loading={members.isPlaceholderData}
+                onPageChange={setPage}
+                onView={setViewing}
+                onEdit={setEditing}
+              />
+            )}
+          </AnimatedSwap>
         </Card>
         </>
       )}

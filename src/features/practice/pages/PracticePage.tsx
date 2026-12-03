@@ -14,6 +14,7 @@ import {
   PROGRAM_NOUN,
 } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
+import '../practice-motion.css'
 import { AssignmentsTab } from '../components/AssignmentsTab'
 import { ProgressTab } from '../components/ProgressTab'
 import { SubmissionList } from '../components/SubmissionList'
@@ -96,6 +97,7 @@ export function PracticePage() {
       )}
       <Tabs
         destroyOnHidden
+        className="hm-practice-tabs"
         activeKey={tab}
         onChange={setTab}
         items={[
@@ -107,10 +109,30 @@ export function PracticePage() {
                 {waitingCount ? <span className="ctb-tab-count">{waitingCount}</span> : null}
               </span>
             ),
-            children: <SubmissionList defaultStatus="submitted" />,
+            children: (
+              <div className="hm-swap">
+                <SubmissionList defaultStatus="submitted" />
+              </div>
+            ),
           },
-          { key: 'assignments', label: PRACTICE_ASSIGNMENTS_TAB_LABEL, children: <AssignmentsTab /> },
-          { key: 'progress', label: PRACTICE_READINESS_TAB_LABEL, children: <ProgressTab /> },
+          {
+            key: 'assignments',
+            label: PRACTICE_ASSIGNMENTS_TAB_LABEL,
+            children: (
+              <div className="hm-swap">
+                <AssignmentsTab />
+              </div>
+            ),
+          },
+          {
+            key: 'progress',
+            label: PRACTICE_READINESS_TAB_LABEL,
+            children: (
+              <div className="hm-swap">
+                <ProgressTab />
+              </div>
+            ),
+          },
         ]}
       />
     </>

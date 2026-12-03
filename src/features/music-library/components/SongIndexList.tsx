@@ -2,6 +2,7 @@ import { Flex, Pagination, Spin } from 'antd'
 import { useState, type ReactNode } from 'react'
 import { generatePath, Link, useLocation } from 'react-router'
 import { paths } from '@/app/router/paths'
+import { StaggerGroup } from '@/shared/motion'
 import { Icon, paginationTotal, StatusTag } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import { songListState } from '../songFilters'
@@ -70,10 +71,12 @@ export function SongIndexList({
 }: Readonly<SongIndexListProps>) {
   const { search } = useLocation()
 
+  const listKey = `${page}-${songs.map((song) => song.id).join(',')}`
+
   return (
     <div role="region" aria-label="Mục lục bài hát">
       <Spin spinning={loading}>
-        <ul className="hm-stagger song-index">
+        <StaggerGroup as="ul" className="song-index" staggerMs={28} triggerKey={listKey}>
           {songs.map((song, index) => {
             const credits = [song.composer, song.lyricist && song.lyricist !== song.composer && song.lyricist].filter(Boolean)
             const details = [
@@ -115,7 +118,7 @@ export function SongIndexList({
               </li>
             )
           })}
-        </ul>
+        </StaggerGroup>
 
         <Flex justify="end" style={{ padding: spacing.md }}>
           <Pagination

@@ -1,0 +1,119 @@
+/* Members management motion & voice-part breakdown rhythm */
+
+.hm-voice-rhythm {
+  display: flex;
+  height: 6px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--hm-surface-soft);
+  border: 1px solid var(--hm-border-hairline);
+  gap: 2px;
+  padding: 1px;
+}
+
+.hm-voice-rhythm__seg {
+  height: 100%;
+  border-radius: 999px;
+  transition:
+    flex-grow var(--hm-dur-reveal) var(--hm-ease),
+    opacity var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+  transform-origin: left center;
+  animation: hm-rhythm-grow var(--hm-dur-reveal) var(--hm-ease) backwards;
+}
+
+@keyframes hm-rhythm-grow {
+  from {
+    transform: scaleX(0.25);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.hm-voice-rhythm__seg--soprano {
+  background: var(--hm-area-liturgy-cloth);
+}
+
+.hm-voice-rhythm__seg--alto {
+  background: var(--hm-area-rehearsal-cloth);
+}
+
+.hm-voice-rhythm__seg--tenor {
+  background: var(--hm-area-practice-cloth);
+}
+
+.hm-voice-rhythm__seg--bass {
+  background: var(--hm-area-roster-cloth);
+}
+
+.hm-voice-rhythm__seg--unassigned {
+  background: var(--hm-border-strong);
+}
+
+/* Interactive member table rows */
+.hm-member-table .ant-table-tbody > tr.hm-member-row > td {
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-member-table .ant-table-tbody > tr.hm-member-row:hover > td {
+    background-color: var(--hm-surface-reading) !important;
+  }
+
+  .hm-member-table .ant-table-tbody > tr.hm-member-row:hover .ant-avatar {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 2px var(--hm-border-strong);
+  }
+}
+
+.hm-member-table .ant-avatar {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+/* Skill tags subtle hover feedback */
+.hm-skill-tag {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-skill-tag:hover {
+    transform: translateY(-1px);
+    border-color: var(--hm-border-control);
+  }
+}
+
+/* MemberDetailDrawer profile header & skill motion */
+.hm-member-drawer-head {
+  padding: 16px;
+  border-radius: var(--hm-radius-lg);
+  background: var(--hm-surface-reading);
+  border: 1px solid var(--hm-border-default);
+  border-top: 2px solid var(--hm-gilt);
+  animation: hm-member-head-in var(--hm-dur-panel) var(--hm-ease) both;
+}
+
+@keyframes hm-member-head-in {
+  from {
+    opacity: 0.2;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hm-member-drawer-avatar {
+  box-shadow: 0 0 0 2px var(--hm-surface-base), 0 0 0 3px var(--hm-gilt-soft);
+}

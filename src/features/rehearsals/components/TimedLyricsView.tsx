@@ -1,8 +1,10 @@
 import { Button, Flex, Typography } from 'antd'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { timedLinePhase, useTimedLyrics, type SongMaterial } from '@/features/music-library'
+import { isMotionCapable, MOTION_EASE, MOTION_MS } from '@/shared/motion'
 import { spacing, typography } from '@/styles/tokens'
 import type { PlaybackClock } from '../score/clock/usePlaybackClock'
+import '../rehearsals-motion.css'
 
 /**
  * Lyrics timed line by line against the audio being played (`/api/music-materials/{id}/timed-lyrics`). A different
@@ -26,6 +28,8 @@ export function TimedLyricsView({
   const lines = timing.data && !stale ? timing.data.lines : undefined
   const { getTime, subscribe } = clock
   const [phase, setPhase] = useState(0)
+  const currentLineRef = useRef<HTMLParagraphElement | null>(null)
+  const lastSoundingRef = useRef<string | undefined>(undefined)
 
   useEffect(() => {
     if (stale) onStale?.()
@@ -37,6 +41,28 @@ export function TimedLyricsView({
     update(getTime())
     return subscribe(update)
   }, [getTime, lines, subscribe])
+
+  const index = Math.floor(phase / 2)
+  const sounding = lines && phase >= 0 && phase % 2 === 1 ? lines[index] : undefined
+  // Before the first line nothing is next; while a line sounds the one after it is, between lines the coming one.
+  const nextIndex = sounding ? index + 1 : index
+  const nextLine = lines && phase >= 0 ? lines[nextIndex] : undefined
+  const soundingText = sounding?.text
+
+  useEffect(() => {
+    const el = currentLineRef.current
+    if (!el || soundingText === lastSoundingRef.current) return
+    lastSoundingRef.current = soundingText
+    if (!soundingText || !isMotionCapable()) return
+    const anim = el.animate(
+      [
+        { opacity: 0.35, transform: 'translate3d(0, 6px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ],
+      { duration: MOTION_MS.base, easing: MOTION_EASE.outExpo, fill: 'backwards' },
+    )
+    return () => anim.cancel()
+  }, [soundingText])
 
   if (timing.isPending) return <Typography.Text type="secondary" style={{ display: 'block', marginTop: spacing.md }}>Đang tải lời theo thời gian…</Typography.Text>
   if (timing.isError) {
@@ -50,20 +76,20 @@ export function TimedLyricsView({
   if (stale) return <Typography.Text type="secondary" style={{ display: 'block', marginTop: spacing.md }}>Đang cập nhật lời theo bản âm thanh mới…</Typography.Text>
   if (!lines) return untimed
 
-  const index = Math.floor(phase / 2)
-  const sounding = phase >= 0 && phase % 2 === 1 ? lines[index] : undefined
-  // Before the first line nothing is next; while a line sounds the one after it is, between lines the coming one.
-  const nextIndex = sounding ? index + 1 : index
-  const nextLine = phase < 0 ? undefined : lines[nextIndex]
   return (
-    <section aria-label="Lời theo mốc thời gian của âm thanh" style={{ marginTop: spacing.md, textAlign: 'center' }}>
+    <section aria-label="Lời theo mốc thời gian của âm thanh" className="hm-timed-lyrics">
       <Typography.Text type="secondary" style={{ fontSize: typography.metadata.fontSize, color: 'inherit', opacity: 0.72 }}>
         Lời theo mốc thời gian
       </Typography.Text>
-      <p aria-live="off" style={{ margin: `${spacing.xs}px 0 0`, minHeight: '1.3em', fontFamily: typography.displayFontFamily, ...typography.pageTitle }}>
+      <p
+        ref={currentLineRef}
+        aria-live="off"
+        className={sounding ? 'hm-timed-lyrics__current is-sounding' : 'hm-timed-lyrics__current'}
+        style={{ fontFamily: typography.displayFontFamily, ...typography.pageTitle }}
+      >
         {sounding?.text}
       </p>
-      <p style={{ margin: 0, minHeight: '1.6em', opacity: 0.72 }}>{nextLine?.text}</p>
+      <p className="hm-timed-lyrics__next">{nextLine?.text}</p>
     </section>
   )
 }

@@ -4,7 +4,9 @@ import { generatePath, Link, useNavigate } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { RehearsalChoirs, useAllRehearsals } from '@/features/rehearsals'
 import { parseUtc, vietnamToday } from '@/lib/api/dates'
+import { StaffGlowDivider, StaggerGroup } from '@/shared/motion'
 import { ErrorState, Icon, PRACTICE_ROOM_ACTION, SectionSkeleton } from '@/shared/ui'
+import '../dashboard-motion.css'
 
 const capitalize = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
 
@@ -34,37 +36,46 @@ export function WeekRehearsals() {
       )}
       {rehearsals.data?.items.length === 0 && <Typography.Paragraph className="hm-sheet-section__empty">Tuần này chưa có buổi tập nào.</Typography.Paragraph>}
       {rehearsals.data && rehearsals.data.items.length > 0 && (
-        <ul className="week-list hm-stagger">
-          {rehearsals.data.items.toSorted((a, b) => a.startAt.localeCompare(b.startAt)).map((rehearsal) => {
-            const start = dayjs(parseUtc(rehearsal.startAt))
-            const isToday = start.isSame(today, 'day')
-            const room = generatePath(paths.director.rehearsalDetail, { rehearsalId: rehearsal.id })
-            const songs = rehearsal.songs.map((song) => song.songTitle).join(', ')
-            return (
-              <li key={rehearsal.id} className={isToday ? 'is-today' : undefined}>
-                <span className="hm-date" aria-hidden>
-                  <b>{start.format('DD')}</b>
-                  <span>{capitalize(start.format('dd'))}</span>
-                </span>
-                <span style={{ minWidth: 0 }}>
-                  <Link to={room} className="week-list__time">
-                    {isToday ? 'Hôm nay' : capitalize(start.format('dddd'))} · {start.format('HH:mm')}–{dayjs(parseUtc(rehearsal.endAt)).format('HH:mm')}
-                  </Link>
-                  <span className="week-list__meta week-list__choirs">
-                    {rehearsal.isJoint && 'Tập chung: '}
-                    <RehearsalChoirs rehearsal={rehearsal} />
+        <>
+          <StaffGlowDivider tone="burgundy" className="week-rehearsals__divider" />
+          <StaggerGroup as="ul" className="week-list" staggerMs={45} triggerKey={rehearsals.data.items.length}>
+            {rehearsals.data.items.toSorted((a, b) => a.startAt.localeCompare(b.startAt)).map((rehearsal) => {
+              const start = dayjs(parseUtc(rehearsal.startAt))
+              const isToday = start.isSame(today, 'day')
+              const room = generatePath(paths.director.rehearsalDetail, { rehearsalId: rehearsal.id })
+              const songs = rehearsal.songs.map((song) => song.songTitle).join(', ')
+              return (
+                <li key={rehearsal.id} className={isToday ? 'is-today dash-today-callout' : undefined}>
+                  <span className="hm-date" aria-hidden>
+                    <b>{start.format('DD')}</b>
+                    <span>{capitalize(start.format('dd'))}</span>
                   </span>
-                  <span className="week-list__meta">{[rehearsal.locationName, songs].filter(Boolean).join(' · ') || 'Chưa có bài tập'}</span>
-                </span>
-                {isToday && (
-                  <Button type="primary" size="small" href={room} onClick={(event) => { event.preventDefault(); navigate(room) }}>
-                    {PRACTICE_ROOM_ACTION}
-                  </Button>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+                  <span style={{ minWidth: 0 }}>
+                    <Link to={room} className="week-list__time">
+                      {isToday && (
+                        <span className="dash-today-badge">
+                          <span className="dash-today-dot" aria-hidden="true" />
+                          <span>Hôm nay</span>
+                        </span>
+                      )}
+                      {!isToday && capitalize(start.format('dddd'))} · {start.format('HH:mm')}–{dayjs(parseUtc(rehearsal.endAt)).format('HH:mm')}
+                    </Link>
+                    <span className="week-list__meta week-list__choirs">
+                      {rehearsal.isJoint && 'Tập chung: '}
+                      <RehearsalChoirs rehearsal={rehearsal} />
+                    </span>
+                    <span className="week-list__meta">{[rehearsal.locationName, songs].filter(Boolean).join(' · ') || 'Chưa có bài tập'}</span>
+                  </span>
+                  {isToday && (
+                    <Button type="primary" size="small" href={room} onClick={(event) => { event.preventDefault(); navigate(room) }}>
+                      {PRACTICE_ROOM_ACTION}
+                    </Button>
+                  )}
+                </li>
+              )
+            })}
+          </StaggerGroup>
+        </>
       )}
     </section>
   )

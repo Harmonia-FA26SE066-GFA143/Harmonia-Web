@@ -1,7 +1,9 @@
 import { App, Button, Flex, Input, Radio, Typography } from 'antd'
 import { useEffect, useRef, useState } from 'react'
+import { CountUp } from '@/shared/motion'
 import { ErrorState, Form, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
+import '../practice-motion.css'
 import { useCommentSubmission, useReviewSubmission, useScoreSubmission, useSubmission } from '../hooks/usePractice'
 import { practiceErrorMessage } from '../practiceErrors'
 import { formatDateTime } from '@/lib/api/dates'
@@ -39,7 +41,7 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
   const score = useScoreSubmission()
   const result = score.data
   return (
-    <Flex vertical gap={spacing.xs} style={{ padding: spacing.sm, borderRadius: 8, background: colors.softSurface }}>
+    <Flex vertical gap={spacing.xs} className={result ? 'hm-review-panel__autoscore has-result' : 'hm-review-panel__autoscore'}>
       <Flex align="center" justify="space-between" gap={spacing.sm} wrap>
         <Typography.Text strong>Chấm tự động (tham khảo)</Typography.Text>
         <Button size="small" loading={score.isPending} onClick={() => score.mutate(submissionId)}>
@@ -48,7 +50,9 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
       </Flex>
       {result && (
         <Typography.Text>
-          <Typography.Text strong style={{ fontSize: typography.cardHeading.fontSize }}>{result.score}/100</Typography.Text>
+          <Typography.Text strong style={{ fontSize: typography.cardHeading.fontSize }}>
+            <CountUp value={result.score} suffix="/100" />
+          </Typography.Text>
           {` · cao độ ${result.pitchScore} · nhịp ${result.rhythmScore} · hát được ${result.coveragePercent}% giai điệu · bè ${result.trackName}`}
         </Typography.Text>
       )}
@@ -157,7 +161,7 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
             {data.feedbacks.length > 0 && (
               <div>
                 <p className="hm-rubric">Đánh giá đã có</p>
-                <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+                <ul className="hm-review-panel__feedbacks">
                   {data.feedbacks.map((feedback) => (
                     <li key={feedback.id}>
                       <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>

@@ -7,8 +7,10 @@ import { usePendingNominationCount } from '@/features/director-nominations'
 import { EventStatusTag, formatProgramDate, SongListStatusTag, useEvent, useEventNames, useEvents } from '@/features/liturgical-programs'
 import { usePendingSongLists } from '@/features/song-list-review'
 import { parseUtc, vietnamToday } from '@/lib/api/dates'
+import { CountUp, StaggerGroup } from '@/shared/motion'
 import { AllDone, EmptyState, EmptyWeek, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { colors, sections } from '@/styles/tokens'
+import '../dashboard-motion.css'
 import { TodaySeason } from '../components/TodaySeason'
 
 const upcomingLimit = 5
@@ -102,14 +104,18 @@ export function PriestDashboardPage() {
         extra={upcoming.data !== undefined && upcoming.data.totalCount === 0 ? undefined : createButton}
       />
       <div className="dash-grid">
-        <div className="dash-main">
+        <StaggerGroup as="div" className="dash-main" staggerMs={55}>
           <TodaySeason />
           <Section
             id="upcoming-heading"
             title="Sự kiện sắp tới"
             extra={
               <Flex align="center" gap={12}>
-                {upcoming.data && upcoming.data.totalCount > 0 && <span className="week-list__meta">{upcoming.data.totalCount} sự kiện</span>}
+                {upcoming.data && upcoming.data.totalCount > 0 && (
+                  <span className="week-list__meta">
+                    <CountUp value={upcoming.data.totalCount} suffix=" sự kiện" />
+                  </span>
+                )}
                 <Link to={paths.priest.programs} className="hm-sheet-section__link">
                   Tất cả chương trình
                 </Link>
@@ -129,7 +135,7 @@ export function PriestDashboardPage() {
               />
             )}
             {upcoming.data !== undefined && upcoming.data.totalCount > 0 && (
-              <ul className="week-list priest-events hm-stagger">
+              <StaggerGroup as="ul" className="week-list priest-events" staggerMs={45} triggerKey={upcoming.data.items.length}>
                 {upcoming.data.items.map((event, index) => {
                   const title = eventName(event)
                   const date = dayjs(event.date)
@@ -163,10 +169,10 @@ export function PriestDashboardPage() {
                     </li>
                   )
                 })}
-              </ul>
+              </StaggerGroup>
             )}
           </Section>
-        </div>
+        </StaggerGroup>
 
         <aside className="dash-aside dash-main" aria-label="Việc chờ Cha xứ">
           <Section
@@ -177,7 +183,7 @@ export function PriestDashboardPage() {
             extra={
               lists.length > 0 && (
                 <span className="hm-tab__count" aria-label={`${lists.length} danh sách chờ xem xét`}>
-                  {lists.length}
+                  <CountUp value={lists.length} />
                 </span>
               )
             }
@@ -199,7 +205,7 @@ export function PriestDashboardPage() {
               />
             )}
             {lists.length > 0 && (
-              <ul className="priest-queue__list hm-stagger">
+              <StaggerGroup as="ul" className="priest-queue__list" staggerMs={50} triggerKey={lists.length}>
                 {lists.map((list, index) => (
                   <li key={list.id} style={order(index)}>
                     <PendingSongList
@@ -210,7 +216,7 @@ export function PriestDashboardPage() {
                     />
                   </li>
                 ))}
-              </ul>
+              </StaggerGroup>
             )}
             {lists.length > 0 && (
               <p className="priest-queue__note">Duyệt, yêu cầu sửa hoặc từ chối ở trang danh sách. Ca trưởng nhận thông báo.</p>
@@ -223,7 +229,7 @@ export function PriestDashboardPage() {
               className="hm-sheet-section priest-queue hm-paper"
               extra={
                 <span className="hm-tab__count" aria-label={`${pendingNominations} đề cử chờ duyệt`}>
-                  {pendingNominations}
+                  <CountUp value={pendingNominations} />
                 </span>
               }
             >

@@ -19,7 +19,9 @@ import {
   SectionSkeleton,
   SELECT_POPUP_PROPS,
 } from '@/shared/ui'
+import { AnimatedSwap, StaffGlowDivider } from '@/shared/motion'
 import { colors, spacing } from '@/styles/tokens'
+import '../rehearsals-motion.css'
 import { RehearsalFormDrawer } from '../components/RehearsalFormDrawer'
 import { RehearsalTable } from '../components/RehearsalTable'
 import { RehearsalDetail, RehearsalWeek } from '../components/RehearsalWeek'
@@ -266,8 +268,7 @@ export function RehearsalsPage() {
           style={{ marginBottom: spacing.md }}
         />
       )}
-      {/* Keyed by the view, so switching Tuần ↔ Danh sách rises in (.hm-swap answers the switch). */}
-      <Flex key={view} vertical gap={spacing.lg} className="hm-swap">
+      <Flex vertical gap={spacing.lg}>
           <FilterBar
             resultCount={view === 'list' ? rehearsals.data?.totalCount : weekRehearsals.data && weekItems.length}
             error={view === 'list' ? rehearsals.isError : weekRehearsals.isError}
@@ -291,98 +292,109 @@ export function RehearsalsPage() {
                 style={{ width: 360, maxWidth: '100%' }}
               />
           </FilterBar>
-          {view === 'week' && weekRehearsals.isPending && <SectionSkeleton rows={4} label="Đang tải lịch tuần" />}
-          {view === 'week' && weekRehearsals.isError && <ErrorState title="Không thể tải lịch tập" error={weekRehearsals.error} onRetry={() => weekRehearsals.refetch()} retrying={weekRehearsals.isFetching} />}
-          {view === 'week' ? (
-            weekRehearsals.data !== undefined ? (
-              weekRehearsals.data.items.length === 0 && filtered ? (
-                rehearsals.data && rehearsals.data.totalCount > 0 ? (
-                  <Alert
-                    type="info"
-                    showIcon
-                    title={`Tuần này chưa có buổi tập cho bộ lọc đang chọn — có ${rehearsals.data.totalCount} buổi tập ở tuần khác.`}
-                    description="Bạn có thể chuyển nhanh tới tuần có buổi tập gần nhất hoặc xem toàn bộ ở chế độ danh sách."
-                    action={
-                      <Flex wrap gap={spacing.xs}>
-                        {rehearsals.data.items[0] && (
-                          <Button
-                            size="small"
-                            type="primary"
-                            onClick={() => {
-                              const upcomingItem =
-                                rehearsals.data.items.find((item) => isUpcoming(item)) ?? rehearsals.data.items[0]
-                              jumpToWeek(dayjs(upcomingItem.startAt).format('YYYY-MM-DD'))
-                            }}
-                          >
-                            Đến tuần có buổi tập
+          <AnimatedSwap swapKey={view} direction={view === 'list' ? 'right' : 'left'}>
+            <Flex vertical gap={spacing.lg}>
+              {view === 'week' && weekRehearsals.isPending && <SectionSkeleton rows={4} label="Đang tải lịch tuần" />}
+              {view === 'week' && weekRehearsals.isError && <ErrorState title="Không thể tải lịch tập" error={weekRehearsals.error} onRetry={() => weekRehearsals.refetch()} retrying={weekRehearsals.isFetching} />}
+              {view === 'week' ? (
+                weekRehearsals.data !== undefined ? (
+                  weekRehearsals.data.items.length === 0 && filtered ? (
+                    rehearsals.data && rehearsals.data.totalCount > 0 ? (
+                      <Alert
+                        type="info"
+                        showIcon
+                        title={`Tuần này chưa có buổi tập cho bộ lọc đang chọn — có ${rehearsals.data.totalCount} buổi tập ở tuần khác.`}
+                        description="Bạn có thể chuyển nhanh tới tuần có buổi tập gần nhất hoặc xem toàn bộ ở chế độ danh sách."
+                        action={
+                          <Flex wrap gap={spacing.xs}>
+                            {rehearsals.data.items[0] && (
+                              <Button
+                                size="small"
+                                type="primary"
+                                onClick={() => {
+                                  const upcomingItem =
+                                    rehearsals.data.items.find((item) => isUpcoming(item)) ?? rehearsals.data.items[0]
+                                  jumpToWeek(dayjs(upcomingItem.startAt).format('YYYY-MM-DD'))
+                                }}
+                              >
+                                Đến tuần có buổi tập
+                              </Button>
+                            )}
+                            <Button size="small" onClick={() => changeView('list')}>
+                              Xem dạng danh sách
+                            </Button>
+                          </Flex>
+                        }
+                      />
+                    ) : (
+                      <div style={{ padding: spacing.md }}><NoFilterResults onClearFilters={() => changeFilters({})} /></div>
+                    )
+                  ) : (
+                    <>
+                      {/* A week that has ended needs no schedule. */}
+                      {weekRehearsals.data.items.length === 0 && !dayjs(weekStart).add(6, 'day').isBefore(dayjs(vietnamToday()), 'day') && (
+                        <Flex align="center" justify="space-between" gap={spacing.md} wrap className="ctb-week-empty">
+                          <div>
+                            <Typography.Text style={{ display: 'block', fontWeight: 600 }}>Tuần này chưa có buổi tập nào.</Typography.Text>
+                            <Typography.Text style={{ color: colors.textMuted }}>Lên lịch để ca đoàn kịp tập các bài của lễ sắp tới.</Typography.Text>
+                          </div>
+                          <Button icon={<Icon name="add" />} onClick={() => setEditing(null)}>
+                            {CREATE_REHEARSAL_LABEL}
                           </Button>
-                        )}
-                        <Button size="small" onClick={() => changeView('list')}>
-                          Xem dạng danh sách
-                        </Button>
-                      </Flex>
-                    }
-                  />
-                ) : (
-                  <div style={{ padding: spacing.md }}><NoFilterResults onClearFilters={() => changeFilters({})} /></div>
-                )
+                        </Flex>
+                      )}
+                      {todays && (
+                        <div className="hm-today-band ctb-today hm-today-live">
+                          <div className="hm-today-live__row">
+                            <span className="ctb-today__chip hm-today-live__chip">
+                              <span className="hm-today-live__dot" aria-hidden="true" />
+                              Hôm nay
+                            </span>
+                            <b>
+                              {dayjs(todays.startAt).format('HH:mm')} · {(todays.eventId && programMap.get(todays.eventId)?.eventName) || 'Buổi tập'}
+                            </b>
+                            <span className="ctb-today__meta">
+                              {[todays.locationName, todays.songs.length > 0 ? `${todays.songs.length} bài` : 'Chưa chọn bài'].filter(Boolean).join(' · ')}
+                            </span>
+                            <Button type="primary" onClick={() => openPracticeRoom(todays)}>
+                              {PRACTICE_ROOM_ACTION}
+                            </Button>
+                          </div>
+                          <StaffGlowDivider tone="gold" className="hm-today-live__divider" />
+                        </div>
+                      )}
+                      <Card styles={{ body: { padding: 0 } }} className="hm-week-stage">
+                        <RehearsalWeek
+                          weekStart={weekStart}
+                          direction={direction}
+                          rehearsals={weekItems}
+                          programs={programMap}
+                          selectedId={picked?.id}
+                          onSelect={(rehearsal) => setPickedId(rehearsal.id)}
+                        />
+                      </Card>
+                      {picked && (
+                        <AnimatedSwap swapKey={picked.id} direction="up">
+                          <Card styles={{ body: { padding: 0 } }} className="hm-rehearsal-detail-card">
+                            <RehearsalDetail
+                              rehearsal={picked}
+                              program={picked.eventId ? programMap.get(picked.eventId) : undefined}
+                              onOpenRoom={openPracticeRoom}
+                              onTakeAttendance={takeAttendance}
+                              onEdit={setEditing}
+                              onDelete={handleDelete}
+                            />
+                          </Card>
+                        </AnimatedSwap>
+                      )}
+                    </>
+                  )
+                ) : null
               ) : (
-                <>
-                  {/* A week that has ended needs no schedule. */}
-                  {weekRehearsals.data.items.length === 0 && !dayjs(weekStart).add(6, 'day').isBefore(dayjs(vietnamToday()), 'day') && (
-                    <Flex align="center" justify="space-between" gap={spacing.md} wrap className="ctb-week-empty">
-                      <div>
-                        <Typography.Text style={{ display: 'block', fontWeight: 600 }}>Tuần này chưa có buổi tập nào.</Typography.Text>
-                        <Typography.Text style={{ color: colors.textMuted }}>Lên lịch để ca đoàn kịp tập các bài của lễ sắp tới.</Typography.Text>
-                      </div>
-                      <Button icon={<Icon name="add" />} onClick={() => setEditing(null)}>
-                        {CREATE_REHEARSAL_LABEL}
-                      </Button>
-                    </Flex>
-                  )}
-                  {todays && (
-                    <div className="hm-today-band ctb-today">
-                      <span className="ctb-today__chip">Hôm nay</span>
-                      <b>
-                        {dayjs(todays.startAt).format('HH:mm')} · {(todays.eventId && programMap.get(todays.eventId)?.eventName) || 'Buổi tập'}
-                      </b>
-                      <span className="ctb-today__meta">
-                        {[todays.locationName, todays.songs.length > 0 ? `${todays.songs.length} bài` : 'Chưa chọn bài'].filter(Boolean).join(' · ')}
-                      </span>
-                      <Button type="primary" onClick={() => openPracticeRoom(todays)}>
-                        {PRACTICE_ROOM_ACTION}
-                      </Button>
-                    </div>
-                  )}
-                  <Card styles={{ body: { padding: 0 } }} style={{ overflow: 'hidden' }}>
-                  <RehearsalWeek
-                    weekStart={weekStart}
-                    direction={direction}
-                    rehearsals={weekItems}
-                    programs={programMap}
-                    selectedId={picked?.id}
-                    onSelect={(rehearsal) => setPickedId(rehearsal.id)}
-                  />
-                  </Card>
-                  {picked && (
-                    <Card styles={{ body: { padding: 0 } }}>
-                    <RehearsalDetail
-                      key={picked.id}
-                      rehearsal={picked}
-                      program={picked.eventId ? programMap.get(picked.eventId) : undefined}
-                      onOpenRoom={openPracticeRoom}
-                      onTakeAttendance={takeAttendance}
-                      onEdit={setEditing}
-                      onDelete={handleDelete}
-                    />
-                    </Card>
-                  )}
-                </>
-              )
-            ) : null
-          ) : (
-            <Card styles={{ body: { padding: 0 } }}>{listBody()}</Card>
-          )}
+                <Card styles={{ body: { padding: 0 } }} className="hm-rehearsal-table-card">{listBody()}</Card>
+              )}
+            </Flex>
+          </AnimatedSwap>
       </Flex>
       <RehearsalFormDrawer
         open={editing !== undefined}

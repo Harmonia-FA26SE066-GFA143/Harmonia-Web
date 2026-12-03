@@ -1,6 +1,7 @@
 import { Flex, Tooltip, Typography } from 'antd'
 import type { CSSProperties } from 'react'
 import { colors, radius, spacing } from '@/styles/tokens'
+import '../reports-motion.css'
 
 /** One column: a short label under it and a long name for screen readers and tooltips. */
 export interface Bucket {
@@ -50,7 +51,7 @@ export function StackedBars<K extends string>({
                     role="img"
                     tabIndex={0}
                     aria-label={`${bucket.title}: ${description}`}
-                    className="mg-rise"
+                    className="mg-rise hm-stacked-bar"
                     style={{
                       '--i': index,
                       width: '100%',
@@ -79,9 +80,9 @@ export function StackedBars<K extends string>({
           )
         })}
       </Flex>
-      <Flex wrap gap={spacing.md} component="ul" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      <Flex wrap gap={spacing.sm} component="ul" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {series.map(({ key, label, color }) => (
-          <Flex component="li" key={key} align="center" gap={spacing.sm} style={{ fontSize: 13 }}>
+          <Flex component="li" key={key} align="center" gap={spacing.sm} className="hm-stacked-legend-item" style={{ fontSize: 13 }}>
             <span aria-hidden style={{ width: 10, height: 10, borderRadius: 3, background: color }} />
             {label}
           </Flex>

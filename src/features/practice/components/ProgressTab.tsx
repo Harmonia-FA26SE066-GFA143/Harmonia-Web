@@ -16,6 +16,7 @@ import {
 } from '@/shared/ui'
 import { matchesSearch } from '@/shared/utils/search'
 import { colors, spacing, typography } from '@/styles/tokens'
+import '../practice-motion.css'
 import { usePreparationProgress, useUpcomingEvents } from '../hooks/usePractice'
 import { formatEventOption } from '../practiceFormat'
 import { participationStatusLabels, type MemberProgress, type ParticipationStatus } from '../types'
@@ -30,8 +31,26 @@ const participationColors: Record<ParticipationStatus, StatusTagColor> = {
   unsure: 'gold',
 }
 
-const count = (part: number, whole: number, emptyLabel: string) =>
-  whole === 0 ? <EmptyCell text={emptyLabel} /> : <span>{part}/{whole}</span>
+function ProgressMeter({
+  part,
+  whole,
+  emptyLabel,
+  tone,
+}: Readonly<{ part: number; whole: number; emptyLabel: string; tone: 'rehearsal' | 'practice' }>) {
+  if (whole === 0) return <EmptyCell text={emptyLabel} />
+  const pct = Math.min(100, Math.max(0, Math.round((part / whole) * 100)))
+  return (
+    <div className="hm-progress-meter">
+      <div className="hm-progress-meter__row">
+        <span className="hm-progress-meter__ratio">{`${part}/${whole}`}</span>
+        <span className="hm-progress-meter__pct">{pct}%</span>
+      </div>
+      <div className="hm-progress-meter__track" aria-hidden="true">
+        <div className={`hm-progress-meter__fill is-${tone}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  )
+}
 
 const columns: TableColumnsType<MemberProgress> = [
   {
@@ -54,8 +73,16 @@ const columns: TableColumnsType<MemberProgress> = [
         <Typography.Text style={muted}>Chưa gửi</Typography.Text>
       ),
   },
-  { key: 'rehearsals', title: 'Buổi tập đã dự', render: (_, row) => count(row.rehearsalsAttended, row.rehearsalsHeld, 'Chưa có buổi tập') },
-  { key: 'passed', title: 'Bài tập đạt', render: (_, row) => count(row.assignmentsPassed, row.assignmentsTotal, 'Chưa giao') },
+  {
+    key: 'rehearsals',
+    title: 'Buổi tập đã dự',
+    render: (_, row) => <ProgressMeter part={row.rehearsalsAttended} whole={row.rehearsalsHeld} emptyLabel="Chưa có buổi tập" tone="rehearsal" />,
+  },
+  {
+    key: 'passed',
+    title: 'Bài tập đạt',
+    render: (_, row) => <ProgressMeter part={row.assignmentsPassed} whole={row.assignmentsTotal} emptyLabel="Chưa giao" tone="practice" />,
+  },
   {
     key: 'overdue',
     title: 'Quá hạn',
@@ -84,9 +111,27 @@ function ProgressChips({ rows }: Readonly<{ rows: MemberProgress[] }>) {
   const overdue = rows.filter((row) => row.assignmentsOverdue > 0).length
   return (
     <output className="hm-progress-chips" aria-label="Tóm tắt tiến độ chuẩn bị">
-      <span>{invited.length > 0 ? `Đã xác nhận: ${confirmed}/${invited.length} đã mời` : 'Chưa gửi lời mời tham gia'}</span>
-      <span>{assigned.length > 0 ? `Đạt đủ bài tập: ${allPassed}/${assigned.length} được giao` : 'Chưa giao bài tập'}</span>
-      <span className={overdue > 0 ? 'is-warning' : undefined}>Quá hạn: {overdue} ca viên</span>
+      <span>
+        {invited.length > 0 ? (
+          <>
+            Đã xác nhận: {confirmed}/{invited.length} đã mời
+          </>
+        ) : (
+          'Chưa gửi lời mời tham gia'
+        )}
+      </span>
+      <span>
+        {assigned.length > 0 ? (
+          <>
+            Đạt đủ bài tập: {allPassed}/{assigned.length} được giao
+          </>
+        ) : (
+          'Chưa giao bài tập'
+        )}
+      </span>
+      <span className={overdue > 0 ? 'is-warning' : undefined}>
+        Quá hạn: {overdue} ca viên
+      </span>
     </output>
   )
 }
@@ -192,7 +237,7 @@ export function ProgressTab() {
               Có bài quá hạn
             </Checkbox>
           </FilterBar>
-          <Card styles={{ body: { padding: 0 } }}>
+          <Card styles={{ body: { padding: 0 } }} className="hm-progress-table-card">
             {filteredRows.length === 0 ? (
               <div style={{ padding: spacing.md }}>
                 <NoFilterResults

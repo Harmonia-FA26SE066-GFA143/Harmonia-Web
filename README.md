@@ -49,7 +49,7 @@ Ngoài ra có trang giới thiệu công khai (`/`), trang đăng ký gia nhập
 
 Giao diện theo **Harmonia Design System** (*Illuminated Missal*): đỏ rượu giáo xứ `#8E3B4B`, nền giấy ấm `#F5F0E8`, bảng màu trạng thái dịu mắt tương phản cao (`≥ 6.5:1`), vàng chỉ để trang trí và màu mùa phụng vụ trên dải mùa. Dùng một phông chữ tự phục vụ duy nhất là **Be Vietnam Pro** (tối ưu đầy đủ dấu tiếng Việt) và bộ **85 icon SVG nội bộ** (`src/shared/ui/icons/`). Ảnh thực tế không gian Nhà thờ Giáo xứ Tân Định (`src/assets/images/brand/`, ghi nguồn tại [`public/media/ATTRIBUTION.md`](public/media/ATTRIBUTION.md)) chỉ xuất hiện ở trang công khai và xác thực; các không gian làm việc giữ nền giấy tĩnh để tập trung điều phối. Bản sắc Công giáo ở mức tiết chế: khuông nhạc thánh ca và hình vòm, không thập giá trên nút, không gradient vàng.
 
-Trạng thái không bao giờ chỉ dựa vào màu; mọi trạng thái đều có chữ. Hệ thống thành phần tương tác (Buttons, Links/`ExternalLink`, Form Controls đạt tương phản WCAG 1.4.11, Dropdown/Menu, Dialogs/Tooltip nền mực ấm, Tabs/Collapse/Pagination/Carousel) được chuẩn hoá tập trung trong `src/app/theme.ts`, `src/styles/global.css` và `src/shared/ui/`. Chuyển động tôn trọng thiết lập *giảm chuyển động* của hệ điều hành. Bố cục desktop được kiểm tra ở `1366×768`, `1440×900` và `1920×1080`.
+Trạng thái không bao giờ chỉ dựa vào màu; mọi trạng thái đều có chữ. Hệ thống thành phần tương tác (Buttons, Links/`ExternalLink`, Form Controls đạt tương phản WCAG 1.4.11, Dropdown/Menu, Dialogs/Tooltip nền mực ấm, Tabs/Collapse/Pagination/Carousel) được chuẩn hoá tập trung trong `src/app/theme.ts`, `src/styles/global.css` và `src/shared/ui/`. Hệ thống chuyển động tăng tốc GPU (`src/shared/motion/`, `src/styles/motion-system.css` và các tệp `*-motion.css` theo nghiệp vụ) điều phối chuyển trang `RouteStage`, stagger, sắp xếp lưới `useFlipList`, đếm số `CountUp`, cuộn kể chuyện trang chủ và hiệu ứng trang trí hữu hạn `< 5s`. Bố cục desktop được kiểm tra ở `1366×768`, `1440×900` và `1920×1080`.
 
 ## Công nghệ
 
@@ -110,10 +110,10 @@ src/
 ├── assets/      # ảnh không gian giáo xứ dùng riêng cho trang công khai & xác thực
 ├── config/      # đọc biến môi trường
 ├── features/    # mỗi nghiệp vụ một thư mục: api/, components/, hooks/, pages/, types.ts
-├── layouts/     # khung ứng dụng: thanh trên, điều hướng
+├── layouts/     # khung ứng dụng: thanh trên, điều hướng, chuyển trang RouteStage
 ├── lib/         # client API, phiên đăng nhập, lỗi, phân trang
-├── shared/      # component, icon SVG nội bộ và hook dùng chung (PageHeader, StatusTag…)
-└── styles/      # design tokens, theme Ant Design, global.css
+├── shared/      # component, motion/ (`CountUp`, `StaggerGroup`, FLIP, parallax), icon SVG nội bộ và hook dùng chung
+└── styles/      # design tokens, theme Ant Design, global.css, motion-system.css
 ```
 
 Các nghiệp vụ trong `src/features/`: kho bài hát, chương trình phụng vụ, danh sách bài hát và duyệt, buổi tập và điểm danh, xác nhận tham gia, phân công, luyện tập, kỹ năng, thành viên, đơn đăng ký gia nhập, đề cử Ca trưởng, ca đoàn, trao đổi Cha xứ – Ca trưởng, báo cáo, thông báo, tài khoản, danh mục, cấu hình, nhật ký.

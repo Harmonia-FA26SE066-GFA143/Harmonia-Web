@@ -1,26 +1,26 @@
-import { Button, Flex, Typography } from 'antd'
-import { useEffect, useRef, useState } from 'react'
+import { Button, Typography } from 'antd'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type WaveSurfer from 'wavesurfer.js'
+import { LiveWaveformEq } from '@/shared/motion'
 import { Icon } from '@/shared/ui'
 import { clock } from '@/shared/utils/media'
-import { colors, radius, spacing } from '@/styles/tokens'
+import { colors } from '@/styles/tokens'
 
 /** Flat bars shown until the file is loaded, so the row keeps its height and reads as audio. */
-function IdleBars() {
+function IdleBars({ loading }: Readonly<{ loading: boolean }>) {
   return (
-    <Flex aria-hidden align="center" gap={2} style={{ height: 40, overflow: 'hidden' }}>
+    <div aria-hidden className={`hm-waveform-idle${loading ? ' is-loading' : ''}`}>
       {Array.from({ length: 64 }, (_, index) => (
         <span
           key={index}
+          className="hm-waveform-idle__bar"
           style={{
-            flex: '0 0 2px',
             height: 6 + Math.abs(Math.sin(index * 0.7)) * 18,
-            borderRadius: 2,
-            background: colors.mutedBorder,
-          }}
+            '--hm-bar-i': index,
+          } as CSSProperties}
         />
       ))}
-    </Flex>
+    </div>
   )
 }
 
@@ -32,6 +32,7 @@ function IdleBars() {
 export function AudioWaveform({ url, title }: Readonly<{ url: string; title: string }>) {
   const container = useRef<HTMLDivElement>(null)
   const player = useRef<WaveSurfer | null>(null)
+  const mounted = useRef(true)
   const latestUrl = useRef(url)
   useEffect(() => {
     latestUrl.current = url
@@ -41,13 +42,20 @@ export function AudioWaveform({ url, title }: Readonly<{ url: string; title: str
   const [time, setTime] = useState(0)
   const [duration, setDuration] = useState(0)
 
-  useEffect(() => () => player.current?.destroy(), [])
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      player.current?.destroy()
+      player.current = null
+    }
+  }, [])
 
   const start = async () => {
     setState('loading')
     try {
       const { default: WaveSurferLib } = await import('wavesurfer.js')
-      if (!container.current) return
+      if (!mounted.current || !container.current) return
       const ws = WaveSurferLib.create({
         container: container.current,
         url: latestUrl.current,
@@ -62,17 +70,28 @@ export function AudioWaveform({ url, title }: Readonly<{ url: string; title: str
       })
       player.current = ws
       ws.on('ready', (seconds) => {
+        if (!mounted.current) return
         setDuration(seconds)
         setState('ready')
         void ws.play()
       })
-      ws.on('error', () => setState('failed'))
-      ws.on('play', () => setPlaying(true))
-      ws.on('pause', () => setPlaying(false))
-      ws.on('finish', () => setPlaying(false))
-      ws.on('timeupdate', setTime)
+      ws.on('error', () => {
+        if (mounted.current) setState('failed')
+      })
+      ws.on('play', () => {
+        if (mounted.current) setPlaying(true)
+      })
+      ws.on('pause', () => {
+        if (mounted.current) setPlaying(false)
+      })
+      ws.on('finish', () => {
+        if (mounted.current) setPlaying(false)
+      })
+      ws.on('timeupdate', (nextTime) => {
+        if (mounted.current) setTime(nextTime)
+      })
     } catch {
-      setState('failed')
+      if (mounted.current) setState('failed')
     }
   }
 
@@ -83,27 +102,44 @@ export function AudioWaveform({ url, title }: Readonly<{ url: string; title: str
   const toggle = () => (player.current ? void player.current.playPause() : void start())
 
   return (
-    <Flex
-      align="center"
-      gap={spacing.sm}
-      style={{ width: '100%', padding: `${spacing.xs}px ${spacing.sm}px`, background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: radius.md }}
-    >
-      <Button
-        type="primary"
-        shape="circle"
-        icon={playing ? <Icon name="pause" /> : <Icon name="play-solid" />}
-        loading={state === 'loading'}
-        onClick={toggle}
-        aria-label={`${playing ? 'Tạm dừng' : 'Phát'} ${title}`}
-      />
-      <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
-        {state === 'idle' && <IdleBars />}
+    <div className={`hm-waveform-player is-${state}${playing ? ' is-playing' : ''}`}>
+      <span className={`hm-waveform-player__play-wrap${playing ? ' is-playing' : ''}`}>
+        <Button
+          type="primary"
+          shape="circle"
+          icon={playing ? <Icon name="pause" /> : <Icon name="play-solid" />}
+          loading={state === 'loading'}
+          onClick={toggle}
+          aria-label={`${playing ? 'Tạm dừng' : 'Phát'} ${title}`}
+        />
+      </span>
+      <div className="hm-waveform-player__track">
+        {state !== 'ready' && <IdleBars loading={state === 'loading'} />}
         {/* wavesurfer draws here; clicking the wave seeks, the button covers keyboard use. */}
-        <div ref={container} aria-hidden style={{ display: state === 'idle' ? 'none' : 'block', minHeight: 40 }} />
+        <div
+          ref={container}
+          aria-hidden
+          className={`hm-waveform-player__canvas${state === 'ready' ? ' is-ready' : ''}`}
+          style={
+            state === 'idle'
+              ? { display: 'none' }
+              : state === 'loading'
+                ? { display: 'block', position: 'absolute', inset: 0, opacity: 0, pointerEvents: 'none' }
+                : { display: 'block', position: 'relative', opacity: 1 }
+          }
+        />
       </div>
-      <Typography.Text style={{ color: colors.textMuted, fontSize: 12.5, flexShrink: 0 }}>
-        {state === 'ready' ? `${clock(time)} / ${clock(duration)}` : '–:–'}
-      </Typography.Text>
-    </Flex>
+      <div className="hm-waveform-player__meta">
+        {state === 'ready' && (
+          <span className={`hm-waveform-player__live${playing ? ' is-playing' : ''}`}>
+            <LiveWaveformEq active={playing} bars={4} />
+            <span>{playing ? 'Đang phát' : 'Sẵn sàng'}</span>
+          </span>
+        )}
+        <Typography.Text style={{ color: colors.textMuted, fontSize: 12.5, flexShrink: 0 }}>
+          {state === 'ready' ? `${clock(time)} / ${clock(duration)}` : '–:–'}
+        </Typography.Text>
+      </div>
+    </div>
   )
 }

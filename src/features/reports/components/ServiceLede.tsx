@@ -1,7 +1,9 @@
 import { Flex, Typography } from 'antd'
 import type { CSSProperties } from 'react'
+import { CountUp } from '@/shared/motion'
 import { ErrorState, SectionSkeleton } from '@/shared/ui'
 import { colors, sections, spacing, typography } from '@/styles/tokens'
+import '../reports-motion.css'
 import { useReport } from '../hooks/useReports'
 import type { ReportFilters } from '../types'
 
@@ -37,7 +39,7 @@ export function ServiceLede({ filters, scope }: Readonly<{ filters: ReportFilter
         <div className="priest-sheet__body" style={{ paddingTop: spacing.lg }}>
         <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>{scope}</Typography.Text>
         <div style={{ fontFamily: typography.displayFontFamily, fontWeight: typography.displayNumeral.fontWeight, fontSize: typography.displayNumeral.fontSize, lineHeight: typography.displayNumeral.lineHeight, letterSpacing: typography.displayNumeral.letterSpacing, color: colors.textPrimary, fontVariantNumeric: 'lining-nums', marginTop: spacing.xs }}>
-          {services.data.totalCount}
+          <CountUp value={services.data.totalCount} />
         </div>
         <Typography.Text style={{ display: 'block', fontWeight: 500, color: colors.textPrimary }}>Thánh lễ và sự kiện đã phục vụ</Typography.Text>
         <Flex vertical gap={spacing.xs} style={{ marginTop: spacing.md, paddingTop: spacing.md, borderTop: `1px solid ${colors.border}` }}>
@@ -76,7 +78,7 @@ export function ServiceLede({ filters, scope }: Readonly<{ filters: ReportFilter
                   {song.title}
                 </Typography.Text>
                 <span aria-hidden style={{ height: 10, borderRadius: 5, background: colors.softSurface, overflow: 'hidden' }}>
-                  <span className="mg-fill" style={{ display: 'block', height: '100%', width: `${(song.times / most) * 100}%`, background: sections.liturgy.cloth, borderRadius: 5, '--i': index } as CSSProperties} />
+                  <span className="mg-fill hm-lede-bar-fill" style={{ display: 'block', height: '100%', width: `${(song.times / most) * 100}%`, background: sections.liturgy.cloth, borderRadius: 5, '--i': index } as CSSProperties} />
                 </span>
                 <Typography.Text style={{ textAlign: 'end', color: colors.textMuted }}>{song.times} lần</Typography.Text>
               </li>

@@ -82,18 +82,18 @@ describe('useFollowScroll', () => {
     expect(scrollTo).not.toHaveBeenCalled()
     await light('n2a') // system 2 starts at 600: outside the 400 px region
     expect(scrollTo).toHaveBeenCalledTimes(1)
-    expect(scrollTo).toHaveBeenCalledWith({ top: 600 - REGION_HEIGHT * 0.15, behavior: 'instant' })
+    expect(scrollTo).toHaveBeenCalledWith({ top: 600 - REGION_HEIGHT * 0.15, behavior: 'smooth' })
   })
 
   it('scrolls back up when the note is above the region (a seek backwards)', async () => {
     const { scrollTo, light } = setup({ scrollTop: 600 })
     await light('n0a')
     expect(scrollTo).toHaveBeenCalledTimes(1)
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' }) // never below 0
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' }) // never below 0
   })
 
-  it('is smooth unless the viewer asked for reduced motion', async () => {
-    const { scrollTo, light } = setup({ reduced: false })
+  it('scrolls smoothly even when prefers-reduced-motion is set', async () => {
+    const { scrollTo, light } = setup({ reduced: true })
     await light('n2a')
     expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }))
   })

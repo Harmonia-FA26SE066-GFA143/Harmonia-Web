@@ -1,0 +1,705 @@
+/* ============================================================================
+ * Music Library Motion & Sacred-Octavo Presentation
+ * Scoped exclusively to src/features/music-library/**
+ * ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+ * 1. ViewSwitcher (Segmented) polish
+ * ------------------------------------------------------------------------- */
+.hm-view-switcher.ant-segmented {
+  padding: 3px;
+  background: var(--hm-surface-band);
+  border: 1px solid var(--hm-border-default);
+  border-radius: var(--hm-radius-md);
+}
+
+.hm-view-switcher .ant-segmented-item {
+  transition: color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-view-switcher .ant-segmented-item-selected {
+  color: var(--hm-action-primary);
+  font-weight: 600;
+}
+
+.hm-view-switcher .ant-segmented-thumb {
+  box-shadow: var(--hm-shadow-sm);
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. NextMassSongs Liturgical Strip
+ * ------------------------------------------------------------------------- */
+.song-next {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--hm-shadow-sm);
+  transition: border-color var(--hm-dur-base) var(--hm-ease), box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.song-next::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--hm-gilt) 0%, var(--hm-gilt-soft) 50%, var(--hm-gilt) 100%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.song-next__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-next__open .anticon {
+  transition: transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-next__open:hover .anticon,
+.song-next__open:focus-visible .anticon {
+  transform: translateX(3px);
+}
+
+.song-next__item {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  a.song-next__item:hover {
+    transform: translateY(-2px);
+    background: var(--hm-surface-base);
+    border-color: var(--hm-action-primary);
+    box-shadow: 0 4px 12px rgba(142, 59, 75, 0.1);
+  }
+}
+
+a.song-next__item:focus-visible {
+  outline: 2px solid var(--hm-action-focus);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. Sacred-Octavo Score Cards (SongCardGrid)
+ * ------------------------------------------------------------------------- */
+.song-card {
+  position: relative;
+  /* Layered parchment octavo bottom-edge depth */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 var(--hm-surface-band),
+    0 2px 6px rgba(30, 26, 28, 0.04);
+  transition:
+    transform var(--hm-dur-base) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+/* Subtle gilt top hairline that illuminates on hover and stays visible when selected */
+.song-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  z-index: 2;
+  background: linear-gradient(90deg, var(--hm-gilt) 0%, var(--hm-action-primary) 55%, var(--hm-gilt) 100%);
+  opacity: 0;
+  transform: scaleX(0.65);
+  transform-origin: center;
+  transition:
+    opacity var(--hm-dur-base) var(--hm-ease),
+    transform var(--hm-dur-base) var(--hm-ease);
+  pointer-events: none;
+}
+
+.song-card__thumb {
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(255, 255, 255, 0.55) 0%, transparent 72%),
+    var(--hm-surface-band);
+  transition: background-color var(--hm-dur-base) var(--hm-ease);
+}
+
+/* Soft sheet glow behind the octavo leaf on hover */
+.song-card__thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 40%, rgba(197, 164, 109, 0.14) 100%);
+  opacity: 0;
+  transition: opacity var(--hm-dur-base) var(--hm-ease);
+  pointer-events: none;
+}
+
+.song-card__page {
+  box-shadow:
+    0 2px 6px rgba(30, 26, 28, 0.08),
+    2px 3px 0 rgba(238, 232, 220, 0.9);
+  transition:
+    transform 520ms var(--hm-ease),
+    box-shadow 420ms var(--hm-ease);
+}
+
+.song-card__no {
+  z-index: 2;
+  border-color: color-mix(in srgb, var(--hm-gilt) 55%, var(--hm-border-default));
+  box-shadow: 0 1px 3px rgba(30, 26, 28, 0.08);
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .song-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--hm-action-primary) 42%, var(--hm-border-strong));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 8px 20px rgba(74, 29, 39, 0.09),
+      0 2px 6px rgba(30, 26, 28, 0.05);
+  }
+
+  .song-card:hover::before {
+    opacity: 0.72;
+    transform: scaleX(1);
+  }
+
+  .song-card:hover .song-card__thumb::after {
+    opacity: 1;
+  }
+
+  .song-card:hover .song-card__page:not(.is-blank):not(.is-manuscript) {
+    box-shadow:
+      0 8px 18px rgba(30, 26, 28, 0.14),
+      0 0 0 1px rgba(197, 164, 109, 0.35);
+  }
+
+  .song-card:hover .song-card__no {
+    border-color: var(--hm-action-primary);
+    transform: translateY(-1px);
+  }
+}
+
+.song-card:active {
+  transform: translateY(-1px) scale(0.992);
+  transition-duration: var(--hm-dur-instant);
+}
+
+/* Unmistakable Parish Burgundy + Gilt active selection state */
+.song-card[aria-pressed='true'] {
+  border-color: var(--hm-action-primary);
+  background: linear-gradient(180deg, #fff 0%, color-mix(in srgb, var(--hm-area-liturgy-tint) 42%, #fff) 100%);
+  box-shadow:
+    0 0 0 2px var(--hm-action-primary),
+    0 8px 22px rgba(142, 59, 75, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.song-card[aria-pressed='true']::before {
+  opacity: 1;
+  transform: scaleX(1);
+  height: 3px;
+  background: linear-gradient(90deg, var(--hm-action-primary) 0%, var(--hm-gilt) 50%, var(--hm-action-primary) 100%);
+}
+
+.song-card[aria-pressed='true'] .song-card__thumb {
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(197, 164, 109, 0.22) 0%, transparent 74%),
+    color-mix(in srgb, var(--hm-area-liturgy-tint) 38%, var(--hm-surface-band));
+  border-bottom-color: color-mix(in srgb, var(--hm-action-primary) 26%, var(--hm-border-default));
+}
+
+.song-card[aria-pressed='true'] .song-card__no {
+  background: var(--hm-action-primary);
+  border-color: var(--hm-gilt);
+  color: var(--hm-text-on-brand);
+  box-shadow: 0 2px 6px rgba(74, 29, 39, 0.25);
+}
+
+.song-card[aria-pressed='true'] .song-card__title {
+  color: var(--hm-area-liturgy-ink);
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. Hymnal Index Rows (SongIndexList)
+ * ------------------------------------------------------------------------- */
+.song-index__row {
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-index__row::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--hm-action-primary) 0%, var(--hm-gilt) 100%);
+  opacity: 0;
+  transform: scaleY(0.45);
+  transition:
+    opacity var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-index__thumb {
+  transition:
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-index__row:hover::before,
+.song-index__row:focus-within::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.song-index__row:hover .song-index__thumb,
+.song-index__row:focus-within .song-index__thumb {
+  border-color: color-mix(in srgb, var(--hm-action-primary) 45%, var(--hm-border-strong));
+  box-shadow: var(--hm-shadow-sm);
+  transform: translateY(-1px);
+}
+
+/* ---------------------------------------------------------------------------
+ * 5. Quick-Look Panel (SongQuickLook)
+ * ------------------------------------------------------------------------- */
+.song-peek {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--hm-shadow-sm);
+  border-top: 2px solid var(--hm-gilt);
+  transition: border-color var(--hm-dur-base) var(--hm-ease), box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.song-peek__in {
+  animation: none;
+}
+
+.song-peek__page {
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(255, 255, 255, 0.65) 0%, transparent 72%),
+    var(--hm-surface-band);
+}
+
+.song-peek__sheet {
+  box-shadow:
+    0 6px 18px rgba(30, 26, 28, 0.1),
+    3px 4px 0 rgba(238, 232, 220, 0.9);
+  transition: transform var(--hm-dur-base) var(--hm-ease);
+}
+
+.song-peek:hover .song-peek__sheet:not(.is-blank) {
+  transform: translateY(-3px);
+}
+
+.song-peek__audio-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--hm-surface-reading);
+  border: 1px solid var(--hm-border-default);
+  border-radius: var(--hm-radius-md);
+  transition:
+    border-color var(--hm-dur-base) var(--hm-ease),
+    background-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease);
+}
+
+.song-peek__audio-box.is-playing {
+  border-color: color-mix(in srgb, var(--hm-action-primary) 50%, var(--hm-border-default));
+  background: color-mix(in srgb, var(--hm-area-liturgy-tint) 48%, var(--hm-surface-reading));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--hm-action-primary) 12%, transparent);
+}
+
+.song-peek__audio-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hm-text-muted);
+  transition: color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-peek__audio-box.is-playing .song-peek__audio-head {
+  color: var(--hm-action-primary);
+}
+
+.song-peek__files li {
+  padding: 8px 6px;
+  margin-inline: -6px;
+  border-radius: var(--hm-radius-sm);
+  transition: background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .song-peek__files li:hover {
+    background: var(--hm-surface-soft);
+  }
+}
+
+.song-peek__file-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--hm-radius-sm);
+  background: var(--hm-area-liturgy-tint);
+  color: var(--hm-action-primary);
+  border: 1px solid color-mix(in srgb, var(--hm-action-primary) 18%, transparent);
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-peek__files li.is-miss .song-peek__file-icon {
+  background: var(--hm-surface-soft);
+  color: var(--hm-text-muted);
+  border: 1px dashed var(--hm-border-strong);
+}
+
+.song-peek__files li:hover .song-peek__file-icon {
+  transform: scale(1.05);
+}
+
+.song-peek__file-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.song-peek__file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-peek__file-arrow {
+  transition: transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-peek__file-link:hover .song-peek__file-arrow,
+.song-peek__file-link:focus-visible .song-peek__file-arrow {
+  transform: translateX(3px);
+}
+
+/* ---------------------------------------------------------------------------
+ * 6. Waveform Player (AudioWaveform)
+ * ------------------------------------------------------------------------- */
+.hm-waveform-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  background: var(--hm-surface-base);
+  border: 1px solid var(--hm-border-default);
+  border-radius: var(--hm-radius-md);
+  transition:
+    border-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    background-color var(--hm-dur-base) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-waveform-player:hover {
+    border-color: var(--hm-border-strong);
+    box-shadow: var(--hm-shadow-sm);
+  }
+}
+
+.hm-waveform-player.is-playing {
+  border-color: color-mix(in srgb, var(--hm-action-primary) 52%, var(--hm-border-default));
+  background: color-mix(in srgb, var(--hm-area-liturgy-tint) 32%, var(--hm-surface-base));
+  box-shadow: 0 2px 10px rgba(142, 59, 75, 0.1);
+}
+
+.hm-waveform-player__play-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+
+.hm-waveform-player__play-wrap.is-playing::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, var(--hm-action-primary) 48%, transparent);
+  box-shadow: 0 0 12px rgba(142, 59, 75, 0.28);
+  animation: hm-waveform-aura 1.8s var(--hm-ease-in-out) infinite;
+  pointer-events: none;
+}
+
+@keyframes hm-waveform-aura {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.25;
+  }
+}
+
+.hm-waveform-player__track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+}
+
+.hm-waveform-idle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.hm-waveform-idle__bar {
+  flex: 0 0 2px;
+  border-radius: 2px;
+  background: var(--hm-border-strong);
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-base) var(--hm-ease);
+}
+
+.hm-waveform-player:hover .hm-waveform-idle__bar {
+  background: color-mix(in srgb, var(--hm-action-primary) 45%, var(--hm-border-strong));
+}
+
+.hm-waveform-idle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(197, 164, 109, 0.26) 50%, transparent 100%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.hm-waveform-player:hover .hm-waveform-idle::after {
+  animation: hm-waveform-sheen 1.2s var(--hm-ease) 1;
+}
+
+.hm-waveform-idle.is-loading .hm-waveform-idle__bar {
+  animation: hm-waveform-loading 900ms var(--hm-ease-in-out) infinite alternate;
+  animation-delay: calc((var(--hm-bar-i, 0) % 12) * 45ms);
+}
+
+@keyframes hm-waveform-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes hm-waveform-loading {
+  from {
+    opacity: 0.45;
+    transform: scaleY(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+}
+
+.hm-waveform-player__canvas {
+  min-height: 40px;
+  transition: opacity var(--hm-dur-base) var(--hm-ease);
+}
+
+.hm-waveform-player__canvas.is-ready {
+  animation: hm-waveform-reveal var(--hm-dur-base) var(--hm-ease) both;
+}
+
+@keyframes hm-waveform-reveal {
+  from {
+    opacity: 0.01;
+    transform: scaleY(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.hm-waveform-player__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.hm-waveform-player__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hm-text-muted);
+  background: var(--hm-surface-soft);
+  border: 1px solid var(--hm-border-default);
+  transition:
+    color var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-waveform-player__live.is-playing {
+  color: var(--hm-action-primary);
+  background: var(--hm-area-liturgy-tint);
+  border-color: var(--hm-area-liturgy-border);
+}
+
+/* ---------------------------------------------------------------------------
+ * 7. SongDetailPage & SongMaterialsPanel
+ * ------------------------------------------------------------------------- */
+.hm-song-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.hm-song-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: var(--hm-radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  background: var(--hm-surface-reading);
+  border: 1px solid var(--hm-border-default);
+  color: var(--hm-text-body);
+}
+
+.hm-song-badge--key {
+  border-color: color-mix(in srgb, var(--hm-gilt) 65%, var(--hm-border-default));
+  color: var(--hm-area-liturgy-ink);
+  background: color-mix(in srgb, var(--hm-area-liturgy-tint) 38%, var(--hm-surface-reading));
+}
+
+.hm-song-badge--materials {
+  border-color: var(--hm-border-default);
+}
+
+.hm-song-badge--usage {
+  border-color: color-mix(in srgb, var(--hm-area-rehearsal-cloth) 30%, var(--hm-border-default));
+  background: var(--hm-area-rehearsal-tint);
+  color: var(--hm-area-rehearsal-ink);
+}
+
+.hm-song-detail__divider {
+  margin: 0 0 18px;
+}
+
+.hm-material-section {
+  position: relative;
+  transition:
+    border-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    background-color var(--hm-dur-base) var(--hm-ease);
+}
+
+.hm-material-section.has-items {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--hm-shadow-sm);
+}
+
+.hm-material-section[data-target-pulse] {
+  border-color: var(--hm-action-primary) !important;
+  animation: hm-target-pulse 1.9s var(--hm-ease) 1;
+}
+
+@keyframes hm-target-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(142, 59, 75, 0.34), 0 0 0 1px var(--hm-action-primary);
+    background-color: color-mix(in srgb, var(--hm-area-liturgy-tint) 55%, var(--hm-surface-reading));
+  }
+  55% {
+    box-shadow: 0 0 0 8px rgba(197, 164, 109, 0.14), 0 0 0 1px var(--hm-action-primary);
+    background-color: color-mix(in srgb, var(--hm-area-liturgy-tint) 25%, var(--hm-surface-reading));
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.hm-material-row {
+  border: 1px solid var(--hm-border-default);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-material-row:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--hm-action-primary) 35%, var(--hm-border-strong));
+    box-shadow: var(--hm-shadow-sm);
+  }
+}
+
+.song-usage__item,
+.song-usage__next {
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.song-usage__item .song-usage__arrow,
+.song-usage__next .song-usage__arrow {
+  transition: transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  a.song-usage__item:hover,
+  a.song-usage__next:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--hm-shadow-sm);
+  }
+
+  a.song-usage__item:hover .song-usage__arrow,
+  a.song-usage__next:hover .song-usage__arrow,
+  a.song-usage__item:focus-visible .song-usage__arrow,
+  a.song-usage__next:focus-visible .song-usage__arrow {
+    transform: translateX(3px);
+  }
+}

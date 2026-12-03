@@ -42,7 +42,11 @@ export function StatePanel({
       }}
     >
       {/* A plain monochrome icon or staff motif: no tinted circle around it. */}
-      <span aria-hidden style={{ fontSize: 24, lineHeight: 1, marginBottom: spacing.sm, color: danger ? token.colorError : colors.textMuted }}>
+      <span
+        aria-hidden
+        className={tone === 'empty' || tone === 'neutral' ? 'hm-state-icon--float' : undefined}
+        style={{ fontSize: 24, lineHeight: 1, marginBottom: spacing.sm, color: danger ? token.colorError : colors.textMuted }}
+      >
         {icon}
       </span>
       <Typography.Title level={headingLevel} style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>

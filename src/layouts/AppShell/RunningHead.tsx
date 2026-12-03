@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useReducedMotion } from '@/shared/ui'
-import { motion } from '@/styles/tokens'
+import { isMotionCapable, MOTION_EASE } from '@/shared/motion'
 import type { NavSection } from './navigation'
 
 /** Sub-pixel font settling stays under this; a real overflow is at least one tab gap wider. */
@@ -15,7 +14,6 @@ function useGlidingMarker(selector: string, duration: number, delay: number, cha
   const box = useRef<HTMLDivElement>(null)
   const marker = useRef<HTMLSpanElement>(null)
   const last = useRef<{ x: number; width: number } | null>(null)
-  const reduced = useReducedMotion()
 
   useLayoutEffect(() => {
     const place = (glide: boolean) => {
@@ -31,18 +29,18 @@ function useGlidingMarker(selector: string, duration: number, delay: number, cha
       el.style.width = `${next.width}px`
       el.style.transform = `translateX(${next.x}px)`
       const from = last.current
-      if (glide && !reduced && from && next.width > 0 && from.x !== next.x) {
+      if (glide && isMotionCapable() && from && next.width > 0 && from.x !== next.x) {
         el.animate?.(
           [
             { transform: `translateX(${from.x}px) scaleX(${from.width / next.width})` },
             { transform: `translateX(${next.x}px)` },
           ],
-          { duration, delay, easing: motion.ease, fill: 'backwards' },
+          { duration, delay, easing: MOTION_EASE.springGentle, fill: 'backwards' },
         )
         // The active bar draws out from its middle once the marker has landed (transform-only, no opacity: 0).
         el.querySelector('.hm-pill__bar')?.animate?.(
           [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
-          { duration: 240, delay: delay + duration * 0.6, easing: motion.ease, fill: 'backwards' },
+          { duration: 240, delay: delay + duration * 0.55, easing: MOTION_EASE.outExpo, fill: 'backwards' },
         )
       }
       last.current = next
@@ -52,7 +50,7 @@ function useGlidingMarker(selector: string, duration: number, delay: number, cha
     const observer = new ResizeObserver(() => place(false))
     if (box.current) observer.observe(box.current)
     return () => observer.disconnect()
-  }, [selector, duration, delay, changeKey, reduced])
+  }, [selector, duration, delay, changeKey])
 
   return { box, marker }
 }

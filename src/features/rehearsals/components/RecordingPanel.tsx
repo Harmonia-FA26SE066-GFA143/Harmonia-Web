@@ -2,10 +2,12 @@ import { App, Button, Flex, Tooltip, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { useEffect, useRef, useState } from 'react'
 import { parseUtc } from '@/lib/api/dates'
+import { LiveWaveformEq, StaggerGroup } from '@/shared/motion'
 import { EmptyState, Icon, SectionSkeleton } from '@/shared/ui'
 import { clock } from '@/shared/utils/media'
 import { saveFile } from '@/shared/utils/saveFile'
-import { colors, spacing } from '@/styles/tokens'
+import { spacing } from '@/styles/tokens'
+import '../rehearsals-motion.css'
 import { useCreateRecording, useDeleteRecording, useRecordings } from '../hooks/useRehearsals'
 import { rehearsalErrorMessage } from '../rehearsalErrors'
 import type { Rehearsal } from '../types'
@@ -154,7 +156,7 @@ export function RecordingPanel({ rehearsalId, songId, songTitle, rehearsal = {},
   const loadingTakes = Boolean(rehearsalId) && recordings.isPending
 
   return (
-    <section aria-label={`Bản thu của ${songTitle}`} style={{ marginTop: spacing.md }}>
+    <section aria-label={`Bản thu của ${songTitle}`} className="hm-recording-studio">
       <PlannerOnly rehearsal={rehearsal}>
         <Flex wrap gap={spacing.sm} align="center">
           {recording ? (
@@ -170,8 +172,29 @@ export function RecordingPanel({ rehearsalId, songId, songTitle, rehearsal = {},
           {rehearsalId && !canRecord() && (
             <Typography.Text type="secondary">Trình duyệt này không ghi âm được. Hãy dùng Chrome, Edge hoặc Firefox.</Typography.Text>
           )}
-          {recording && <Typography.Text type="secondary" role="status">Đang thu “{songTitle}”…</Typography.Text>}
         </Flex>
+        {recording && (
+          <div className="hm-recording-live-card">
+            <Flex align="center" gap={spacing.sm} wrap>
+              <span className="hm-recording-ring" aria-hidden="true">
+                <Icon name="audio" size="sm" />
+              </span>
+              <LiveWaveformEq active bars={5} />
+              <Typography.Text type="secondary" role="status">
+                Đang thu “{songTitle}”…
+              </Typography.Text>
+              <Typography.Text style={{ marginInlineStart: 'auto', fontSize: 12 }} type="secondary">
+                {clock(elapsed)} · {megabytes(recordedBytes)} / 19,0 MB
+              </Typography.Text>
+            </Flex>
+            <div className="hm-recording-meter" aria-hidden="true">
+              <div
+                className="hm-recording-meter__fill"
+                style={{ width: `${Math.min(100, Math.max(2, Math.round((recordedBytes / stopAtBytes) * 100)))}%` }}
+              />
+            </div>
+          </div>
+        )}
       </PlannerOnly>
       {unsaved && (
         <Flex wrap align="center" gap={spacing.sm} role="alert" style={{ marginTop: spacing.sm }}>
@@ -209,9 +232,9 @@ export function RecordingPanel({ rehearsalId, songId, songTitle, rehearsal = {},
         />
       )}
       {takes.length > 0 && (
-        <ol style={{ listStyle: 'none', margin: `${spacing.sm}px 0 0`, padding: 0 }}>
+        <StaggerGroup as="ol" staggerMs={40} triggerKey={takes.map((take) => take.id).join(',')} className="hm-recording-list">
           {takes.map((take, index) => (
-            <li key={take.id} style={{ padding: `${spacing.sm}px 0`, borderTop: `1px solid ${colors.border}` }}>
+            <li key={take.id} className="hm-recording-item">
               <Flex wrap align="center" gap={spacing.sm}>
                 <Typography.Text style={{ minWidth: 160 }}>
                   {take.title ?? `Bản thu ${takes.length - index}`} · {dayjs(parseUtc(take.createdAt)).format('DD/MM HH:mm')}
@@ -232,7 +255,7 @@ export function RecordingPanel({ rehearsalId, songId, songTitle, rehearsal = {},
               </Flex>
             </li>
           ))}
-        </ol>
+        </StaggerGroup>
       )}
     </section>
   )

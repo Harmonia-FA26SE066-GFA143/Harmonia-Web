@@ -6,6 +6,7 @@ import type { ViewMode } from './viewStorage'
 export function ViewSwitcher({ view, onChange }: Readonly<{ view: ViewMode; onChange: (view: ViewMode) => void }>) {
   return (
     <Segmented<ViewMode>
+      className="hm-view-switcher"
       aria-label="Kiểu xem"
       value={view}
       onChange={onChange}

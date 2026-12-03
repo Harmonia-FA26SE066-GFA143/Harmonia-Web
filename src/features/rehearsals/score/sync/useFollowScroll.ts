@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from '@/shared/ui/useReducedMotion'
 import { ACTIVE_NOTE_CLASS } from './useScoreSync'
 
 /** The viewer's one scroll region (ScoreViewer.css). */
@@ -49,7 +48,7 @@ interface CodeScroll {
 }
 
 /** Brings the sounding note back into view by jumping to the top of its system (a page of the sheet at a time). */
-function scrollToSoundingNote(root: HTMLElement, instant: boolean, onCodeScroll: (target: number, from: number) => void) {
+function scrollToSoundingNote(root: HTMLElement, onCodeScroll: (target: number, from: number) => void) {
   const region = root.querySelector<HTMLElement>(SCROLL_REGION)
   const note = root.querySelector(`.${ACTIVE_NOTE_CLASS}`)
   if (!region || !note) return
@@ -66,7 +65,7 @@ function scrollToSoundingNote(root: HTMLElement, instant: boolean, onCodeScroll:
   const top = Math.min(Math.max(0, wanted), Math.max(0, region.scrollHeight - region.clientHeight))
   if (Math.abs(top - region.scrollTop) < 1) return
   onCodeScroll(top, region.scrollTop) // before the call: the scroll events it causes must already be known as the code's
-  region.scrollTo({ top, behavior: instant ? 'instant' : 'smooth' })
+  region.scrollTo({ top, behavior: 'smooth' })
 }
 
 /**
@@ -105,11 +104,6 @@ export function useFollowScroll(viewerRoot: HTMLElement | null) {
   /** Press order of the pointers held in the region, by `pointerId`; `pressOrderRef` counts presses and lease openings. */
   const heldRef = useRef(new Map<number, number>())
   const pressOrderRef = useRef(0)
-  const reduced = useReducedMotion()
-  const reducedRef = useRef(reduced)
-  useEffect(() => {
-    reducedRef.current = reduced
-  }, [reduced])
 
   const markCodeScroll = useCallback((target: number, from: number) => {
     const now = performance.now()
@@ -188,7 +182,7 @@ export function useFollowScroll(viewerRoot: HTMLElement | null) {
       if (lease && pressedSince(lease.since)) stop() // a press after the call, and the scroll is over: the hand stopped it
     }
     const observer = new MutationObserver(() => {
-      if (followingRef.current) scrollToSoundingNote(viewerRoot, reducedRef.current, markCodeScroll)
+      if (followingRef.current) scrollToSoundingNote(viewerRoot, markCodeScroll)
     })
 
     viewerRoot.addEventListener('wheel', onWheel, { passive: true })
@@ -225,7 +219,7 @@ export function useFollowScroll(viewerRoot: HTMLElement | null) {
     // The button that asked for this goes away with the state change: the focus moves to the sheet first, or it would
     // fall to <body>, outside the section, and the shortcuts would stop. `preventScroll`: the page must not jump.
     viewerRoot.querySelector<HTMLElement>(SCROLL_REGION)?.focus({ preventScroll: true })
-    scrollToSoundingNote(viewerRoot, reducedRef.current, markCodeScroll)
+    scrollToSoundingNote(viewerRoot, markCodeScroll)
   }, [markCodeScroll, viewerRoot])
 
   return { following, resume }

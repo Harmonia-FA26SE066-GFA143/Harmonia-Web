@@ -1,0 +1,90 @@
+/* Reports motion: StackedBars growth, interactive hover emphasis & ReportHeadlines card depth */
+
+.hm-stacked-bar {
+  transform-origin: bottom center;
+  animation: hm-bar-grow var(--hm-dur-reveal, 540ms) var(--hm-ease, cubic-bezier(0.16, 1, 0.3, 1)) calc(var(--i, 0) * 32ms) backwards;
+  transition:
+    transform var(--hm-dur-fast) var(--hm-ease),
+    filter var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+  cursor: pointer;
+}
+
+@keyframes hm-bar-grow {
+  from {
+    transform: scaleY(0.08);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.hm-stacked-bar:focus-visible {
+  outline: 2px solid var(--hm-action-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .hm-stacked-bar:hover,
+  .hm-stacked-bar:focus-visible {
+    transform: scaleX(1.06) translateY(-1px);
+    filter: saturate(1.1) brightness(0.96);
+    box-shadow: var(--hm-shadow-sm);
+  }
+}
+
+.hm-stacked-legend-item {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--hm-surface-soft);
+  border: 1px solid var(--hm-border-hairline);
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .hm-stacked-legend-item:hover {
+    background: var(--hm-surface-reading);
+    border-color: var(--hm-border-strong);
+  }
+}
+
+/* ReportHeadlines reading cards depth */
+.ctb-figures .ctb-figure {
+  position: relative;
+  overflow: hidden;
+  border-top: 2px solid var(--hm-gilt);
+  transition:
+    transform var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    border-color var(--hm-dur-base) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .ctb-figures .ctb-figure:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--hm-shadow-sm);
+    border-color: var(--hm-border-strong);
+    border-top-color: var(--hm-action-primary);
+  }
+}
+
+/* ServiceLede song usage bars */
+.hm-lede-bar-fill {
+  transform-origin: left center;
+  animation: hm-lede-grow var(--hm-dur-reveal, 540ms) var(--hm-ease) calc(var(--i, 0) * 48ms) backwards;
+}
+
+@keyframes hm-lede-grow {
+  from {
+    transform: scaleX(0.05);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}

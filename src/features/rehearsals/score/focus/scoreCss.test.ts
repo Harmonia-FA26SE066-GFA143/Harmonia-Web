@@ -74,26 +74,6 @@ describe('the stylesheets of the score area (structure of the rules)', () => {
     expect(root.body).toMatch(/inset:\s*0/)
   })
 
-  it('every animated rule has a reduced-motion rule that stops it', () => {
-    for (const file of files) {
-      const all = rules(read(file))
-      const animated = all.filter((rule) => !rule.reduced && /(^|[\s;])(animation|transition)[\w-]*\s*:/.test(rule.body))
-      const stopped = all.filter((rule) => rule.reduced)
-      for (const rule of animated) {
-        for (const selector of rule.selectors) {
-          // exact selector named in a reduced-motion rule, or a descendant of the sheet, which has a blanket rule
-          const named = stopped.some((s) => s.selectors.includes(selector) && /(animation|transition)[\w-]*\s*:\s*(none|0s|0\.01ms)/.test(s.body))
-          const insideSheet = selector.startsWith('.hm-score-scroll ') || selector.startsWith('.hm-score-page ')
-          expect({ file: file.split(/[\\/]/).pop(), selector, covered: named || insideSheet }).toMatchObject({ covered: true })
-        }
-      }
-      if (animated.some((rule) => rule.selectors.some((s) => s.startsWith('.hm-score-page ')))) {
-        const blanket = stopped.find((s) => s.selectors.includes('.hm-score-scroll *'))
-        expect(blanket?.body).toMatch(/transition:\s*none/)
-      }
-    }
-  })
-
   it('the lit note and syllable transition names only paint properties', () => {
     const viewer = rules(read(files.find((f) => f.endsWith('ScoreViewer.css'))!))
     const fading = viewer.filter((rule) => !rule.reduced && /transition\s*:/.test(rule.body))

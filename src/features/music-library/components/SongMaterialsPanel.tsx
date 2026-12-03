@@ -2,6 +2,7 @@ import { Button, Divider, Flex, Image, Tag, Tooltip, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { Fragment, useRef } from 'react'
 import { parseUtc } from '@/lib/api/dates'
+import { StaggerGroup } from '@/shared/motion'
 import { Icon, visuallyHidden, type IconName } from '@/shared/ui'
 import { colors, radius, spacing, typography } from '@/styles/tokens'
 import {
@@ -124,7 +125,7 @@ function MaterialRow({
   onTimedLyrics,
 }: Readonly<{ material: SongMaterial; readingLayout: boolean } & MaterialActions>) {
   return (
-    <Flex component="li" vertical gap={spacing.sm} style={{ padding: spacing.md, background: colors.background, borderRadius: radius.md }}>
+    <Flex component="li" vertical gap={spacing.sm} className="hm-material-row" style={{ padding: spacing.md, background: colors.background, borderRadius: radius.md }}>
       <Flex wrap align="center" gap={spacing.md}>
         {isImage(material) ? (
           // A sheet or lyrics page is recognised at a glance; the preview opens it full size.
@@ -239,7 +240,7 @@ function MaterialRow({
  */
 export function SongMaterialsPanel({ materials, readingLayout = false, uploadingKind, onPick, onTypeLyrics, ...actions }: Readonly<SongMaterialsPanelProps>) {
   return (
-    <div>
+    <StaggerGroup as="div" staggerMs={45}>
       {materialKinds.map((kind, index) => {
         const items = materials.filter((material) => material.kind === kind)
         const headingId = `materials-${kind}`
@@ -247,13 +248,17 @@ export function SongMaterialsPanel({ materials, readingLayout = false, uploading
         return (
           <Fragment key={kind}>
             {index > 0 && !readingLayout && <Divider />}
-            <section aria-labelledby={headingId} style={readingLayout ? {
-              padding: items.length > 0 ? spacing.lg : `${spacing.md}px ${spacing.lg}px`,
-              marginBottom: spacing.md,
-              background: colors.ivory,
-              border: `1px solid ${colors.border}`,
-              borderRadius: radius.lg,
-            } : undefined}>
+            <section
+              aria-labelledby={headingId}
+              className={`hm-material-section ${items.length > 0 ? 'has-items' : 'is-empty'}`}
+              style={readingLayout ? {
+                padding: items.length > 0 ? spacing.lg : `${spacing.md}px ${spacing.lg}px`,
+                marginBottom: spacing.md,
+                background: colors.ivory,
+                border: `1px solid ${colors.border}`,
+                borderRadius: radius.lg,
+              } : undefined}
+            >
               <Flex align="center" justify="space-between" gap={spacing.sm} style={{ marginBottom: spacing.xs }}>
                 <Typography.Title
                   id={headingId}
@@ -310,6 +315,6 @@ export function SongMaterialsPanel({ materials, readingLayout = false, uploading
           </Fragment>
         )
       })}
-    </div>
+    </StaggerGroup>
   )
 }

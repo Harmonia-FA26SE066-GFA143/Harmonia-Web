@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import { paths } from '@/app/router/paths'
 import { parseUtc } from '@/lib/api/dates'
 import { getSession } from '@/lib/auth/session'
+import { AnimatedSwap } from '@/shared/motion'
 import { EmptyState, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
+import '../notes-motion.css'
 import { ChatThread } from '../components/ChatThread'
 import { SendNoteDrawer } from '../components/SendNoteDrawer'
 import {
@@ -175,22 +177,24 @@ function NotesPage({ sender }: Readonly<{ sender: boolean }>) {
             ))}
           </nav>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <ChatThread
-              key={selected.id}
-              partnerId={selected.id}
-              partnerName={selected.name}
-              partnerSubtitle={sender ? 'Ca trưởng' : 'Cha xứ'}
-              selfId={selfId}
-              draft={drafts[selected.id] ?? ''}
-              onDraftChange={(value) => setDrafts((current) => ({ ...current, [selected.id]: value }))}
-              eventPathTemplate={sender ? paths.priest.programDetail : paths.director.programDetail}
-              liveStatus={
-                // The state in words; the dot only echoes it. Inside the opaque chat header (G4-03).
-                <output className={liveLabels[live].className}>
-                  {liveLabels[live].text}
-                </output>
-              }
-            />
+            <AnimatedSwap swapKey={selected.id} direction="up" style={{ height: '100%' }}>
+              <ChatThread
+                key={selected.id}
+                partnerId={selected.id}
+                partnerName={selected.name}
+                partnerSubtitle={sender ? 'Ca trưởng' : 'Cha xứ'}
+                selfId={selfId}
+                draft={drafts[selected.id] ?? ''}
+                onDraftChange={(value) => setDrafts((current) => ({ ...current, [selected.id]: value }))}
+                eventPathTemplate={sender ? paths.priest.programDetail : paths.director.programDetail}
+                liveStatus={
+                  // The state in words; the dot only echoes it. Inside the opaque chat header (G4-03).
+                  <output className={liveLabels[live].className}>
+                    {liveLabels[live].text}
+                  </output>
+                }
+              />
+            </AnimatedSwap>
           </div>
         </Card>
       )}

@@ -1,7 +1,6 @@
 import { Button } from 'antd'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Icon } from './icons'
-import { useReducedMotion } from './useReducedMotion'
 import { media, sizes, spacing } from '@/styles/tokens'
 
 const posterSrc = '/media/church-light-poster.webp'
@@ -157,8 +156,7 @@ interface HeroNaveProps {
  */
 export function HeroNave({ aperture, onUnavailable, still = false }: Readonly<HeroNaveProps>) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const prefersStill = useReducedMotion()
-  const reduced = prefersStill || still
+  const reduced = still
   const [failed, setFailed] = useState(false)
   const [playing, setPlaying] = useState(true)
   const playingRef = useRef(true)

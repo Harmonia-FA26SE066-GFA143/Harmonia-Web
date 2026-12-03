@@ -112,9 +112,3 @@
     opacity: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-score-section--focus {
-    animation: none;
-  }
-}

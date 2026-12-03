@@ -20,7 +20,9 @@ import {
   VoicePartIcon,
   voicePartName,
 } from '@/shared/ui'
+import { LiveWaveformEq } from '@/shared/motion'
 import { component, spacing } from '@/styles/tokens'
+import '../rehearsals-motion.css'
 import { JointChip, PlannerOnly } from '../components/JointRehearsal'
 import { RecordingPanel } from '../components/RecordingPanel'
 import { MidiPracticePlayer } from '../components/MidiPracticePlayer'
@@ -181,6 +183,7 @@ export function RehearsalPracticeRoomPage() {
   const refreshMaterials = materials.refetch
   let materialContent: ReactNode = null
   let modeLabel = ''
+  let statusPillState: 'loading' | 'score' | 'fallback' | 'idle' = 'loading'
   if (song) {
     // A part without its own audio plays the general one, named as the song only.
     const audioLabel = shownPart !== ALL_PARTS && partAudio?.targetSkillName === shownPart ? `${song.title}, bè ${shownPart}` : song.title
@@ -253,11 +256,24 @@ export function RehearsalPracticeRoomPage() {
       materialContent = legacyContent
     }
     // What the room plays now, as ScorePracticeSection reports it: the score, or the fallback when there is none or it failed.
-    if (player === 'loading') modeLabel = 'Đang mở bản nhạc'
-    else if (player === 'score') modeLabel = 'Bản nhạc tương tác'
-    else if (partMidi) modeLabel = 'Bản nốt MIDI'
-    else if (partAudio) modeLabel = 'Audio mẫu'
-    else if (!materials.isPending && !materials.isError) modeLabel = 'Chưa có audio mẫu'
+    if (player === 'loading') {
+      modeLabel = 'Đang mở bản nhạc'
+      statusPillState = 'loading'
+    } else if (player === 'score') {
+      modeLabel = 'Bản nhạc tương tác'
+      statusPillState = 'score'
+    } else if (partMidi) {
+      modeLabel = 'Bản nốt MIDI'
+      statusPillState = 'fallback'
+    } else if (partAudio) {
+      modeLabel = 'Audio mẫu'
+      statusPillState = 'fallback'
+    } else if (!materials.isPending && !materials.isError) {
+      modeLabel = 'Chưa có audio mẫu'
+      statusPillState = 'idle'
+    } else {
+      statusPillState = 'loading'
+    }
   }
 
   const attendanceParams = new URLSearchParams({ rehearsalId: room.rehearsalId })
@@ -317,7 +333,7 @@ export function RehearsalPracticeRoomPage() {
                 <div className="practice-room-field">
                   <Typography.Text type="secondary">Bài hát</Typography.Text>
                   <Flex align="center" gap={spacing.xs} style={{ minWidth: 0 }}>
-                    <Button icon={<Icon name="chevron-left" />} aria-label="Bài hát trước" disabled={current <= 0} onClick={() => chooseIndex(current - 1)} />
+                    <Button className="practice-room-nav-btn" icon={<Icon name="chevron-left" />} aria-label="Bài hát trước" disabled={current <= 0} onClick={() => chooseIndex(current - 1)} />
                     <Select
                       {...SELECT_POPUP_PROPS}
                       aria-label="Bài hát đang tập"
@@ -327,6 +343,7 @@ export function RehearsalPracticeRoomPage() {
                       options={room.songs.map((item, index) => ({ value: item.id, label: `${index + 1}. ${item.title}` }))}
                     />
                     <Button
+                      className="practice-room-nav-btn"
                       icon={<Icon name="chevron-right" />}
                       aria-label="Bài hát sau"
                       disabled={current >= room.songs.length - 1}
@@ -355,22 +372,50 @@ export function RehearsalPracticeRoomPage() {
                 )}
               </Flex>
               <Flex wrap gap={spacing.sm}>
-                <Button icon={<Icon name="lyrics" />} onClick={() => setShowLyrics((value) => !value)} aria-pressed={showLyrics}>
+                <Button
+                  className={showLyrics ? 'practice-room-toggle-btn is-active' : 'practice-room-toggle-btn'}
+                  icon={<Icon name="lyrics" />}
+                  onClick={() => setShowLyrics((value) => !value)}
+                  aria-pressed={showLyrics}
+                >
                   {showLyrics ? 'Ẩn lời' : 'Hiện lời'}
                 </Button>
-                <Button icon={<Icon name="sheet-music" />} onClick={() => setDocumentsOpen(true)} disabled={!partScore}>
+                <Button
+                  className={documentsOpen ? 'practice-room-toggle-btn is-active' : 'practice-room-toggle-btn'}
+                  icon={<Icon name="sheet-music" />}
+                  onClick={() => setDocumentsOpen(true)}
+                  disabled={!partScore}
+                >
                   Tài liệu
                 </Button>
                 {/* Every serving choir's director listens to the takes; RecordingPanel keeps recording and deleting
                     to the lead choir's director on a joint rehearsal (RehearsalRecordingService.cs:42, :89, :104-109). */}
-                <Button icon={<Icon name="audio" />} onClick={() => setRecordingOpen(true)}>
+                <Button
+                  className={
+                    recordingState.recording
+                      ? 'practice-room-toggle-btn practice-room-recording-btn is-recording'
+                      : recordingOpen
+                        ? 'practice-room-toggle-btn is-active'
+                        : 'practice-room-toggle-btn'
+                  }
+                  icon={<Icon name="audio" />}
+                  onClick={() => setRecordingOpen(true)}
+                >
                   Ghi âm
+                  {recordingState.recording && <span className="practice-room-recording-btn__dot" aria-hidden="true" />}
                 </Button>
               </Flex>
             </Flex>
 
             <div className="practice-room-status-bar">
-              {modeLabel && <span className="practice-room-status-item">{modeLabel}</span>}
+              {modeLabel && (
+                <span className="practice-room-status-item">
+                  <span className="practice-room-status-pill" data-player={statusPillState}>
+                    <LiveWaveformEq active={statusPillState === 'score' || statusPillState === 'fallback'} bars={4} />
+                    <span>{modeLabel}</span>
+                  </span>
+                </span>
+              )}
               <span className="practice-room-status-item">
                 <VoicePartIcon name={shownPart} />
                 <span>Bè: {voicePartName(shownPart)}</span>

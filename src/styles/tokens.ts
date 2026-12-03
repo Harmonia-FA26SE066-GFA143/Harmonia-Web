@@ -185,25 +185,27 @@ export const semantic = {
   season: primitive.season,
 } as const
 
-/** Surfaces at rest are flat (one 1px border); shadow appears only on interaction or floating layers. */
+/** Surfaces at rest hold a whisper-quiet hairline; shadows warm with ink tint on elevation and touch. */
 export const shadows = {
-  sm: '0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04)',
-  md: '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05)',
-  lg: '0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.04)',
-  xl: '0 20px 25px -5px rgba(0, 0, 0, 0.07), 0 8px 10px -6px rgba(0, 0, 0, 0.04)',
+  sm: '0 1px 2px 0 rgba(30, 26, 28, 0.04), 0 1px 3px 0 rgba(74, 29, 39, 0.03)',
+  md: '0 4px 10px -2px rgba(30, 26, 28, 0.06), 0 2px 4px -2px rgba(74, 29, 39, 0.04)',
+  lg: '0 12px 24px -4px rgba(30, 26, 28, 0.08), 0 4px 8px -4px rgba(74, 29, 39, 0.05)',
+  xl: '0 22px 34px -6px rgba(30, 26, 28, 0.11), 0 10px 14px -6px rgba(74, 29, 39, 0.06)',
 } as const
 
-/** Motion (artifact motion.md). Quiet at rest, alive on touch; reduced motion makes every change instant. */
+/** Motion curves and durations aligned with the GPU motion system (`src/shared/motion/env.ts`). */
 export const motion = {
-  instant: 100,
-  fast: 150,
-  base: 220,
-  panel: 280,
-  reveal: 480,
-  entrance: 640,
+  instant: 110,
+  fast: 180,
+  base: 280,
+  panel: 360,
+  reveal: 540,
+  entrance: 760,
   ease: 'cubic-bezier(0.16, 1, 0.3, 1)',
-  /** Exits: a soft start and a quick leave, so what goes away never lingers (motion skill, 2026-11-24). */
-  easeIn: 'cubic-bezier(0.7, 0, 0.84, 0)',
+  springGentle: 'cubic-bezier(0.22, 1.12, 0.36, 1)',
+  springSnappy: 'cubic-bezier(0.2, 1.24, 0.32, 1)',
+  /** Exits: a soft start and a quick leave, so what goes away never lingers. */
+  easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
   easeInOut: 'cubic-bezier(0.65, 0, 0.35, 1)',
 } as const
 
@@ -352,6 +354,8 @@ const cssVars: Record<string, string> = {
   'ease-in-out': motion.easeInOut,
   'ease-in': motion.easeIn,
   'ease': motion.ease,
+  'ease-spring-gentle': motion.springGentle,
+  'ease-spring-snappy': motion.springSnappy,
   'radius-sm': `${radius.sm}px`,
   'radius-md': `${radius.md}px`,
   'radius-lg': `${radius.lg}px`,

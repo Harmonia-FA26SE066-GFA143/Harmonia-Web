@@ -142,16 +142,3 @@
   white-space: nowrap;
   border: 0;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-score-scroll {
-    scroll-behavior: auto;
-  }
-
-  .hm-score-scroll *,
-  .hm-score-scroll *::before,
-  .hm-score-scroll *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}

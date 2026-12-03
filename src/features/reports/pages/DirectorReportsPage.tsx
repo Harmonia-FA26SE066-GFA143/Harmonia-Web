@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router'
 import { useChoirs } from '@/features/choirs'
 import { vietnamToday } from '@/lib/api/dates'
 import { useUrlTab } from '@/shared/hooks/useUrlTab'
+import { AnimatedSwap } from '@/shared/motion'
 import { CHOIR_ALL_LABEL, Icon, PageHeader, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
 import { ActivityTrendCard } from '../components/ActivityTrendCard'
@@ -160,31 +161,35 @@ export function DirectorReportsPage() {
             {dayjs(period.from).format('DD/MM')} – {dayjs(period.to).format('DD/MM/YYYY')}
           </span>
         </div>
-        <ReportHeadlines kind={tab} query={{ groupBy: granularity, fromDate: period.from, toDate: period.to, choirId }} />
-        {/* The middle band follows the report tab; the chart is locked to it (no toggle on this page). */}
-        <div className="ctb-report-split">
-          {tab === 'participation' ? (
-            <ParticipationWatch filters={filters} />
-          ) : (
-            <>
-              <ActivityTrendCard
-                query={trend.query}
-                title={trend.title}
-                view={tab === 'assignmentCompletion' ? 'practice' : 'attendance'}
-                compact
-                style={{ marginBottom: 0 }}
-              />
-              {tab === 'assignmentCompletion' ? <PracticeWatch filters={filters} /> : <AttendanceWatch filters={filters} />}
-            </>
-          )}
-        </div>
-        <ReportPanel
-          key={`${tab}:${JSON.stringify(filters)}`}
-          kind={tab}
-          filters={filters}
-          filtered={Boolean(choirId)}
-          onClearFilters={() => show({ choirId: null })}
-        />
+        <AnimatedSwap swapKey={tab} direction="up">
+          <Flex vertical gap={spacing.lg}>
+            <ReportHeadlines kind={tab} query={{ groupBy: granularity, fromDate: period.from, toDate: period.to, choirId }} />
+            {/* The middle band follows the report tab; the chart is locked to it (no toggle on this page). */}
+            <div className="ctb-report-split">
+              {tab === 'participation' ? (
+                <ParticipationWatch filters={filters} />
+              ) : (
+                <>
+                  <ActivityTrendCard
+                    query={trend.query}
+                    title={trend.title}
+                    view={tab === 'assignmentCompletion' ? 'practice' : 'attendance'}
+                    compact
+                    style={{ marginBottom: 0 }}
+                  />
+                  {tab === 'assignmentCompletion' ? <PracticeWatch filters={filters} /> : <AttendanceWatch filters={filters} />}
+                </>
+              )}
+            </div>
+            <ReportPanel
+              key={`${tab}:${JSON.stringify(filters)}`}
+              kind={tab}
+              filters={filters}
+              filtered={Boolean(choirId)}
+              onClearFilters={() => show({ choirId: null })}
+            />
+          </Flex>
+        </AnimatedSwap>
       </Flex>
     </>
   )

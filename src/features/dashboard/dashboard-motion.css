@@ -1,0 +1,263 @@
+/* Dashboard motion & Daily Command Center enhancements */
+
+.dash-admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dash-main .hm-sheet-section,
+.dash-aside .hm-sheet-section,
+.dash-admin-stack .hm-sheet-section {
+  transition:
+    border-color var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    transform var(--hm-dur-base) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .dash-main .hm-sheet-section:hover,
+  .dash-admin-stack .hm-sheet-section:hover {
+    border-color: var(--hm-border-strong);
+    box-shadow: var(--hm-shadow-sm);
+  }
+}
+
+/* Interactive lift & hover depth on TaskList rows */
+.dash-task {
+  position: relative;
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.dash-task::before {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--hm-action-primary);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition:
+    opacity var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .dash-task:hover {
+    background-color: var(--hm-surface-soft);
+    transform: translate3d(2px, 0, 0);
+  }
+
+  .dash-task:hover::before,
+  .dash-task:focus-within::before {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.dash-task:focus-within {
+  background-color: var(--hm-surface-soft);
+}
+
+/* WeekRehearsals rows & Today callout glow */
+.week-rehearsals__divider {
+  margin: 0 24px 4px;
+}
+
+.week-list li {
+  position: relative;
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .week-list li:hover {
+    background-color: var(--hm-surface-soft);
+  }
+
+  .week-list li.is-today:hover {
+    background-color: color-mix(in srgb, var(--hm-area-rehearsal-cloth) 12%, var(--hm-area-rehearsal-tint));
+  }
+}
+
+.week-list li.is-today.dash-today-callout {
+  border-inline-start: 3px solid var(--hm-area-rehearsal-cloth);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hm-area-rehearsal-border) 60%, transparent);
+}
+
+.dash-today-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dash-today-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hm-area-rehearsal-cloth);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--hm-area-rehearsal-cloth) 45%, transparent);
+  animation: hm-today-pulse 1.4s var(--hm-ease-in-out, ease-in-out) 2;
+}
+
+@keyframes hm-today-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--hm-area-rehearsal-cloth) 45%, transparent);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+/* UpcomingStrip interactive elevation */
+.upcoming-strip__item {
+  position: relative;
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease),
+    box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.upcoming-strip__item .hm-date b {
+  transition: color var(--hm-dur-fast) var(--hm-ease), transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .upcoming-strip__item:hover {
+    background: var(--hm-surface-reading);
+    transform: translate3d(0, -2px, 0);
+    box-shadow: inset 0 2px 0 var(--hm-action-primary);
+  }
+
+  .upcoming-strip__item:hover .hm-date b {
+    color: var(--hm-action-primary);
+    transform: scale(1.04);
+  }
+}
+
+/* NextMassPanel atmospheric bookcloth head, StaffGlowDivider & TimelineStep hover */
+.next-mass {
+  box-shadow: var(--hm-shadow-sm);
+  transition:
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    border-color var(--hm-dur-base) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .next-mass:hover {
+    box-shadow: var(--hm-shadow-md);
+    border-color: var(--hm-border-strong);
+  }
+}
+
+.next-mass__head {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      120% 90% at 18% 15%,
+      color-mix(in srgb, var(--hm-gilt) 18%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      165deg,
+      var(--hm-surface-chrome-hover) 0%,
+      var(--hm-surface-chrome) 62%,
+      color-mix(in srgb, var(--hm-surface-chrome) 88%, #1c0c11) 100%
+    );
+}
+
+.next-mass__glow-divider {
+  margin-top: 8px;
+}
+
+.prep-step {
+  border-radius: var(--hm-radius-md);
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.prep-step__marker {
+  transition:
+    transform var(--hm-dur-base) var(--hm-ease),
+    box-shadow var(--hm-dur-base) var(--hm-ease),
+    border-color var(--hm-dur-base) var(--hm-ease);
+}
+
+.prep-step__arrow {
+  transition: transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .prep-step:hover .prep-step__marker {
+    transform: scale(1.08);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--hm-action-primary) 14%, transparent);
+  }
+
+  .prep-step:hover .prep-step__arrow {
+    transform: translate3d(3px, 0, 0);
+  }
+
+  .prep-step:hover .prep-step__title {
+    color: var(--hm-action-primary);
+  }
+}
+
+.next-mass__ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--hm-radius-md);
+  background: var(--hm-area-rehearsal-tint);
+  border: 1px solid var(--hm-area-rehearsal-border);
+  animation: hm-ready-cue var(--hm-dur-panel) var(--hm-ease) both;
+}
+
+@keyframes hm-ready-cue {
+  from {
+    opacity: 0.2;
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Priest queue cards & PendingSubmissions interactive polish */
+.priest-queue {
+  box-shadow: var(--hm-shadow-sm);
+}
+
+.priest-queue__list li {
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .priest-queue__list li:hover {
+    background-color: color-mix(in srgb, var(--hm-surface-base) 65%, var(--hm-surface-reading));
+  }
+}
+
+.dash-submission-row {
+  transition: background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+@media (hover: hover) {
+  .dash-submission-row:hover {
+    background-color: var(--hm-surface-soft);
+  }
+}
