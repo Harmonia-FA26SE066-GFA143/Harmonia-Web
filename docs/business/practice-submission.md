@@ -1,6 +1,6 @@
 # Practice Assignments and Submissions
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31` , 2026-11-07 at `main@d550665` 2026-11-16 at `main@69c9d47` (creation only) and 2026-11-25 at `main@1040339` (edit, withdraw, cancel). Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31` , 2026-11-07 at `main@d550665` 2026-11-16 at `main@69c9d47` (creation only) and 2026-11-25 at `main@1040339` (edit, withdraw, cancel), and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 FE-08–FE-13, FE-41–FE-44, LI-03, LI-05
 
@@ -33,3 +33,8 @@ Whether a submission made before the deadline but not reviewed by then is Overdu
 
 - Recipients stay inside the chosen choir: the whole choir, its members holding one of the chosen skills, or chosen members of it (`PracticeAssignmentService.cs:57-131`). An assignment that matches nobody is refused (`PRACTICE_ASSIGNMENT_NO_RECIPIENTS`, `a3b6b30`).
 - **Edit and withdraw** (`a3b6b30`, backlog B59): `PUT api/practice-assignments/{id}` changes the title, instruction and due date only (`UpdatePracticeAssignmentRequestValidator.cs`, due date in the future); `DELETE` withdraws it while nobody has submitted (`PRACTICE_ASSIGNMENT_HAS_SUBMISSIONS`) (`PracticeAssignmentsController.cs:24, 32`). Cancelling the event deletes its assignments nobody submitted to (`1040339`). The due date may still fall after the event (backlog B66).
+
+## Re-checked at BE `main@48b3a5d` (2026-12-03)
+
+- **Due before the event (B66, `2e6de91`):** `PRACTICE_DUE_DATE_AFTER_EVENT` (`PracticeAssignmentService.cs:167, 372`); the Web create form validates it.
+- **Filter by song (B69):** `songId` on `GET /api/practice-assignments` (`SearchPracticeAssignmentsRequest.cs:11`). Web: song filter on "Bài đã giao".

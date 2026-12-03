@@ -1,6 +1,6 @@
 # Roles and Permissions
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked through 2026-11-10 at `main@d74096c`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions below stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked through 2026-11-10 at `main@d74096c`, and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions below stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 LI-02, FE-01–FE-54
 
@@ -38,3 +38,8 @@ Role-based access enforcement is an interpretation of LI-02; Report 1 does not s
 ## Open (BE silent)
 
 Fine-grained resource permissions, delegated or temporary roles, and whether the Priest and a Liturgy Committee are separate identities are not modelled. Track needs in `docs/tbd-backlog.md`.
+
+## Re-checked at BE `main@48b3a5d` (2026-12-03)
+
+- **Choir join requests:** `/api/choir-join-requests` (`ChoirJoinRequestsController.cs`). A member's request is answered by the choir's director or the Admin (reason required to reject); an invitation is answered by the member and withdrawn by its creator (`ChoirJoinRequestService.cs:224-231`). Web: "Yêu cầu vào ca đoàn" for the Choir Director (own choirs) and the Admin.
+- **Deactivated account (`48b3a5d`):** its access token is refused at once with 401 `AUTH_TOKEN_INVALID`; a Choir Member's profile turns Inactive and leaves upcoming invitations and rosters (`UserService.cs:227-237`). Web: the Admin's confirmation says so.

@@ -1,6 +1,6 @@
 # Service Roster
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-27 at `main@d1ca63e`, 2026-10-31 at `main@d394db4` , 2026-11-01 at `main@90af733` 2026-11-16 at `main@69c9d47` and 2026-11-25 at `main@1040339` (member drop-out). Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-27 at `main@d1ca63e`, 2026-10-31 at `main@d394db4` , 2026-11-01 at `main@90af733` 2026-11-16 at `main@69c9d47` and 2026-11-25 at `main@1040339` (member drop-out), and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 §2, FE-35–FE-40
 
@@ -46,3 +46,10 @@ Decided 2026-10-27 (`open-business-decisions.md`): vocal-part counts and warning
 - A finalization stops at the first line whose member left the serving choirs, is no longer active, lost the skill or withdrew, and names the line in the message only (`RosterService.cs:178-181, 206-209, 226-243`; backlog B57). The Web names the member, skill and song from it.
 - After full finalization nothing changes: add, remove, note and replacement all answer `ROSTER_ALREADY_FINALIZED` (`RosterService.cs:349, 395, 455-462`); only a whole-service line locked early can still be replaced. No endpoint reopens a roster (backlog B58).
 - A line now says when the member's choir rehearses at the time of the event (`RosterAssignmentDto.HasRehearsalConflict`), and an eligible member serving another event near that time is flagged; the Web shows both and disables the latter in the picker.
+
+## Re-checked at BE `main@48b3a5d` (2026-12-03)
+
+- **Reopen (B58, `08e9a40`):** `POST /api/service-rosters/{id}/reopen` takes a finalized roster, or its locked whole-service lines, back to Draft; members already notified are told it is being adjusted, and re-finalizing tells only newcomers (`RosterService.cs:251-285`). Web: "Mở lại phân công" on the roster page.
+- **Unapproved skill (`08e9a40`):** a hand-picked member without the skill approved is accepted; the line carries `hasApprovedSkill: false` (`RosterAssignmentDto.cs:29`). Web lists such members last, marked "chưa duyệt kỹ năng này", and warns on the line.
+- **Owner decision 2026-12-03:** "Chốt phân công" finalizes and sends the assignment notices in one confirmation. Web calls `POST /api/service-rosters/{id}/notifications` with `memberIds: []` (every member with a line not notified yet, `SendRosterNotificationsRequest.cs`) right after the finalization; a failed send keeps the finalization and the manual button stays.
+- Personnel requirements of a cancelled or past event are refused (`SongPersonnelRequirementService.cs:39-43`); the Web roster page is already read-only on those days.

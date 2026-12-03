@@ -1,6 +1,6 @@
 # Liturgical Programs and Events
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@c091c07`, 2026-10-27 at `main@d1ca63e`, 2026-11-01 at `main@90af733`, 2026-11-07 at `main@d550665` 2026-11-13 at `main@088f30a` and 2026-11-25 at `main@1040339`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@c091c07`, 2026-10-27 at `main@d1ca63e`, 2026-11-01 at `main@90af733`, 2026-11-07 at `main@d550665` 2026-11-13 at `main@088f30a` and 2026-11-25 at `main@1040339`, and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 §2, FE-05, FE-15–FE-16, FE-30
 
@@ -31,3 +31,10 @@ The Parish Priest creates or reviews liturgical programs (FE-15) and defines the
 ## Not in the BE (do not build)
 
 Recurring events as one series, per-field unlock after approval, replacement events, "Confirmed" status, the 7-step preparation sequence, Readiness (Not Ready / Pending / Ready) and a Choir Director "Confirm Event Ready" action have no endpoint or enum. List them in `docs/tbd-backlog.md` if still wanted.
+
+## Re-checked at BE `main@48b3a5d` (2026-12-03)
+
+- **Cancel reason (B65):** `PATCH /api/liturgical-events/{id}/cancel` takes `{ reason? }` (≤ 500), returned as `cancelReason` with `cancelledAt` (`LiturgicalEventDto.cs:34-36`). The Choir Director reads Published and Cancelled events of their choirs on `GET /api/liturgical-events/{id}` (`LiturgicalEventService.cs:64-69`). Web: optional reason in the cancel dialog; the Priest and the Choir Director see it on the detail page; the cancel notification opens the detail.
+- **Edit of a published event (`48b3a5d`):** once celebrated it is refused (409 `LITURGICAL_EVENT_ALREADY_PASSED`), and its season may not be cleared (400 `LITURGICAL_EVENT_SEASON_REQUIRED`, `LiturgicalEventService.cs:167-179`); a past draft may still be moved. Web hides "Sửa sự kiện" on a celebrated published event and keeps the season required.
+- **`canLead` (`48b3a5d`)** on `GET /api/liturgical-events` rows (`LiturgicalEventListItemDto.cs:24`). Web: the Director dashboard gives song-list tasks only for programs the caller leads.
+- Cancelling keeps rehearsals that already have attendance or recordings (`LiturgicalEventService.cs:335-340`); the cancel dialog says so.

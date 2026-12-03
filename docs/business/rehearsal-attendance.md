@@ -1,6 +1,6 @@
 # Rehearsals, Confirmation, and Attendance
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-31 at `main@d394db4`, 2026-11-01 at `main@90af733`, 2026-11-07 at `main@d550665` , 2026-11-13 at `main@088f30a` and 2026-11-16 at `main@69c9d47`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-31 at `main@d394db4`, 2026-11-01 at `main@90af733`, 2026-11-07 at `main@d550665` , 2026-11-13 at `main@088f30a` and 2026-11-16 at `main@69c9d47`, and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 FE-05–FE-06, FE-21, FE-26, FE-33–FE-34, FE-45–FE-46, FE-52–FE-53
 
@@ -32,3 +32,8 @@ Whether rehearsal songs must come from an approved list (the BE accepts any acti
 - **Clashes**: saving a rehearsal answers the members who serve a program at that time (`RehearsalDto.MemberConflicts`); the save goes through and the Web names them.
 - **Notifications**: an update notifies every member whatever changed, a creation notifies nobody (`RehearsalService.cs:168`; backlog B60). The Web sends the update only when program, location, times or note changed.
 - **Attendance**: a member no longer active stays on the sheet once recorded and refuses a save that includes them (`MEMBER_NOT_ACTIVE`, `RehearsalAttendanceService.cs:72`; backlog B56).
+
+## Re-checked at BE `main@48b3a5d` (2026-12-03)
+
+- **Attendance lock (`2e6de91`):** saving is refused after the session's end day plus `Rehearsal.AttendanceLockDaysAfter` (`REHEARSAL_ATTENDANCE_LOCKED`); the setting is public. Web shows the sheet read-only after that date.
+- Web fix 2026-12-03: the attendance picker lists sessions from 30 days back to 60 days ahead, and every session of the program it was opened for, so a rehearsal planned for a later Mass is found from its link.
