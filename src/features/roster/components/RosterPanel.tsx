@@ -35,20 +35,26 @@ export interface RosterPanelProps {
   head: (actions?: ReactNode, tags?: ReactNode) => ReactNode
   /** The Mass picker, first in the filter row. */
   picker: ReactNode
-  /** Past program or non-lead director: read-only roster. */
+  /** Past day, cancelled program or non-lead director: nothing changes, not even finalizing or notifying. */
   readOnly?: boolean
+  /** The Mass has begun: lines and requirements close (BE e86d351); finalizing and notifying stay open for the day. */
+  editsClosed?: boolean
   /** Notices shown between the head and the roster. */
   children?: ReactNode
 }
 
 const statusColors = { draft: 'default', suggested: 'blue', finalized: 'green' } as const
 
-/** Each assigned member once, with where they serve, so the Director sees what each notice will say (audit C-8). */
+/**
+ * Each assigned member once, with where they serve, so the Director sees what each notice will say (audit C-8), and
+ * whether every line of theirs was already announced (`notifiedAt`, BE 5c02ca9).
+ */
 const uniqueMembers = (lines: RosterAssignment[], songs: RosterSong[]) => {
   const titles = new Map(songs.map((song) => [song.id, song.title]))
-  const byMember = new Map<string, { memberId: string; fullName: string; places: string[] }>()
+  const byMember = new Map<string, { memberId: string; fullName: string; places: string[]; notified: boolean }>()
   for (const line of lines) {
-    const entry = byMember.get(line.memberId) ?? { memberId: line.memberId, fullName: line.memberName, places: [] }
+    const entry = byMember.get(line.memberId) ?? { memberId: line.memberId, fullName: line.memberName, places: [], notified: true }
+    entry.notified &&= Boolean(line.notifiedAt)
     const where = line.songListItemId ? titles.get(line.songListItemId) : 'cả buổi lễ'
     entry.places.push(`${voicePartName(line.skillName)}${where ? ` · ${where}` : ''}`)
     byMember.set(line.memberId, entry)
@@ -57,8 +63,9 @@ const uniqueMembers = (lines: RosterAssignment[], songs: RosterSong[]) => {
 }
 
 function formatFinalizeError(error: Error, lines: RosterAssignment[], songs: RosterSong[], fallback: string) {
-  const detail = error instanceof ApiError ? (error.body as { message?: unknown } | null)?.message : undefined
-  const id = typeof detail === 'string' ? /Assignment ([0-9a-f-]{36})/i.exec(detail)?.[1] : undefined
+  // B57: the line that is no longer valid comes as `details.assignmentId` (ErrorResponse.Details, RosterService.cs:182-183).
+  const details = error instanceof ApiError ? (error.body as { details?: { assignmentId?: unknown } } | null)?.details : undefined
+  const id = typeof details?.assignmentId === 'string' ? details.assignmentId : undefined
   const line = id ? lines.find((item) => item.id === id) : undefined
   const text = rosterErrorMessage(error, fallback)
   if (!line) return { content: text, duration: undefined }
@@ -95,7 +102,7 @@ function resolveStaffingStatus(params: {
  * list. Suggestion (FE-36), shortages computed by the backend (FE-37), manual lines (FE-38), finalization that locks
  * everything (FE-39) and the assignment notification (FE-40).
  */
-export function RosterPanel({ programId, approved, songs, songListNotice, eligible, skills, head, picker, readOnly = false, children }: Readonly<RosterPanelProps>) {
+export function RosterPanel({ programId, approved, songs, songListNotice, eligible, skills, head, picker, readOnly = false, editsClosed = false, children }: Readonly<RosterPanelProps>) {
   const { message, modal } = App.useApp()
   const roster = useRoster(programId)
   const shortages = useShortages(programId)
@@ -153,7 +160,8 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const pickedSong = approved ? songs.find((song) => song.id === songId) : undefined
   const scope = pickedSong ? 'song' : 'service'
   const locked = current?.status === 'finalized'
-  const effectiveLocked = locked || readOnly
+  // Lines and requirements: open until the Mass begins, finalized or not (BE e86d351).
+  const editLocked = readOnly || editsClosed
   const wholeServiceLocked = Boolean(current?.wholeServiceFinalizedAt)
   const lines = current?.assignments ?? []
   const wholeServiceLines = lines.filter((line) => line.songListItemId === null)
@@ -161,9 +169,9 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const wholeServiceCounts = new Map((wholeService.data ?? []).map((row) => [row.skillId, row.requiredCount]))
   // Before the full finalization only the whole-service lines may be announced.
   const announceable = uniqueMembers(locked ? lines : wholeServiceLines, songs)
+  const unnotified = announceable.filter((member) => !member.notified)
   const failed = (fallback: string) => (error: Error) => message.error(rosterErrorMessage(error, fallback))
-  // The backend stops at the first line that is no longer valid and names it in the message only:
-  // "Assignment {id} is no longer valid." (RosterService.FinalizeAsync). Say who and where.
+  // The backend stops at the first line that is no longer valid and names it (B57). Say who and where.
   const finalizeFailed = (fallback: string) => (error: Error) => {
     const formatted = formatFinalizeError(error, lines, songs, fallback)
     if (formatted.duration) message.error({ duration: formatted.duration, content: formatted.content })
@@ -194,7 +202,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     const people = uniqueMembers(lines, songs).length
     modal.confirm({
       title: 'Chốt phân công và gửi thông báo?',
-      content: `${shortNote}Sau khi chốt, yêu cầu nhân sự và phân công không thể thay đổi. ${
+      content: `${shortNote}Sau khi chốt vẫn sửa được phân công tới trước giờ lễ. ${
         people ? `Hệ thống gửi thông báo phân công ngay cho ${people} ca viên được xếp (người đã được báo trước đó không nhận lại).` : ''
       }`,
       okText: 'Chốt và gửi thông báo',
@@ -203,15 +211,9 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         finalize
           .mutateAsync(current.id)
           .then(
-            // Owner 2026-12-03: finalizing announces at once. Empty `memberIds` = every member with a line not notified
-            // yet (SendRosterNotificationsRequest); a failed send keeps the finalization and leaves the manual button.
-            () =>
-              notify
-                .mutateAsync({ rosterId: current.id, memberIds: [] })
-                .then(() => message.success(people ? 'Đã chốt phân công và gửi thông báo cho ca viên.' : 'Đã chốt phân công.'))
-                .catch(() =>
-                  message.warning('Đã chốt phân công nhưng chưa gửi được thông báo. Bấm “Gửi thông báo phân công” để gửi lại.'),
-                ),
+            // BE 5c02ca9 (O4): finalizing announces every line not told yet itself (RosterService.cs:192). A notice that
+            // could not go out shows as "chưa được báo" below, with the send button.
+            () => message.success(people ? 'Đã chốt phân công và gửi thông báo cho ca viên.' : 'Đã chốt phân công.'),
             finalizeFailed('Không thể chốt phân công. Vui lòng thử lại.'),
           ),
     })
@@ -288,14 +290,14 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   )
   const actions = (
     <>
-      <Button icon={<Icon name="liturgy-tip" />} onClick={handleSuggest} disabled={effectiveLocked} loading={suggest.isPending}>
+      <Button icon={<Icon name="liturgy-tip" />} onClick={handleSuggest} disabled={editLocked || locked} loading={suggest.isPending}>
         {hasSuggestion ? 'Gợi ý lại' : 'Gợi ý phân công'}
       </Button>
       {(wholeService.data?.length ?? 0) > 0 && (
         <Button
           icon={<Icon name="practice" />}
           onClick={handleFinalizeWholeService}
-          disabled={!current || effectiveLocked || wholeServiceLocked || wholeServiceLines.length === 0}
+          disabled={!current || readOnly || locked || wholeServiceLocked || wholeServiceLines.length === 0}
         >
           Chốt nhạc công
         </Button>
@@ -312,7 +314,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
           Gửi thông báo phân công
         </Button>
       </Tooltip>
-      {(locked || wholeServiceLocked) && !readOnly && (
+      {(locked || wholeServiceLocked) && !editLocked && (
         <Button icon={<Icon name="edit" />} onClick={handleReopen} loading={reopen.isPending}>
           Mở lại phân công
         </Button>
@@ -321,7 +323,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         title={approved ? undefined : 'Chốt phân công được sau khi danh sách bài hát được duyệt.'}
         trigger={['hover', 'focus']}
       >
-        <Button type="primary" icon={<Icon name="lock" />} onClick={handleFinalize} disabled={!current || effectiveLocked || !approved}>
+        <Button type="primary" icon={<Icon name="lock" />} onClick={handleFinalize} disabled={!current || readOnly || locked || !approved}>
           Chốt phân công
         </Button>
       </Tooltip>
@@ -386,13 +388,36 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         </Flex>
       )}
       {children}
-      {locked && <Alert type="success" showIcon title="Phân công đã chốt. Yêu cầu nhân sự và phân công chỉ còn xem; bấm Mở lại phân công nếu cần sửa." />}
+      {locked && (
+        <Alert
+          type="success"
+          showIcon
+          title="Phân công đã chốt."
+          description={
+            editLocked
+              ? undefined
+              : 'Vẫn thêm, thay, gỡ người và sửa yêu cầu nhân sự được tới trước giờ lễ. Người được xếp sau khi chốt cần được gửi thông báo.'
+          }
+        />
+      )}
+      {(locked || wholeServiceLocked) && !readOnly && unnotified.length > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          title={`${unnotified.length} người chưa được báo vị trí phục vụ.`}
+          action={
+            <Button size="small" onClick={() => setNotifying(true)}>
+              Gửi thông báo
+            </Button>
+          }
+        />
+      )}
       {!locked && wholeServiceLocked && current?.wholeServiceFinalizedAt && (
         <Alert
           type="info"
           showIcon
           title={`Đã chốt nhạc công lúc ${formatDateTime(current.wholeServiceFinalizedAt)}.`}
-          description="Vai cả buổi lễ chỉ còn thay người được; gửi thông báo được cho họ ngay. Phần theo bài vẫn sửa được."
+          description="Gửi thông báo được cho nhạc công ngay. Vai cả buổi lễ và phần theo bài vẫn sửa được tới trước giờ lễ."
         />
       )}
       <AnimatedSwap swapKey={`${scope}:${pickedSong?.id ?? 'service'}`} direction="up">
@@ -404,8 +429,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
             shortages={shortages.data.filter((item) => item.songListItemId === null)}
             eligible={eligible}
             skills={skills}
-            locked={effectiveLocked}
-            linesLocked={wholeServiceLocked}
+            locked={editLocked}
             onDirtyChange={setCardDirty}
           />
         ) : (
@@ -420,7 +444,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
               wholeServiceCounts={wholeServiceCounts}
               eligible={eligible}
               skills={skills}
-              locked={effectiveLocked}
+              locked={editLocked}
               onDirtyChange={setCardDirty}
             />
           )

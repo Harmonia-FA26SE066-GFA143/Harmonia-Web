@@ -89,6 +89,8 @@ export function NominationFormDrawer({
   // Audit D-2: a member with an open nomination is refused (DIRECTOR_NOMINATION_ALREADY_OPEN); say so on choosing them.
   const openNominations = useQuery({ queryKey: ['director-nominations', 'open'], queryFn: listOpenNominations, enabled: open })
   const alreadyOpen = memberId ? openNominations.data?.find((item) => item.memberId === memberId) : undefined
+  // B75: the eligibility answer also knows nominations this account cannot list (another director's).
+  const openElsewhere = !alreadyOpen && eligibility.data?.hasOpenNomination === true
 
   const submit = (values: Values) => {
     if (create.isPending) return
@@ -115,7 +117,7 @@ export function NominationFormDrawer({
       okText="Gửi đề cử"
       cancelText={CANCEL_LABEL}
       initialFocusRef={memberField}
-      okButtonProps={{ loading: create.isPending, disabled: Boolean(alreadyOpen) }}
+      okButtonProps={{ loading: create.isPending, disabled: Boolean(alreadyOpen) || openElsewhere }}
       onOk={() => form.submit()}
       onCancel={onClose}
       afterClose={() => {
@@ -155,6 +157,15 @@ export function NominationFormDrawer({
             style={{ marginBottom: spacing.md }}
             title={`${alreadyOpen.memberFullName} đang có một đề cử chưa kết thúc (${statusLabels[alreadyOpen.status]}).`}
             description={`Do ${alreadyOpen.nominatedByFullName} tạo. Mỗi ca viên chỉ có một đề cử chưa kết thúc; xem đề cử đó trong danh sách.`}
+          />
+        )}
+        {openElsewhere && (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: spacing.md }}
+            title="Ca viên này đang có một đề cử chưa kết thúc."
+            description="Đề cử đó do người khác tạo. Mỗi ca viên chỉ có một đề cử chưa kết thúc; Cha xứ xem và xử lý đề cử đó."
           />
         )}
         {memberId && (

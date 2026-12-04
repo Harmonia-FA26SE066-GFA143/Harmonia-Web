@@ -24,6 +24,8 @@ export interface NominationStats {
   isConductingSkillRequired: boolean
   meetsConductingSkill: boolean
   meetsAll: boolean
+  /** The member already has a nomination that is not over (BE 5c02ca9, B75); absent from an older backend. */
+  hasOpenNomination?: boolean
 }
 
 /** Statuses that keep a nomination open: a member has at most one (DirectorNominationRepository.cs:15-18, BE 48b3a5d). */
@@ -96,7 +98,9 @@ export function nominationActions(status: NominationStatus, role: ApiRoleName | 
   if (status === 'Pending' && isCreator && (role === 'ChoirDirector' || role === 'ParishPriest')) actions.push('withdraw')
   if (role === 'ParishPriest') {
     if (status === 'Pending') actions.push('approve', 'reject')
-    if (status === 'Approved') actions.push('waive', 'cancel')
+    if (status === 'Approved') actions.push('waive')
+    // BE 5c02ca9 (B74): a nomination in or after training can be ended without an appointment.
+    if (status === 'Approved' || status === 'InTraining' || status === 'Trained') actions.push('cancel')
     if (status === 'Approved' || status === 'Trained') actions.push('startTraining')
   }
   if (role === 'Admin' && status === 'Trained') actions.push('appoint')

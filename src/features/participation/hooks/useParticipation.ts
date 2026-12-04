@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNotificationHub, type HubLiveStatus } from '@/lib/api/notificationHub'
 import { confirmAllParticipation, getParticipation, remindParticipation, sendParticipationRequests } from '../api/participationApi'
 
 const participationKey = (programId: string) => ['participation', programId] as const
@@ -10,6 +11,29 @@ export function useParticipation(programId?: string) {
     queryFn: () => getParticipation(programId ?? ''),
     enabled: Boolean(programId),
   })
+}
+
+/**
+ * A member's answer arrives as it is given (B52: `ReceiveParticipationChangedAsync(ParticipationChangedDto)`, pushed to
+ * the lead choir's directors, `EventParticipationService.cs:319-326`). The push names the event only, so the open
+ * program's list, preparation and progress are read again; after a reconnect they are re-read in case a push was missed.
+ */
+export function useParticipationLive(programId: string | undefined): HubLiveStatus {
+  const queryClient = useQueryClient()
+  const reload = () => {
+    if (!programId) return
+    void queryClient.invalidateQueries({ queryKey: participationKey(programId) })
+    void queryClient.invalidateQueries({ queryKey: ['liturgical-events', 'preparation', programId] })
+    void queryClient.invalidateQueries({ queryKey: ['practice', 'preparation-progress'] })
+  }
+  return useNotificationHub(
+    {
+      ReceiveParticipationChangedAsync: (payload) => {
+        if ((payload as { eventId?: string } | null)?.eventId === programId) reload()
+      },
+    },
+    reload,
+  )
 }
 
 /** Reloads the requests after every attempt: a refusal may mean someone was asked meanwhile. */

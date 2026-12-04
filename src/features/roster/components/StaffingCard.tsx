@@ -57,10 +57,8 @@ export interface StaffingCardProps {
   wholeServiceCounts?: Map<string, number>
   eligible: EligibleMember[]
   skills: { id: string; name: string }[]
-  /** The roster is finalized: everything is read-only. */
+  /** Changes are closed (the Mass has begun, or the program is past, cancelled or another choir's): read-only. */
   locked: boolean
-  /** Whole-service lines finalized early: their members can still be replaced, nothing else changes. */
-  linesLocked?: boolean
   /** Reports whether requirement edits have unsaved changes. */
   onDirtyChange?: (dirty: boolean) => void
 }
@@ -83,7 +81,6 @@ export function StaffingCard({
   eligible,
   skills,
   locked,
-  linesLocked = false,
   onDirtyChange,
 }: Readonly<StaffingCardProps>) {
   const { message, modal } = App.useApp()
@@ -104,7 +101,8 @@ export function StaffingCard({
   const noteInputRef = useRef<InputRef>(null)
 
   const place = song ? `“${song.title}”` : 'cả buổi lễ'
-  const editable = !locked && !linesLocked
+  // BE e86d351: a finalized roster (whole or whole-service only) is still edited until the Mass begins.
+  const editable = !locked
   const saved = requirements.data ?? []
   const rows = draft ?? saved
   const dirty = draft !== undefined && JSON.stringify(draft) !== JSON.stringify(saved)
@@ -146,7 +144,8 @@ export function StaffingCard({
   const handleRemove = (line: RosterAssignment) =>
     modal.confirm({
       title: `Gỡ ${line.memberName} khỏi ${line.skillName}?`,
-      content: `${line.memberName} sẽ không còn phục vụ ${line.skillName} cho ${place}.`,
+      // BE e86d351: a member already told about the line is told it changed ("Thay đổi phân công phục vụ").
+      content: `${line.memberName} sẽ không còn phục vụ ${line.skillName} cho ${place}.${line.notifiedAt ? ' Người này đã được báo vị trí, nên sẽ nhận thông báo thay đổi.' : ''}`,
       okText: 'Gỡ khỏi vị trí',
       okButtonProps: { danger: true },
       cancelText: CANCEL_LABEL,
@@ -172,7 +171,9 @@ export function StaffingCard({
       { assignmentId: line.id, memberId },
       {
         onSuccess: () => {
-          message.success(line.note ? `Đã thay người; người mới giữ ghi chú vai “${line.note}”.` : 'Đã thay người.')
+          const kept = line.note ? `; người mới giữ ghi chú vai “${line.note}”` : ''
+          // BE e86d351: the member who lost a line they were told about is told it changed; the new one still needs a notice.
+          message.success(`Đã thay người${kept}.${line.notifiedAt ? ` ${line.memberName} sẽ nhận thông báo thay đổi; nhớ gửi thông báo cho người mới.` : ''}`)
           endReplace(line.skillId, memberId)
         },
         onError: (error) => {
@@ -279,15 +280,10 @@ export function StaffingCard({
                     trigger={['click']}
                     getPopupContainer={SELECT_POPUP_PROPS.getPopupContainer}
                     menu={{
-                      // Once the whole-service lines are finalized early, a member can only be replaced.
                       items: [
                         { key: 'replace', label: 'Thay người' },
-                        ...(linesLocked
-                          ? []
-                          : [
-                              { key: 'note', label: line.note ? 'Sửa ghi chú vai' : 'Ghi chú vai' },
-                              { key: 'remove', label: 'Gỡ khỏi vị trí', danger: true },
-                            ]),
+                        { key: 'note', label: line.note ? 'Sửa ghi chú vai' : 'Ghi chú vai' },
+                        { key: 'remove', label: 'Gỡ khỏi vị trí', danger: true },
                       ],
                       onClick: ({ key }) => {
                         if (key === 'remove') handleRemove(line)

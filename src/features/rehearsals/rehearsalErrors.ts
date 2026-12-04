@@ -9,6 +9,8 @@ const messages: Record<string, string> = {
   // BE ac4a7bb: a new session cannot start in the past.
   REHEARSAL_START_IN_PAST: 'Giờ bắt đầu phải sau thời điểm hiện tại.',
   REHEARSAL_TIME_CONFLICT: 'Địa điểm đã có buổi tập khác trùng giờ.',
+  // BE 5c02ca9 (B72): a session linked to a program ends by the time its Mass begins, on create and on every edit.
+  REHEARSAL_AFTER_EVENT: 'Buổi tập phải kết thúc trước giờ Thánh lễ của chương trình đã chọn.',
   REHEARSAL_SONG_DUPLICATE: 'Mỗi bài hát chỉ chọn một lần.',
   CHOIR_NOT_FOUND: 'Ca đoàn đã chọn không còn do bạn phụ trách. Vui lòng tải lại trang.',
   CHOIR_INACTIVE: 'Ca đoàn đã chọn đang ngừng hoạt động.',

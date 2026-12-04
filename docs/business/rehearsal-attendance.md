@@ -39,3 +39,9 @@ Whether rehearsal songs must come from an approved list (the BE accepts any acti
 
 - **Attendance lock (`2e6de91`):** saving is refused after the session's end day plus `Rehearsal.AttendanceLockDaysAfter` (`REHEARSAL_ATTENDANCE_LOCKED`); the setting is public. Web shows the sheet read-only after that date.
 - Web fix 2026-12-03: the attendance picker lists sessions from 30 days back to 60 days ahead, and every session of the program it was opened for, so a rehearsal planned for a later Mass is found from its link.
+
+## Re-checked at BE `main@5c02ca9` (2026-12-04)
+
+- **A rehearsal ends before its Mass** (B72, owner 2026-12-03): 409 `REHEARSAL_AFTER_EVENT` on create and on every update of a rehearsal with an event (`RehearsalService.cs:325-345`), and on moving a Mass earlier while a linked rehearsal ends after it (`LiturgicalEventService.cs:194-201`).
+- **No past start on edit** (B73): a new start in the past answers 400 `REHEARSAL_START_IN_PAST`; keeping the saved start lets a session under way be edited (`RehearsalService.cs:154-157`).
+- **Live answers** (B52): the lead director's participation page reloads on `ReceiveParticipationChangedAsync`. **Invitations** (B53): the drawer lists the active members of every serving choir (`GET api/member-profiles?status=Active&eventId=`).

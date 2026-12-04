@@ -64,7 +64,7 @@ The owner's "Confirmed Business Decisions" of 2026-10-01 (kept locally, not publ
 
 - Finalizing a roster sends the assignment notices in the same step ("Chốt phân công" = finalize, then `POST /api/service-rosters/{id}/notifications` with `memberIds: []`). The manual "Gửi thông báo phân công" stays for re-sending. The BE could do this inside `FinalizeAsync` instead; until then the Web makes the second call.
 
-- A rehearsal linked to a program must end no later than the Mass begins ("Bắt buộc, chặn lại"). The BE has no such rule; the Web enforces it in the rehearsal form and asks the BE for it (tbd-backlog B72).
+- A rehearsal linked to a program must end no later than the Mass begins ("Bắt buộc, chặn lại"). Enforced by the BE since `5c02ca9` (`REHEARSAL_AFTER_EVENT`, tbd-backlog B72) and checked in the Web form before saving.
 
 ## Owner decisions 2026-12-04
 

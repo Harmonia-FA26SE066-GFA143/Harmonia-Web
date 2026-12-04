@@ -43,7 +43,7 @@ type Dialog = { kind: NoteAction } | { kind: 'appoint' } | { kind: 'training' } 
 
 const noteDialogs: Record<NoteAction, { title: string; label: string; ok: string; done: string; danger: boolean }> = {
   reject: { title: 'Từ chối đề cử', label: 'Lý do từ chối', ok: 'Từ chối đề cử', done: 'Đã từ chối đề cử. Người đề cử sẽ nhận được thông báo.', danger: true },
-  cancel: { title: 'Hủy đề cử đã duyệt', label: 'Lý do hủy', ok: 'Hủy đề cử', done: 'Đã hủy đề cử. Người đề cử và ca viên sẽ nhận được thông báo.', danger: true },
+  cancel: { title: 'Hủy đề cử', label: 'Lý do hủy', ok: 'Hủy đề cử', done: 'Đã hủy đề cử. Người đề cử và ca viên sẽ nhận được thông báo.', danger: true },
   waive: { title: 'Miễn đào tạo', label: 'Lý do miễn đào tạo', ok: 'Miễn đào tạo', done: 'Đã miễn đào tạo. Admin có thể bổ nhiệm.', danger: false },
 }
 

@@ -43,9 +43,10 @@ const toChoirMember = (dto: MemberProfileSummaryDto): ChoirMember => ({
   roleName: dto.roleName,
 })
 
-// 100 is the backend maximum page size (MemberProfilesController).
-const activePage = (pageNumber: number) =>
-  apiRequest<PagedList<MemberProfileSummaryDto>>(`/api/member-profiles${toQuery({ status: 'Active', pageNumber, pageSize: 100 })}`)
+// 100 is the backend maximum page size (MemberProfilesController). `eventId` keeps the current members of the choirs
+// serving that event (B53, `MemberProfileRepository.cs:77-81`, BE 042e2ac).
+const activePage = (pageNumber: number, eventId?: string) =>
+  apiRequest<PagedList<MemberProfileSummaryDto>>(`/api/member-profiles${toQuery({ status: 'Active', eventId, pageNumber, pageSize: 100 })}`)
 
 /** Active members only (owner decision 2026-10-06): the lists that use them invite members to serve. */
 export async function listChoirMembers(): Promise<ChoirMember[]> {
@@ -54,11 +55,11 @@ export async function listChoirMembers(): Promise<ChoirMember[]> {
 }
 
 /** Every active member across all pages, for counts that must not stop at 100 (G2-03, B54). */
-export async function listAllChoirMembers(): Promise<ChoirMember[]> {
-  const first = await activePage(1)
+export async function listAllChoirMembers(eventId?: string): Promise<ChoirMember[]> {
+  const first = await activePage(1, eventId)
   // ponytail: 50 pages (5,000 members) bound against a runaway loop; far beyond a parish.
   const rest = await Promise.all(
-    Array.from({ length: Math.min(first.totalPages, 50) - 1 }, (_, index) => activePage(index + 2)),
+    Array.from({ length: Math.min(first.totalPages, 50) - 1 }, (_, index) => activePage(index + 2, eventId)),
   )
   return [first, ...rest].flatMap((page) => page.items.map(toChoirMember))
 }

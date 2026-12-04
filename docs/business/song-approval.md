@@ -38,3 +38,8 @@ Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked through 2026-1
 ## Not in the BE (do not build)
 
 Per-song accept/reject decisions, a rejection-reason catalog, Suspended / Superseded / Finalized list states, restoring an older approved version, and emergency handling from `confirmed-decisions-2026-10-01.md` have no endpoint or enum. List them in `docs/tbd-backlog.md` if still wanted.
+
+## Re-checked at BE `main@5c02ca9` (2026-12-04)
+
+- `SongListDto.proposedByFullName` (B79, `SongListDto.cs:19`): the Parish Priest's review page names the proposing director.
+- **Duplicate titles** (`SONG_TITLE_DUPLICATE`): same title and composer, case ignored, accents kept (`Latin1_General_100_CI_AS`, `HarmoniaDbContext.cs:20`): "Xin Vâng" = "xin vâng" ≠ "Xin Vang". The Web's similar-title hint ignores accents; it is a hint, the BE decides.

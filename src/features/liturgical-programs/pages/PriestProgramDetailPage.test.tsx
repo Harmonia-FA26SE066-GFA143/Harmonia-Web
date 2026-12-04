@@ -84,7 +84,7 @@ describe('rescheduleConsequences (audit A-4)', () => {
     expect(rescheduleConsequences(published, values({ date: '2099-09-20' }), { ...preparation, rosterFinalized: true })).toEqual([
       '6 phản hồi tham gia sẽ trở về “Đã mời”: ca viên phải xác nhận lại.',
       'Bảng phân công đã chốt sẽ mở lại thành bản nháp.',
-      '1 buổi tập sắp tới có thể kết thúc sau giờ lễ mới. Buổi tập phải xong trước Thánh lễ: Ca trưởng cần dời các buổi đó.',
+      'Có 1 buổi tập sắp tới. Nếu buổi nào kết thúc sau giờ lễ mới, thay đổi sẽ bị từ chối cho tới khi Ca trưởng dời buổi tập đó.',
       'Ca trưởng và ca viên sẽ nhận thông báo đổi thời gian hoặc địa điểm.',
     ])
   })

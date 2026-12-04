@@ -43,3 +43,8 @@ Fine-grained resource permissions, delegated or temporary roles, and whether the
 
 - **Choir join requests:** `/api/choir-join-requests` (`ChoirJoinRequestsController.cs`). A member's request is answered by the choir's director or the Admin (reason required to reject); an invitation is answered by the member and withdrawn by its creator (`ChoirJoinRequestService.cs:224-231`). Web: "Yêu cầu vào ca đoàn" for the Choir Director (own choirs) and the Admin.
 - **Deactivated account (`48b3a5d`):** its access token is refused at once with 401 `AUTH_TOKEN_INVALID`; a Choir Member's profile turns Inactive and leaves upcoming invitations and rosters (`UserService.cs:227-237`). Web: the Admin's confirmation says so.
+
+## Re-checked at BE `main@5c02ca9` (2026-12-04)
+
+- **Director succession:** the Parish Priest cancels a nomination that is `Approved`, `InTraining` or `Trained` (B74, `DirectorNominationService.cs:186-200`), so a member is never stuck; the eligibility answer says `hasOpenNomination` (B75, `DirectorNominationStatsDto.cs:50`).
+- **Full name** is required on `POST/PUT api/users` and `PUT api/auth/me` (B78).

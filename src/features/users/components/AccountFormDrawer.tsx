@@ -110,7 +110,8 @@ export function AccountFormDrawer({ open, account, saving = false, emailError, o
           <Form.Item
             label="Họ và tên"
             name="fullName"
-            rules={[{ max: 100, message: 'Họ và tên tối đa 100 ký tự.' }]}
+            // BE 5c02ca9 (B78): required on POST api/users and PUT api/users/{id}.
+            rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập họ và tên.' }, { max: 100, message: 'Họ và tên tối đa 100 ký tự.' }]}
           >
             <Input autoComplete="off" placeholder="Ví dụ: Trần Minh Tâm" />
           </Form.Item>

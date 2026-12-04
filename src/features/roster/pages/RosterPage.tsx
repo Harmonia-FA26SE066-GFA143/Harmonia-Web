@@ -8,7 +8,7 @@ import { useAllChoirMembers } from '@/features/members'
 import { useParticipation } from '@/features/participation'
 import { useSongList } from '@/features/song-lists'
 import { useLookup } from '@/features/system-categories'
-import { vietnamToday } from '@/lib/api/dates'
+import { vietnamNow, vietnamToday } from '@/lib/api/dates'
 import { EmptyState, ErrorState, MissingPosition, PageHeader, SectionSkeleton, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
 import { RosterPanel } from '../components/RosterPanel'
@@ -27,7 +27,9 @@ export function RosterPage() {
   const { programs, lookup, program, options: allPrograms, looking, missing } = usePickedProgram(searchParams.get('programId'))
   const programId = program?.id ?? ''
   const today = vietnamToday()
+  // BE e86d351/5c02ca9: changes close when the Mass begins; finalizing and notifying stay open until the day ends.
   const isPast = Boolean(program && program.date < today)
+  const started = Boolean(program && `${program.date}T${program.time.slice(0, 5)}` <= vietnamNow())
   const eventChoirs = useEventChoirs(programId || undefined)
   const isLead = eventChoirs.data ? isPlanningDirector(eventChoirs.data) : true
   const readOnly = isPast || program?.status === 'cancelled' || !isLead
@@ -121,6 +123,7 @@ export function RosterPage() {
               programId={program.id}
               approved={approved}
               readOnly={readOnly}
+              editsClosed={started}
               songs={approved ? (songList.data?.items ?? []).map(({ id, songTitle, slotName }) => ({ id, title: songTitle, liturgicalPart: slotName })) : []}
               eligible={eligible}
               skills={(skills.data ?? []).map(({ id, name }) => ({ id, name }))}
@@ -148,8 +151,16 @@ export function RosterPage() {
               }
             >
               <LeadChoirNotice eventId={program.id} />
-              {/* The backend refuses every roster change once the day has passed (LITURGICAL_EVENT_ALREADY_PASSED). */}
+              {/* LITURGICAL_EVENT_ALREADY_PASSED: changes close at the Mass, finalizing and notices at the end of its day. */}
               {isPast && <Alert type="info" showIcon title="Chương trình đã qua: không thay đổi phân công được nữa." />}
+              {!isPast && started && (
+                <Alert
+                  type="info"
+                  showIcon
+                  title="Thánh lễ đã bắt đầu: không sửa phân công được nữa."
+                  description="Vẫn chốt phân công và gửi thông báo được tới hết ngày lễ."
+                />
+              )}
               {participation.data?.length === 0 && (
                 <Alert
                   type="info"

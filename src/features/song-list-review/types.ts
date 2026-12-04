@@ -67,6 +67,8 @@ export interface SongList {
   id: string
   eventId: string
   version: number
+  /** Who proposed it (B79); absent when the backend does not say or the account has no name. */
+  proposedByName?: string
   /** The version this one replaced; absent on the first. */
   previousVersionId?: string
   status: SongListStatus

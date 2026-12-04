@@ -38,3 +38,7 @@ Whether a submission made before the deadline but not reviewed by then is Overdu
 
 - **Due before the event (B66, `2e6de91`):** `PRACTICE_DUE_DATE_AFTER_EVENT` (`PracticeAssignmentService.cs:167, 372`); the Web create form validates it.
 - **Filter by song (B69):** `songId` on `GET /api/practice-assignments` (`SearchPracticeAssignmentsRequest.cs:11`). Web: song filter on "Bài đã giao".
+
+## Re-checked at BE `main@5c02ca9` (2026-12-04)
+
+- **Editing an assignment** (B77): `PRACTICE_DUE_DATE_IN_PAST` only when the due date changes, as a top-level 400 code (`PracticeAssignmentService.cs:162-166`); an overdue assignment can be retitled.

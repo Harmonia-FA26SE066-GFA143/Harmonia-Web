@@ -157,7 +157,7 @@ describe('RosterPage', () => {
     expect(option.closest('.ant-select-item-option')).toHaveClass('ant-select-item-option-disabled')
   })
 
-  it('finalizes the whole service early, then only replaces its members and announces them', async () => {
+  it('finalizes the whole service early, keeps its lines editable and announces the members not told yet (BE e86d351)', async () => {
     const organist = {
       id: 'a2',
       memberId: 'm4',
@@ -182,10 +182,9 @@ describe('RosterPage', () => {
     renderRoster()
 
     expect(await screen.findByText(/Đã chốt nhạc công lúc/)).toBeInTheDocument()
-    expect(screen.queryByRole('combobox', { name: 'Thêm ca viên cho Organ (cả buổi lễ)' })).toBeNull()
+    expect(screen.getByText('1 người chưa được báo vị trí phục vụ.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Simon Phan Văn Đức, Organ/ }))
-    expect(await screen.findByRole('menuitem', { name: 'Thay người' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Gỡ khỏi vị trí' })).toBeNull()
+    expect(await screen.findByRole('menuitem', { name: 'Gỡ khỏi vị trí' })).toBeInTheDocument()
 
     // Before the full finalization only the whole-service members are announced.
     fireEvent.click(screen.getByRole('button', { name: /Gửi thông báo phân công/ }))
@@ -193,7 +192,6 @@ describe('RosterPage', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
     await waitFor(() => expect(notify).toHaveBeenCalledWith('r1', ['m4']))
   })
-
   it('replaces a member in place, with no dialog, among members who accepted', async () => {
     withRoster(roster)
     const replace = vi.spyOn(rosterApi, 'replaceAssignment').mockResolvedValue()
@@ -297,7 +295,7 @@ describe('RosterPage', () => {
     expect(await screen.findByText('Đã gợi ý phân công theo quy tắc dự phòng của hệ thống.')).toBeInTheDocument()
   })
 
-  it('finalizes with shortages and notifies everyone not told yet in the same step (owner 2026-12-03)', async () => {
+  it('finalizes with shortages; the backend announces, so no second notice call (O4, BE 5c02ca9)', async () => {
     withRoster(roster)
     const finalize = vi.spyOn(rosterApi, 'finalizeRoster').mockResolvedValue()
     const notify = vi.spyOn(rosterApi, 'sendRosterNotifications').mockResolvedValue()
@@ -310,21 +308,36 @@ describe('RosterPage', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: 'Chốt và gửi thông báo' }))
 
     await waitFor(() => expect(finalize).toHaveBeenCalledWith('r1'))
-    await waitFor(() => expect(notify).toHaveBeenCalledWith('r1', []))
+    expect(await screen.findByText('Đã chốt phân công và gửi thông báo cho ca viên.')).toBeInTheDocument()
+    expect(notify).not.toHaveBeenCalled()
   })
-
-  it('keeps the finalization and says so when the notice cannot be sent', async () => {
+  it('names the line that blocks the finalization from details.assignmentId (B57)', async () => {
     withRoster(roster)
-    vi.spyOn(rosterApi, 'finalizeRoster').mockResolvedValue()
-    vi.spyOn(rosterApi, 'sendRosterNotifications').mockRejectedValue(new Error('offline'))
+    vi.spyOn(rosterApi, 'finalizeRoster').mockRejectedValue(
+      new ApiError(409, { code: 'MEMBER_NOT_ACTIVE', message: 'no id here', details: { assignmentId: 'a1' } }),
+    )
     renderRoster()
 
     fireEvent.click(await screen.findByRole('button', { name: /Chốt phân công/ }))
     fireEvent.click(within(await confirmDialog('Chốt phân công và gửi thông báo?')).getByRole('button', { name: 'Chốt và gửi thông báo' }))
 
-    expect(await screen.findByText(/Đã chốt phân công nhưng chưa gửi được thông báo/)).toBeInTheDocument()
+    expect(await screen.findByText(/Dòng cần sửa: Giuse Vũ Đình Khôi · Tenor/)).toBeInTheDocument()
   })
 
+  it('closes changes when the Mass has begun but still finalizes for the rest of the day (BE e86d351)', async () => {
+    vi.mocked(programsApi.listPrograms).mockResolvedValue(programPage(
+      { id: 'p1', eventName: 'Thánh lễ Hôn Phối', date: dayjs().format('YYYY-MM-DD'), time: '00:00', songListStatus: 'approved' },
+    ))
+    withRoster(roster)
+    renderRoster()
+
+    expect(await screen.findByText('Thánh lễ đã bắt đầu: không sửa phân công được nữa.')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Gợi ý (phân công|lại)/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Chốt phân công/ })).toBeEnabled()
+    await showSongs()
+    expect(await screen.findByText('Thiếu 1')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Thêm ca viên cho Tenor' })).toBeNull()
+  })
   it('reopens a finalized roster after confirmation (B58)', async () => {
     withRoster({ ...roster, status: 'finalized' })
     const reopen = vi.spyOn(rosterApi, 'reopenRoster').mockResolvedValue()
@@ -336,23 +349,27 @@ describe('RosterPage', () => {
     await waitFor(() => expect(reopen).toHaveBeenCalledWith('r1'))
   })
 
-  it('is read-only once finalized and notifies the chosen members', async () => {
-    withRoster({ ...roster, status: 'finalized' })
+  it('keeps a finalized roster editable before the Mass and offers the notice to those not told yet (BE e86d351, O3)', async () => {
+    withRoster({ ...roster, status: 'finalized', assignments: [{ ...roster.assignments[0], notifiedAt: '2026-12-04T02:00:00Z' }] })
     const notify = vi.spyOn(rosterApi, 'sendRosterNotifications').mockResolvedValue()
     renderRoster()
 
-    expect(await screen.findByText('Phân công đã chốt. Yêu cầu nhân sự và phân công chỉ còn xem; bấm Mở lại phân công nếu cần sửa.')).toBeInTheDocument()
-    expect(screen.queryByRole('combobox', { name: 'Thêm ca viên cho Tenor' })).toBeNull()
+    expect(await screen.findByText('Phân công đã chốt.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Gợi ý (phân công|lại)/ })).toBeDisabled()
+    await showSongs()
+    expect(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' })).toBeInTheDocument()
+    expect(screen.queryByText(/chưa được báo vị trí phục vụ/)).toBeNull()
 
+    // Already told: not selected by default, and can be ticked to send again.
     fireEvent.click(screen.getByRole('button', { name: /Gửi thông báo phân công/ }))
     const dialog = await screen.findByRole('dialog')
-    await waitFor(() => expect(within(dialog).getByRole('checkbox', { name: /Chọn tất cả/ })).toHaveFocus())
+    expect(within(dialog).getByText('Đã được báo')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Gửi thông báo' })).toBeDisabled()
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /Giuse Vũ Đình Khôi/ }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
 
     await waitFor(() => expect(notify).toHaveBeenCalledWith('r1', ['m1']))
   })
-
   it('says no position is declared instead of claiming everyone is staffed (G4-10)', async () => {
     withRoster(null, [], [])
     vi.mocked(rosterApi.getPersonnelRequirements).mockResolvedValue([])
