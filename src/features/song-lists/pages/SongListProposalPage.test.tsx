@@ -1,9 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as choirsApi from '@/features/choirs/api/choirsApi'
 import * as programsApi from '@/features/liturgical-programs/api/programsApi'
 import * as songsApi from '@/features/music-library/api/songsApi'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import { ApiError } from '@/lib/api/errors'
+import { clearSession, setSession } from '@/lib/auth/session'
 import { renderPage } from '@/test/renderPage'
 import * as songListsApi from '../api/songListsApi'
 import type { SongList, SongListItem } from '../types'
@@ -345,6 +347,22 @@ describe('SongListProposalPage', () => {
     expect(screen.queryByRole('button', { name: /Gửi duyệt/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Thêm bài hát từ kho/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /khỏi danh sách/ })).toBeNull()
+  })
+
+  it('is read-only for a director whose choir does not lead the program (D8, SongListService.cs:84,158,209)', async () => {
+    withList(songList({ status: 'draft', items: [item('1', 'Con Bước Lên Bàn Thờ')] }))
+    vi.spyOn(choirsApi, 'listEventChoirs').mockResolvedValue([
+      { choirId: 'c1', name: 'Ca đoàn Cecilia', isActive: true, isLead: true, directorId: 'someone-else' },
+      { choirId: 'c2', name: 'Ca đoàn Giuse', isActive: true, isLead: false, directorId: 'u1' },
+    ])
+    setSession({ accessToken: 't', accessTokenExpiresAt: '2099-01-01T00:00:00Z', refreshToken: 'r', user: { id: 'u1', email: 'a@b.c', roleName: 'ChoirDirector' } })
+    renderProposal()
+
+    expect(await screen.findByText('Ca đoàn Cecilia phụ trách chương trình này')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Gửi duyệt/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Thêm bài hát từ kho/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /khỏi danh sách/ })).toBeNull()
+    clearSession()
   })
 
   it('is read-only once the Mass has begun, whatever the list status (BE 61b3aa6)', async () => {

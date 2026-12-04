@@ -202,6 +202,20 @@ describe('RehearsalsPage', () => {
     )
   })
 
+  it('keeps the form open and names the clash when the place is taken at that time (REHEARSAL_TIME_CONFLICT)', async () => {
+    vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page(rehearsals))
+    vi.spyOn(rehearsalsApi, 'saveRehearsal').mockRejectedValue(new ApiError(409, { code: 'REHEARSAL_TIME_CONFLICT' }))
+    renderRehearsals()
+
+    await screen.findByText('Chuẩn bị phục vụ')
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sửa buổi tập/ })[1])
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
+
+    expect(await screen.findByText('Địa điểm đã có buổi tập khác trùng giờ.')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBe(dialog)
+  })
+
   it('sends the details of an edited session only when they changed, since each such save notifies the choir', async () => {
     const request = vi.spyOn(apiClient, 'apiRequest').mockResolvedValue(undefined)
     const { id, ...values } = rehearsals[1]
