@@ -2,7 +2,7 @@
 
 Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì với BE, đọc trực tiếp sau khi `git pull` repo Harmonia-Web. Nội dung các file viết bằng tiếng Anh để giữ nguyên tên API, mã lỗi và trích dẫn code; file này là bản tóm tắt tiếng Việt.
 
-- Cập nhật lần cuối: 2026-12-04, đối chiếu với Harmonia-BE `main@48b3a5d` (thêm các mục B72–B79 từ đợt rà soát logic 2026-12-03; quyết định owner 2026-12-04 về xác nhận hộ sau lễ và quy ước giờ). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
+- Cập nhật lần cuối: 2026-12-04, đối chiếu với Harmonia-BE `main@5c02ca9` (Web đã nối mọi mục BE làm ở `e86d351` và `5c02ca9`). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
 - Cách đọc trích dẫn: `File.cs:12-20` là đường dẫn và số dòng trong code BE ở commit trên; `src/...` là code Web.
 - Web làm theo BE ở mọi chỗ BE đã quy định (trường, trạng thái, ai được làm gì, mã lỗi). Chỗ BE chưa có thì ghi là cần BE bổ sung, kèm quyết định tạm của owner.
 
@@ -25,19 +25,7 @@ Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì vớ
 
 ## Cần bàn với BE (các mục còn mở hoặc đang nối phía Web)
 
-| Mục | Việc cần BE làm | Ghi chú |
-|---|---|---|
-| B72 | Chặn buổi tập kết thúc sau giờ lễ của chương trình (tạo, sửa, và khi dời lễ sớm hơn) | Owner chốt 2026-12-03; BE chưa kiểm, Web đang chặn ở form |
-| B73 | Chặn giờ bắt đầu trong quá khứ khi sửa buổi tập, như khi tạo | Hiện sửa được buổi sắp tới về hôm qua |
-| B74 | Cho kết thúc đề cử đang "Đã đào tạo"/"Đang đào tạo" mà không bổ nhiệm | Hiện kẹt: ca viên không bao giờ được đề cử lại |
-| B75 | Cho biết ca viên đã có đề cử đang mở trong kết quả xét điều kiện | Ca trưởng không thấy đề cử do người khác tạo |
-| B76 | Chống lưu đồng thời ở kiểm trùng phòng tập và đề cử đang mở | Đọc rồi mới ghi, không khoá (chưa tái hiện) |
-| B77 | Sửa tên bài luyện tập quá hạn mà không phải dời hạn | Validator sửa bắt hạn ở tương lai cả khi không đổi |
-| B78 | Cùng một quy tắc họ tên ở mọi endpoint | Endpoint này bắt buộc, endpoint kia cho để trống |
-| B79 | Tên người đề xuất danh sách bài hát | DTO chỉ có id |
-| B57 | Mã dòng phân công làm hỏng việc chốt, dưới dạng một trường | Vẫn mở ở `48b3a5d`: mã dòng chỉ nằm trong câu thông báo tiếng Anh; Web phải tách ra từ câu đó để nêu tên ca viên |
-| B52 | (BE đã xong) Câu trả lời tham gia đến ngay | SignalR `ReceiveParticipationChangedAsync` đã có; Web chưa nối, trang xác nhận tham gia vẫn hiện số liệu lúc tải |
-| B53 | (BE đã xong) Liệt kê ca viên mời được theo sự kiện | Bộ lọc `eventId` trên `GET api/member-profiles` đã có; Web chưa nối |
+Không còn mục nào chờ BE ở `5c02ca9` (2026-12-04): B57, B72–B75, B77–B79 đã xong và Web đã nối; B76 BE quyết không làm; B52, B53 Web đã nối.
 
 Các việc BE cần xem (không phải mục backlog, chi tiết ở cuối `tbd-backlog.md`):
 
@@ -50,6 +38,11 @@ Các việc BE cần xem (không phải mục backlog, chi tiết ở cuối `tb
 
 Owner đã chốt ngày 2026-10-27 (ghi ở `open-business-decisions.md`): giữ thứ tự gợi ý bài như BE; giữ cho khai bè S/A/T/B ở vai cả buổi lễ; đề nghị BE chặn phân công trùng giờ (B40, BE đã làm).
 
+- Đã xong ở `e86d351` và `5c02ca9` (2026-12-03 đến 04), Web đã nối hết:
+  - B72 buổi tập phải kết thúc trước giờ lễ (`REHEARSAL_AFTER_EVENT`, cả khi dời lễ sớm hơn); B73 sửa buổi tập không dời giờ bắt đầu về quá khứ; B74 hủy được đề cử đang/đã đào tạo; B75 `hasOpenNomination`; B77 bài quá hạn sửa được tiêu đề; B78 họ tên bắt buộc; B79 tên người đề xuất danh sách bài; B57 `details.assignmentId` khi chốt lỗi.
+  - Phân công: khoá sửa từ giờ lễ, chốt và gửi thông báo tới hết ngày; bảng đã chốt vẫn sửa được trước giờ lễ; `notifiedAt` (Web chỉ chọn sẵn người chưa được báo); chốt là BE tự gửi thông báo nên Web bỏ lời gọi thêm.
+  - B52 phản hồi tham gia cập nhật trực tiếp; B53 mời từng ca viên của mọi ca đoàn phục vụ.
+  - B76 BE quyết không làm (rủi ro thấp so với chi phí).
 - Đã xong đến `48b3a5d` (2026-12-03), Web đã nối hết:
   - B58 mở lại phân công đã chốt; B62 `canManage` trên chi tiết buổi tập; B65 Ca trưởng đọc lễ đã huỷ, kèm lý do huỷ; B66 hạn nộp bài luyện không sau giờ lễ; B67 trạng thái ca viên trong danh sách ca đoàn; B68 lọc "Quá hạn"; B69 lọc bài luyện theo bài hát; B70 ca đoàn trong lịch sử xuất báo cáo; B71 giới hạn ghi chú 500 ký tự và tên nơi cử hành của sự kiện vừa tạo.
   - Thêm: bổ nhiệm Ca trưởng không kèm ca đoàn (`116e177`), khoá điểm danh sau ngày tập (`2e6de91`), xếp ca viên chưa duyệt kỹ năng kèm cảnh báo `hasApprovedSkill` (`08e9a40`), `canLead` trên danh sách sự kiện, chặn sửa lễ đã công bố đã cử hành hoặc bỏ mùa phụng vụ, vô hiệu hoá tài khoản đăng xuất ngay (`48b3a5d`).
