@@ -1,4 +1,5 @@
 import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr'
+import { ApiError } from '@/lib/api/errors'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { env } from '@/config/env'
@@ -61,6 +62,8 @@ export function useMarkConversationRead() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (userId: string) => markConversationRead(userId),
+    // A dropped connection should not leave the sender without "Đã xem" (audit G11); a refusal is not retried.
+    retry: (failures, error) => failures < 2 && !(error instanceof ApiError && error.status < 500),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [...notesKey, 'conversations'] }),
   })
 }

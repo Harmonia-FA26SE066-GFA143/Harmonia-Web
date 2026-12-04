@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import {
   countUnreadNotifications,
   listNotifications,
@@ -15,11 +16,51 @@ const pageSize = 10
  * connection into the shell when notices must appear at once.
  */
 export function useUnreadNotificationCount() {
-  return useQuery({
+  const count = useQuery({
     queryKey: [...notificationsKey, 'unread-count'],
     queryFn: countUnreadNotifications,
     refetchInterval: 60_000,
   })
+  useRefreshOnNewNotices(count.data)
+  return count
+}
+
+/**
+ * What another person's action may have changed for this account: an event cancelled or moved, a rehearsal changed, a
+ * choir or a list decided. Only the queries on screen refetch; the rest are marked stale.
+ */
+const affectedByNotices = [
+  ['liturgical-events'],
+  ['liturgical-programs'],
+  ['rehearsals'],
+  ['participation'],
+  ['roster'],
+  ['practice'],
+  ['choirs'],
+  ['song-lists'],
+  ['song-list-review'],
+  ['director-nominations'],
+  ['choir-join-requests'],
+  ['skill-approval'],
+] as const
+
+/**
+ * Audit G8: a new notification means someone else changed something this account sees (EventCancelled deletes its
+ * future rehearsals, EventRescheduled resets the answers…), so the related data is read again at once instead of on
+ * the next focus. The first count is the baseline, not news. ponytail: refreshes every related area on any new
+ * notice; read the newest notices' types to narrow it if the refetches ever cost too much.
+ */
+function useRefreshOnNewNotices(unread: number | undefined) {
+  const queryClient = useQueryClient()
+  const last = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    if (unread === undefined) return
+    const previous = last.current
+    last.current = unread
+    if (previous !== undefined && unread > previous) {
+      for (const queryKey of affectedByNotices) void queryClient.invalidateQueries({ queryKey: [...queryKey] })
+    }
+  }, [unread, queryClient])
 }
 
 /** Newest first, ten at a time; loaded while the list is open. */

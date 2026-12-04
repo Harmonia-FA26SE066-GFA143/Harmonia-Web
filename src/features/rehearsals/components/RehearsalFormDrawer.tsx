@@ -9,7 +9,7 @@ import { requestFailureMessage } from '@/lib/api/errors'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { component, spacing } from '@/styles/tokens'
 import { useDefaultSongs } from '../hooks/useRehearsals'
-import { endsAfterMass, type Rehearsal, type RehearsalValues } from '../types'
+import { endsAfterMass, massStartsAt, type Rehearsal, type RehearsalValues } from '../types'
 import { CANCEL_LABEL, CREATE_REHEARSAL_LABEL, Form, FormDrawer, Icon, SELECT_POPUP_PROPS } from '@/shared/ui'
 
 const PICKER_POPUP_PROPS = { getPopupContainer: SELECT_POPUP_PROPS.getPopupContainer, placement: 'bottomLeft' as const }
@@ -344,7 +344,8 @@ export function RehearsalFormDrawer({
                   return !value || !date || !program || !endsAfterMass(withTime(date, value[1]).toISOString(), program)
                     ? Promise.resolve()
                     : Promise.reject(
-                        new Error(`Buổi tập phải kết thúc trước Thánh lễ (${program.time.slice(0, 5)} ngày ${formatProgramDate(program.date)}).`),
+                        // Audit A-6: the Mass instant (parish time) shown on the same clock as the times typed above.
+                        new Error(`Buổi tập phải kết thúc trước Thánh lễ (${dayjs(massStartsAt(program)).format('HH:mm [ngày] DD/MM/YYYY')}).`),
                       )
                 },
               }),

@@ -147,6 +147,10 @@ describe('ParticipationPage', () => {
     expect(await screen.findByText(/Lễ Các Thánh/)).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith('old')
     expect(await screen.findByText('Chương trình đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
+
+    // Owner 2026-12-04: confirming on the members' behalf stays for demos (the BE allows it after the Mass).
+    fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ người chưa phản hồi/ }))
+    expect(await screen.findByText(/Thánh lễ đã diễn ra: chỉ nên dùng khi chạy thử\./)).toBeInTheDocument()
   })
 
   it('counts the answers per voice part from approved skills and names the part with the fewest confirmations', async () => {

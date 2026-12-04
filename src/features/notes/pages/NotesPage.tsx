@@ -1,6 +1,6 @@
 import { Alert, App, Badge, Button, Card, Flex, Typography } from 'antd'
 import dayjs from 'dayjs'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { paths } from '@/app/router/paths'
 import { parseUtc } from '@/lib/api/dates'
 import { getSession, sessionDraftPrefix } from '@/lib/auth/session'
@@ -93,10 +93,16 @@ function NotesPage({ sender }: Readonly<{ sender: boolean }>) {
   const selected = contacts.find((contact) => contact.id === selectedId) ?? contacts[0]
   const selectedUnread = selected?.unread ?? 0
 
-  // Opening a conversation, or a message landing in the open one, reads it; the sender sees "Đã xem" at once.
+  // Opening a conversation, or a message landing in the open one, reads it; the sender sees "Đã xem" at once. It runs
+  // again once a call settles, so a message that landed during it is read too (audit G11); a call that failed for this
+  // conversation and count is not repeated until either changes, so a refusal does not loop.
+  const failedRead = useRef<string>(undefined)
   useEffect(() => {
-    if (selected && selectedUnread > 0 && !markRead.isPending) markRead.mutate(selected.id)
-  }, [selected?.id, selectedUnread]) // oxlint-disable-line react-hooks/exhaustive-deps -- mutate identity changes every render
+    if (!selected || selectedUnread === 0 || markRead.isPending) return
+    const attempt = `${selected.id}:${selectedUnread}`
+    if (failedRead.current === attempt) return
+    markRead.mutate(selected.id, { onError: () => { failedRead.current = attempt } })
+  }, [selected?.id, selectedUnread, markRead.isPending]) // oxlint-disable-line react-hooks/exhaustive-deps -- mutate identity changes every render
 
   const handleNote = (values: DirectorNoteValues) => {
     if (sendNote.isPending) return

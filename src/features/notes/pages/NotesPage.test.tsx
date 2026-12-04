@@ -93,6 +93,17 @@ describe('DirectorNotesPage', () => {
     await waitFor(() => expect(composer).toHaveValue(''))
   })
 
+  it('does not repeat a refused "mark read" for the same unread messages (audit G11)', async () => {
+    vi.spyOn(api, 'listConversations').mockResolvedValue([{ userId: 'priest-1', fullName: 'Cha Giuse', lastNote: note({}), unreadCount: 2 }])
+    vi.spyOn(api, 'listThread').mockResolvedValue(threadPage([note({})]))
+    const read = vi.spyOn(api, 'markConversationRead').mockRejectedValue(new ApiError(403, { code: 'FORBIDDEN' }))
+    renderNotes()
+
+    await waitFor(() => expect(read).toHaveBeenCalledTimes(1))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(read).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps an unsent message when the page is left and opened again (audit F-5)', async () => {
     vi.spyOn(api, 'listConversations').mockResolvedValue([])
     vi.spyOn(api, 'listThread').mockResolvedValue(threadPage([]))

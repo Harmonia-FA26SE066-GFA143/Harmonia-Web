@@ -223,7 +223,8 @@ describe('RehearsalsPage', () => {
     // r2 prepares p2, whose Mass is in 3 days at 08:00 parish time.
     fireEvent.click(screen.getAllByRole('button', { name: /^Sửa buổi tập/ })[1])
     const dialog = await screen.findByRole('dialog')
-    const massDay = dayjs().add(3, 'day').format('DD/MM/YYYY')
+    // p2's Mass, 08:00 parish time, on the test machine's clock (CI runs in UTC).
+    const mass = dayjs(massStartsAt({ date: dayjs().add(3, 'day').format('YYYY-MM-DD'), time: '08:00' })).format('HH:mm [ngày] DD/MM/YYYY')
     const setDate = (value: string) => {
       const input = within(dialog).getByPlaceholderText('Chọn ngày')
       fireEvent.mouseDown(input)
@@ -233,7 +234,7 @@ describe('RehearsalsPage', () => {
     setDate(dayjs().add(4, 'day').format('DD/MM/YYYY'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
 
-    expect(await within(dialog).findByText(`Buổi tập phải kết thúc trước Thánh lễ (08:00 ngày ${massDay}).`)).toBeInTheDocument()
+    expect(await within(dialog).findByText(`Buổi tập phải kết thúc trước Thánh lễ (${mass}).`)).toBeInTheDocument()
     expect(save).not.toHaveBeenCalled()
   })
 
@@ -259,6 +260,24 @@ describe('RehearsalsPage', () => {
     expect(endsAfterMass('2026-12-13T01:00:00.000Z', mass)).toBe(false)
     expect(endsAfterMass('2026-12-13T01:05:00.000Z', mass)).toBe(true)
     expect(endsAfterMass('2026-12-12T13:00:00.000Z', mass)).toBe(false)
+  })
+
+  it('says the details were saved when only the songs failed, so a retry sends the songs alone (audit G10)', async () => {
+    const request = vi
+      .spyOn(apiClient, 'apiRequest')
+      .mockResolvedValueOnce({ memberConflicts: [] })
+      .mockRejectedValueOnce(new ApiError(409, { code: 'REHEARSAL_SONG_DUPLICATE' }))
+    const { id, ...values } = rehearsals[1]
+    const changed = { ...values, note: 'Tập thêm bè Bass' }
+
+    const failure = await rehearsalsApi.saveRehearsal({ id, values: changed, previous: rehearsals[1] }).catch((error: unknown) => error)
+    expect(failure).toBeInstanceOf(rehearsalsApi.RehearsalSongsNotSavedError)
+    expect((failure as rehearsalsApi.RehearsalSongsNotSavedError).cause).toBeInstanceOf(ApiError)
+
+    // The page records the saved details as the baseline; the retry does not notify the members again.
+    request.mockReset().mockResolvedValue(undefined)
+    await rehearsalsApi.saveRehearsal({ id, values: changed, previous: { ...rehearsals[1], note: 'Tập thêm bè Bass' } })
+    expect(request.mock.calls.map(([path]) => path)).toEqual(['/api/rehearsals/r2/songs'])
   })
 
   it('fills the songs from the approved list of the chosen program', async () => {

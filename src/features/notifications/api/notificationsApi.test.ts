@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { renderHook, waitFor } from '@testing-library/react'
+import { createElement, type ReactNode } from 'react'
+import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/api/errors'
 import { jsonResponse, setupApiFetchMock } from '@/test/apiFetchMock'
 import {
@@ -8,6 +11,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from './notificationsApi'
+import { useUnreadNotificationCount } from '../hooks/useNotifications'
 
 const fetchMock = setupApiFetchMock()
 
@@ -89,5 +93,22 @@ describe('markAllNotificationsRead', () => {
     const [input, init] = fetchMock.mock.calls[0]
     expect(new URL(String(input), 'http://localhost').pathname).toBe('/api/notifications/read-all')
     expect(init?.method).toBe('PUT')
+  })
+})
+
+describe('useUnreadNotificationCount (audit G8)', () => {
+  it('reloads the related data when the unread count rises, not on the first count', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
+    fetchMock.mockResolvedValueOnce(jsonResponse(1)).mockResolvedValueOnce(jsonResponse(2))
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client: queryClient }, children)
+    const { result } = renderHook(() => useUnreadNotificationCount(), { wrapper })
+
+    await waitFor(() => expect(result.current.data).toBe(1))
+    expect(invalidate).not.toHaveBeenCalledWith({ queryKey: ['rehearsals'] })
+
+    await result.current.refetch()
+    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['rehearsals'] }))
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['liturgical-events'] })
   })
 })
