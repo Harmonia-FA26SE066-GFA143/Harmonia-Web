@@ -1,4 +1,5 @@
 import { Alert, App, Avatar, Button, Card, Flex, Input, Popconfirm, Segmented, Table, Typography, type TableColumnsType } from 'antd'
+import type { HubLiveStatus } from '@/lib/api/notificationHub'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
@@ -30,11 +31,23 @@ import { colors, spacing, typography } from '@/styles/tokens'
 import { ProgramPicker, ResponseSummary } from '../components/ResponseSummary'
 import { ResponsesByPart } from '../components/ResponsesByPart'
 import { SendRequestDrawer } from '../components/SendRequestDrawer'
-import { useConfirmAllParticipation, useParticipation, useRemindParticipation, useSendParticipationRequests } from '../hooks/useParticipation'
+import {
+  useConfirmAllParticipation,
+  useParticipation,
+  useParticipationLive,
+  useRemindParticipation,
+  useSendParticipationRequests,
+} from '../hooks/useParticipation'
 import { participationErrorMessage } from '../participationErrors'
 import { participationResponseLabels, type ParticipationRequest, type ParticipationResponse } from '../types'
 
 type ResponseFilter = 'all' | ParticipationResponse | 'none' | 'note'
+
+const liveLabels: Record<HubLiveStatus, { text: string; className: string }> = {
+  connecting: { text: 'Đang kết nối…', className: 'notes-live is-connecting' },
+  connected: { text: 'Phản hồi cập nhật trực tiếp', className: 'notes-live is-live' },
+  reconnecting: { text: 'Mất kết nối, đang thử lại', className: 'notes-live' },
+}
 
 const responseColors: Record<ParticipationResponse, StatusTagColor> = { confirmed: 'green', unsure: 'gold', declined: 'red' }
 
@@ -110,7 +123,7 @@ const columnsFor = (skillsOf: Map<string, string[]>): TableColumnsType<Participa
  * (decision 2026-09-29; owner decision 2026-10-07: follow the BE).
  * `?programId=` selects the program (link from the program detail), a past one included, read only; without it the
  * next upcoming program. A program the backend does not know is said so, never replaced by another one.
- * TBD: "real time" latency (FE-34) – the list refreshes on focus and with the refresh button.
+ * Answers arrive live (FE-34, B52, `useParticipationLive`); the list also refreshes on focus and with the refresh button.
  */
 export function ParticipationPage() {
   const { message } = App.useApp()
@@ -130,6 +143,7 @@ export function ParticipationPage() {
   // (EventParticipationService.cs:158-159) and refuses only a cancelled event or a non-lead director.
   const canConfirmAll = program?.status === 'published' && isLead
   const participation = useParticipation(program?.id)
+  const live = useParticipationLive(program?.id)
   const send = useSendParticipationRequests(program?.id ?? '')
   const confirmAll = useConfirmAllParticipation(program?.id ?? '')
   const remind = useRemindParticipation(program?.id ?? '')
@@ -289,6 +303,8 @@ export function ParticipationPage() {
                     </Flex>
                     <Flex wrap gap={spacing.sm} align="center">
                       {/* The list reloads when the window is focused again or on request, so say how old it is. */}
+                      {/* The state in words; the dot only echoes it (same marker as the chat page). */}
+                      <output className={liveLabels[live].className}>{liveLabels[live].text}</output>
                       <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
                         Cập nhật lúc {dayjs(participation.dataUpdatedAt).format('HH:mm')}
                       </Typography.Text>

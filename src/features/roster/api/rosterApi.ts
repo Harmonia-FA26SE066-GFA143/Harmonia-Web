@@ -41,6 +41,8 @@ export interface RosterAssignmentDto {
   hasRehearsalConflict?: boolean
   /** 08e9a40: false when the Director hand-picked a member without this skill approved (`RosterAssignmentDto.cs:29`). */
   hasApprovedSkill?: boolean
+  /** 5c02ca9: when the member was last told about this line; null = not told yet (`RosterAssignmentDto.cs:26`). */
+  notifiedAt?: string | null
 }
 
 export interface ServiceRosterDto {
@@ -73,6 +75,7 @@ const toAssignment = (dto: RosterAssignmentDto): RosterAssignment => ({
   hasRehearsalConflict: dto.hasRehearsalConflict ?? false,
   // Absent from an older backend, which only accepted approved skills.
   hasApprovedSkill: dto.hasApprovedSkill ?? true,
+  notifiedAt: dto.notifiedAt ?? undefined,
 })
 
 const toRoster = (

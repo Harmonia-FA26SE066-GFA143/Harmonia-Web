@@ -559,6 +559,34 @@ describe('PracticePage', () => {
     expect(create.mock.calls[0][0]).toMatchObject({ choirId: 'c1', scope: 'skillGroup', skillIds: ['k-tenor'] })
   })
 
+  it('neither offers nor counts a member who no longer serves (MEMBER_NOT_FOUND for the whole request, audit C-1)', async () => {
+    vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([{ id: 'c1', name: 'Ca đoàn Cecilia', isActive: true }])
+    vi.spyOn(choirsApi, 'listMembersOfChoir').mockResolvedValue([
+      { memberId: 'm1', fullName: 'Giuse Vũ Đình Khôi', email: 'khoi@giaoxu.org', joinedDate: '2025-01-01', status: 'Active' },
+      { memberId: 'm2', fullName: 'Phêrô Lê Văn Nghỉ', email: 'nghi@giaoxu.org', joinedDate: '2024-01-01', status: 'Inactive' },
+    ])
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+    renderPractice('/director/practice/new')
+
+    // The whole choir is one member, not two.
+    expect(await screen.findByText('1 ca viên (cả ca đoàn)')).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('Từng ca viên'))
+    fireEvent.mouseDown(await screen.findByLabelText('Ca viên'))
+    expect(await screen.findByTitle('Giuse Vũ Đình Khôi')).toBeInTheDocument()
+    expect(screen.queryByTitle('Phêrô Lê Văn Nghỉ')).toBeNull()
+  })
+
+  it('asks before leaving the assignment page with choices made, and keeps them on Ở lại (audit F-3)', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+    renderPractice('/director/practice/new')
+
+    fireEvent.change(await screen.findByLabelText('Tiêu đề'), { target: { value: 'Tập bè Bass' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(await screen.findByText('Rời khỏi trang giao bài?')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Ở lại' }))
+    expect(screen.getByLabelText('Tiêu đề')).toHaveValue('Tập bè Bass')
+  })
+
   it('parses assignment dueDate without Z as UTC when opening the edit drawer', async () => {
     const assignment = {
       id: 'as-utc',

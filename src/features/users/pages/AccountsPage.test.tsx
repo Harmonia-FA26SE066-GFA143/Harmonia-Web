@@ -145,6 +145,8 @@ describe('AccountsPage', () => {
     fireEvent.mouseDown(within(dialog).getByRole('combobox'))
     fireEvent.click(await screen.findByTitle('Ca trưởng'))
     fireEvent.click(within(dialog).getByRole('radio', { name: 'Nam' }))
+    // B78 (BE 5c02ca9): the full name is required.
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Họ và tên' }), { target: { value: 'Trần Minh Tâm' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Tạo tài khoản' }))
 
     expect(await screen.findByText(/Ca trưởng chưa phụ trách ca đoàn nào/)).toBeInTheDocument()

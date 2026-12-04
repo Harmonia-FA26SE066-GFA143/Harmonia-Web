@@ -244,7 +244,9 @@ export function rescheduleConsequences(event: LiturgicalEvent, values: EventForm
   const upcoming = status ? status.rehearsalsTotal - status.rehearsalsHeld : 0
   const earlier = `${values.date}T${values.time.slice(0, 5)}` < `${event.date}T${event.time.slice(0, 5)}`
   if (earlier && upcoming > 0)
-    lines.push(`${upcoming} buổi tập sắp tới có thể kết thúc sau giờ lễ mới. Buổi tập phải xong trước Thánh lễ: Ca trưởng cần dời các buổi đó.`)
+    lines.push(
+      `Có ${upcoming} buổi tập sắp tới. Nếu buổi nào kết thúc sau giờ lễ mới, thay đổi sẽ bị từ chối cho tới khi Ca trưởng dời buổi tập đó.`,
+    )
   lines.push('Ca trưởng và ca viên sẽ nhận thông báo đổi thời gian hoặc địa điểm.')
   return lines
 }

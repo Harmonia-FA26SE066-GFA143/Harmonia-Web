@@ -9,6 +9,8 @@ const messages: Record<string, string> = {
   LITURGICAL_EVENT_SLOT_TAKEN: 'Đã có sự kiện khác cùng ngày, giờ và nơi cử hành.',
   LITURGICAL_EVENT_ALREADY_PUBLISHED: 'Sự kiện đã được công bố.',
   LITURGICAL_EVENT_CANCELLED: 'Sự kiện đã bị hủy, không thể thay đổi.',
+  // BE 5c02ca9 (B72): moving a Mass earlier is refused while a linked rehearsal ends after the new time.
+  REHEARSAL_AFTER_EVENT: 'Còn buổi tập của chương trình kết thúc sau giờ lễ mới. Ca trưởng cần dời các buổi tập đó trước, rồi đổi giờ lễ.',
   LITURGICAL_EVENT_ALREADY_PASSED: 'Ngày giờ cử hành đã qua: không tạo, sửa hay công bố được sự kiện này.',
   LITURGICAL_EVENT_DATE_OUTSIDE_LITURGICAL_SEASON: 'Ngày cử hành không nằm trong mùa phụng vụ đã chọn.',
   // Publishing rechecks the event and answers these two directly, not inside VALIDATION_FAILED.

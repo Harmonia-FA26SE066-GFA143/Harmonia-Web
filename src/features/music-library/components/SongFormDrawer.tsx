@@ -26,7 +26,8 @@ const clean = (value?: string) => value?.trim() || undefined
 
 /**
  * Library songs whose title holds what is typed (accents ignored), so a duplicate is seen before saving (audit E-6).
- * A hint only: the backend refuses only the same title with the same composer (SONG_TITLE_DUPLICATE, SongService.cs:37).
+ * A hint only: the backend refuses only the same title with the same composer, case ignored but accents kept
+ * ("Xin Vâng" = "xin vâng" ≠ "Xin Vang"; SONG_TITLE_DUPLICATE, Latin1_General_100_CI_AS since BE 5c02ca9).
  */
 function SimilarSongs({ songId }: Readonly<{ songId?: string }>) {
   const title: string | undefined = Form.useWatch('title')

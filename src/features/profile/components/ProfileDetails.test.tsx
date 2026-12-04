@@ -60,12 +60,13 @@ describe('ProfileDetails', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it('allows an empty name, as the backend does', async () => {
+  it('requires the full name, as the backend does since 5c02ca9 (B78)', async () => {
     const { onSave } = renderDetails({ editing: true })
 
-    fireEvent.change(screen.getByLabelText('Họ và tên'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Họ và tên'), { target: { value: '   ' } })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ fullName: '' })))
+    expect(await screen.findByText('Vui lòng nhập họ và tên.')).toBeInTheDocument()
+    expect(onSave).not.toHaveBeenCalled()
   })
 })

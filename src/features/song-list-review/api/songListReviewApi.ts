@@ -35,6 +35,8 @@ interface SongListDto {
   status: ApiStatus
   submittedAt: string | null
   decidedAt: string | null
+  /** BE 5c02ca9 (B79); absent from an older backend. */
+  proposedByFullName?: string
   items: { id: string; songId: string; songTitle: string; slotName: string; displayOrder: number; note: string | null }[]
   reviews: { id: string; decision: ApiDecision; notes: string | null; reviewedAt: string }[]
 }
@@ -42,6 +44,7 @@ interface SongListDto {
 const toSongList = (dto: SongListDto): SongList => ({
   id: dto.id,
   eventId: dto.eventId,
+  proposedByName: dto.proposedByFullName?.trim() || undefined,
   version: dto.version,
   previousVersionId: dto.previousVersionId ?? undefined,
   status: statusByApi[dto.status],

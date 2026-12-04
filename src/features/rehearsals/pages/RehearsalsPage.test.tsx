@@ -214,6 +214,31 @@ describe('RehearsalsPage', () => {
     expect(request.mock.calls.map(([path]) => path)).toEqual(['/api/rehearsals/r2', '/api/rehearsals/r2/songs'])
   })
 
+  it('does not move an upcoming session into the past when editing (audit A-2; BE checks only on create)', async () => {
+    vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page(rehearsals))
+    const save = vi.spyOn(rehearsalsApi, 'saveRehearsal').mockResolvedValue([])
+    renderRehearsals()
+
+    await screen.findByText('Chuẩn bị phục vụ')
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sửa buổi tập/ })[1])
+    const dialog = await screen.findByRole('dialog')
+    // Today, from midnight: already begun whenever the test runs.
+    const date = within(dialog).getByPlaceholderText('Chọn ngày')
+    fireEvent.mouseDown(date)
+    fireEvent.change(date, { target: { value: dayjs().format('DD/MM/YYYY') } })
+    fireEvent.keyDown(date, { key: 'Enter' })
+    for (const [placeholder, value] of [['Bắt đầu', '00:00'], ['Kết thúc', '00:30']]) {
+      const input = within(dialog).getByPlaceholderText(placeholder)
+      fireEvent.mouseDown(input)
+      fireEvent.change(input, { target: { value } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+    }
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
+
+    expect(await within(dialog).findByText('Giờ bắt đầu phải sau thời điểm hiện tại.')).toBeInTheDocument()
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('refuses to save a session that ends after the Mass it prepares (owner 2026-12-03)', async () => {
     vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page(rehearsals))
     const save = vi.spyOn(rehearsalsApi, 'saveRehearsal').mockResolvedValue([])

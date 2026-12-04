@@ -49,6 +49,8 @@ export interface RosterAssignment {
   hasRehearsalConflict?: boolean
   /** False when the Director picked a member without this skill approved (BE 08e9a40); a warning, the line stays. */
   hasApprovedSkill?: boolean
+  /** When the member was last told about this line (UTC); absent = not told yet, or an older backend. */
+  notifiedAt?: string
 }
 
 /**

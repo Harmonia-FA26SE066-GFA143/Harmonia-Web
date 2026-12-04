@@ -63,8 +63,8 @@ describe('nominationActions', () => {
     ['Pending', 'ParishPriest', true, ['withdraw', 'approve', 'reject']],
     ['Approved', 'ParishPriest', false, ['waive', 'cancel', 'startTraining']],
     ['Approved', 'Admin', false, []],
-    ['InTraining', 'ParishPriest', false, []],
-    ['Trained', 'ParishPriest', false, ['startTraining']],
+    ['InTraining', 'ParishPriest', false, ['cancel']],
+    ['Trained', 'ParishPriest', false, ['cancel', 'startTraining']],
     ['Trained', 'Admin', false, ['appoint']],
     ['Appointed', 'Admin', false, []],
     ['Rejected', 'ParishPriest', true, []],
@@ -195,6 +195,25 @@ describe('NominationsPage', () => {
     expect(await drawer.findByText('An Nguyễn đang có một đề cử chưa kết thúc (Đang đào tạo).')).toBeInTheDocument()
     expect(drawer.getByRole('button', { name: 'Gửi đề cử' })).toBeDisabled()
     expect(create).not.toHaveBeenCalled()
+  }, 30_000)
+
+  it('warns about an open nomination the director cannot see, from hasOpenNomination (B75)', async () => {
+    asRole('ChoirDirector', 'u9')
+    vi.spyOn(api, 'listNominations').mockResolvedValue({ items: [], pageNumber: 1, pageSize: 100, totalCount: 0, totalPages: 0 })
+    vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([{ id: 'c1', name: 'Ca đoàn Cecilia', isActive: true }])
+    vi.spyOn(choirsApi, 'listMembersOfChoir').mockResolvedValue([
+      { memberId: 'm1', fullName: 'An Nguyễn', email: 'an@giaoxu.org', joinedDate: '2024-01-01' },
+    ])
+    vi.spyOn(api, 'getEligibility').mockResolvedValue({ ...detail('Pending').stats, hasOpenNomination: true })
+    renderPage(<NominationsPage area="Khu" />, '/x')
+
+    fireEvent.click((await screen.findAllByRole('button', { name: /Đề cử Ca trưởng/ }))[0])
+    const drawer = within(await screen.findByRole('dialog'))
+    fireEvent.mouseDown(drawer.getByLabelText(/Ca viên/))
+    fireEvent.click(await screen.findByTitle('An Nguyễn'))
+
+    expect(await drawer.findByText('Ca viên này đang có một đề cử chưa kết thúc.')).toBeInTheDocument()
+    expect(drawer.getByRole('button', { name: 'Gửi đề cử' })).toBeDisabled()
   }, 30_000)
 
   it('filters by status in the shared FilterBar and names the actions column', async () => {

@@ -81,8 +81,11 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
             rules={[
               { required: true, message: 'Vui lòng chọn hạn nộp.' },
               {
+                // BE 5c02ca9 (B77): checked only when the date moves, so an overdue assignment can still be retitled.
                 validator: (_, value?: Dayjs) =>
-                  !value || value.isAfter(dayjs()) ? Promise.resolve() : Promise.reject(new Error('Hạn nộp phải sau thời điểm hiện tại.')),
+                  !value || value.isAfter(dayjs()) || (savedDue && value.isSame(savedDue, 'minute'))
+                    ? Promise.resolve()
+                    : Promise.reject(new Error('Hạn nộp phải sau thời điểm hiện tại.')),
               },
               {
                 validator: (_, value?: Dayjs) =>

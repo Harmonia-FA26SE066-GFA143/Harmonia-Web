@@ -67,7 +67,8 @@ export function ProfileDetails({ profile, editing, saving = false, onEdit, onCan
                 {/* The first field in the DOM, so Tab goes on through every field from here. */}
                 <Input autoComplete="off" placeholder="Ví dụ: Giuse" autoFocus />
               </Form.Item>
-              <Form.Item label="Họ và tên" name="fullName" rules={[{ max: 100, message: 'Họ và tên tối đa 100 ký tự.' }]}>
+              {/* BE 5c02ca9 (B78): the full name is required on PUT api/auth/me. */}
+              <Form.Item label="Họ và tên" name="fullName" rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập họ và tên.' }, { max: 100, message: 'Họ và tên tối đa 100 ký tự.' }]}>
                 <Input autoComplete="name" placeholder="Ví dụ: Trần Minh Tâm" />
               </Form.Item>
               <Form.Item label="Giới tính" name="gender">

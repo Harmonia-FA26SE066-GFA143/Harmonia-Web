@@ -13,6 +13,31 @@ import { ProgramPicker } from '../components/ResponseSummary'
 import type { ParticipationRequest } from '../types'
 import { ParticipationPage } from './ParticipationPage'
 
+// The live hub (B52): pushes are delivered by the test through `hubHandlers`; the connection itself always starts.
+const hubHandlers = new Map<string, (payload: unknown) => void>()
+vi.mock('@microsoft/signalr', () => {
+  class HubConnectionBuilder {
+    withUrl() {
+      return this
+    }
+    withAutomaticReconnect() {
+      return this
+    }
+    build() {
+      return {
+        on: (name: string, handler: (payload: unknown) => void) => hubHandlers.set(name, handler),
+        onreconnecting() {},
+        onreconnected() {},
+        onclose() {},
+        start: () => Promise.resolve(),
+        stop: () => Promise.resolve(),
+        state: 'Connected',
+      }
+    }
+  }
+  return { HubConnectionBuilder, HubConnectionState: { Connected: 'Connected' } }
+})
+
 const requestedAt = '2026-09-27T02:30:00Z'
 
 const asked = (memberId: string, fullName: string, fields: Partial<ParticipationRequest> = {}): ParticipationRequest => ({
@@ -78,53 +103,50 @@ describe('ParticipationPage', () => {
     await waitFor(() => expect(send).toHaveBeenCalledWith('p2', ['m1', 'm3']))
   })
 
-  it('leaves out an inactive member, who would fail the whole request (MEMBER_NOT_ACTIVE, B67)', async () => {
-    vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([])
-    vi.spyOn(choirsApi, 'listMembersOfChoir').mockResolvedValue([
-      { ...member('m1', 'Maria Nguyễn Thu Hướng'), status: 'Active' },
-      { ...member('m2', 'Simon Phan Văn Đức'), status: 'Inactive' },
-    ])
+  it('lists the active members of every serving choir by name, other directors’ choirs included (B53)', async () => {
+    vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([asked('m3', 'Anna Đặng Thị Mai')])
     const send = vi.spyOn(participationApi, 'sendParticipationRequests').mockResolvedValue(1)
+    // The server answers only active members of the choirs serving p2 (GET api/member-profiles?status=Active&eventId=p2).
+    vi.mocked(membersApi.listAllChoirMembers).mockImplementation(async (eventId?: string) =>
+      eventId === 'p2'
+        ? [
+            { id: 'm1', fullName: 'Maria Nguyễn Thu Hướng', skills: ['Organ'], choirs: [{ id: 'c1', name: 'Ca đoàn Cécilia' }] },
+            { id: 'm4', fullName: 'Giuse Lê Văn Bình', skills: ['Tenor'], choirs: [{ id: 'c2', name: 'Ca đoàn Têrêsa' }] },
+            { id: 'm3', fullName: 'Anna Đặng Thị Mai', skills: ['Soprano'], choirs: [{ id: 'c1', name: 'Ca đoàn Cécilia' }] },
+          ]
+        : [],
+    )
     renderParticipation()
 
-    fireEvent.click((await screen.findAllByRole('button', { name: /Gửi yêu cầu xác nhận/ }))[0])
+    fireEvent.click((await screen.findAllByRole('button', { name: /Gửi thêm cho thành viên chưa được mời/ }))[0])
     const dialog = await screen.findByRole('dialog')
-    expect(await within(dialog).findByRole('checkbox', { name: /Maria Nguyễn Thu Hướng/ })).toBeInTheDocument()
-    expect(within(dialog).queryByRole('checkbox', { name: /Simon Phan Văn Đức/ })).toBeNull()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
+    // Another director's member is picked by name; the one already asked is not offered again.
+    expect(await within(dialog).findByRole('checkbox', { name: /Giuse Lê Văn Bình/ })).toBeInTheDocument()
+    expect(within(dialog).getByText('Ca đoàn Têrêsa')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('checkbox', { name: /Anna Đặng Thị Mai/ })).toBeNull()
+    expect(membersApi.listAllChoirMembers).toHaveBeenCalledWith('p2')
 
-    await waitFor(() => expect(send).toHaveBeenCalledWith('p2', ['m1']))
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: /Maria Nguyễn Thu Hướng/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
+    await waitFor(() => expect(send).toHaveBeenCalledWith('p2', ['m4']))
   })
 
-  it('offers only members of the serving choirs, and asks another director’s choir as a whole', async () => {
-    vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([])
-    const send = vi.spyOn(participationApi, 'sendParticipationRequests').mockResolvedValue(3)
-    vi.mocked(choirsApi.listEventChoirs).mockResolvedValue([
-      { choirId: 'c1', name: 'Ca đoàn Cécilia', isActive: true, isLead: true },
-      { choirId: 'c2', name: 'Ca đoàn Têrêsa', isActive: true, isLead: false },
-    ])
-    // The parish list also holds a member of no serving choir; the backend would refuse the whole request for it.
-    vi.mocked(membersApi.listAllChoirMembers).mockResolvedValue([
-      { id: 'm1', fullName: 'Maria Nguyễn Thu Hướng', skills: ['Organ'] },
-      { id: 'm9', fullName: 'Phêrô Trần Văn Ngoài', skills: [] },
-    ])
+  it('reads the answers again as soon as a member answers for the open program (B52)', async () => {
+    const get = vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([asked('m3', 'Anna Đặng Thị Mai')])
     renderParticipation()
 
-    fireEvent.click((await screen.findAllByRole('button', { name: /Gửi yêu cầu xác nhận/ }))[0])
-    const dialog = await screen.findByRole('dialog')
-    const everyone = await within(dialog).findByRole('checkbox', { name: /Mời mọi ca viên của các ca đoàn phục vụ/ })
-    expect(everyone).toBeChecked()
-    expect(within(dialog).getByText(/Gồm cả Ca đoàn Têrêsa/)).toBeInTheDocument()
+    expect(await screen.findByText('Phản hồi cập nhật trực tiếp')).toBeInTheDocument()
+    await waitFor(() => expect(get).toHaveBeenCalledWith('p2'))
+    const loads = get.mock.calls.length
 
-    // By name: the director's own choir only, never the member outside the serving choirs.
-    fireEvent.click(everyone)
-    expect(await within(dialog).findByRole('checkbox', { name: /Maria Nguyễn Thu Hướng/ })).toBeInTheDocument()
-    expect(within(dialog).queryByRole('checkbox', { name: /Phêrô Trần Văn Ngoài/ })).toBeNull()
-    expect(choirsApi.listMembersOfChoir).not.toHaveBeenCalledWith('c2')
+    // Another program's answer changes nothing here.
+    hubHandlers.get('ReceiveParticipationChangedAsync')?.({ eventId: 'p1', memberId: 'm9', status: 'Confirmed' })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(get.mock.calls.length).toBe(loads)
 
-    fireEvent.click(everyone)
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho mọi ca viên chưa được mời' }))
-    await waitFor(() => expect(send).toHaveBeenCalledWith('p2', undefined))
+    get.mockResolvedValue([asked('m3', 'Anna Đặng Thị Mai', { response: 'confirmed', respondedAt: requestedAt })])
+    hubHandlers.get('ReceiveParticipationChangedAsync')?.({ eventId: 'p2', memberId: 'm3', status: 'Confirmed' })
+    await waitFor(() => expect(get.mock.calls.length).toBeGreaterThan(loads))
   })
 
   it('never shows another program in place of the one in the link', async () => {

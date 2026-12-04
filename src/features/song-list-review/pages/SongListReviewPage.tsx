@@ -84,6 +84,7 @@ function ListState({ list }: Readonly<{ list: SongList }>) {
         Phiên bản {list.version}
         {when && ` · ${list.status === 'submitted' ? 'gửi' : 'quyết định'} lúc ${when}`}
         {list.status === 'submitted' && list.version > 1 && ' · bản gửi lại sau lần xem xét trước'}
+        {list.proposedByName && ` · Ca trưởng ${list.proposedByName} đề xuất`}
       </Typography.Text>
     </Flex>
   )

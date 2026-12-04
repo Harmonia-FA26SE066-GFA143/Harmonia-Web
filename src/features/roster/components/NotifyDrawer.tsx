@@ -7,15 +7,30 @@ import { matchesSearch } from '@/shared/utils/search'
 export interface NotifyDrawerProps {
   open: boolean
   /** Assigned members, once each. */
-  members: { memberId: string; fullName: string; /** Where they serve, e.g. "Tenor · Con Bước Lên Bàn Thờ". */ positions?: string }[]
+  members: {
+    memberId: string
+    fullName: string
+    /** Where they serve, e.g. "Tenor · Con Bước Lên Bàn Thờ". */
+    positions?: string
+    /** Every line of theirs was already announced (`notifiedAt`, BE 5c02ca9). */
+    notified?: boolean
+  }[]
   sending?: boolean
   onSend: (memberIds: string[]) => void
   onCancel: () => void
 }
 
-/** Choose the assigned members who receive the assignment notification (FE-40); all are selected by default. */
+/**
+ * Choose the assigned members who receive the assignment notification (FE-40). Those not told yet are selected by
+ * default (O3, `notifiedAt`); someone already told can be ticked to send again.
+ */
 export function NotifyDrawer({ open, members, sending = false, onSend, onCancel }: Readonly<NotifyDrawerProps>) {
-  const [deselected, setDeselected] = useState<string[]>([])
+  // Only the choices the Director made; everyone else follows the default (not told yet = selected).
+  const [choices, setChoices] = useState<Record<string, boolean>>({})
+  const isSelected = (member: NotifyDrawerProps['members'][number]) => choices[member.memberId] ?? !member.notified
+  const deselected = members.filter((member) => !isSelected(member)).map((member) => member.memberId)
+  const setDeselected = (ids: string[]) =>
+    setChoices(Object.fromEntries(members.map((member) => [member.memberId, !ids.includes(member.memberId)])))
   const [search, setSearch] = useState('')
   const selectAllRef = useRef<CheckboxRef>(null)
   const selected = members.filter((member) => !deselected.includes(member.memberId)).map((member) => member.memberId)
@@ -40,7 +55,7 @@ export function NotifyDrawer({ open, members, sending = false, onSend, onCancel 
       onOk={() => onSend(selected)}
       onCancel={onCancel}
       afterClose={() => {
-        setDeselected([])
+        setChoices({})
         setSearch('')
       }}
       destroyOnHidden
@@ -80,6 +95,7 @@ export function NotifyDrawer({ open, members, sending = false, onSend, onCancel 
                 <Flex vertical gap={2}>
                   <Typography.Text strong>{member.fullName}</Typography.Text>
                   {member.positions && <Typography.Text style={{ color: colors.textMuted }}>{member.positions}</Typography.Text>}
+                  {member.notified && <Typography.Text style={{ color: colors.textMuted }}>Đã được báo</Typography.Text>}
                 </Flex>
               </Checkbox>
             ))}
