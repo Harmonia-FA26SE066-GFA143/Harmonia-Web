@@ -24,8 +24,9 @@ export interface FormDrawerProps
   initialFocusRef?: RefObject<{ focus?: () => void } | null>
   /**
    * Audit F-4: true when the user has typed or chosen something. Escape, × and Cancel then ask before discarding it;
-   * a drawer left untouched still closes at once. An edit in a Harmonia `Form` inside the drawer already counts; pass
-   * this for state kept outside a `Form` or for values filled by code.
+   * a drawer left untouched still closes at once. Omitted, any edit in a Harmonia `Form` inside the drawer counts. Given,
+   * it alone decides: pass it for state kept outside a `Form`, for values filled by code (`form.isFieldsTouched()` after
+   * `setFields({ touched: true })`), or `() => false` where nothing typed is worth asking about.
    */
   isDirty?: () => boolean
 }
@@ -66,7 +67,7 @@ export function FormDrawer({
     edited.current = true
   }, [])
   const requestCancel = () => {
-    if (!edited.current && !isDirty?.()) return onCancel()
+    if (!(isDirty ? isDirty() : edited.current)) return onCancel()
     modal.confirm({
       title: 'Bỏ các thông tin vừa nhập?',
       content: 'Những gì bạn đã nhập trong bảng này sẽ mất.',

@@ -57,10 +57,23 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
     setPicked([])
   }
 
-  const handleClose = () => {
+  const close = () => {
     closeAdding()
     setSearch('')
     onClose()
+  }
+  // Members picked to invite or add and not sent yet: closing asks first, as FormDrawer does (form-input audit A5).
+  const handleClose = () => {
+    if (picked.length === 0 || add.isPending) return close()
+    modal.confirm({
+      title: 'Bỏ các thông tin vừa nhập?',
+      content: `${picked.length} ca viên đã chọn sẽ không được ${invites ? 'mời' : 'thêm'}.`,
+      okText: 'Bỏ thông tin',
+      okButtonProps: { danger: true },
+      cancelText: 'Tiếp tục nhập',
+      focusable: { autoFocusButton: 'cancel' },
+      onOk: close,
+    })
   }
 
   const handleAdd = () =>

@@ -59,6 +59,8 @@ export function ExportReportDrawer({
       okButtonProps={{ htmlType: 'submit', loading: exporting }}
       cancelButtonProps={{ disabled: exporting }}
       onCancel={onCancel}
+      // Only a report kind and a format: closing never asks (owner 2026-12-04, audit D).
+      isDirty={() => false}
       destroyOnHidden
       drawerRender={(dom) => (
         <Form<ExportFormValues>

@@ -150,6 +150,8 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
   const applyDuePreset = (target: Dayjs) => {
     form.setFieldValue('dueDate', target)
     form.setFields([{ name: 'dueDate', errors: [] }])
+    // setFieldValue is not an edit to the form, so the leave warning is told here (form-input audit A3).
+    setDirty(true)
   }
 
   // A whole page of choices: leaving it with some made asks first, as the song-list proposal does. `saved` lets the
@@ -319,6 +321,8 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                     const nextSong = value ? [...eventSongs, ...librarySongs].find((option) => option.value === value) : undefined
                     setPickedSong(nextSong)
                     setSongSearch('')
+                    // Materials belong to one song; the ones picked are dropped, and the director is told (audit A4).
+                    if (form.getFieldValue('materialIds')?.length) message.info('Đã bỏ các tài liệu đã chọn vì đổi bài hát.')
                     form.setFieldValue('materialIds', undefined)
                   }}
                   options={songOptions}

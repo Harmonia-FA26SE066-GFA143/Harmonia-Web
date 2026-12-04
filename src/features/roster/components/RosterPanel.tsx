@@ -1,7 +1,7 @@
 import { Alert, App, Button, Flex, Segmented, Select, Tooltip, Typography } from 'antd'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { formatDateTime } from '@/lib/api/dates'
-import { CANCEL_LABEL, ErrorState, Icon, SectionSkeleton, SELECT_POPUP_PROPS, StatusTag, UNKNOWN_METRIC_LABEL, voicePartName } from '@/shared/ui'
+import { CANCEL_LABEL, ErrorState, Icon, LeaveGuard, SectionSkeleton, SELECT_POPUP_PROPS, StatusTag, UNKNOWN_METRIC_LABEL, voicePartName } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import {
   useFinalizeRoster,
@@ -332,6 +332,10 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
 
   return (
     <>
+    {/* Another program chosen above or another page: the unsaved staffing is asked about first (form-input audit B1). */}
+    <LeaveGuard when={cardDirty} title="Bỏ thay đổi yêu cầu nhân sự chưa lưu?" includeSearch>
+      Yêu cầu nhân sự bạn vừa chỉnh sửa sẽ mất nếu rời khỏi chương trình này.
+    </LeaveGuard>
     {head(actions, statusTag)}
     <Flex vertical gap={spacing.lg}>
       <div className="ctb-filters">
