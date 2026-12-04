@@ -66,6 +66,12 @@ The owner's "Confirmed Business Decisions" of 2026-10-01 (kept locally, not publ
 
 - A rehearsal linked to a program must end no later than the Mass begins ("Bắt buộc, chặn lại"). The BE has no such rule; the Web enforces it in the rehearsal form and asks the BE for it (tbd-backlog B72).
 
+## Owner decisions 2026-12-04
+
+- **Confirm all after the Mass:** keep "Xác nhận hộ" on past events, for demos; the BE allows it on purpose (`EventParticipationService.cs:158-159`). The Web warns that it is meant for test runs once the Mass is past.
+- **Times:** `DateTime` values are shown on the user's own clock; an event's date and time are parish wall clock (UTC+7) and are read as `+07:00` before any comparison (see `api-conventions.md`, "Ids and dates").
+- **Overnight rehearsals:** not needed. A rehearsal is entered as one day with a start and an end time; nothing is asked of the BE.
+
 ## Use of this register
 
 When implementation depends on something neither the BE nor an owner decision settles, record the dependency and ask the owner. Do not turn an interpretation into a requirement or fill gaps with general Catholic liturgical assumptions, UI conventions or guessed API behavior.
