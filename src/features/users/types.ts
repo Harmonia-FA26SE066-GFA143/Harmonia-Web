@@ -37,6 +37,11 @@ export interface CreateAccountValues {
   /** Required (CreateUserRequestValidator, BE d743688). */
   gender: Gender
   role: SystemRole
+  /**
+   * Choir Member only (CreateUserRequestValidator.cs:20): the backend opens a pending join request to this active choir,
+   * which its director accepts like any other (UserService.cs:62-68, 88-98).
+   */
+  preferredChoirId?: string
 }
 
 /** Body of PUT /api/users/{id}: every field is replaced, so an empty name, phone or saint name clears it. */

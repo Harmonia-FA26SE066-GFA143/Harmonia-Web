@@ -1,9 +1,9 @@
 import { Button, Flex, Input, Radio, Typography } from 'antd'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { roleLabels } from '@/shared/types/account'
 import { spacing } from '@/styles/tokens'
 import type { Profile, ProfileUpdateValues } from '../types'
-import { CANCEL_LABEL, Form, Icon, MISSING_FIELD_LABEL } from '@/shared/ui'
+import { CANCEL_LABEL, Form, Icon, LeaveGuard, MISSING_FIELD_LABEL } from '@/shared/ui'
 import { genderLabel, genderOptions, saintNameRules } from '@/shared/utils/personName'
 
 export interface ProfileDetailsProps {
@@ -22,6 +22,8 @@ export function ProfileDetails({ profile, editing, saving = false, onEdit, onCan
   // Leaving edit mode removes the form (and the focused control), so the focus goes back to the button that opened it.
   const editButton = useRef<HTMLButtonElement>(null)
   const wasEditing = useRef(false)
+  // Typed input not saved yet: leaving the page asks first (form-input audit #14).
+  const [changed, setChanged] = useState(false)
   useEffect(() => {
     if (wasEditing.current && !editing) editButton.current?.focus()
     wasEditing.current = editing
@@ -43,7 +45,14 @@ export function ProfileDetails({ profile, editing, saving = false, onEdit, onCan
           Thông tin cá nhân
         </h2>
         {!editing && (
-          <Button ref={editButton} icon={<Icon name="edit" />} onClick={onEdit}>
+          <Button
+            ref={editButton}
+            icon={<Icon name="edit" />}
+            onClick={() => {
+              setChanged(false)
+              onEdit()
+            }}
+          >
             Chỉnh sửa
           </Button>
         )}
@@ -59,8 +68,12 @@ export function ProfileDetails({ profile, editing, saving = false, onEdit, onCan
           requiredMark={false}
           initialValues={{ fullName: profile.fullName, phone: profile.phone, saintName: profile.saintName, gender: profile.gender }}
           onFinish={onSave}
+          onValuesChange={() => setChanged(true)}
           className="hm-profile-form"
         >
+          <LeaveGuard when={changed} title="Rời khỏi trang hồ sơ?">
+            Các thay đổi thông tin cá nhân chưa lưu sẽ mất.
+          </LeaveGuard>
           <div className="hm-profile-form__inner">
             <div className="hm-profile-form__grid">
               <Form.Item label="Tên thánh" name="saintName" rules={saintNameRules}>

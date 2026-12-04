@@ -298,21 +298,11 @@ function OpenDrawer({ material, materials, onClose }: Readonly<{ material: SongM
           lines: timing.data?.lines ?? [],
         }
 
-  // Timing a song line by line takes minutes; Escape, × and Cancel ask before dropping it. Compared by value: the
-  // "mark now" and "fill the lines" buttons write with setFieldValue, which leaves the fields untouched.
-  const handleClose = () => {
+  // Timing a song line by line takes minutes; Escape, × and Cancel ask before dropping it (FormDrawer). Compared by value:
+  // the "mark now" and "fill the lines" buttons write with setFieldValue, which the drawer does not see as an edit.
+  const changed = () => {
     const snapshot = (values?: FormValues) => JSON.stringify([values?.lyricsMaterialId, values?.lines])
-    const current: FormValues = form.getFieldsValue(true)
-    if (!initialValues || snapshot(current) === snapshot(initialValues)) return onClose()
-    modal.confirm({
-      title: 'Bỏ các mốc thời gian chưa lưu?',
-      content: 'Những thay đổi từ lần lưu gần nhất sẽ mất.',
-      okText: 'Bỏ thay đổi',
-      okButtonProps: { danger: true },
-      cancelText: 'Tiếp tục sửa',
-      focusable: { autoFocusButton: 'cancel' },
-      onOk: onClose,
-    })
+    return Boolean(initialValues) && snapshot(form.getFieldsValue(true)) !== snapshot(initialValues)
   }
 
   const handleDelete = () =>
@@ -343,7 +333,8 @@ function OpenDrawer({ material, materials, onClose }: Readonly<{ material: SongM
       onOk={() => {
         if (timing.data !== undefined) form.submit()
       }}
-      onCancel={handleClose}
+      onCancel={onClose}
+      isDirty={changed}
       destroyOnHidden
     >
       {timing.isPending && <SectionSkeleton rows={8} label="Đang tải mốc thời gian" />}

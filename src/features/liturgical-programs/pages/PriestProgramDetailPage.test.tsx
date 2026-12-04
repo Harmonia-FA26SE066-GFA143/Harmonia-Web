@@ -398,7 +398,7 @@ describe('PriestProgramDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Hủy sự kiện/ }))
     const dialog = await confirmDialog(/^Hủy sự kiện “.+”?$/)
     expect(within(dialog).getByText(/sẽ nhận thông báo hủy/)).toBeInTheDocument()
-    fireEvent.change(within(dialog).getByLabelText('Lý do hủy (không bắt buộc)'), { target: { value: 'Mưa bão' } })
+    fireEvent.change(within(dialog).getByLabelText('Lý do hủy'), { target: { value: 'Mưa bão' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy sự kiện' }))
 
     await waitFor(() => expect(cancel).toHaveBeenCalledWith('e1', 'Mưa bão'))

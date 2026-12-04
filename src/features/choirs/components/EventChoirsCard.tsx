@@ -1,6 +1,6 @@
 import { Alert, App, Button, Card, Flex, Input, Select, Typography } from 'antd'
 import { useEffect, useRef, useState } from 'react'
-import { CANCEL_LABEL, CardTitle, ErrorState, Form, Icon, SectionSkeleton, SELECT_POPUP_PROPS } from '@/shared/ui'
+import { CANCEL_LABEL, CardTitle, ErrorState, Form, Icon, LeaveGuard, SectionSkeleton, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, radius, sections, spacing } from '@/styles/tokens'
 import { choirErrorMessage } from '../choirErrors'
 import { useChoirs, useEventChoirs, useUpdateEventChoirs } from '../hooks/useChoirs'
@@ -91,6 +91,11 @@ export function EventChoirsCard({ eventId, canEdit = false, locked = false, publ
   ]
 
   return (
+    <>
+    {/* Choirs or a reason changed and not saved: leaving the page asks first (form-input audit B2). */}
+    <LeaveGuard when={draft !== undefined && (!unchanged || Boolean(reason))} title="Bỏ thay đổi ca đoàn phục vụ?">
+      Các thay đổi ca đoàn phục vụ chưa lưu sẽ mất.
+    </LeaveGuard>
     <Card
       title={<CardTitle>Ca đoàn phục vụ</CardTitle>}
       extra={
@@ -239,5 +244,6 @@ export function EventChoirsCard({ eventId, canEdit = false, locked = false, publ
       )}
       <SubstituteDirectorModal eventId={eventId} choir={substituteFor} onClose={() => setSubstituteFor(undefined)} />
     </Card>
+    </>
   )
 }

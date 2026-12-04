@@ -115,6 +115,7 @@ export function AdminReportsPage() {
         initialKind={kind}
         filters={filters}
         seasons={seasons}
+        choirs={choirOptions}
         exporting={exportReport.isPending}
         onSubmit={handleExport}
         onCancel={() => setExporting(false)}

@@ -27,10 +27,18 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
   const program = useProgram(assignment?.eventId ?? '').data
   const massStart = program ? dayjs(`${program.date}T${program.time.slice(0, 5)}:00+07:00`) : undefined
   const savedDue = assignment ? dayjs(parseUtc(assignment.dueDate)) : undefined
+  // Marked touched so closing the drawer asks before dropping it (form-input audit A2).
   const extend = (target: Dayjs) => {
-    form.setFieldValue('dueDate', target)
+    form.setFields([{ name: 'dueDate', value: target, touched: true }])
     void form.validateFields(['dueDate']).catch(() => undefined)
   }
+  const at21 = (days: number) => dayjs().add(days, 'day').hour(21).minute(0).second(0).millisecond(0)
+  // An extension past the program's Mass would only fill an error, so it is not offered (audit A1).
+  const extensions = [
+    { label: 'Tối mai · 21:00', target: at21(1) },
+    { label: '+3 ngày · 21:00', target: at21(3) },
+    { label: '+7 ngày · 21:00', target: at21(7) },
+  ].filter(({ target }) => !massStart || !target.isAfter(massStart))
 
   const submit = ({ title, instruction, dueDate }: Values) => {
     if (!assignment || !dueDate || update.isPending) return
@@ -57,6 +65,7 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
       okButtonProps={{ loading: update.isPending }}
       onOk={() => form.submit()}
       onCancel={onClose}
+      isDirty={() => form.isFieldsTouched()}
       destroyOnHidden
     >
       {assignment && (
@@ -101,21 +110,21 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
               showTime={{ format: 'HH:mm', minuteStep: 5 }}
               format="DD/MM/YYYY HH:mm"
               placeholder="Chọn ngày giờ"
-              disabledDate={(date) => date.isBefore(dayjs(), 'day')}
+              // Days after the program's Mass cannot be picked; the saved day stays (audit A1).
+              disabledDate={(date) =>
+                date.isBefore(dayjs(), 'day') ||
+                Boolean(massStart && date.isAfter(massStart, 'day') && !(savedDue && date.isSame(savedDue, 'day')))
+              }
               style={{ width: '100%' }}
             />
           </Form.Item>
           <div className="hm-quick-picks">
             <Typography.Text style={{ color: colors.textMuted, fontSize: 12 }}>Gia hạn nhanh:</Typography.Text>
-            <Button size="small" onClick={() => extend(dayjs().add(1, 'day').hour(21).minute(0).second(0).millisecond(0))}>
-              Tối mai · 21:00
-            </Button>
-            <Button size="small" onClick={() => extend(dayjs().add(3, 'day').hour(21).minute(0).second(0).millisecond(0))}>
-              +3 ngày · 21:00
-            </Button>
-            <Button size="small" onClick={() => extend(dayjs().add(7, 'day').hour(21).minute(0).second(0).millisecond(0))}>
-              +7 ngày · 21:00
-            </Button>
+            {extensions.map(({ label, target }) => (
+              <Button key={label} size="small" onClick={() => extend(target)}>
+                {label}
+              </Button>
+            ))}
           </div>
         </Form>
       )}

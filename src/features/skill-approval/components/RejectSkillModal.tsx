@@ -27,7 +27,10 @@ export function RejectSkillModal({ skill, revoke = false, saving = false, onSubm
       cancelButtonProps={{ disabled: saving }}
       onCancel={onCancel}
       afterClose={afterClose}
-      mask={{ closable: !saving }}
+      // A click beside the dialog never drops the typed reason; while saving it cannot close at all.
+      mask={{ closable: false }}
+      keyboard={!saving}
+      closable={!saving}
       destroyOnHidden
       modalRender={(dom) => (
         <Form<{ reason: string }>

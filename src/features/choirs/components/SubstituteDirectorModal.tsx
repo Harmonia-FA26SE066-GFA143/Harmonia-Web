@@ -71,6 +71,10 @@ export function SubstituteDirectorModal({ eventId, choir, onClose }: Readonly<Su
       title={choir && `Ca trưởng thay thế · ${choir.name}`}
       destroyOnHidden
       onCancel={onClose}
+      // A click beside the dialog never drops the typed reason; while saving it cannot close at all.
+      mask={{ closable: false }}
+      keyboard={!save.isPending}
+      closable={!save.isPending}
       footer={
         <Flex justify="space-between" align="center" gap={spacing.sm} wrap>
           <div>

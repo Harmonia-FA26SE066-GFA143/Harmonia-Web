@@ -524,6 +524,7 @@ export function StaffingCard({
         cancelButtonProps={{ disabled: updateNote.isPending }}
         onOk={handleNote}
         onCancel={() => setNoting(undefined)}
+        isDirty={() => note !== (noting?.note ?? '')}
         destroyOnHidden
       >
         {noting && (

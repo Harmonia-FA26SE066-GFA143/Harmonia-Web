@@ -1,8 +1,8 @@
-import { Button, DatePicker, Flex, Input, Select, TimePicker } from 'antd'
+import { App, Button, DatePicker, Flex, Input, Select, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import { choirOptionLabel, useChoirs } from '@/features/choirs'
-import { useCatalogOptions, useMassSchedules, type MassSchedule } from '@/features/system-categories'
+import { useCatalogOptions, useMassSchedules, type CatalogOption, type MassSchedule } from '@/features/system-categories'
 import { vietnamNow, vietnamToday } from '@/lib/api/dates'
 import { colors, spacing, typography } from '@/styles/tokens'
 import type { EventFormValues, LiturgicalEvent } from '../types'
@@ -13,7 +13,8 @@ const weekdays: MassSchedule['dayOfWeek'][] = ['Sunday', 'Monday', 'Tuesday', 'W
  * Creating: the Admin's weekly Mass times for the chosen day as one-click fills of time, place, Mass type and (when
  * empty) title (audit C-3). The Priest still sees and may change every field; nothing is saved by a click.
  */
-function MassSchedulePicks({ form }: Readonly<{ form: ReturnType<typeof Form.useForm<FormFields>>[0] }>) {
+function MassSchedulePicks({ form, onDirty }: Readonly<{ form: ReturnType<typeof Form.useForm<FormFields>>[0]; onDirty?: () => void }>) {
+  const { modal } = App.useApp()
   const date: Dayjs | undefined = Form.useWatch('date', form)
   const schedules = useMassSchedules()
   const locations = useCatalogOptions('worshipLocations')
@@ -23,7 +24,7 @@ function MassSchedulePicks({ form }: Readonly<{ form: ReturnType<typeof Form.use
   const picks = (schedules.data ?? []).filter((schedule) => schedule.isActive && schedule.dayOfWeek === day)
   if (picks.length === 0) return null
   const label = (options: { value: unknown; label: unknown }[], id: string) => options.find((option) => option.value === id)?.label
-  const fill = (schedule: MassSchedule) => {
+  const apply = (schedule: MassSchedule) => {
     const typed = (form.getFieldValue('title') as string | undefined)?.trim()
     form.setFieldsValue({
       time: dayjs(schedule.time.slice(0, 5), 'HH:mm'),
@@ -31,7 +32,26 @@ function MassSchedulePicks({ form }: Readonly<{ form: ReturnType<typeof Form.use
       massTypeId: schedule.massTypeId,
       ...(typed || !schedule.title ? {} : { title: schedule.title }),
     })
+    // setFieldsValue is not an edit to the form, so the page's leave warning is told here (form-input audit #3).
+    onDirty?.()
     void form.validateFields(['time', 'massTypeId', 'ceremonyTypeId']).catch(() => undefined)
+  }
+  // Audit #4: a time, place or Mass type already chosen is replaced only once the Priest agrees.
+  const fill = (schedule: MassSchedule) => {
+    const time = form.getFieldValue('time') as Dayjs | undefined
+    const differs =
+      (time && time.format('HH:mm') !== schedule.time.slice(0, 5)) ||
+      (form.getFieldValue('locationId') && form.getFieldValue('locationId') !== schedule.locationId) ||
+      (form.getFieldValue('massTypeId') && form.getFieldValue('massTypeId') !== schedule.massTypeId)
+    if (!differs) return apply(schedule)
+    modal.confirm({
+      title: 'Thay giờ, nơi và loại Thánh lễ đã chọn?',
+      content: 'Các ô này sẽ lấy theo giờ lễ cố định vừa bấm.',
+      okText: 'Thay theo giờ lễ',
+      cancelText: 'Giữ lựa chọn',
+      focusable: { autoFocusButton: 'cancel' },
+      onOk: () => apply(schedule),
+    })
   }
   return (
     <div className="hm-quick-picks" role="group" aria-label="Giờ lễ cố định của ngày đã chọn" style={{ marginTop: -spacing.sm, marginBottom: spacing.md }}>
@@ -139,11 +159,16 @@ export function EventForm({
   const chosenChoirIds = Form.useWatch('choirIds', form) ?? []
   const choirs = useChoirs(!event)
   const choirOptions = (choirs.data ?? []).filter((choir) => choir.isActive).map((choir) => ({ value: choir.id, label: choirOptionLabel(choir) }))
-  const locations = useCatalogOptions('worshipLocations')
-  const categories = useCatalogOptions('eventCategories')
-  const seasons = useCatalogOptions('seasons')
-  const massTypes = useCatalogOptions('massTypes')
-  const ceremonyTypes = useCatalogOptions('ceremonyTypes')
+  // An event may keep an entry switched off since. The lookups list active entries only (and only the Admin may read the
+  // others, LookupsController.cs:19), so it is kept under its name when the event carries it, else as switched off,
+  // never as a bare id (form-input review F1).
+  const keep = (options: CatalogOption[], id?: string, name?: string): CatalogOption[] =>
+    id && !options.some((option) => option.value === id) ? [...options, { value: id, label: name ? `${name} (ngừng dùng)` : 'Mục đã ngừng dùng' }] : options
+  const locations = keep(useCatalogOptions('worshipLocations'), event?.locationId, event?.locationName)
+  const categories = keep(useCatalogOptions('eventCategories'), event?.categoryId)
+  const seasons = keep(useCatalogOptions('seasons'), event?.seasonId)
+  const massTypes = keep(useCatalogOptions('massTypes'), event?.massTypeId)
+  const ceremonyTypes = keep(useCatalogOptions('ceremonyTypes'), event?.ceremonyTypeId)
 
   const handleFinish = (values: FormFields) => {
     const isPublished = publishing.current
@@ -229,7 +254,7 @@ export function EventForm({
             <Select {...SELECT_POPUP_PROPS} placeholder="Chọn nơi cử hành" options={locations} notFoundContent={emptyCatalog} />
           </Form.Item>
         </Flex>
-        {!event && <MassSchedulePicks form={form} />}
+        {!event && <MassSchedulePicks form={form} onDirty={onDirty} />}
       </section>
       <section className="hm-form-section">
         <h2 className="hm-rubric">Phụng vụ</h2>

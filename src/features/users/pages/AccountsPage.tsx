@@ -55,7 +55,8 @@ export function AccountsPage() {
     const callbacks = {
       onSuccess: () => {
         // The backend creates the account even when the email cannot be sent (UserService.CreateAsync), so name the way in.
-        const created = 'Đã tạo tài khoản. Mật khẩu đầu tiên được gửi qua email; nếu không nhận được, người dùng chọn “Quên mật khẩu?” ở trang đăng nhập.'
+        const joinNote = (values as CreateAccountValues).preferredChoirId ? ' Yêu cầu vào ca đoàn đã chọn đang chờ Ca trưởng duyệt.' : ''
+        const created = `Đã tạo tài khoản. Mật khẩu đầu tiên được gửi qua email; nếu không nhận được, người dùng chọn “Quên mật khẩu?” ở trang đăng nhập.${joinNote}`
         if (form.account) message.success('Đã lưu thay đổi.')
         else if ((values as CreateAccountValues).role !== 'director') message.success(created)
         else

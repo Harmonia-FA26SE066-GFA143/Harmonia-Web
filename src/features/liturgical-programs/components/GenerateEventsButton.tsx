@@ -76,6 +76,12 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
       cancelButtonProps={{ disabled: generate.isPending }}
       onOk={submit}
       onCancel={onClose}
+      isDirty={() =>
+        pickedChoirIds !== undefined ||
+        pickedLeadId !== undefined ||
+        !range?.[0].isSame(today, 'day') ||
+        !range[1].isSame(today.add(27, 'day'), 'day')
+      }
       initialFocusRef={rangeRef}
     >
       <Flex vertical gap={spacing.md}>

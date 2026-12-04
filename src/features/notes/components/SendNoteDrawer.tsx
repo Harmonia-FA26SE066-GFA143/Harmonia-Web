@@ -1,5 +1,5 @@
-import { DatePicker, Flex, Input, Select } from 'antd'
-import dayjs from 'dayjs'
+import { App, DatePicker, Flex, Input, Select } from 'antd'
+import dayjs, { type Dayjs } from 'dayjs'
 import { useEventNames, useEvents } from '@/features/liturgical-programs'
 import { vietnamToday } from '@/lib/api/dates'
 import { dateOnlyFieldProps } from '@/shared/utils/dateField'
@@ -26,6 +26,15 @@ function NoteFields() {
   const onDay = noteDate && !chosenEvent
   const events = useEvents(onDay ? { fromDate: noteDate, toDate: noteDate } : { fromDate: vietnamToday() }, { pageNumber: 1, pageSize: 100 })
   const { eventName } = useEventNames()
+  const { message } = App.useApp()
+  const form = Form.useFormInstance()
+  // A day changed after an event was chosen: an event of another day is dropped, and the director told (audit #8).
+  const dropEventOfAnotherDay = (day?: Dayjs | null) => {
+    const event = events.data?.items.find(({ id }) => id === form.getFieldValue('eventId'))
+    if (!day || !event || event.date === day.format('YYYY-MM-DD')) return
+    form.setFieldValue('eventId', undefined)
+    message.info('Đã bỏ sự kiện đã chọn vì sự kiện đó không thuộc ngày này.')
+  }
 
   return (
     <>
@@ -44,7 +53,7 @@ function NoteFields() {
       </Form.Item>
       <Flex wrap gap={spacing.md}>
         <Form.Item label="Ngày" name="noteDate" {...dateOnlyFieldProps} style={{ flex: '0 0 188px' }}>
-          <DatePicker getPopupContainer={SELECT_POPUP_PROPS.getPopupContainer} placement="bottomLeft" format="DD/MM/YYYY" placeholder="Chọn ngày" style={{ width: '100%' }} />
+          <DatePicker getPopupContainer={SELECT_POPUP_PROPS.getPopupContainer} placement="bottomLeft" format="DD/MM/YYYY" placeholder="Chọn ngày" onChange={dropEventOfAnotherDay} style={{ width: '100%' }} />
         </Form.Item>
         <Form.Item
           label="Sự kiện"

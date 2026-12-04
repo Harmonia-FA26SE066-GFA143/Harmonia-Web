@@ -60,6 +60,7 @@ export function SendRequestDrawer({ open, programId, excludedMemberIds, sending 
       cancelButtonProps={{ disabled: sending }}
       onOk={() => onSend(selected)}
       onCancel={onCancel}
+      isDirty={() => deselected.length > 0}
       afterClose={() => {
         setDeselected([])
         setSearch('')

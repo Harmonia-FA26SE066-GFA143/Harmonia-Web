@@ -10,6 +10,14 @@ import type { SystemSetting } from '../types'
 
 type FieldValue = string | number | boolean | null
 
+/**
+ * A setting read only while a switch is on (RehearsalAttendanceService.cs:54-57, BE 5c02ca9): dimmed while the switch
+ * is off, and not required then (form-input audit B4).
+ */
+const usedOnlyWhenOn: Record<string, string> = {
+  'Rehearsal.AttendanceOpensMinutesBefore': 'Rehearsal.AttendanceStartCheckEnabled',
+}
+
 /** Text settings long enough to want several lines. */
 const multilineKeys = new Set(['System.Announcement'])
 
@@ -23,14 +31,21 @@ function toField({ dataType, value }: SystemSetting): FieldValue {
 const toText = ({ dataType }: SystemSetting, field: FieldValue) =>
   dataType === 'bool' ? String(Boolean(field)) : String(field ?? '').trim()
 
-function SettingField({ setting, previewText, isLast = false }: Readonly<{ setting: SystemSetting; previewText?: string; isLast?: boolean }>) {
+function SettingField({
+  setting,
+  previewText,
+  isLast = false,
+  offBecause,
+}: Readonly<{ setting: SystemSetting; previewText?: string; isLast?: boolean; offBecause?: string }>) {
   const { dataType, minValue, maxValue, displayName: label, description: help } = setting
   const hasCounter = dataType === 'json' || multilineKeys.has(setting.key)
-  let input: ReactNode = <Input maxLength={1000} />
-  if (dataType === 'bool') input = <Switch />
-  if (dataType === 'int') input = <InputNumber min={minValue} max={maxValue} precision={0} style={{ width: 160 }} />
-  if (hasCounter) input = <Input.TextArea rows={3} showCount maxLength={1000} />
+  const off = Boolean(offBecause)
+  let input: ReactNode = <Input maxLength={1000} disabled={off} />
+  if (dataType === 'bool') input = <Switch disabled={off} />
+  if (dataType === 'int') input = <InputNumber min={minValue} max={maxValue} precision={0} disabled={off} style={{ width: 160 }} />
+  if (hasCounter) input = <Input.TextArea rows={3} showCount maxLength={1000} disabled={off} />
   const range = dataType === 'int' && minValue !== undefined && maxValue !== undefined ? `Từ ${minValue} đến ${maxValue}.` : undefined
+  const offNote = offBecause && `Chỉ dùng khi bật “${offBecause}”.`
   const showPreview = setting.key === 'System.Announcement' && Boolean(previewText)
 
   return (
@@ -38,11 +53,11 @@ function SettingField({ setting, previewText, isLast = false }: Readonly<{ setti
       <Form.Item
         label={label}
         name={setting.id}
-        extra={[help, range].filter(Boolean).join(' ') || undefined}
+        extra={[offNote, help, range].filter(Boolean).join(' ') || undefined}
         valuePropName={dataType === 'bool' ? 'checked' : 'value'}
         style={isLast && !showPreview && !hasCounter ? { marginBottom: 0 } : undefined}
         rules={[
-          ...(dataType === 'int' ? [{ required: true, message: `Vui lòng nhập ${label.toLowerCase()}.` }] : []),
+          ...(dataType === 'int' && !off ? [{ required: true, message: `Vui lòng nhập ${label.toLowerCase()}.` }] : []),
           ...(dataType === 'json'
             ? [
                 {
@@ -180,11 +195,14 @@ export function SettingsPage() {
                   {section.items.map((setting, index) => {
                     const current = watched && setting.id in watched ? watched[setting.id] : toField(setting)
                     const previewText = setting.key === 'System.Announcement' ? String(current ?? '').trim() : undefined
+                    const switchSetting = all.find(({ key }) => key === usedOnlyWhenOn[setting.key])
+                    const switchOn = switchSetting && (watched && switchSetting.id in watched ? watched[switchSetting.id] : toField(switchSetting))
                     return (
                       <SettingField
                         key={setting.id}
                         setting={setting}
                         previewText={previewText}
+                        offBecause={switchSetting && !switchOn ? switchSetting.displayName : undefined}
                         isLast={index === section.items.length - 1}
                       />
                     )
