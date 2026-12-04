@@ -6,6 +6,9 @@ import type { AppNotification } from './types'
 
 type Route = string | ((id: string) => string)
 
+/** A nomination opens in its list page's drawer (`?nomination=`, audit F-1). */
+const nominationPath = (list: string, id: string) => `${list}?nomination=${encodeURIComponent(id)}`
+
 /**
  * The page of each subject a notification can refer to (`NotificationDto.ReferenceType`, the entity name the backend
  * services write), inside the reader's own workspace. A submission has no page of its own, so it opens the list it
@@ -17,7 +20,7 @@ const routes: Partial<Record<ApiRoleName, Record<string, Route>>> = {
     LiturgicalEvent: (id) => generatePath(paths.priest.programDetail, { programId: id }),
     SongList: paths.priest.programs,
     DirectorNote: paths.priest.notes,
-    DirectorNomination: paths.priest.nominations,
+    DirectorNomination: (id) => nominationPath(paths.priest.nominations, id),
   },
   ChoirDirector: {
     LiturgicalEvent: (id) => generatePath(paths.director.programDetail, { programId: id }),
@@ -27,12 +30,12 @@ const routes: Partial<Record<ApiRoleName, Record<string, Route>>> = {
     Choir: paths.director.choirs,
     ChoirJoinRequest: paths.director.joinRequests,
     DirectorNote: paths.director.notes,
-    DirectorNomination: paths.director.nominations,
+    DirectorNomination: (id) => nominationPath(paths.director.nominations, id),
   },
   Admin: {
     MemberRegistration: paths.admin.memberRegistrations,
     ChoirJoinRequest: paths.admin.joinRequests,
-    DirectorNomination: paths.admin.nominations,
+    DirectorNomination: (id) => nominationPath(paths.admin.nominations, id),
   },
 }
 

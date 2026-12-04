@@ -3,6 +3,7 @@ import { Alert, App, Avatar, Button, Card, Descriptions, Flex, Input, Modal, Tab
 import dayjs from 'dayjs'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { pageFrom, useUrlParams } from '@/shared/hooks/useUrlParams'
 import { paths } from '@/app/router/paths'
 import { parseUtc } from '@/lib/api/dates'
 import { errorMessage } from '@/lib/api/errors'
@@ -51,8 +52,12 @@ export function MemberRegistrationsPage() {
   const { message, modal } = App.useApp()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
+  // Kept in the URL, so Back from the choirs page returns to the same search and page (audit F-2).
+  const [query, setQuery] = useUrlParams({ q: '', page: '1' })
+  const search = query.q
+  const page = pageFrom(query.page)
+  const setPage = (next: number) => setQuery({ page: String(next) })
+  const setSearch = (next: string) => setQuery({ q: next, page: undefined })
   const [viewing, setViewing] = useState<MemberRegistration>()
   const [rejecting, setRejecting] = useState<MemberRegistration>()
   const [rejectForm] = Form.useForm<{ reason: string }>()
@@ -76,7 +81,7 @@ export function MemberRegistrationsPage() {
   const total = registrations.data?.totalCount ?? 0
   // The handled request was the last row of a later page: step back instead of landing on an empty page.
   const leavePageIfEmptied = () => {
-    if (registrations.data?.items.length === 1 && page > 1) setPage((p) => Math.max(1, p - 1))
+    if (registrations.data?.items.length === 1 && page > 1) setPage(page - 1)
   }
 
   const handleAccept = (item: MemberRegistration) =>
@@ -220,10 +225,7 @@ export function MemberRegistrationsPage() {
             error={registrations.isError}
             resultNoun="yêu cầu"
             hasActiveFilters={Boolean(search.trim())}
-            onReset={() => {
-              setSearch('')
-              setPage(1)
-            }}
+            onReset={() => setSearch('')}
           >
             <Flex vertical gap={4} style={{ flex: '1 1 260px', maxWidth: 360 }}>
               <label htmlFor="registration-search" style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>Tìm theo họ tên hoặc email</label>
@@ -233,10 +235,7 @@ export function MemberRegistrationsPage() {
                 prefix={<Icon name="search" />}
                 placeholder="Nhập họ tên hoặc email…"
                 value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value)
-                  setPage(1)
-                }}
+                onChange={(event) => setSearch(event.target.value)}
               />
             </Flex>
           </FilterBar>

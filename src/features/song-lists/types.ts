@@ -69,3 +69,18 @@ export interface SongSuggestion {
   /** YYYY-MM-DD; absent when never sung. */
   lastUsedDate?: string
 }
+
+/**
+ * Rows that repeat a song already placed in the same slot, after the first one. Harmonia-BE refuses the whole list
+ * (SONG_LIST_SLOT_DUPLICATE, CreateSongListRequestValidator.cs:19-22); the picker may add a song again for another slot.
+ */
+export function duplicateSlotRows<T extends { slotId?: string; songId: string }>(items: T[]): T[] {
+  const seen = new Set<string>()
+  return items.filter((item) => {
+    if (!item.slotId) return false
+    const pair = `${item.slotId}:${item.songId}`
+    if (seen.has(pair)) return true
+    seen.add(pair)
+    return false
+  })
+}

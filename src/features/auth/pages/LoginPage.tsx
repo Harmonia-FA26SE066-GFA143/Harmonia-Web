@@ -24,6 +24,16 @@ const roleHomePaths: Partial<Record<SystemRole, string>> = {
 }
 
 /**
+ * The page to return to after sign-in (`?next=`, set when a session ended or a guarded link was opened signed out):
+ * only a path inside the role's own workspace or the profile, so the link cannot send anyone elsewhere.
+ */
+function returnPath(next: string | null, home: string): string | undefined {
+  if (!next) return undefined
+  const pathname = next.split(/[?#]/)[0]
+  return pathname === home || pathname.startsWith(`${home}/`) || pathname === paths.profile ? next : undefined
+}
+
+/**
  * Backend error codes of POST /api/auth/login and /api/auth/google (Harmonia-BE AuthService, ErrorStatusMap) the form
  * explains on its own. With Google, AUTH_INVALID_CREDENTIALS means the email has no account.
  */
@@ -59,7 +69,7 @@ export function LoginPage() {
     }
     // No added delay: the label changes and the next page opens as soon as its code is there.
     setOpening(mustChangePassword ? 'Đang mở trang đổi mật khẩu…' : `Đang mở không gian ${workspaceNames[role]}…`)
-    navigate(mustChangePassword ? paths.changePassword : home)
+    navigate(mustChangePassword ? paths.changePassword : (returnPath(params.get('next'), home) ?? home))
   }
 
   const handleSubmit = (values: SignInValues) => {

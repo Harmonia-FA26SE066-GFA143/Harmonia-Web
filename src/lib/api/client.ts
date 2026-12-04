@@ -38,7 +38,8 @@ async function request(path: string, init: RequestInit | (() => RequestInit), as
       // The refresh was rejected, or there is no valid token at all: start over at sign-in. The full reload also
       // drops cached data of the previous session.
       clearSession()
-      location.assign('/login?reason=session-ended')
+      // `next` brings the user back to this page after signing in again (LoginPage checks it belongs to their role).
+      location.assign(`/login?reason=session-ended&next=${encodeURIComponent(location.pathname + location.search)}`)
     }
   }
 

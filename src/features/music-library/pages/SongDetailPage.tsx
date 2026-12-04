@@ -460,6 +460,7 @@ export function SongDetailPage() {
         song={data}
         saving={save.isPending}
         titleError={titleError}
+        onEdited={() => setTitleError(undefined)}
         onSubmit={handleSave}
         onCancel={closeForm}
       />

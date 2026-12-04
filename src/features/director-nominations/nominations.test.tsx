@@ -172,6 +172,31 @@ describe('NominationsPage', () => {
     await waitFor(() => expect(create.mock.calls[0][0]).toMatchObject({ memberId: 'm1', reason: 'Bắt nhịp tốt' }))
     expect(await drawer.findByText(/đang có một đề cử chưa kết thúc/)).toBeInTheDocument()
   }, 30_000)
+  it('warns before sending when the chosen member already has an open nomination (audit D-2)', async () => {
+    asRole('ChoirDirector', 'u9')
+    // The director's own open nomination of m1, in training.
+    vi.spyOn(api, 'listNominations').mockImplementation(async (status) => {
+      const items = status === 'InTraining' ? [detail('InTraining')] : []
+      return { items, pageNumber: 1, pageSize: 100, totalCount: items.length, totalPages: 1 }
+    })
+    vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([{ id: 'c1', name: 'Ca đoàn Cecilia', isActive: true }])
+    vi.spyOn(choirsApi, 'listMembersOfChoir').mockResolvedValue([
+      { memberId: 'm1', fullName: 'An Nguyễn', email: 'an@giaoxu.org', joinedDate: '2024-01-01' },
+    ])
+    vi.spyOn(api, 'getEligibility').mockResolvedValue(detail('Pending').stats)
+    const create = vi.spyOn(api, 'createNomination')
+    renderPage(<NominationsPage area="Khu" />, '/x')
+
+    fireEvent.click((await screen.findAllByRole('button', { name: /Đề cử Ca trưởng/ }))[0])
+    const drawer = within(await screen.findByRole('dialog'))
+    fireEvent.mouseDown(drawer.getByLabelText(/Ca viên/))
+    fireEvent.click(await screen.findByTitle('An Nguyễn'))
+
+    expect(await drawer.findByText('An Nguyễn đang có một đề cử chưa kết thúc (Đang đào tạo).')).toBeInTheDocument()
+    expect(drawer.getByRole('button', { name: 'Gửi đề cử' })).toBeDisabled()
+    expect(create).not.toHaveBeenCalled()
+  }, 30_000)
+
   it('filters by status in the shared FilterBar and names the actions column', async () => {
     withNomination(detail('Pending'))
     renderPage(<NominationsPage area="Khu" />, '/x')
@@ -180,6 +205,43 @@ describe('NominationsPage', () => {
     expect(screen.getByText('Chưa đề xuất')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('1 đề cử')
     expect(screen.getByRole('button', { name: 'Xoá bộ lọc' })).toBeDisabled()
+  })
+
+  it('reads the status filter and page from the URL, so Back returns to them (audit F-2)', async () => {
+    withNomination(detail('Pending'))
+    renderPage(<NominationsPage area="Khu" />, '/x', '/x?status=Approved&page=2')
+
+    await waitFor(() => expect(api.listNominations).toHaveBeenCalledWith('Approved', 2, expect.any(Number)))
+    expect(await screen.findByRole('button', { name: 'Xoá bộ lọc' })).toBeEnabled()
+  })
+
+  it('starts a new nomination from a rejected one, with its member and the last reason (audit D-5)', async () => {
+    withNomination(detail('Rejected', { reviewNote: 'Chưa đủ chuyên cần' }))
+    vi.spyOn(membersApi, 'searchMembers').mockResolvedValue({ items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 })
+    vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([])
+    vi.spyOn(api, 'getEligibility').mockResolvedValue(detail('Pending').stats)
+    await open()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đề cử lại' }))
+
+    expect(await screen.findByText('Lần đề cử trước bị Cha xứ từ chối')).toBeInTheDocument()
+    expect(screen.getByText(/^Lý do: Chưa đủ chuyên cần\./)).toBeInTheDocument()
+    await waitFor(() => expect(api.getEligibility).toHaveBeenCalledWith('m1'))
+  }, 30_000)
+
+  it('opens the nomination named in the URL, as a notification link does (audit F-1)', async () => {
+    withNomination(detail('Pending'))
+    renderPage(<NominationsPage area="Khu" />, '/x', '/x?nomination=n1')
+
+    expect(await screen.findByText('Lịch sử quyết định')).toBeInTheDocument()
+    expect(api.getNomination).toHaveBeenCalledWith('n1')
+  })
+
+  it('ignores an unknown status in the URL instead of sending it to the server', async () => {
+    withNomination(detail('Pending'))
+    renderPage(<NominationsPage area="Khu" />, '/x', '/x?status=constructor')
+
+    await waitFor(() => expect(api.listNominations).toHaveBeenCalledWith(undefined, 1, expect.any(Number)))
   })
 
   it('closes the detail from the footer, next to the actions or alone (ViewDrawer)', async () => {

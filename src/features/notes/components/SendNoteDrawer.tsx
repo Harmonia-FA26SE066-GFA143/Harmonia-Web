@@ -92,8 +92,10 @@ function NoteFields() {
  * chosen Choir Director gets their own copy and a notification.
  */
 export function SendNoteDrawer({ open, saving = false, defaultRecipientId, onSubmit, onCancel }: Readonly<SendNoteDrawerProps>) {
+  const [form] = Form.useForm<DirectorNoteValues>()
   return (
     <FormDrawer
+      isDirty={() => form.isFieldsTouched()}
       open={open}
       title="Gửi ghi chú cho Ca trưởng"
       okText="Gửi ghi chú"
@@ -105,6 +107,7 @@ export function SendNoteDrawer({ open, saving = false, defaultRecipientId, onSub
       destroyOnHidden
       drawerRender={(dom) => (
         <Form<DirectorNoteValues>
+          form={form}
           layout="vertical"
           initialValues={defaultRecipientId ? { toUserIds: [defaultRecipientId] } : undefined}
           onFinish={(values) => onSubmit({ ...values, content: values.content.trim() })}

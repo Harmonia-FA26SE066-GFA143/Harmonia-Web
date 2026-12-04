@@ -2,10 +2,48 @@ import { Button, DatePicker, Flex, Input, Select, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import { choirOptionLabel, useChoirs } from '@/features/choirs'
-import { useCatalogOptions } from '@/features/system-categories'
+import { useCatalogOptions, useMassSchedules, type MassSchedule } from '@/features/system-categories'
 import { vietnamNow, vietnamToday } from '@/lib/api/dates'
-import { spacing } from '@/styles/tokens'
+import { colors, spacing, typography } from '@/styles/tokens'
 import type { EventFormValues, LiturgicalEvent } from '../types'
+
+const weekdays: MassSchedule['dayOfWeek'][] = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+/**
+ * Creating: the Admin's weekly Mass times for the chosen day as one-click fills of time, place, Mass type and (when
+ * empty) title (audit C-3). The Priest still sees and may change every field; nothing is saved by a click.
+ */
+function MassSchedulePicks({ form }: Readonly<{ form: ReturnType<typeof Form.useForm<FormFields>>[0] }>) {
+  const date: Dayjs | undefined = Form.useWatch('date', form)
+  const schedules = useMassSchedules()
+  const locations = useCatalogOptions('worshipLocations')
+  const massTypes = useCatalogOptions('massTypes')
+  if (!date) return null
+  const day = weekdays[date.day()]
+  const picks = (schedules.data ?? []).filter((schedule) => schedule.isActive && schedule.dayOfWeek === day)
+  if (picks.length === 0) return null
+  const label = (options: { value: unknown; label: unknown }[], id: string) => options.find((option) => option.value === id)?.label
+  const fill = (schedule: MassSchedule) => {
+    const typed = (form.getFieldValue('title') as string | undefined)?.trim()
+    form.setFieldsValue({
+      time: dayjs(schedule.time.slice(0, 5), 'HH:mm'),
+      locationId: schedule.locationId,
+      massTypeId: schedule.massTypeId,
+      ...(typed || !schedule.title ? {} : { title: schedule.title }),
+    })
+    void form.validateFields(['time', 'massTypeId', 'ceremonyTypeId']).catch(() => undefined)
+  }
+  return (
+    <div className="hm-quick-picks" role="group" aria-label="Giờ lễ cố định của ngày đã chọn" style={{ marginTop: -spacing.sm, marginBottom: spacing.md }}>
+      <span style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>Giờ lễ cố định trong tuần:</span>
+      {picks.map((schedule) => (
+        <Button key={schedule.id} size="small" onClick={() => fill(schedule)}>
+          {[schedule.time.slice(0, 5), schedule.title ?? label(massTypes, schedule.massTypeId), label(locations, schedule.locationId)].filter(Boolean).join(' · ')}
+        </Button>
+      ))}
+    </div>
+  )
+}
 import { CANCEL_LABEL, Form, SELECT_POPUP_PROPS } from '@/shared/ui'
 
 interface FormFields {
@@ -191,6 +229,7 @@ export function EventForm({
             <Select {...SELECT_POPUP_PROPS} placeholder="Chọn nơi cử hành" options={locations} notFoundContent={emptyCatalog} />
           </Form.Item>
         </Flex>
+        {!event && <MassSchedulePicks form={form} />}
       </section>
       <section className="hm-form-section">
         <h2 className="hm-rubric">Phụng vụ</h2>

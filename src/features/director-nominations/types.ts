@@ -26,6 +26,9 @@ export interface NominationStats {
   meetsAll: boolean
 }
 
+/** Statuses that keep a nomination open: a member has at most one (DirectorNominationRepository.cs:15-18, BE 48b3a5d). */
+export const openNominationStatuses: readonly NominationStatus[] = ['Pending', 'Approved', 'InTraining', 'Trained']
+
 export interface Nomination {
   id: string
   memberId: string

@@ -15,12 +15,13 @@ import { ProgramHeader } from '../components/ProgramHeader'
 import { ProgramItemList } from '../components/ProgramItemList'
 import { SongListStatusTag } from '../components/SongListStatusTag'
 import { eventErrorMessage } from '../eventErrors'
-import { inviteServingMembers, type InviteOutcome, useCancelEvent, useEvent, usePublishEvent, useUpdateEvent } from '../hooks/useEvents'
+import { inviteServingMembers, type InviteOutcome, useCancelEvent, useEvent, usePreparationStatus, usePublishEvent, useUpdateEvent } from '../hooks/useEvents'
 import { useEventNames } from '../hooks/useEventNames'
 import { useProgram } from '../hooks/usePrograms'
 import { formatDateTime, vietnamNow } from '@/lib/api/dates'
 import { formatProgramDate } from '../programFilters'
-import type { EventFormValues, LiturgicalEvent } from '../types'
+import { rescheduleConsequences, type EventFormValues, type LiturgicalEvent } from '../types'
+
 
 const editFormId = 'priest-edit-event-form'
 const breadcrumb = [
@@ -82,6 +83,7 @@ export function PriestProgramDetailPage() {
   const { programId = '' } = useParams()
   const event = useEvent(programId)
   const update = useUpdateEvent()
+  const preparation = usePreparationStatus(programId)
   const publish = usePublishEvent()
   const cancel = useCancelEvent()
   const remind = useRemindParticipation(programId ?? '')
@@ -136,7 +138,7 @@ export function PriestProgramDetailPage() {
     .filter(Boolean)
     .join(' · ')
 
-  const handleUpdate = (values: EventFormValues) =>
+  const save = (values: EventFormValues) =>
     update.mutate(
       { id: data.id, values },
       {
@@ -147,6 +149,25 @@ export function PriestProgramDetailPage() {
         onError: (error) => message.error(eventErrorMessage(error, 'Không thể lưu thay đổi. Vui lòng thử lại.')),
       },
     )
+
+  // A published Mass that moves asks first, naming what the move resets (audit A-4).
+  const handleUpdate = (values: EventFormValues) => {
+    const lines = rescheduleConsequences(data, values, preparation.data)
+    if (lines.length === 0) return save(values)
+    modal.confirm({
+      title: 'Đổi thời gian hoặc nơi cử hành?',
+      content: (
+        <ul style={{ margin: 0, paddingInlineStart: spacing.lg }}>
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ),
+      okText: 'Lưu thay đổi',
+      cancelText: 'Quay lại',
+      onOk: () => save(values),
+    })
+  }
 
   // The event is published either way; only the members' participation requests are missing.
   const inviteFailed = () =>

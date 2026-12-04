@@ -1,8 +1,8 @@
-import { App, Button, Card, DatePicker, Flex, Input, Radio, Select, Typography, type SelectProps } from 'antd'
+import { App, Button, Card, DatePicker, Flex, Input, Modal, Radio, Select, Typography, type SelectProps } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
-import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { useChoirs, useMembersOfChoir } from '@/features/choirs'
+import { useEffect, useRef, useState } from 'react'
+import { useBeforeUnload, useBlocker, useSearchParams } from 'react-router'
+import { choirNotServingMessage, isActiveChoirMember, useChoirs, useEventChoirs, useMembersOfChoir } from '@/features/choirs'
 import { useAllChoirMembers } from '@/features/members'
 import { useSong, useSongMaterials, useSongs } from '@/features/music-library'
 import { useSongList } from '@/features/song-lists'
@@ -100,7 +100,11 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
     if (defaultChoirId && !form.getFieldValue('choirId')) form.setFieldValue('choirId', defaultChoirId)
   }, [defaultChoirId, form])
   const members = useMembersOfChoir(choirId)
+  // Only active members receive an assignment (PracticeAssignmentService.cs:59-60); naming another refuses the whole
+  // request with MEMBER_NOT_FOUND (:110-114), so they are neither offered nor counted.
+  const activeMembers = members.data?.filter(isActiveChoirMember)
   const eventId = Form.useWatch('eventId', form)
+  const servingChoirs = useEventChoirs(eventId)
   const dueDate = Form.useWatch('dueDate', form)
   const materialIds = Form.useWatch('materialIds', form)
   const skillIds = Form.useWatch('skillIds', form)
@@ -110,10 +114,10 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
   const profiles = useAllChoirMembers()
   const skillsOf = new Map((profiles.data ?? []).map((member) => [member.id, member.skills]))
   const withSkill =
-    members.data && profiles.data && skillNames.length > 0
-      ? members.data.filter((member) => skillsOf.get(member.memberId)?.some((name) => skillNames.includes(voicePartName(name)))).length
+    activeMembers && profiles.data && skillNames.length > 0
+      ? activeMembers.filter((member) => skillsOf.get(member.memberId)?.some((name) => skillNames.includes(voicePartName(name)))).length
       : undefined
-  const recipients = recipientCount(scope, members.data?.length, memberIds, withSkill)
+  const recipients = recipientCount(scope, activeMembers?.length, memberIds, withSkill)
   const choirName = activeChoirs.find((choir) => choir.id === choirId)?.name
   // The songs of the chosen event's list come first: they are what the choir prepares for it.
   const eventSongList = useSongList(eventId ?? '', { enabled: Boolean(eventId) })
@@ -140,7 +144,19 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
     form.setFields([{ name: 'dueDate', errors: [] }])
   }
 
+  // A whole page of choices: leaving it with some made asks first, as the song-list proposal does. `saved` lets the
+  // navigation after a successful create through before the cleared `dirty` has re-rendered.
+  const [dirty, setDirty] = useState(false)
+  const saved = useRef(false)
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) => dirty && !saved.current && currentLocation.pathname !== nextLocation.pathname,
+  )
+  useBeforeUnload((event) => {
+    if (dirty && !saved.current) event.preventDefault()
+  })
+
   const resetForm = () => {
+    setDirty(false)
     form.resetFields()
     // `initialValues` may have been read before the choir query completed, so restore the asynchronous default too.
     if (defaultChoirId) form.setFieldValue('choirId', defaultChoirId)
@@ -169,6 +185,8 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
       {
         onSuccess: () => {
           message.success('Đã giao bài tập. Ca viên sẽ nhận được thông báo.')
+          saved.current = true
+          setDirty(false)
           onCreated(values.title.trim())
         },
         onError: (error) => message.error(practiceErrorMessage(error, 'Không thể giao bài tập. Vui lòng thử lại.')),
@@ -182,7 +200,19 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
       layout="vertical"
       initialValues={{ scope: 'all', eventId: urlProgramId, songId: params.get('songId') ?? undefined, choirId: defaultChoirId }}
       onFinish={handleFinish}
+      onValuesChange={() => setDirty(true)}
     >
+      <Modal
+        open={blocker.state === 'blocked'}
+        title="Rời khỏi trang giao bài?"
+        okText="Rời khỏi trang"
+        cancelText="Ở lại"
+        okButtonProps={{ danger: true }}
+        onOk={() => blocker.proceed?.()}
+        onCancel={() => blocker.reset?.()}
+      >
+        Các lựa chọn chưa giao sẽ mất.
+      </Modal>
       <div className="hm-split hm-split--assign">
         <Card>
           <section className="hm-form-section">
@@ -191,7 +221,14 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
             <Form.Item
               label="Ca đoàn"
               name="choirId"
-              rules={[{ required: true, message: 'Vui lòng chọn ca đoàn.' }]}
+              dependencies={['eventId']}
+              rules={[
+                { required: true, message: 'Vui lòng chọn ca đoàn.' },
+                { validator: (_, value?: string) => {
+                  const problem = choirNotServingMessage(value, servingChoirs.data)
+                  return problem ? Promise.reject(new Error(problem)) : Promise.resolve()
+                } },
+              ]}
               extra={
                 choirs.isSuccess && activeChoirs.length === 0
                   ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên chọn ca trưởng cho ca đoàn.'
@@ -292,7 +329,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                   placeholder={choirId ? 'Chọn ca viên của ca đoàn' : 'Chọn ca đoàn trước'}
                   disabled={!choirId}
                   loading={Boolean(choirId) && members.isPending}
-                  options={(members.data ?? []).map((member) => ({ value: member.memberId, label: member.fullName }))}
+                  options={(activeMembers ?? []).map((member) => ({ value: member.memberId, label: member.fullName }))}
                 />
               </Form.Item>
             )}

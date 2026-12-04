@@ -223,3 +223,25 @@ export interface LiturgicalDay {
   /** Liturgical colour of the day: white, red, green, purple, rose or black; absent until the year is synced again. */
   color?: string
 }
+
+/**
+ * What moving a published Mass sets off (audit A-4, LiturgicalEventService.cs:196-247, BE 48b3a5d): a new date resets
+ * every answer to "invited" and reopens a finalized roster; any move notifies directors and members. Linked rehearsals
+ * stay where they are, and the Priest cannot read their times, so an earlier Mass only warns that some may now end
+ * after it (owner 2026-12-03: a rehearsal ends before its Mass; the Choir Director moves them).
+ */
+export function rescheduleConsequences(event: LiturgicalEvent, values: EventFormValues, status?: PreparationStatus): string[] {
+  const dateChanged = values.date !== event.date
+  const moved = dateChanged || values.time.slice(0, 5) !== event.time.slice(0, 5) || values.locationId !== event.locationId
+  if (event.status !== 'published' || !moved) return []
+  const lines: string[] = []
+  const answered = status ? status.participation.confirmed + status.participation.declined + status.participation.unsure : 0
+  if (dateChanged && answered > 0) lines.push(`${answered} phản hồi tham gia sẽ trở về “Đã mời”: ca viên phải xác nhận lại.`)
+  if (dateChanged && status?.rosterFinalized) lines.push('Bảng phân công đã chốt sẽ mở lại thành bản nháp.')
+  const upcoming = status ? status.rehearsalsTotal - status.rehearsalsHeld : 0
+  const earlier = `${values.date}T${values.time.slice(0, 5)}` < `${event.date}T${event.time.slice(0, 5)}`
+  if (earlier && upcoming > 0)
+    lines.push(`${upcoming} buổi tập sắp tới có thể kết thúc sau giờ lễ mới. Buổi tập phải xong trước Thánh lễ: Ca trưởng cần dời các buổi đó.`)
+  lines.push('Ca trưởng và ca viên sẽ nhận thông báo đổi thời gian hoặc địa điểm.')
+  return lines
+}

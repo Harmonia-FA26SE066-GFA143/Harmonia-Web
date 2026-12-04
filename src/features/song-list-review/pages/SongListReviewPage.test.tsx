@@ -6,7 +6,7 @@ import * as songsApi from '@/features/music-library/api/songsApi'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import { renderPage } from '@/test/renderPage'
 import * as reviewApi from '../api/songListReviewApi'
-import type { SongList } from '../types'
+import { nameList, versionChanges, type SongList } from '../types'
 import { SongListReviewPage } from './SongListReviewPage'
 
 const submitted: SongList = {
@@ -58,6 +58,30 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+describe('versionChanges (audit E-9)', () => {
+  const row = (songId: string, songTitle: string, slotName: string) => ({ songId, songTitle, slotName })
+
+  it('names added, removed and moved songs, by song and slot', () => {
+    const before = [row('a', 'Xin Vâng', 'Nhập lễ'), row('b', 'Kinh Hòa Bình', 'Hiệp lễ'), row('c', 'Lạy Chúa', 'Đáp ca')]
+    const after = [row('a', 'Xin Vâng', 'Nhập lễ'), row('b', 'Kinh Hòa Bình', 'Kết lễ'), row('d', 'Ngày Chúa đến', 'Đáp ca')]
+    expect(versionChanges(before, after)).toEqual({
+      added: ['Ngày Chúa đến'],
+      removed: ['Lạy Chúa'],
+      moved: ['Kinh Hòa Bình (Hiệp lễ → Kết lễ)'],
+      unchanged: false,
+    })
+  })
+
+  it('calls a reordered list with the same songs and slots unchanged', () => {
+    const items = [row('a', 'Xin Vâng', 'Nhập lễ'), row('b', 'Kinh Hòa Bình', 'Hiệp lễ')]
+    expect(versionChanges(items, [...items].reverse()).unchanged).toBe(true)
+  })
+
+  it('shortens a long list of names', () => {
+    expect(nameList(['1', '2', '3', '4', '5', '6', '7'])).toBe('1, 2, 3, 4, 5 và 2 bài khác')
+  })
 })
 
 describe('SongListReviewPage', () => {

@@ -1,5 +1,6 @@
 import { App, Button, Flex } from 'antd'
 import { useEffect, useRef, useState } from 'react'
+import { pageFrom, useUrlParams } from '@/shared/hooks/useUrlParams'
 import { AnimatedSwap } from '@/shared/motion'
 import { spacing } from '@/styles/tokens'
 import { AllDone, CANCEL_LABEL, EmptyState, ErrorState, PageHeader, SectionSkeleton } from '@/shared/ui'
@@ -25,7 +26,10 @@ function focusNextDeclaration(results: HTMLElement | null) {
  */
 export function SkillApprovalPage() {
   const { message, modal } = App.useApp()
-  const [page, setPage] = useState(1)
+  // The page is kept in the URL (audit F-2), so Back and reload return to it.
+  const [query, setQuery] = useUrlParams({ page: '1' })
+  const page = pageFrom(query.page)
+  const setPage = (next: number) => setQuery({ page: String(next) })
   const pending = usePendingSkills({ pageNumber: page, pageSize })
   const approve = useApproveSkill()
   const approveMany = useApproveSkills()

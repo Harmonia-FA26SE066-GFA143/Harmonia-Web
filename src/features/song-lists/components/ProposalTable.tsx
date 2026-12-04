@@ -5,6 +5,7 @@ import { paths } from '@/app/router/paths'
 import { nameConflictMessage, useLookup, useSaveSlot } from '@/features/system-categories'
 import { ACTIONS_COLUMN_TITLE, EmptyCell, Icon, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, spacing } from '@/styles/tokens'
+import { duplicateSlotRows } from '../types'
 
 /** A row of the list being composed; the slot is chosen after the song is picked. */
 export interface DraftItem {
@@ -81,6 +82,7 @@ const withNewSlot = (nextOrder: number, onCreated: (id: string, name: string) =>
 export function ProposalTable({ items, editable, onChange }: Readonly<ProposalTableProps>) {
   // Active slots, in liturgical order (DefaultOrder).
   const slots = useLookup('liturgicalSlots').data ?? []
+  const repeated = new Set(duplicateSlotRows(items).map((item) => item.key))
   const nextOrder = Math.max(0, ...slots.map(({ defaultOrder = 0 }) => defaultOrder)) + 1
   const update = (key: string, patch: Partial<DraftItem>) =>
     onChange(items.map((item) => (item.key === key ? { ...item, ...patch } : item)))
@@ -156,7 +158,7 @@ export function ProposalTable({ items, editable, onChange }: Readonly<ProposalTa
             optionFilterProp="label"
             value={item.slotId}
             placeholder="Chọn phần phụng vụ"
-            status={item.slotId ? undefined : 'warning'}
+            status={repeated.has(item.key) ? 'error' : item.slotId ? undefined : 'warning'}
             aria-label={`Phần phụng vụ của ${item.songTitle}`}
             options={slotOptions(item)}
             onChange={(slotId: string) => update(item.key, { slotId, slotName: slots.find(({ id }) => id === slotId)?.name })}

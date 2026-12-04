@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/api/errors'
 import { choirErrorMessage } from '../choirErrors'
+import { choirNotServingMessage } from '../types'
 import {
   addChoirMembers,
   listChoirs,
@@ -257,5 +258,26 @@ describe('choirErrorMessage', () => {
   it('explains CHOIR_JOIN_REQUEST_ALREADY_PENDING returned when inviting a member who already requested to join', () => {
     const error = new ApiError(409, { code: 'CHOIR_JOIN_REQUEST_ALREADY_PENDING' })
     expect(choirErrorMessage(error, 'fallback')).not.toBe('fallback')
+  })
+})
+
+describe('choirNotServingMessage (CHOIR_NOT_SERVING_EVENT, audit C-2)', () => {
+  const serving = [
+    { choirId: 'c1', name: 'Ca đoàn Cecilia' },
+    { choirId: 'c2', name: 'Ca đoàn Giuse' },
+  ]
+
+  it('accepts a serving choir, no choir yet, unknown serving choirs, and a program with none', () => {
+    expect(choirNotServingMessage('c1', serving)).toBeUndefined()
+    expect(choirNotServingMessage(undefined, serving)).toBeUndefined()
+    expect(choirNotServingMessage('c9', undefined)).toBeUndefined()
+    // ChoirScopeService.cs:53-56: a program no choir serves yet accepts any.
+    expect(choirNotServingMessage('c9', [])).toBeUndefined()
+  })
+
+  it('names the serving choirs when the chosen one is not among them', () => {
+    expect(choirNotServingMessage('c9', serving)).toBe(
+      'Ca đoàn này không phục vụ chương trình đã chọn. Chọn Ca đoàn Cecilia, Ca đoàn Giuse, hoặc bỏ chương trình.',
+    )
   })
 })
