@@ -12,7 +12,7 @@ import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import { programPage } from '@/test/programs'
 import * as rehearsalsApi from '../api/rehearsalsApi'
-import type { Rehearsal } from '../types'
+import { endsAfterMass, massStartsAt, type Rehearsal } from '../types'
 import { RehearsalPracticeRoomPage } from './RehearsalPracticeRoomPage'
 import { RehearsalsPage } from './RehearsalsPage'
 
@@ -60,8 +60,9 @@ beforeEach(() => {
   vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([])
   vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(
     programPage(
-      { id: 'p1', eventName: 'Lễ Chúa Nhật', date: '2026-10-04' },
-      { id: 'p2', eventName: 'Lễ Bổn mạng', date: '2026-10-11' },
+      // After the sessions that prepare them: a session ends before its Mass (owner 2026-12-03).
+      { id: 'p1', eventName: 'Lễ Chúa Nhật', date: dayjs().add(6, 'day').format('YYYY-MM-DD') },
+      { id: 'p2', eventName: 'Lễ Bổn mạng', date: dayjs().add(3, 'day').format('YYYY-MM-DD') },
     ),
   )
   vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([
@@ -211,6 +212,38 @@ describe('RehearsalsPage', () => {
     request.mockClear()
     await rehearsalsApi.saveRehearsal({ id, values: { ...values, note: 'Tập thêm bè Bass' }, previous: rehearsals[1] })
     expect(request.mock.calls.map(([path]) => path)).toEqual(['/api/rehearsals/r2', '/api/rehearsals/r2/songs'])
+  })
+
+  it('refuses to save a session that ends after the Mass it prepares (owner 2026-12-03)', async () => {
+    vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page(rehearsals))
+    const save = vi.spyOn(rehearsalsApi, 'saveRehearsal').mockResolvedValue([])
+    renderRehearsals()
+
+    await screen.findByText('Chuẩn bị phục vụ')
+    // r2 prepares p2, whose Mass is in 3 days at 08:00 parish time.
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sửa buổi tập/ })[1])
+    const dialog = await screen.findByRole('dialog')
+    const massDay = dayjs().add(3, 'day').format('DD/MM/YYYY')
+    const setDate = (value: string) => {
+      const input = within(dialog).getByPlaceholderText('Chọn ngày')
+      fireEvent.mouseDown(input)
+      fireEvent.change(input, { target: { value } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+    }
+    setDate(dayjs().add(4, 'day').format('DD/MM/YYYY'))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
+
+    expect(await within(dialog).findByText(`Buổi tập phải kết thúc trước Thánh lễ (08:00 ngày ${massDay}).`)).toBeInTheDocument()
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it('reads the Mass time of a program in parish time and lets a session end exactly when the Mass begins', () => {
+    const mass = { date: '2026-12-13', time: '08:00' }
+    expect(massStartsAt(mass)).toBe(Date.parse('2026-12-13T01:00:00Z'))
+    expect(massStartsAt({ ...mass, time: '08:00:00' })).toBe(massStartsAt(mass))
+    expect(endsAfterMass('2026-12-13T01:00:00.000Z', mass)).toBe(false)
+    expect(endsAfterMass('2026-12-13T01:05:00.000Z', mass)).toBe(true)
+    expect(endsAfterMass('2026-12-12T13:00:00.000Z', mass)).toBe(false)
   })
 
   it('fills the songs from the approved list of the chosen program', async () => {

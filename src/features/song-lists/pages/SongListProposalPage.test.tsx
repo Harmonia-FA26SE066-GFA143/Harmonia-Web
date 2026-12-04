@@ -283,6 +283,20 @@ describe('SongListProposalPage', () => {
     )
   })
 
+  it('names a song placed twice in the same slot and does not save (SONG_LIST_SLOT_DUPLICATE, audit E-3)', async () => {
+    const twice = { ...item('1', 'Con Bước Lên Bàn Thờ', 'Ca dâng lễ'), slotId: 'slot-3' }
+    withList(songList({ items: [twice, { ...twice, id: '2' }] }))
+    withLibrary()
+    const save = vi.spyOn(songListsApi, 'saveSongList')
+    renderProposal()
+
+    const problem = '“Con Bước Lên Bàn Thờ” đã có trong phần Ca dâng lễ. Bỏ dòng trùng hoặc chọn phần khác.'
+    expect(await screen.findByText(problem)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Gửi duyệt/ }))
+    expect(await screen.findAllByText(problem)).toHaveLength(2)
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('asks for a liturgical slot on every song before saving', async () => {
     withList(null)
     withLibrary()

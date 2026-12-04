@@ -24,7 +24,7 @@ import { ReviewForm } from '../components/ReviewForm'
 import { SongMaterialsDrawer } from '../components/SongMaterialsDrawer'
 import { useLatestSongList, useReviewSongList, useSongListVersions } from '../hooks/useSongListReview'
 import { reviewErrorMessage } from '../songListReviewErrors'
-import { reviewDecisionLabels, type ReviewDecision, type ReviewValues, type SongList, type SongListItem } from '../types'
+import { nameList, reviewDecisionLabels, versionChanges, type ReviewDecision, type ReviewValues, type SongList, type SongListItem } from '../types'
 
 const reviewBreadcrumb = (programId: string) => [
   { title: 'Cha xứ' },
@@ -184,12 +184,15 @@ function RevisionContextBanner({ list }: Readonly<{ list: SongList }>) {
   if (!previous) return null
 
   const previousNote = previous.reviews[0]?.notes
-  const prevKeys = new Set(previous.items.map((item) => item.songId ?? item.songTitle))
-  const nextKeys = new Set(list.items.map((item) => item.songId ?? item.songTitle))
-  const added = list.items.filter((item) => !prevKeys.has(item.songId ?? item.songTitle)).length
-  const removed = previous.items.filter((item) => !nextKeys.has(item.songId ?? item.songTitle)).length
-  const diffParts = [added > 0 && `thêm ${added} bài`, removed > 0 && `bỏ ${removed} bài`].filter(Boolean)
-  const diffSummary = diffParts.length > 0 ? `So với phiên bản ${previous.version}: ${diffParts.join(', ')}.` : `Giữ nguyên các bài của phiên bản ${previous.version}, cập nhật thứ tự hoặc ghi chú.`
+  const changes = versionChanges(previous.items, list.items)
+  const diffLines = [
+    changes.added.length > 0 && `Thêm: ${nameList(changes.added)}.`,
+    changes.removed.length > 0 && `Bỏ: ${nameList(changes.removed)}.`,
+    changes.moved.length > 0 && `Đổi phần: ${nameList(changes.moved)}.`,
+  ].filter((line): line is string => Boolean(line))
+  const diffSummary = changes.unchanged
+    ? `Giữ nguyên các bài và phần phụng vụ của phiên bản ${previous.version}; chỉ đổi thứ tự hoặc ghi chú.`
+    : `So với phiên bản ${previous.version}:`
 
   return (
     <Alert
@@ -199,6 +202,9 @@ function RevisionContextBanner({ list }: Readonly<{ list: SongList }>) {
       description={
         <Flex vertical gap={spacing.xs}>
           <span>{diffSummary}</span>
+          {diffLines.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
           {previousNote && (
             <Typography.Text style={{ color: colors.textBody }}>
               Nhận xét lần trước: “{previousNote}”

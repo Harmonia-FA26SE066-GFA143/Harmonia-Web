@@ -2,6 +2,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Button, Card, Flex, Select, Table, Typography, type TableColumnsType } from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { pageFrom, useUrlParams } from '@/shared/hooks/useUrlParams'
 import { parseUtc } from '@/lib/api/dates'
 import { getSession } from '@/lib/auth/session'
 import {
@@ -23,7 +25,7 @@ import { colors, spacing, typography } from '@/styles/tokens'
 import { listNominations } from '../api/nominationsApi'
 import { NominationDetailDrawer } from '../components/NominationDetailDrawer'
 import { NominationFormDrawer } from '../components/NominationFormDrawer'
-import { statusColors, statusLabels, type Nomination, type NominationStatus } from '../types'
+import { statusColors, statusLabels, type Nomination, type NominationDetail, type NominationStatus } from '../types'
 
 const pageSize = 20
 
@@ -39,20 +41,49 @@ const intro = {
  */
 export function NominationsPage({ area }: Readonly<{ area: string }>) {
   const role = getSession()?.user.roleName
-  const [status, setStatus] = useState<NominationStatus>()
-  const [page, setPage] = useState(1)
-  const [openId, setOpenId] = useState<string>()
+  // Kept in the URL, so coming back from another page (or a notification) keeps the filter and page (audit F-2).
+  const [query, setQuery] = useUrlParams({ status: '', page: '1' })
+  const status = Object.hasOwn(statusLabels, query.status) ? (query.status as NominationStatus) : undefined
+  const page = pageFrom(query.page)
+  const setPage = (next: number) => setQuery({ page: String(next) })
+  // Audit F-1: the open nomination is in the URL (?nomination=), so a notification opens it, reload keeps it, and Back
+  // closes it before leaving. Opening pushes a history entry; closing goes back over it, or drops the parameter when
+  // the page was opened with it (from a notification or a link).
+  const [params, setParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const openId = params.get('nomination') ?? undefined
+  const setOpenId = (id: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.set('nomination', id)
+        return next
+      },
+      { state: { nominationPushed: true } },
+    )
+  const closeNomination = () => {
+    if ((location.state as { nominationPushed?: boolean } | null)?.nominationPushed) navigate(-1)
+    else
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('nomination')
+          return next
+        },
+        { replace: true },
+      )
+  }
   const [creating, setCreating] = useState(false)
+  // Audit D-5: the ended nomination a new one starts from (member, proposed choir, last decision shown).
+  const [renominating, setRenominating] = useState<NominationDetail>()
   const nominations = useQuery({
     queryKey: ['director-nominations', 'list', status, page],
     queryFn: () => listNominations(status, page, pageSize),
     placeholderData: keepPreviousData,
   })
   const total = nominations.data?.totalCount ?? 0
-  const changeStatus = (value?: NominationStatus) => {
-    setStatus(value)
-    setPage(1)
-  }
+  const changeStatus = (value?: NominationStatus) => setQuery({ status: value, page: undefined })
   const canNominate = role === 'ChoirDirector' || role === 'ParishPriest'
   const createButton = canNominate && (
     <Button type="primary" icon={<Icon name="add" />} onClick={() => setCreating(true)}>Đề cử Ca trưởng</Button>
@@ -116,8 +147,25 @@ export function NominationsPage({ area }: Readonly<{ area: string }>) {
           </Card>
         </Flex>
       )}
-      <NominationDetailDrawer id={openId} onClose={() => setOpenId(undefined)} />
-      {canNominate && <NominationFormDrawer open={creating} onClose={() => setCreating(false)} />}
+      <NominationDetailDrawer
+        id={openId}
+        onClose={closeNomination}
+        onRenominate={(item) => {
+          setRenominating(item)
+          closeNomination()
+          setCreating(true)
+        }}
+      />
+      {canNominate && (
+        <NominationFormDrawer
+          open={creating}
+          from={renominating}
+          onClose={() => {
+            setCreating(false)
+            setRenominating(undefined)
+          }}
+        />
+      )}
     </>
   )
 }

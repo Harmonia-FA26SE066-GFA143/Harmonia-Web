@@ -1,4 +1,4 @@
-import { Button, Drawer, Flex, type ButtonProps, type DrawerProps } from 'antd'
+import { App, Button, Drawer, Flex, type ButtonProps, type DrawerProps } from 'antd'
 import type { ReactNode, RefObject } from 'react'
 import { component, spacing } from '@/styles/tokens'
 import { withBodyClearance } from './drawerStyles'
@@ -21,6 +21,11 @@ export interface FormDrawerProps
   afterClose?: () => void
   /** Optional first editable input ref focused automatically when the drawer opens (G3-13). */
   initialFocusRef?: RefObject<{ focus?: () => void } | null>
+  /**
+   * Audit F-4: true when the user has typed or chosen something. Escape, × and Cancel then ask before discarding it;
+   * a drawer left untouched still closes at once. Usually `() => form.isFieldsTouched()`.
+   */
+  isDirty?: () => boolean
 }
 
 /**
@@ -49,16 +54,31 @@ export function FormDrawer({
   placement = 'right',
   size = component.drawer.sm,
   styles,
+  isDirty,
   ...props
 }: Readonly<FormDrawerProps>) {
   const busy = Boolean(okButtonProps?.loading)
+  const { modal } = App.useApp()
+  const requestCancel = () => {
+    if (!isDirty?.()) return onCancel()
+    modal.confirm({
+      title: 'Bỏ các thông tin vừa nhập?',
+      content: 'Những gì bạn đã nhập trong bảng này sẽ mất.',
+      okText: 'Bỏ thông tin',
+      okButtonProps: { danger: true },
+      cancelText: 'Tiếp tục nhập',
+      // Enter keeps the input: the safe choice is focused.
+      focusable: { autoFocusButton: 'cancel' },
+      onOk: onCancel,
+    })
+  }
 
   return (
     <Drawer
       open={open}
       placement={placement}
       size={size}
-      onClose={onCancel}
+      onClose={requestCancel}
       closable={busy ? false : { 'aria-label': 'Đóng bảng' }}
       keyboard={!busy}
       mask={{ closable: false }}
@@ -71,7 +91,7 @@ export function FormDrawer({
       }}
       footer={
         <Flex justify="flex-end" gap={spacing.sm}>
-          <Button disabled={busy} {...cancelButtonProps} onClick={onCancel}>
+          <Button disabled={busy} {...cancelButtonProps} onClick={requestCancel}>
             {cancelText}
           </Button>
           <Button type="primary" {...okButtonProps} onClick={onOk}>

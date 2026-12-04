@@ -20,6 +20,29 @@ export interface ReviewValues {
 }
 
 /** One song of a list (`SongListItemDto`). */
+/**
+ * What a resubmitted version changed against the one before, by song and liturgical slot, so the Parish Priest sees which
+ * songs moved without comparing the two lists by eye (audit E-9). A song kept in the same slot is unchanged.
+ */
+export function versionChanges(previous: Pick<SongListItem, 'songId' | 'songTitle' | 'slotName'>[], next: typeof previous) {
+  const pair = (item: (typeof previous)[number]) => `${item.songId}|${item.slotName}`
+  const before = new Set(previous.map(pair))
+  const after = new Set(next.map(pair))
+  const prevSongs = new Map(previous.map((item) => [item.songId, item]))
+  const nextSongs = new Set(next.map((item) => item.songId))
+  const moved = next.filter((item) => !before.has(pair(item)) && prevSongs.has(item.songId))
+  return {
+    added: next.filter((item) => !prevSongs.has(item.songId)).map((item) => item.songTitle),
+    removed: previous.filter((item) => !nextSongs.has(item.songId)).map((item) => item.songTitle),
+    moved: moved.map((item) => `${item.songTitle} (${prevSongs.get(item.songId)?.slotName} → ${item.slotName})`),
+    unchanged: next.every((item) => before.has(pair(item))) && previous.every((item) => after.has(pair(item))),
+  }
+}
+
+/** At most five names, then how many more. */
+export const nameList = (names: string[]) =>
+  names.length > 5 ? `${names.slice(0, 5).join(', ')} và ${names.length - 5} bài khác` : names.join(', ')
+
 export interface SongListItem {
   id: string
   songId: string

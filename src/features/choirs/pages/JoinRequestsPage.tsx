@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { App, Button, Card, Flex, Input, Modal, Segmented, Select, Table, Typography, type TableColumnsType } from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
+import { pageFrom, useUrlParams } from '@/shared/hooks/useUrlParams'
 import { parseUtc } from '@/lib/api/dates'
 import { errorMessage } from '@/lib/api/errors'
 import {
@@ -65,9 +66,13 @@ type Kind = 'requests' | 'invitations'
 export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
   const { message, modal } = App.useApp()
   const queryClient = useQueryClient()
-  const [kind, setKind] = useState<Kind>('requests')
-  const [status, setStatus] = useState<JoinRequestStatus | undefined>('Pending')
-  const [page, setPage] = useState(1)
+  // Kept in the URL (audit F-2): Back and a notification link return to the same tab, filter and page. Waiting
+  // requests are the default; "all" stands for the cleared status filter.
+  const [query, setQuery] = useUrlParams({ kind: 'requests', status: 'Pending', page: '1' })
+  const kind: Kind = query.kind === 'invitations' ? 'invitations' : 'requests'
+  const status = Object.hasOwn(statusLabels, query.status) ? (query.status as JoinRequestStatus) : query.status === 'all' ? undefined : 'Pending'
+  const page = pageFrom(query.page)
+  const setPage = (next: number) => setQuery({ page: String(next) })
   const [rejecting, setRejecting] = useState<JoinRequest>()
   const [rejectForm] = Form.useForm<{ reason: string }>()
   const requests = useQuery({
@@ -87,7 +92,7 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
   const withdraw = useMutation({ mutationFn: cancelJoinRequest, onSettled: settled })
   const total = requests.data?.totalCount ?? 0
   const leavePageIfEmptied = () => {
-    if (requests.data?.items.length === 1 && page > 1) setPage((p) => p - 1)
+    if (requests.data?.items.length === 1 && page > 1) setPage(page - 1)
   }
 
   const handleApprove = (item: JoinRequest) =>
@@ -219,18 +224,12 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
           error={requests.isError}
           resultNoun={kind === 'requests' ? 'yêu cầu' : 'lời mời'}
           hasActiveFilters={status !== 'Pending'}
-          onReset={() => {
-            setStatus('Pending')
-            setPage(1)
-          }}
+          onReset={() => setQuery({ status: undefined, page: undefined })}
         >
           <Segmented<Kind>
             aria-label="Loại"
             value={kind}
-            onChange={(value) => {
-              setKind(value)
-              setPage(1)
-            }}
+            onChange={(value) => setQuery({ kind: value, page: undefined })}
             options={[
               { label: 'Yêu cầu của ca viên', value: 'requests' },
               { label: 'Lời mời đã gửi', value: 'invitations' },
@@ -246,10 +245,7 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
               allowClear
               placeholder="Tất cả trạng thái"
               value={status}
-              onChange={(value?: JoinRequestStatus) => {
-                setStatus(value)
-                setPage(1)
-              }}
+              onChange={(value?: JoinRequestStatus) => setQuery({ status: value ?? 'all', page: undefined })}
               options={(Object.keys(statusLabels) as JoinRequestStatus[]).map((value) => ({ value, label: statusLabels[value].label }))}
             />
           </Flex>

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, App, Input, Select, Skeleton, Typography, type RefSelectProps } from 'antd'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { isActiveChoirMember, useChoirs, useMembersOfChoirs } from '@/features/choirs'
 import { searchMembers } from '@/features/members'
 import { getSession } from '@/lib/auth/session'
@@ -8,9 +8,17 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { CANCEL_LABEL, Form, FormDrawer, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { matchesSearch } from '@/shared/utils/search'
 import { component, spacing, typography } from '@/styles/tokens'
-import { createNomination, getEligibility } from '../api/nominationsApi'
+import { createNomination, getEligibility, listNominations } from '../api/nominationsApi'
 import { nominationErrorMessage } from '../nominationErrors'
+import { openNominationStatuses, statusLabels, type Nomination } from '../types'
 import { NominationStatsList } from './NominationStatsList'
+
+/**
+ * The open nominations this account may see (a Choir Director: their own only), to warn before a second one is refused
+ * with DIRECTOR_NOMINATION_ALREADY_OPEN. ponytail: first 100 per status; a parish never has that many open at once.
+ */
+const listOpenNominations = async () =>
+  (await Promise.all(openNominationStatuses.map((status) => listNominations(status, 1, 100)))).flatMap((page) => page.items)
 
 interface Values {
   memberId: string
@@ -22,7 +30,16 @@ interface Values {
  * Choir Director (every member of their own choirs) or Parish Priest (server search across the whole parish, BE e18e49b)
  * nominates a member. The record is shown before sending, as a warning only.
  */
-export function NominationFormDrawer({ open, onClose }: Readonly<{ open: boolean; onClose: () => void }>) {
+export function NominationFormDrawer({
+  open,
+  from,
+  onClose,
+}: Readonly<{
+  open: boolean
+  /** Audit D-5: the refused or cancelled nomination this one starts again from. */
+  from?: Pick<Nomination, 'memberId' | 'memberFullName' | 'proposedChoirId' | 'status' | 'reviewNote'>
+  onClose: () => void
+}>) {
   const { message } = App.useApp()
   const queryClient = useQueryClient()
   const [form] = Form.useForm<Values>()
@@ -32,7 +49,9 @@ export function NominationFormDrawer({ open, onClose }: Readonly<{ open: boolean
   const [keyword, setKeyword] = useState('')
   const search = useDebouncedValue(keyword)
   // The chosen member keeps its name in the field while the next search shows other people.
-  const [chosen, setChosen] = useState<{ value: string; label: string }>()
+  const [picked, setChosen] = useState<{ value: string; label: string }>()
+  // Starting again from an ended nomination names its member until another is picked.
+  const chosen = picked ?? (from && { value: from.memberId, label: from.memberFullName })
   const choirs = useChoirs(open)
   const ownChoirIds = useMemo(() => (choirs.data ?? []).map((choir) => choir.id), [choirs.data])
   // Parish Priest searches across the whole parish on the server; Choir Director loads every member of their own choirs
@@ -45,7 +64,7 @@ export function NominationFormDrawer({ open, onClose }: Readonly<{ open: boolean
   const ownChoirMembers = useMembersOfChoirs(open && !isPriest ? ownChoirIds : [])
   const membersLoading = isPriest ? parishMembers.isFetching && open : (choirs.isFetching || ownChoirMembers.isFetching) && open
   const membersError = isPriest ? parishMembers.isError : choirs.isError || ownChoirMembers.isError
-  const memberOptions = useMemo(() => {
+  const memberOptions = (() => {
     const list = isPriest
       ? (parishMembers.data?.items ?? []).map((member) => ({ value: member.id, label: member.fullName }))
       : [...new Map((ownChoirMembers.data ?? []).map((member) => [member.memberId, member])).values()]
@@ -53,7 +72,7 @@ export function NominationFormDrawer({ open, onClose }: Readonly<{ open: boolean
           .map((member) => ({ value: member.memberId, label: member.fullName }))
     if (chosen && !list.some((option) => option.value === chosen.value)) return [chosen, ...list]
     return list
-  }, [isPriest, parishMembers.data?.items, ownChoirMembers.data, keyword, chosen])
+  })()
   const memberId = Form.useWatch('memberId', form)
   const eligibility = useQuery({
     queryKey: ['director-nominations', 'eligibility', memberId],
@@ -62,6 +81,14 @@ export function NominationFormDrawer({ open, onClose }: Readonly<{ open: boolean
     retry: false,
   })
   const create = useMutation({ mutationFn: createNomination })
+  // Starting again from an ended nomination: its member and proposed choir are filled in; the reason is written anew.
+  useEffect(() => {
+    if (!open || !from) return
+    form.setFieldsValue({ memberId: from.memberId, proposedChoirId: from.proposedChoirId ?? undefined })
+  }, [open, from, form])
+  // Audit D-2: a member with an open nomination is refused (DIRECTOR_NOMINATION_ALREADY_OPEN); say so on choosing them.
+  const openNominations = useQuery({ queryKey: ['director-nominations', 'open'], queryFn: listOpenNominations, enabled: open })
+  const alreadyOpen = memberId ? openNominations.data?.find((item) => item.memberId === memberId) : undefined
 
   const submit = (values: Values) => {
     if (create.isPending) return
@@ -81,13 +108,14 @@ export function NominationFormDrawer({ open, onClose }: Readonly<{ open: boolean
 
   return (
     <FormDrawer
+      isDirty={() => form.isFieldsTouched()}
       open={open}
       title="Đề cử Ca trưởng"
       size={component.drawer.sm}
       okText="Gửi đề cử"
       cancelText={CANCEL_LABEL}
       initialFocusRef={memberField}
-      okButtonProps={{ loading: create.isPending }}
+      okButtonProps={{ loading: create.isPending, disabled: Boolean(alreadyOpen) }}
       onOk={() => form.submit()}
       onCancel={onClose}
       afterClose={() => {
@@ -111,6 +139,24 @@ export function NominationFormDrawer({ open, onClose }: Readonly<{ open: boolean
             notFoundContent={membersError ? 'Không tải được danh sách ca viên' : 'Không có ca viên phù hợp'}
           />
         </Form.Item>
+        {from?.reviewNote && (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: spacing.md }}
+            title={from.status === 'Rejected' ? 'Lần đề cử trước bị Cha xứ từ chối' : 'Lần đề cử trước đã bị hủy'}
+            description={`Lý do: ${from.reviewNote}. Hãy nêu điều đã thay đổi trong lý do đề cử lần này.`}
+          />
+        )}
+        {alreadyOpen && (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: spacing.md }}
+            title={`${alreadyOpen.memberFullName} đang có một đề cử chưa kết thúc (${statusLabels[alreadyOpen.status]}).`}
+            description={`Do ${alreadyOpen.nominatedByFullName} tạo. Mỗi ca viên chỉ có một đề cử chưa kết thúc; xem đề cử đó trong danh sách.`}
+          />
+        )}
         {memberId && (
           <section aria-label="Thành tích của ca viên" style={{ marginBottom: spacing.lg }}>
             <Typography.Title level={3} style={{ fontSize: typography.cardHeading.fontSize, marginTop: 0 }}>Thành tích</Typography.Title>
@@ -126,10 +172,14 @@ export function NominationFormDrawer({ open, onClose }: Readonly<{ open: boolean
             )}
           </section>
         )}
-        <Form.Item name="reason" label="Lý do đề cử" rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập lý do đề cử.' }, { max: 1000, message: 'Vui lòng nhập tối đa 1000 ký tự.' }]}>
+        <Form.Item
+          name="reason"
+          label="Lý do đề cử"
+          // Audit D-4: the record above is measured; the reason adds what the system cannot see.
+          extra="Nêu điều hệ thống không đo được: kinh nghiệm chỉ huy, khả năng nhạc lý, tinh thần phục vụ, uy tín trong ca đoàn." rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập lý do đề cử.' }, { max: 1000, message: 'Vui lòng nhập tối đa 1000 ký tự.' }]}>
           <Input.TextArea rows={4} showCount maxLength={1000} />
         </Form.Item>
-        <Form.Item name="proposedChoirId" label="Ca đoàn đề xuất" extra="Admin sẽ chọn ca đoàn khi bổ nhiệm.">
+        <Form.Item name="proposedChoirId" label="Ca đoàn đề xuất" extra="Chỉ để tham khảo. Sau khi bổ nhiệm, Admin chọn Ca trưởng cho ca đoàn ở trang Ca đoàn.">
           <Select {...SELECT_POPUP_PROPS} allowClear placeholder="Chọn ca đoàn" loading={choirs.isPending && open} options={choirs.data?.map((choir) => ({ value: choir.id, label: choir.name }))} />
         </Form.Item>
         {problem && <Alert type="error" showIcon title={problem} />}

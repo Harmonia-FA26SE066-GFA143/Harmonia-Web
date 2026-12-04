@@ -1,5 +1,5 @@
 export { updateEventChoirs } from './api/choirsApi'
-export { isActiveChoirMember, type EventChoirsValues } from './types'
+export { choirNotServingMessage, isActiveChoirMember, type EventChoirsValues } from './types'
 export { EventChoirsCard } from './components/EventChoirsCard'
 export { LeadChoirNotice } from './components/LeadChoirNotice'
 export { NoChoirNotice } from './components/NoChoirNotice'

@@ -1,7 +1,7 @@
 import { App, Button, Checkbox, DatePicker, Flex, Input, Select, TimePicker, type RefSelectProps } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useRef, useState, type Ref } from 'react'
-import { isPlanningDirector, useChoirs, useEventChoirs } from '@/features/choirs'
+import { choirNotServingMessage, isPlanningDirector, useChoirs, useEventChoirs } from '@/features/choirs'
 import { formatProgramDate, type LiturgicalProgram } from '@/features/liturgical-programs'
 import { useSongs } from '@/features/music-library'
 import { useCatalogOptions } from '@/features/system-categories'
@@ -9,7 +9,7 @@ import { requestFailureMessage } from '@/lib/api/errors'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { component, spacing } from '@/styles/tokens'
 import { useDefaultSongs } from '../hooks/useRehearsals'
-import type { Rehearsal, RehearsalValues } from '../types'
+import { endsAfterMass, type Rehearsal, type RehearsalValues } from '../types'
 import { CANCEL_LABEL, CREATE_REHEARSAL_LABEL, Form, FormDrawer, Icon, SELECT_POPUP_PROPS } from '@/shared/ui'
 
 const PICKER_POPUP_PROPS = { getPopupContainer: SELECT_POPUP_PROPS.getPopupContainer, placement: 'bottomLeft' as const }
@@ -135,12 +135,21 @@ function ChoirField({
 }: Readonly<{ activeChoirs: { id: string; name: string }[]; loading: boolean; noChoir: boolean; selectRef: Ref<RefSelectProps> }>) {
   const isJoint: boolean | undefined = Form.useWatch('isJoint')
   const eventId: string | undefined = Form.useWatch('eventId')
+  const serving = useEventChoirs(eventId)
   if (isJoint && eventId) return null
   return (
     <Form.Item
       label="Ca đoàn"
       name="choirId"
-      rules={[{ required: true, message: 'Vui lòng chọn ca đoàn.' }]}
+      dependencies={['eventId']}
+      rules={[
+        { required: true, message: 'Vui lòng chọn ca đoàn.' },
+        // CHOIR_NOT_SERVING_EVENT (ChoirScopeService.cs:53-56), told before saving.
+        { validator: (_, value?: string) => {
+          const problem = choirNotServingMessage(value, serving.data)
+          return problem ? Promise.reject(new Error(problem)) : Promise.resolve()
+        } },
+      ]}
       extra={
         noChoir
           ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên chọn ca trưởng cho ca đoàn.'
@@ -156,6 +165,35 @@ function ChoirField({
  * A joint rehearsal of every choir serving the chosen program (BE 69c9d47): offered once a program is chosen; only the
  * lead choir's director may plan it (CHOIR_NOT_LEAD otherwise), so the others are not offered it.
  */
+/**
+ * The program of the session. When editing, the session keeps its choir, so a program that choir does not serve is
+ * flagged here before saving (RehearsalService.UpdateAsync → CHOIR_NOT_SERVING_EVENT).
+ */
+function ProgramField({
+  rehearsal,
+  options,
+  selectRef,
+}: Readonly<{ rehearsal?: Rehearsal; options: { value: string; label: string }[]; selectRef: Ref<RefSelectProps> }>) {
+  const eventId: string | undefined = Form.useWatch('eventId')
+  const serving = useEventChoirs(rehearsal?.choirId ? eventId : undefined)
+  return (
+    <Form.Item
+      label="Chương trình phụng vụ"
+      name="eventId"
+      rules={[
+        { validator: () => {
+          const problem = choirNotServingMessage(rehearsal?.choirId, serving.data)
+          return problem ? Promise.reject(new Error(problem.replace('Ca đoàn này', 'Ca đoàn của buổi tập'))) : Promise.resolve()
+        } },
+      ]}
+      // BE 69c9d47: a joint rehearsal keeps its program (REHEARSAL_JOINT_EVENT_LOCKED).
+      extra={rehearsal?.isJoint ? 'Buổi tập chung gắn với chương trình này, không đổi được.' : 'Buổi tập phải kết thúc trước giờ lễ của chương trình. Để trống nếu buổi tập ôn chung không gắn một Thánh lễ cụ thể.'}
+    >
+      <Select {...SELECT_POPUP_PROPS} ref={selectRef} allowClear={!rehearsal?.isJoint} disabled={rehearsal?.isJoint} showSearch optionFilterProp="label" placeholder="Chọn chương trình" options={options} />
+    </Form.Item>
+  )
+}
+
 function JointField() {
   const eventId: string | undefined = Form.useWatch('eventId')
   return eventId ? <JointOption eventId={eventId} /> : null
@@ -185,6 +223,7 @@ export function RehearsalFormDrawer({
   onSubmit,
   onCancel,
 }: Readonly<RehearsalFormDrawerProps>) {
+  const [form] = Form.useForm<FormValues>()
   const locations = useCatalogOptions('worshipLocations')
   const choirs = useChoirs()
   const activeChoirs = (choirs.data ?? []).filter((choir) => choir.isActive)
@@ -206,6 +245,7 @@ export function RehearsalFormDrawer({
 
   return (
     <FormDrawer
+      isDirty={() => form.isFieldsTouched()}
       open={open}
       title={rehearsal ? 'Sửa buổi tập' : CREATE_REHEARSAL_LABEL}
       okText={rehearsal ? 'Lưu thay đổi' : 'Lên lịch buổi tập'}
@@ -218,6 +258,7 @@ export function RehearsalFormDrawer({
       destroyOnHidden
       drawerRender={(dom) => (
         <Form<FormValues>
+          form={form}
           layout="vertical"
           initialValues={{
             choirId: activeChoirs.length === 1 ? activeChoirs[0].id : undefined,
@@ -255,14 +296,7 @@ export function RehearsalFormDrawer({
         {!rehearsal && (
           <ChoirField selectRef={choirRef} activeChoirs={activeChoirs} loading={choirs.isPending} noChoir={choirs.isSuccess && activeChoirs.length === 0} />
         )}
-        <Form.Item
-          label="Chương trình phụng vụ"
-          name="eventId"
-          // BE 69c9d47: a joint rehearsal keeps its program (REHEARSAL_JOINT_EVENT_LOCKED).
-          extra={rehearsal?.isJoint ? 'Buổi tập chung gắn với chương trình này, không đổi được.' : 'Để trống nếu buổi tập ôn chung không gắn một Thánh lễ cụ thể.'}
-        >
-          <Select {...SELECT_POPUP_PROPS} ref={programRef} allowClear={!rehearsal?.isJoint} disabled={rehearsal?.isJoint} showSearch optionFilterProp="label" placeholder="Chọn chương trình" options={programOptions} />
-        </Form.Item>
+        <ProgramField rehearsal={rehearsal} options={programOptions} selectRef={programRef} />
         {!rehearsal && <JointField />}
       </section>
       <section className="hm-form-section">
@@ -273,15 +307,16 @@ export function RehearsalFormDrawer({
               {...PICKER_POPUP_PROPS}
               format="DD/MM/YYYY"
               placeholder="Chọn ngày"
-              // A new session cannot start in the past (REHEARSAL_START_IN_PAST, BE ac4a7bb); an existing one keeps its day.
-              disabledDate={rehearsal ? undefined : (day) => day.isBefore(dayjs(), 'day')}
+              // No past start (REHEARSAL_START_IN_PAST, BE ac4a7bb, create only). Editing keeps a session's own day so
+              // one under way can still be saved; BE 48b3a5d does not check an edit, so the Web does (audit A-2).
+              disabledDate={(day) => day.isBefore(dayjs(), 'day') && !(rehearsal && day.isSame(dayjs(rehearsal.startAt), 'day'))}
               style={{ width: '100%' }}
             />
           </Form.Item>
           <Form.Item
             label="Thời gian"
             name="time"
-            dependencies={['date']}
+            dependencies={['date', 'eventId']}
             rules={[
               { required: true, message: 'Vui lòng chọn giờ bắt đầu và kết thúc.' },
               {
@@ -293,9 +328,24 @@ export function RehearsalFormDrawer({
               ({ getFieldValue }) => ({
                 validator: (_, value?: [Dayjs, Dayjs]) => {
                   const date: Dayjs | undefined = getFieldValue('date')
-                  return rehearsal || !value || !date || withTime(date, value[0]).isAfter(dayjs())
+                  const start = value && date && withTime(date, value[0])
+                  // An edit may keep the saved start of a session under way, never move it to another past time.
+                  return !start || start.isAfter(dayjs()) || (rehearsal && start.isSame(dayjs(rehearsal.startAt), 'minute'))
                     ? Promise.resolve()
                     : Promise.reject(new Error('Giờ bắt đầu phải sau thời điểm hiện tại.'))
+                },
+              }),
+              // Owner 2026-12-03: a session for a Mass ends by the time the Mass begins. A program no longer in the
+              // upcoming list (an older session being edited) has no date here and is not checked.
+              ({ getFieldValue }) => ({
+                validator: (_, value?: [Dayjs, Dayjs]) => {
+                  const date: Dayjs | undefined = getFieldValue('date')
+                  const program = programs.find(({ id }) => id === getFieldValue('eventId'))
+                  return !value || !date || !program || !endsAfterMass(withTime(date, value[1]).toISOString(), program)
+                    ? Promise.resolve()
+                    : Promise.reject(
+                        new Error(`Buổi tập phải kết thúc trước Thánh lễ (${program.time.slice(0, 5)} ngày ${formatProgramDate(program.date)}).`),
+                      )
                 },
               }),
             ]}

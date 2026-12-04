@@ -219,6 +219,38 @@ describe('MusicLibraryPage', () => {
 
     expect(await within(dialog).findByText(/^Kho đã có bài hát cùng tên và cùng nhạc sĩ./)).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: 'Tên bài hát' })).toHaveValue('Xin Vâng')
+
+    // Audit E-7: once the title or composer changes, the refusal no longer describes the form.
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Nhạc sĩ' }), { target: { value: 'Hải Linh' } })
+    await waitFor(() => expect(within(dialog).queryByText(/^Kho đã có bài hát cùng tên và cùng nhạc sĩ./)).toBeNull())
+  })
+
+  it('asks before discarding typed input on Hủy, and keeps it on Tiếp tục nhập (audit F-4)', async () => {
+    vi.spyOn(songsApi, 'listSongs').mockResolvedValue(page(songs))
+    renderPage(<MusicLibraryPage />, '/director/library')
+
+    fireEvent.click(await screen.findByRole('button', { name: /Thêm bài hát/ }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Tên bài hát' }), { target: { value: 'Hãy Trở Về' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+
+    // The confirm repeats its title for screen readers, so it is found twice.
+    expect(await screen.findAllByText('Bỏ các thông tin vừa nhập?')).not.toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục nhập' }))
+    expect(within(dialog).getByRole('textbox', { name: 'Tên bài hát' })).toHaveValue('Hãy Trở Về')
+  })
+
+  it('shows library songs with a similar title while typing, accents ignored (audit E-6)', async () => {
+    vi.spyOn(songsApi, 'listSongs').mockResolvedValue(page(songs))
+    renderPage(<MusicLibraryPage />, '/director/library')
+
+    fireEvent.click(await screen.findByRole('button', { name: /Thêm bài hát/ }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Tên bài hát' }), { target: { value: 'con buoc' } })
+
+    expect(await within(dialog).findByText('Kho đã có bài tên gần giống. Kiểm tra để không nhập trùng:')).toBeInTheDocument()
+    expect(within(dialog).getByRole('link', { name: 'Con Bước Lên Bàn Thờ' })).toHaveAttribute('href', '/director/library/s1')
+    expect(within(dialog).queryByRole('link', { name: 'Xin Vâng' })).toBeNull()
   })
 
   it('switches between the score cards and the contents list, and remembers the choice', async () => {

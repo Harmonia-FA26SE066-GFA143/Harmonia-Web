@@ -15,7 +15,7 @@ import { SongPickerDrawer } from '../components/SongPickerDrawer'
 import { SongSuggestionDrawer } from '../components/SongSuggestionDrawer'
 import { useSaveSongList, useSongList } from '../hooks/useSongList'
 import { songListErrorMessage } from '../songListErrors'
-import type { SongList } from '../types'
+import { duplicateSlotRows, type SongList } from '../types'
 
 const breadcrumbFor = (programId: string) => [
   { title: 'Ca trưởng' },
@@ -64,6 +64,11 @@ function ProposalEditor({ program, list }: Readonly<{ program: LiturgicalProgram
   const [confirming, setConfirming] = useState(false)
   const [justSaved, markSaved] = useJustSaved()
   const missingSlotCount = items.filter((item) => !item.slotId).length
+  const repeatedRows = duplicateSlotRows(items)
+  // Told before saving, by name: the backend refuses the whole list with SONG_LIST_SLOT_DUPLICATE (audit E-3).
+  const repeatedProblem = repeatedRows.length
+    ? `“${repeatedRows[0].songTitle}” đã có trong phần ${repeatedRows[0].slotName ?? 'phụng vụ này'}. Bỏ dòng trùng hoặc chọn phần khác.`
+    : undefined
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname,
@@ -82,6 +87,10 @@ function ProposalEditor({ program, list }: Readonly<{ program: LiturgicalProgram
       message.warning('Chọn phần phụng vụ cho mọi bài hát trước khi lưu.')
       return
     }
+    if (repeatedProblem) {
+      message.warning(repeatedProblem)
+      return
+    }
     setConfirming(true)
   }
 
@@ -89,6 +98,11 @@ function ProposalEditor({ program, list }: Readonly<{ program: LiturgicalProgram
     if (items.some((item) => !item.slotId)) {
       setConfirming(false)
       message.warning('Chọn phần phụng vụ cho mọi bài hát trước khi lưu.')
+      return
+    }
+    if (repeatedProblem) {
+      setConfirming(false)
+      message.warning(repeatedProblem)
       return
     }
     save.mutate(
@@ -191,6 +205,11 @@ function ProposalEditor({ program, list }: Readonly<{ program: LiturgicalProgram
               {missingSlotCount > 0 && (
                 <Typography.Text style={{ color: 'var(--hm-area-attention-ink)', fontSize: typography.metadata.fontSize }}>
                   Thiếu phần phụng vụ ở {missingSlotCount} bài hát.
+                </Typography.Text>
+              )}
+              {repeatedProblem && (
+                <Typography.Text style={{ color: 'var(--hm-area-attention-ink)', fontSize: typography.metadata.fontSize }}>
+                  {repeatedProblem}
                 </Typography.Text>
               )}
               <Flex wrap gap={spacing.sm}>

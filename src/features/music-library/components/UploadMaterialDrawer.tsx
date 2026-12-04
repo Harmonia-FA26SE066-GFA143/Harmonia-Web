@@ -50,6 +50,7 @@ const instrumentOptions = Object.entries(playbackInstrumentLabels).map(([value, 
  * text here, both when added and when edited; a MIDI or MusicXML file asks which instrument the mobile app plays it with.
  */
 export function UploadMaterialDrawer({ pending, material, saving = false, onSubmit, onCancel }: Readonly<UploadMaterialDrawerProps>) {
+  const [form] = Form.useForm<MaterialFormValues>()
   const titleRef = useRef<InputRef>(null)
   const activeSkills = useCatalogOptions('skills')
   // A material may target a skill switched off since; keep it selectable so saving does not drop it silently.
@@ -75,6 +76,7 @@ export function UploadMaterialDrawer({ pending, material, saving = false, onSubm
 
   return (
     <FormDrawer
+      isDirty={() => form.isFieldsTouched()}
       open={Boolean(pending || material)}
       title={title()}
       okText={okText()}
@@ -87,6 +89,7 @@ export function UploadMaterialDrawer({ pending, material, saving = false, onSubm
       destroyOnHidden
       drawerRender={(dom) => (
         <Form<MaterialFormValues>
+          form={form}
           layout="vertical"
           initialValues={
             editing

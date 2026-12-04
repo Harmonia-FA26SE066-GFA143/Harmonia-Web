@@ -6,6 +6,7 @@ import { useCatalogOptions } from '@/features/system-categories'
 import { CANCEL_LABEL, PageHeader } from '@/shared/ui'
 import { colors, spacing } from '@/styles/tokens'
 import { EventForm } from '../components/EventForm'
+import { errorCodes } from '@/lib/api/errors'
 import { eventErrorMessage } from '../eventErrors'
 import { useCreateEvent } from '../hooks/useEvents'
 import type { EventFormValues } from '../types'
@@ -52,7 +53,13 @@ export function CreateProgramPage() {
         navigate(generatePath(paths.priest.programDetail, { programId: event.id }))
       },
       // The form keeps its values so nothing is lost.
-      onError: (error) => message.error(eventErrorMessage(error, 'Không thể lưu chương trình. Vui lòng thử lại.')),
+      // The shared messages point to "Sửa sự kiện", which is not here; nothing was saved (LiturgicalEventService.cs:133-138).
+      onError: (error) =>
+        message.error(
+          errorCodes(error).includes('LITURGICAL_EVENT_SEASON_REQUIRED')
+            ? 'Không tìm được mùa phụng vụ theo lịch cho ngày này. Chọn mùa phụng vụ rồi bấm Tạo và công bố lại.'
+            : eventErrorMessage(error, 'Không thể lưu chương trình. Vui lòng thử lại.'),
+        ),
       onSettled: () => setSubmitMode(null),
     })
   }

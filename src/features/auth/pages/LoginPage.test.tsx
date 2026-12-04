@@ -32,6 +32,22 @@ function fakeGoogle() {
 }
 
 describe('LoginPage', () => {
+  it('returns to the page in ?next= when it belongs to the signed-in role', async () => {
+    vi.spyOn(authApi, 'signIn').mockResolvedValue({ role: 'director', mustChangePassword: false })
+    renderPage(<LoginPage />, '/login', '/login?reason=session-ended&next=%2Fdirector%2Frehearsals%3Fweek%3D2')
+
+    submitCredentials()
+    expect(await screen.findByTestId('location')).toHaveTextContent('/director/rehearsals')
+  })
+
+  it('ignores a ?next= outside the role workspace', async () => {
+    vi.spyOn(authApi, 'signIn').mockResolvedValue({ role: 'director', mustChangePassword: false })
+    renderPage(<LoginPage />, '/login', '/login?next=%2Fadmin%2Faccounts')
+
+    submitCredentials()
+    expect(await screen.findByTestId('location')).toHaveTextContent(/^\/director$/)
+  })
+
   it('opens the workspace of the signed-in role', async () => {
     vi.spyOn(authApi, 'signIn').mockResolvedValue({ role: 'director', mustChangePassword: false })
     renderPage(<LoginPage />, '/login')

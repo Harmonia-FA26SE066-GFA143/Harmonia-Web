@@ -2,7 +2,7 @@
 
 Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì với BE, đọc trực tiếp sau khi `git pull` repo Harmonia-Web. Nội dung các file viết bằng tiếng Anh để giữ nguyên tên API, mã lỗi và trích dẫn code; file này là bản tóm tắt tiếng Việt.
 
-- Cập nhật lần cuối: 2026-12-03, đối chiếu với Harmonia-BE `main@48b3a5d`. Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
+- Cập nhật lần cuối: 2026-12-04, đối chiếu với Harmonia-BE `main@48b3a5d` (thêm các mục B72–B79 từ đợt rà soát logic 2026-12-03). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
 - Cách đọc trích dẫn: `File.cs:12-20` là đường dẫn và số dòng trong code BE ở commit trên; `src/...` là code Web.
 - Web làm theo BE ở mọi chỗ BE đã quy định (trường, trạng thái, ai được làm gì, mã lỗi). Chỗ BE chưa có thì ghi là cần BE bổ sung, kèm quyết định tạm của owner.
 
@@ -27,6 +27,14 @@ Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì vớ
 
 | Mục | Việc cần BE làm | Ghi chú |
 |---|---|---|
+| B72 | Chặn buổi tập kết thúc sau giờ lễ của chương trình (tạo, sửa, và khi dời lễ sớm hơn) | Owner chốt 2026-12-03; BE chưa kiểm, Web đang chặn ở form |
+| B73 | Chặn giờ bắt đầu trong quá khứ khi sửa buổi tập, như khi tạo | Hiện sửa được buổi sắp tới về hôm qua |
+| B74 | Cho kết thúc đề cử đang "Đã đào tạo"/"Đang đào tạo" mà không bổ nhiệm | Hiện kẹt: ca viên không bao giờ được đề cử lại |
+| B75 | Cho biết ca viên đã có đề cử đang mở trong kết quả xét điều kiện | Ca trưởng không thấy đề cử do người khác tạo |
+| B76 | Chống lưu đồng thời ở kiểm trùng phòng tập và đề cử đang mở | Đọc rồi mới ghi, không khoá (chưa tái hiện) |
+| B77 | Sửa tên bài luyện tập quá hạn mà không phải dời hạn | Validator sửa bắt hạn ở tương lai cả khi không đổi |
+| B78 | Cùng một quy tắc họ tên ở mọi endpoint | Endpoint này bắt buộc, endpoint kia cho để trống |
+| B79 | Tên người đề xuất danh sách bài hát | DTO chỉ có id |
 | B57 | Mã dòng phân công làm hỏng việc chốt, dưới dạng một trường | Vẫn mở ở `48b3a5d`: mã dòng chỉ nằm trong câu thông báo tiếng Anh; Web phải tách ra từ câu đó để nêu tên ca viên |
 | B52 | (BE đã xong) Câu trả lời tham gia đến ngay | SignalR `ReceiveParticipationChangedAsync` đã có; Web chưa nối, trang xác nhận tham gia vẫn hiện số liệu lúc tải |
 | B53 | (BE đã xong) Liệt kê ca viên mời được theo sự kiện | Bộ lọc `eventId` trên `GET api/member-profiles` đã có; Web chưa nối |

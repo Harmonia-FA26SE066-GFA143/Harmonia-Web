@@ -6,7 +6,7 @@ import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import * as eventsApi from '../api/eventsApi'
-import type { LiturgicalEvent, PreparationStatus } from '../types'
+import { rescheduleConsequences, type EventFormValues, type LiturgicalEvent, type PreparationStatus } from '../types'
 import { PriestProgramDetailPage } from './PriestProgramDetailPage'
 
 const draft: LiturgicalEvent = {
@@ -67,6 +67,33 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+describe('rescheduleConsequences (audit A-4)', () => {
+  const published: LiturgicalEvent = { ...draft, status: 'published' }
+  const values = (fields: Partial<EventFormValues> = {}): EventFormValues => ({
+    date: published.date, time: published.time, locationId: published.locationId, ...fields,
+  })
+
+  it('asks nothing for a draft, or a published Mass kept at its time and place', () => {
+    expect(rescheduleConsequences(draft, values({ date: '2099-09-20' }), preparation)).toEqual([])
+    expect(rescheduleConsequences(published, values({ title: 'Lễ khác' }), preparation)).toEqual([])
+  })
+
+  it('names the reset answers, the reopened roster and the rehearsals an earlier Mass may now precede', () => {
+    expect(rescheduleConsequences(published, values({ date: '2099-09-20' }), { ...preparation, rosterFinalized: true })).toEqual([
+      '6 phản hồi tham gia sẽ trở về “Đã mời”: ca viên phải xác nhận lại.',
+      'Bảng phân công đã chốt sẽ mở lại thành bản nháp.',
+      '1 buổi tập sắp tới có thể kết thúc sau giờ lễ mới. Buổi tập phải xong trước Thánh lễ: Ca trưởng cần dời các buổi đó.',
+      'Ca trưởng và ca viên sẽ nhận thông báo đổi thời gian hoặc địa điểm.',
+    ])
+  })
+
+  it('keeps the answers when only the time or place changes, and says nothing of rehearsals for a later Mass', () => {
+    expect(rescheduleConsequences(published, values({ time: '09:00' }), preparation)).toEqual([
+      'Ca trưởng và ca viên sẽ nhận thông báo đổi thời gian hoặc địa điểm.',
+    ])
+  })
 })
 
 describe('PriestProgramDetailPage', () => {

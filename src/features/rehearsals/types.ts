@@ -46,6 +46,16 @@ export interface RehearsalFilters {
   toDate?: string
 }
 
+/** When the Mass of a program begins: its date and time are the parish wall clock (UTC+7), as `isSongListClosed` reads them. */
+export const massStartsAt = (program: { date: string; time: string }) => Date.parse(`${program.date}T${program.time.slice(0, 5)}:00+07:00`)
+
+/**
+ * Owner decision in chat 2026-12-03: a session that prepares a Mass ends no later than the Mass begins (ending at its
+ * start is fine). Harmonia-BE 48b3a5d does not check this (`RehearsalService.CheckEventAsync` only refuses a missing or
+ * cancelled event), so the Web form is the only guard until the backend adds it.
+ */
+export const endsAfterMass = (endAt: string, program: { date: string; time: string }) => Date.parse(endAt) > massStartsAt(program)
+
 /** Upcoming until the session has ended; the backend refuses to edit it afterwards (REHEARSAL_ALREADY_PASSED). */
 export const isUpcoming = (rehearsal: Pick<Rehearsal, 'endAt'>, now = Date.now()) => Date.parse(rehearsal.endAt) >= now
 

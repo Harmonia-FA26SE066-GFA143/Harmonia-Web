@@ -41,6 +41,7 @@ beforeEach(() => {
           ? [{ id: 's-ot', name: 'Mùa Thường Niên' }]
           : [],
   )
+  vi.spyOn(categoriesApi, 'listMassSchedules').mockResolvedValue([])
   vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([
     { id: 'choir-1', name: 'Ca đoàn Cecilia', isActive: true, directorId: 'u1' },
     { id: 'choir-off', name: 'Ca đoàn cũ', isActive: false },
@@ -160,6 +161,38 @@ describe('CreateProgramPage', () => {
     fireEvent.submit(form as HTMLFormElement)
 
     await waitFor(() => expect(create.mock.calls[0]?.[0]).toMatchObject({ isPublished: false }))
+  }, FILL_FORM_TIMEOUT_MS)
+
+  it('fills time, place, Mass type and title from a weekly Mass time of the chosen day (audit C-3)', async () => {
+    const weekday = (['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const)[dayjs(future).day()]
+    vi.spyOn(categoriesApi, 'listMassSchedules').mockResolvedValue([
+      { id: 'ms-1', dayOfWeek: weekday, time: '07:00', massTypeId: 'mass-1', locationId: 'loc-1', title: 'Lễ sáng', isActive: true },
+      { id: 'ms-off', dayOfWeek: weekday, time: '05:00', massTypeId: 'mass-1', locationId: 'loc-1', title: 'Lễ đã ngưng', isActive: false },
+    ])
+    const create = vi.spyOn(eventsApi, 'createEvent').mockResolvedValue(created)
+    renderPage(<CreateProgramPage />, route, `${route}?date=${future}`)
+
+    fireEvent.click(await screen.findByRole('button', { name: '07:00 · Lễ sáng · Nhà thờ chính' }))
+    expect(screen.queryByRole('button', { name: /Lễ đã ngưng/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu bản nháp' }))
+
+    await waitFor(() =>
+      expect(create.mock.calls[0]?.[0]).toMatchObject({ time: '07:00', locationId: 'loc-1', massTypeId: 'mass-1', title: 'Lễ sáng' }),
+    )
+  }, FILL_FORM_TIMEOUT_MS)
+
+  it('says to choose a season here when publishing finds none (audit B-1)', async () => {
+    vi.spyOn(eventsApi, 'createEvent').mockRejectedValue(new ApiError(400, { code: 'LITURGICAL_EVENT_SEASON_REQUIRED' }))
+    renderPage(<CreateProgramPage />, route, `${route}?date=${future}`)
+
+    enterTime('18:30')
+    await choose('Nơi cử hành', 'Nhà thờ chính')
+    await choose('Loại Thánh lễ', 'Thánh lễ Chúa Nhật')
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo và công bố' }))
+
+    expect(
+      await screen.findByText('Không tìm được mùa phụng vụ theo lịch cho ngày này. Chọn mùa phụng vụ rồi bấm Tạo và công bố lại.'),
+    ).toBeInTheDocument()
   }, FILL_FORM_TIMEOUT_MS)
 
   it('explains a taken slot and keeps the entered values', async () => {

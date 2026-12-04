@@ -282,7 +282,11 @@ function TrainingRow({ training, nominationId, canManage, onResult }: Readonly<{
 }
 
 /** One nomination: where it stands, the member's record, what was decided, courses, and the actions open to this role now. */
-export function NominationDetailDrawer({ id, onClose }: Readonly<{ id?: string; onClose: () => void }>) {
+export function NominationDetailDrawer({
+  id,
+  onClose,
+  onRenominate,
+}: Readonly<{ id?: string; onClose: () => void; onRenominate?: (item: NominationDetail) => void }>) {
   const { message, modal } = App.useApp()
   const queryClient = useQueryClient()
   const session = getSession()
@@ -317,6 +321,8 @@ export function NominationDetailDrawer({ id, onClose }: Readonly<{ id?: string; 
     })
 
   const ended = item?.status === 'Rejected' || item?.status === 'Cancelled'
+  // Audit D-5: a refused or cancelled nomination is not reopened (BE has no such move); a new one starts from it.
+  const canRenominate = Boolean(ended && onRenominate && (role === 'ChoirDirector' || role === 'ParishPriest'))
   return (
     <ViewDrawer
       open={Boolean(id)}
@@ -325,7 +331,7 @@ export function NominationDetailDrawer({ id, onClose }: Readonly<{ id?: string; 
       onClose={onClose}
       destroyOnHidden
       footer={
-        item && actions.length > 0 ? (
+        item && (actions.length > 0 || canRenominate) ? (
           <Flex wrap justify="flex-end" gap={spacing.sm}>
             {actions.includes('withdraw') && <Button danger onClick={() => confirmWithdraw(item)}>Rút đề cử</Button>}
             {actions.includes('reject') && <Button danger onClick={() => setDialog({ kind: 'reject' })}>Từ chối</Button>}
@@ -334,6 +340,7 @@ export function NominationDetailDrawer({ id, onClose }: Readonly<{ id?: string; 
             {actions.includes('startTraining') && <Button onClick={() => setDialog({ kind: 'training' })}>Cử đi học</Button>}
             {actions.includes('approve') && <Button type="primary" onClick={() => confirmApprove(item)}>Duyệt</Button>}
             {actions.includes('appoint') && <Button type="primary" onClick={() => setDialog({ kind: 'appoint' })}>Bổ nhiệm</Button>}
+            {canRenominate && <Button type="primary" onClick={() => onRenominate?.(item)}>Đề cử lại</Button>}
             <Button onClick={onClose}>{CLOSE_LABEL}</Button>
           </Flex>
         ) : undefined

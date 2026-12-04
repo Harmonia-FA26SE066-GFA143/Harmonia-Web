@@ -13,4 +13,11 @@ describe('notificationPath', () => {
     // So does the Priest.
     expect(notificationPath({ ...event, type: 'EventCancelled' }, 'ParishPriest')).toBe('/priest/programs/e1')
   })
+
+  it('opens the nomination itself in its list page, for each role (audit F-1)', () => {
+    const nomination = { ...base, type: 'DirectorNomination', referenceType: 'DirectorNomination', referenceId: 'nom-1' }
+    expect(notificationPath(nomination, 'ParishPriest')).toBe('/priest/director-nominations?nomination=nom-1')
+    expect(notificationPath(nomination, 'ChoirDirector')).toBe('/director/director-nominations?nomination=nom-1')
+    expect(notificationPath(nomination, 'Admin')).toBe('/admin/director-nominations?nomination=nom-1')
+  })
 })

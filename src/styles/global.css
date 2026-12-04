@@ -3103,6 +3103,9 @@ body:has(.ant-drawer-open, .ant-modal-wrap:not([style*='display: none'])) #main-
 .hm-choice-list {
   display: flex;
   flex-direction: column;
+  /* .ant-checkbox-group wraps; in a height-capped column that turned extra cards into new columns side by side. */
+  flex-wrap: nowrap;
+  overflow-x: hidden;
   gap: 6px;
   width: 100%;
   max-height: 360px;

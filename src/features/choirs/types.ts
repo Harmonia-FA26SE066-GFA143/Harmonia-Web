@@ -61,4 +61,14 @@ export interface ChoirMembership {
 }
 
 /** A member who can be invited, rostered or nominated; an older backend without `status` listed active ones only. */
+/**
+ * Why a choir cannot hold a session or assignment for a program, mirroring Harmonia-BE 48b3a5d
+ * `ChoirScopeService.CheckChoirForNewRecordAsync` (CHOIR_NOT_SERVING_EVENT): a program with serving choirs accepts only
+ * those; one with none accepts any. `undefined` when it fits or the serving choirs are not known yet.
+ */
+export function choirNotServingMessage(choirId: string | undefined, serving: Pick<EventChoir, 'choirId' | 'name'>[] | undefined) {
+  if (!choirId || !serving || serving.length === 0 || serving.some((choir) => choir.choirId === choirId)) return undefined
+  return `Ca đoàn này không phục vụ chương trình đã chọn. Chọn ${serving.map((choir) => choir.name).join(', ')}, hoặc bỏ chương trình.`
+}
+
 export const isActiveChoirMember = (member: Pick<ChoirMembership, 'status'>) => (member.status ?? 'Active') === 'Active'

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { ForbiddenPage } from '@/app/pages/ForbiddenPage'
 import { NotFoundPage } from '@/app/pages/NotFoundPage'
@@ -16,12 +16,16 @@ import { paths } from './paths'
  * - Users with `isPasswordChangeRequired` redirect to `/change-password`.
  */
 export function AuthGuard() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   // Reactive: every clearSession() (sign-out from any button, a dead token) leaves for /login at once, without the
   // caller having to navigate. changePassword() clears with `passwordChanged`, which marks the completion before
   // this re-renders, so /change-password keeps its confirmation.
   const user = useSession()?.user
   const surface = user && surfaceByRole[user.roleName]
+  // Opened without a session (a bookmark or a link from a message): sign-in returns to this page. A sign-out in
+  // this tab does not, so the next person starts at their own home.
+  const [openedSignedOut] = useState(!user)
+  const loginPath = openedSignedOut ? `${paths.login}?next=${encodeURIComponent(pathname + search)}` : paths.login
   // Out of render: any other guarded route ends the "just changed" confirmation.
   useEffect(() => {
     if (pathname !== paths.changePassword) clearPasswordChangeCompleted()
@@ -33,7 +37,7 @@ export function AuthGuard() {
     return <Outlet />
   }
 
-  if (!surface) return <Navigate to={paths.login} replace />
+  if (!surface) return <Navigate to={loginPath} replace />
   if (user.isPasswordChangeRequired) return <Navigate to={paths.changePassword} replace />
   return <Outlet />
 }

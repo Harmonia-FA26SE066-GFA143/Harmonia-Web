@@ -169,6 +169,7 @@ export function MusicLibraryPage() {
         open={adding}
         saving={save.isPending}
         titleError={titleError}
+        onEdited={() => setTitleError(undefined)}
         onSubmit={handleAdd}
         onCancel={closeForm}
       />
