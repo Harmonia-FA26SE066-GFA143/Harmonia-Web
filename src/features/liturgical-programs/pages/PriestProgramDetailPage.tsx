@@ -6,7 +6,7 @@ import { paths } from '@/app/router/paths'
 import { EventChoirsCard } from '@/features/choirs'
 import { participationErrorMessage, useRemindParticipation } from '@/features/participation'
 import { CANCEL_LABEL, EmptyState, ErrorState, FormDrawer, Icon, LostLeaf, PageHeader, PageSkeleton, SectionSkeleton } from '@/shared/ui'
-import { colors, component, spacing } from '@/styles/tokens'
+import { colors, component, spacing, typography } from '@/styles/tokens'
 import { EventForm } from '../components/EventForm'
 import { EventStatusTag } from '../components/EventStatusTag'
 import { PreparationStatusCard } from '../components/PreparationStatusCard'
@@ -240,8 +240,19 @@ export function PriestProgramDetailPage() {
               : 'Bản nháp sẽ bị hủy. Không thể hoàn tác.'}
           </span>
           {/* B65: CancelLiturgicalEventRequest.Reason, ≤ 500 characters, optional; added to the cancel notice. */}
-          <label htmlFor="cancel-reason">Lý do hủy (không bắt buộc)</label>
-          <Input.TextArea id="cancel-reason" rows={3} maxLength={500} showCount onChange={(e) => (reason = e.target.value)} />
+          {/* No "(không bắt buộc)" in the label (DESIGN.md, Forms); the hint under the field says it (review F4). */}
+          <label htmlFor="cancel-reason">Lý do hủy</label>
+          <Input.TextArea
+            id="cancel-reason"
+            rows={3}
+            maxLength={500}
+            showCount
+            aria-describedby="cancel-reason-hint"
+            onChange={(e) => (reason = e.target.value)}
+          />
+          <span id="cancel-reason-hint" style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
+            Có thể để trống. Lý do được gửi kèm thông báo hủy.
+          </span>
         </Flex>
       ),
       okText: 'Hủy sự kiện',

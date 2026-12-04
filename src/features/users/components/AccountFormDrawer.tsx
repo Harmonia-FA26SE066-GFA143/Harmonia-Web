@@ -6,6 +6,35 @@ import type { Account, CreateAccountValues, UpdateAccountValues } from '../types
 import { genderOptions, saintNameRules, type Gender } from '@/shared/utils/personName'
 import { CANCEL_LABEL, Form, FormDrawer, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, component, typography } from '@/styles/tokens'
+import { useChoirs } from '@/features/choirs'
+
+/**
+ * A new Choir Member's wished choir (form-input review F2): the backend opens a pending join request to it, which the
+ * choir's director accepts. Offered only while the role is Choir Member; any other role sends none.
+ */
+function PreferredChoirField() {
+  const role: CreateAccountValues['role'] | undefined = Form.useWatch('role')
+  const choirs = useChoirs(role === 'member')
+  if (role !== 'member') return null
+  return (
+    <Form.Item
+      label="Ca đoàn mong muốn"
+      name="preferredChoirId"
+      extra="Tạo sẵn yêu cầu vào ca đoàn này; Ca trưởng của ca đoàn duyệt như mọi yêu cầu khác. Để trống nếu chưa xếp."
+    >
+      <Select
+        {...SELECT_POPUP_PROPS}
+        allowClear
+        showSearch
+        optionFilterProp="label"
+        placeholder="Chưa chọn ca đoàn"
+        loading={choirs.isPending}
+        notFoundContent={choirs.isError ? 'Không tải được danh sách ca đoàn.' : 'Chưa có ca đoàn đang hoạt động.'}
+        options={(choirs.data ?? []).filter((choir) => choir.isActive).map((choir) => ({ value: choir.id, label: choir.name }))}
+      />
+    </Form.Item>
+  )
+}
 
 export interface AccountFormDrawerProps {
   open: boolean
@@ -21,7 +50,15 @@ export interface AccountFormDrawerProps {
   onCancel: () => void
 }
 
-type FormValues = { fullName?: string; email: string; phone?: string; saintName?: string; gender?: Gender; role?: CreateAccountValues['role'] }
+type FormValues = {
+  fullName?: string
+  email: string
+  phone?: string
+  saintName?: string
+  gender?: Gender
+  role?: CreateAccountValues['role']
+  preferredChoirId?: string
+}
 
 /**
  * Admin creates an account (email and one role required, name and phone optional) or edits its email, name and
@@ -49,7 +86,7 @@ export function AccountFormDrawer({ open, account, saving = false, emailError, o
             if ('email' in changed) onEmailChange?.()
           }}
           initialValues={account && { fullName: account.fullName, email: account.email, phone: account.phone ?? undefined, saintName: account.saintName ?? undefined, gender: account.gender ?? undefined }}
-          onFinish={({ fullName, email, phone, saintName, gender, role }) =>
+          onFinish={({ fullName, email, phone, saintName, gender, role, preferredChoirId }) =>
             onSubmit({
               email: email.trim(),
               gender,
@@ -58,6 +95,8 @@ export function AccountFormDrawer({ open, account, saving = false, emailError, o
               // PUT replaces every field: the saint name is always sent so editing the email does not clear it.
               saintName: saintName?.trim() || undefined,
               ...(role && { role }),
+              // Kept only for a Choir Member: the backend refuses it on any other role.
+              ...(role === 'member' && preferredChoirId && { preferredChoirId }),
             } as CreateAccountValues | UpdateAccountValues)
           }
         >
@@ -70,7 +109,7 @@ export function AccountFormDrawer({ open, account, saving = false, emailError, o
         <Form.Item
           label="Email"
           name="email"
-          extra={account ? 'Dùng làm tên đăng nhập.' : 'Dùng làm tên đăng nhập. Mật khẩu đầu tiên được tạo tự động và gửi tới email này.'}
+          extra={account ? 'Dùng làm tên đăng nhập.' : 'Dùng làm tên đăng nhập. Mật khẩu đầu tiên được tạo tự động và sẽ được gửi tới email này; nếu người dùng không nhận được, họ dùng “Quên mật khẩu” ở trang đăng nhập.'}
           validateStatus={emailError ? 'error' : undefined}
           help={emailError}
           rules={[
@@ -100,6 +139,7 @@ export function AccountFormDrawer({ open, account, saving = false, emailError, o
             />
           </Form.Item>
         )}
+        {!account && <PreferredChoirField />}
       </div>
       <div className="hm-form-section">
         <p className="hm-rubric">Thông tin cá nhân</p>

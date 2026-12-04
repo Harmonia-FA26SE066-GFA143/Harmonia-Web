@@ -4,6 +4,8 @@ import { ApiError } from '@/lib/api/errors'
 import type { PagedList } from '@/lib/api/paging'
 import { clearSession, setSession } from '@/lib/auth/session'
 import { renderPage } from '@/test/renderPage'
+import * as choirsApi from '@/features/choirs/api/choirsApi'
+import type { Choir } from '@/features/choirs/types'
 import * as accountsApi from '../api/accountsApi'
 import type { Account } from '../types'
 import { AccountsPage } from './AccountsPage'
@@ -133,6 +135,31 @@ describe('AccountsPage', () => {
     await waitFor(() =>
       expect(create).toHaveBeenCalledWith({ email: 'mai@giaoxu.org', gender: 'Male', fullName: 'Anna Mai', phone: undefined, role: 'member' }),
     )
+  })
+
+  it('sends the wished choir of a new Choir Member, which opens a join request (review F2)', async () => {
+    vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([
+      { id: 'c1', name: 'Ca đoàn Cecilia', isActive: true },
+      { id: 'c2', name: 'Ca đoàn cũ', isActive: false },
+    ] as Choir[])
+    renderAccounts()
+    const create = vi.spyOn(accountsApi, 'createAccount').mockResolvedValue(accounts[3])
+
+    fireEvent.click(await screen.findByRole('button', { name: /Tạo tài khoản/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByLabelText('Ca đoàn mong muốn')).toBeNull()
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Email' }), { target: { value: 'mai@giaoxu.org' } })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Họ và tên' }), { target: { value: 'Anna Mai' } })
+    fireEvent.mouseDown(within(dialog).getByRole('combobox'))
+    fireEvent.click(await screen.findByTitle('Ca viên'))
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Nam' }))
+    fireEvent.mouseDown(await within(dialog).findByLabelText('Ca đoàn mong muốn'))
+    expect(screen.queryByTitle('Ca đoàn cũ')).toBeNull()
+    fireEvent.click(await screen.findByTitle('Ca đoàn Cecilia'))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tạo tài khoản' }))
+
+    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ role: 'member', preferredChoirId: 'c1' })))
+    expect(await screen.findByText(/đang chờ Ca trưởng duyệt/)).toBeInTheDocument()
   })
 
   it('says a new Choir Director has no choir yet and offers the choir page', async () => {

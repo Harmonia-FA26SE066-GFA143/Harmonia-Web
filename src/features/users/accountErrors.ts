@@ -9,6 +9,9 @@ const messages: Record<string, string> = {
   USER_STILL_DIRECTING: 'Ca trưởng này còn phụ trách ca đoàn. Hãy giao ca đoàn cho ca trưởng khác ở trang Ca đoàn trước.',
   USER_ALREADY_ACTIVE: 'Tài khoản đã đang hoạt động.',
   USER_ALREADY_INACTIVE: 'Tài khoản đã ngừng hoạt động.',
+  // UserService.CreateAsync with a wished choir (UserService.cs:62-68): the choir chosen is gone or switched off.
+  CHOIR_NOT_FOUND: 'Ca đoàn mong muốn không còn tồn tại. Vui lòng chọn ca đoàn khác.',
+  CHOIR_INACTIVE: 'Ca đoàn mong muốn đã ngừng hoạt động. Vui lòng chọn ca đoàn khác.',
 }
 
 /** 409 USER_EMAIL_ALREADY_EXISTS on create and update; shown under the email field. */

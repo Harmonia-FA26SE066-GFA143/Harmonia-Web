@@ -349,7 +349,7 @@ describe('RehearsalsPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /Thêm buổi tập/ }))
     const dialog = await screen.findByRole('dialog')
-    // Optional fields carry no "(không bắt buộc)" suffix (G4-17); the keyboard starts in the choir field.
+    // Optional fields carry no "(không bắt buộc)" suffix (G4-17); the keyboard starts in the program field, now first.
     expect(within(dialog).queryByText(/không bắt buộc/)).toBeNull()
     await waitFor(() => expect(within(dialog).getAllByRole('combobox')[0]).toHaveFocus())
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lên lịch buổi tập' }))
