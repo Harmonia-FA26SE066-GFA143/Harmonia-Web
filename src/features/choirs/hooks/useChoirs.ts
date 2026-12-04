@@ -55,10 +55,22 @@ export function useEventChoirs(eventId: string | undefined) {
   })
 }
 
-/** Every attempt reloads the choirs: a refusal usually means someone else changed them meanwhile. */
+/**
+ * Every attempt reloads the choirs: a refusal usually means someone else changed them meanwhile. A member leaving a
+ * choir also leaves its upcoming events (ChoirService.cs:738-770: participation and roster lines dropped, a finalized
+ * roster reopened), so the screens that show those reload too (audit G2).
+ */
 function useChoirMutation<TVariables, TResult>(mutationFn: (variables: TVariables) => Promise<TResult>) {
   const queryClient = useQueryClient()
-  return useMutation({ mutationFn, onSettled: () => queryClient.invalidateQueries({ queryKey: choirsKey }) })
+  return useMutation({
+    mutationFn,
+    onSettled: () =>
+      Promise.all(
+        [choirsKey, ['choir-members'], ['member-profiles'], ['participation'], ['roster'], ['liturgical-events', 'preparation'], ['practice', 'preparation-progress']].map(
+          (queryKey) => queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
+  })
 }
 
 export const useSaveChoir = () => useChoirMutation((input: { id?: string; values: ChoirValues }) => saveChoir(input))

@@ -79,22 +79,13 @@ export function useFetchSubmission() {
 /** Reloads the queue and the open submission after every attempt: a refusal usually means it changed meanwhile. */
 function usePracticeChange<TVariables>(mutationFn: (variables: TVariables) => Promise<void>) {
   const queryClient = useQueryClient()
-  return useMutation({ mutationFn, onSettled: () => queryClient.invalidateQueries({ queryKey: practiceKey }) })
-}
-
-/**
- * "Đạt" from a row of the queue (brief §12.9): the row shows its ✓ for `holdMs` before the queue reloads and the row
- * leaves it; a refusal reloads at once.
- */
-export function usePassSubmission(holdMs = 900) {
-  const queryClient = useQueryClient()
-  const reload = () => queryClient.invalidateQueries({ queryKey: practiceKey })
   return useMutation({
-    mutationFn: (id: string) => reviewSubmission(id, { result: 'passed' }),
-    onSuccess: () => {
-      setTimeout(reload, holdMs)
+    mutationFn,
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: practiceKey })
+      // A passed submission counts in the program's preparation (EventPreparationService.cs:60-62, audit G3).
+      queryClient.invalidateQueries({ queryKey: ['liturgical-events', 'preparation'] })
     },
-    onError: reload,
   })
 }
 

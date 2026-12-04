@@ -61,8 +61,9 @@ export function usePickedProgram(requestedId: string | null) {
   }
 }
 
+/** An empty id loads nothing (a caller with no program yet). */
 export function useProgram(id: string) {
-  return useQuery({ queryKey: [...programsKey, id], queryFn: () => getProgram(id) })
+  return useQuery({ queryKey: [...programsKey, id], queryFn: () => getProgram(id), enabled: Boolean(id) })
 }
 
 /** Composer, lyricist and material count of a listed song; they rarely change while a list is read. */

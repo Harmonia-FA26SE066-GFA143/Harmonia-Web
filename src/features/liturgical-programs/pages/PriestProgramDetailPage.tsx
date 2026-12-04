@@ -19,6 +19,7 @@ import { inviteServingMembers, type InviteOutcome, useCancelEvent, useEvent, use
 import { useEventNames } from '../hooks/useEventNames'
 import { useProgram } from '../hooks/usePrograms'
 import { formatDateTime, vietnamNow } from '@/lib/api/dates'
+import { errorCodes } from '@/lib/api/errors'
 import { formatProgramDate } from '../programFilters'
 import { rescheduleConsequences, type EventFormValues, type LiturgicalEvent } from '../types'
 
@@ -252,7 +253,14 @@ export function PriestProgramDetailPage() {
         cancel
           .mutateAsync({ id: data.id, reason })
           .then(() => message.success('Đã hủy sự kiện.'))
-          .catch((error: Error) => message.error(eventErrorMessage(error, 'Không thể hủy sự kiện. Vui lòng thử lại.'))),
+          // The shared "already passed" text names creating and publishing; here the refused step is the cancel (audit B-3).
+          .catch((error: Error) =>
+            message.error(
+              errorCodes(error).includes('LITURGICAL_EVENT_ALREADY_PASSED')
+                ? 'Thánh lễ đã bắt đầu nên không hủy được nữa.'
+                : eventErrorMessage(error, 'Không thể hủy sự kiện. Vui lòng thử lại.'),
+            ),
+          ),
     })
   }
 

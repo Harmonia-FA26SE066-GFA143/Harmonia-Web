@@ -39,6 +39,7 @@ export function SongThemesPanel() {
 
   return (
     <CatalogManager
+      uniqueNames
       noun="chủ đề bài hát"
       query={query}
       save={useSaveSongTheme()}

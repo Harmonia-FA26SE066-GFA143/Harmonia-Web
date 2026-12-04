@@ -12,7 +12,7 @@ import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import { programPage } from '@/test/programs'
 import * as rehearsalsApi from '../api/rehearsalsApi'
-import { endsAfterMass, massStartsAt, type Rehearsal } from '../types'
+import { attendanceWindow, canTakeAttendance, endsAfterMass, massStartsAt, type Rehearsal } from '../types'
 import { RehearsalPracticeRoomPage } from './RehearsalPracticeRoomPage'
 import { RehearsalsPage } from './RehearsalsPage'
 
@@ -223,7 +223,8 @@ describe('RehearsalsPage', () => {
     // r2 prepares p2, whose Mass is in 3 days at 08:00 parish time.
     fireEvent.click(screen.getAllByRole('button', { name: /^Sửa buổi tập/ })[1])
     const dialog = await screen.findByRole('dialog')
-    const massDay = dayjs().add(3, 'day').format('DD/MM/YYYY')
+    // p2's Mass, 08:00 parish time, on the test machine's clock (CI runs in UTC).
+    const mass = dayjs(massStartsAt({ date: dayjs().add(3, 'day').format('YYYY-MM-DD'), time: '08:00' })).format('HH:mm [ngày] DD/MM/YYYY')
     const setDate = (value: string) => {
       const input = within(dialog).getByPlaceholderText('Chọn ngày')
       fireEvent.mouseDown(input)
@@ -233,8 +234,23 @@ describe('RehearsalsPage', () => {
     setDate(dayjs().add(4, 'day').format('DD/MM/YYYY'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
 
-    expect(await within(dialog).findByText(`Buổi tập phải kết thúc trước Thánh lễ (08:00 ngày ${massDay}).`)).toBeInTheDocument()
+    expect(await within(dialog).findByText(`Buổi tập phải kết thúc trước Thánh lễ (${mass}).`)).toBeInTheDocument()
     expect(save).not.toHaveBeenCalled()
+  })
+
+  it('opens and locks attendance as the public settings say, for the sheet and the schedule label (audit G1)', () => {
+    // 19:00–21:00 parish time on 10/12/2026.
+    const session = { startAt: '2026-12-10T12:00:00Z', endAt: '2026-12-10T14:00:00Z' }
+    const settings = { attendanceStartCheck: true, attendanceOpensMinutesBefore: 15, attendanceLockDaysAfter: 1 }
+    const at = (iso: string) => Date.parse(iso)
+    expect(attendanceWindow(session, settings, at('2026-12-10T11:44:00Z'))).toMatchObject({ notOpen: true, locked: false })
+    expect(attendanceWindow(session, settings, at('2026-12-10T11:45:00Z'))).toMatchObject({ notOpen: false, locked: false })
+    // Still open through the end day plus one parish day, locked the day after.
+    expect(attendanceWindow(session, settings, at('2026-12-11T16:59:00Z')).locked).toBe(false)
+    expect(attendanceWindow(session, settings, at('2026-12-11T17:00:00Z')).locked).toBe(true)
+    expect(canTakeAttendance(session, settings, new Date('2026-12-12T09:00:00Z'))).toBe(false)
+    // Check switched off: the server decides, the sheet takes records.
+    expect(attendanceWindow(session, { attendanceStartCheck: false }, at('2026-12-01T00:00:00Z'))).toMatchObject({ notOpen: false, locked: false })
   })
 
   it('reads the Mass time of a program in parish time and lets a session end exactly when the Mass begins', () => {
@@ -244,6 +260,24 @@ describe('RehearsalsPage', () => {
     expect(endsAfterMass('2026-12-13T01:00:00.000Z', mass)).toBe(false)
     expect(endsAfterMass('2026-12-13T01:05:00.000Z', mass)).toBe(true)
     expect(endsAfterMass('2026-12-12T13:00:00.000Z', mass)).toBe(false)
+  })
+
+  it('says the details were saved when only the songs failed, so a retry sends the songs alone (audit G10)', async () => {
+    const request = vi
+      .spyOn(apiClient, 'apiRequest')
+      .mockResolvedValueOnce({ memberConflicts: [] })
+      .mockRejectedValueOnce(new ApiError(409, { code: 'REHEARSAL_SONG_DUPLICATE' }))
+    const { id, ...values } = rehearsals[1]
+    const changed = { ...values, note: 'Tập thêm bè Bass' }
+
+    const failure = await rehearsalsApi.saveRehearsal({ id, values: changed, previous: rehearsals[1] }).catch((error: unknown) => error)
+    expect(failure).toBeInstanceOf(rehearsalsApi.RehearsalSongsNotSavedError)
+    expect((failure as rehearsalsApi.RehearsalSongsNotSavedError).cause).toBeInstanceOf(ApiError)
+
+    // The page records the saved details as the baseline; the retry does not notify the members again.
+    request.mockReset().mockResolvedValue(undefined)
+    await rehearsalsApi.saveRehearsal({ id, values: changed, previous: { ...rehearsals[1], note: 'Tập thêm bè Bass' } })
+    expect(request.mock.calls.map(([path]) => path)).toEqual(['/api/rehearsals/r2/songs'])
   })
 
   it('fills the songs from the approved list of the chosen program', async () => {

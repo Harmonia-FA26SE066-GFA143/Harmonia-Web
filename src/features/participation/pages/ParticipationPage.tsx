@@ -123,7 +123,12 @@ export function ParticipationPage() {
   const isPast = program !== undefined && `${program.date}T${program.time}` <= now
   const eventChoirs = useEventChoirs(program?.id)
   const isLead = eventChoirs.data ? isPlanningDirector(eventChoirs.data) : true
-  const canWrite = !isPast && program?.status !== 'cancelled' && isLead
+  // Only a published program takes requests (LITURGICAL_EVENT_NOT_PUBLISHED, EventParticipationService.cs:51); a link may
+  // still open a draft or a cancelled one (audit B-5).
+  const canWrite = !isPast && program?.status === 'published' && isLead
+  // Owner 2026-12-04: "Xác nhận hộ" stays after the Mass, for demos on past events; the BE allows it on purpose
+  // (EventParticipationService.cs:158-159) and refuses only a cancelled event or a non-lead director.
+  const canConfirmAll = program?.status === 'published' && isLead
   const participation = useParticipation(program?.id)
   const send = useSendParticipationRequests(program?.id ?? '')
   const confirmAll = useConfirmAllParticipation(program?.id ?? '')
@@ -305,10 +310,14 @@ export function ParticipationPage() {
                         Nhắc người chưa phản hồi
                       </Button>
                     )}
-                    {counts.none > 0 && canWrite && (
+                    {counts.none > 0 && canConfirmAll && (
                       <Popconfirm
                         title={`Xác nhận hộ ${counts.none} thành viên chưa phản hồi?`}
-                        description="Phản hồi Không tham gia và Chưa chắc chắn được giữ nguyên. Thành viên không nhận thông báo."
+                        description={
+                          isPast
+                            ? 'Thánh lễ đã diễn ra: chỉ nên dùng khi chạy thử. Phản hồi Không tham gia và Chưa chắc chắn được giữ nguyên. Thành viên không nhận thông báo.'
+                            : 'Phản hồi Không tham gia và Chưa chắc chắn được giữ nguyên. Thành viên không nhận thông báo.'
+                        }
                         okText="Xác nhận hộ"
                         cancelText={CANCEL_LABEL}
                         onConfirm={handleConfirmAll}

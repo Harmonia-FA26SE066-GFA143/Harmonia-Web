@@ -23,6 +23,7 @@ import { AnimatedSwap, StaffGlowDivider } from '@/shared/motion'
 import { colors, spacing } from '@/styles/tokens'
 import '../rehearsals-motion.css'
 import { RehearsalFormDrawer } from '../components/RehearsalFormDrawer'
+import { RehearsalSongsNotSavedError } from '../api/rehearsalsApi'
 import { RehearsalTable } from '../components/RehearsalTable'
 import { RehearsalDetail, RehearsalWeek } from '../components/RehearsalWeek'
 import { useAllRehearsals, useDeleteRehearsal, useRehearsals, useSaveRehearsal } from '../hooks/useRehearsals'
@@ -148,7 +149,19 @@ export function RehearsalsPage() {
           }
           setEditing(undefined)
         },
-        onError: (error) => message.error(rehearsalErrorMessage(error, 'Không thể lưu buổi tập. Vui lòng thử lại.')),
+        onError: (error) => {
+          if (error instanceof RehearsalSongsNotSavedError) {
+            // The drawer stays open; the saved details become the baseline, so "Lưu" again sends only the songs.
+            setEditing((current) =>
+              current
+                ? { ...current, eventId: values.eventId, locationId: values.locationId, startAt: values.startAt, endAt: values.endAt, note: values.note }
+                : current,
+            )
+            message.error(rehearsalErrorMessage(error.cause, 'Đã lưu thời gian và địa điểm, nhưng chưa lưu được danh sách bài. Bấm Lưu để thử lại.'))
+            return
+          }
+          message.error(rehearsalErrorMessage(error, 'Không thể lưu buổi tập. Vui lòng thử lại.'))
+        },
       },
     )
   }

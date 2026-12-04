@@ -19,8 +19,12 @@ export interface SendNoteDrawerProps {
 /** Rendered only while the drawer is open, so recipients and events load when they are needed. */
 function NoteFields() {
   const recipients = useNoteRecipients()
-  // ponytail: the first 100 events from today; a note about an older or later event would need a searchable select.
-  const events = useEvents({ fromDate: vietnamToday() }, { pageNumber: 1, pageSize: 100 })
+  // Audit C-6: with a date chosen and no event yet, the events of that day (past ones too) are offered.
+  // ponytail: otherwise the first 100 events from today; a later one is reached by choosing its date first.
+  const noteDate: string | undefined = Form.useWatch('noteDate')
+  const chosenEvent: string | undefined = Form.useWatch('eventId')
+  const onDay = noteDate && !chosenEvent
+  const events = useEvents(onDay ? { fromDate: noteDate, toDate: noteDate } : { fromDate: vietnamToday() }, { pageNumber: 1, pageSize: 100 })
   const { eventName } = useEventNames()
 
   return (
@@ -62,7 +66,7 @@ function NoteFields() {
             allowClear
             showSearch
             optionFilterProp="label"
-            placeholder="Các sự kiện từ hôm nay"
+            placeholder={onDay ? 'Các sự kiện của ngày đã chọn' : 'Các sự kiện từ hôm nay'}
             loading={events.isPending}
             options={(events.data?.items ?? [])
               .filter((event) => event.status !== 'cancelled')

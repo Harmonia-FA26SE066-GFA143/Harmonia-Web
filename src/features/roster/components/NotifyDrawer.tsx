@@ -7,7 +7,7 @@ import { matchesSearch } from '@/shared/utils/search'
 export interface NotifyDrawerProps {
   open: boolean
   /** Assigned members, once each. */
-  members: { memberId: string; fullName: string }[]
+  members: { memberId: string; fullName: string; /** Where they serve, e.g. "Tenor · Con Bước Lên Bàn Thờ". */ positions?: string }[]
   sending?: boolean
   onSend: (memberIds: string[]) => void
   onCancel: () => void
@@ -77,7 +77,10 @@ export function NotifyDrawer({ open, members, sending = false, onSend, onCancel 
           >
             {visible.map((member) => (
               <Checkbox key={member.memberId} value={member.memberId} className="hm-choice-card">
-                <Typography.Text strong>{member.fullName}</Typography.Text>
+                <Flex vertical gap={2}>
+                  <Typography.Text strong>{member.fullName}</Typography.Text>
+                  {member.positions && <Typography.Text style={{ color: colors.textMuted }}>{member.positions}</Typography.Text>}
+                </Flex>
               </Checkbox>
             ))}
           </Checkbox.Group>

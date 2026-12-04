@@ -4,9 +4,8 @@ import { useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { useProgram, useUpcomingPrograms } from '@/features/liturgical-programs'
-import { isRehearsalDay, useRecentRehearsals, type Rehearsal } from '@/features/rehearsals'
+import { attendanceWindow, isRehearsalDay, useRecentRehearsals, type Rehearsal } from '@/features/rehearsals'
 import { usePublicSettings } from '@/features/settings'
-import { vietnamToday } from '@/lib/api/dates'
 import { ApiError } from '@/lib/api/errors'
 import { AnimatedSwap } from '@/shared/motion'
 import { EmptyState, EmptyWeek, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
@@ -19,15 +18,7 @@ import { useAttendance } from '../hooks/useAttendance'
 const breadcrumb = [{ title: 'Ca trưởng' }, { title: 'Điểm danh' }]
 
 const hasNotStarted = (rehearsal: Rehearsal) => Date.parse(rehearsal.startAt) > Date.now()
-const isBefore = (time?: number) => time !== undefined && Date.now() < time
 
-/**
- * The last parish date attendance can be saved: the session's end day plus Rehearsal.AttendanceLockDaysAfter
- * (RehearsalAttendanceService.cs:60-63, BE 2e6de91). Saving after it is refused with REHEARSAL_ATTENDANCE_LOCKED.
- */
-const lastOpenDate = (rehearsal: Rehearsal, lockDays: number) =>
-  dayjs(vietnamToday(Date.parse(rehearsal.endAt))).add(lockDays, 'day').format('YYYY-MM-DD')
-const isPastDate = (date?: string) => date !== undefined && vietnamToday() > date
 
 /** Today's session, otherwise the latest one that has started, otherwise the next one. */
 function defaultSession(rehearsals: Rehearsal[]): Rehearsal | undefined {
@@ -66,13 +57,7 @@ export function AttendancePage() {
   // (409 REHEARSAL_NOT_STARTED, RehearsalAttendanceService.cs:54-59).
   const settings = usePublicSettings().data
   const beforeStart = selected ? hasNotStarted(selected) : false
-  const opensAt =
-    selected && settings?.attendanceStartCheck
-      ? Date.parse(selected.startAt) - (settings.attendanceOpensMinutesBefore ?? 0) * 60_000
-      : undefined
-  const notOpen = isBefore(opensAt)
-  const lastDate = selected && settings?.attendanceStartCheck ? lastOpenDate(selected, settings.attendanceLockDaysAfter ?? 0) : undefined
-  const locked = isPastDate(lastDate)
+  const { opensAt, notOpen, lastDate, locked } = selected ? attendanceWindow(selected, settings) : attendanceWindow({ startAt: '', endAt: '' })
   const settingsKnown = settings?.attendanceStartCheck !== undefined
 
   const pick = (nextId: string) => {

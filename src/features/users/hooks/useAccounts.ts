@@ -54,7 +54,14 @@ export function useRoleCounts(): Record<SystemRole, number> | undefined {
 /** Every account change refreshes the lists and counts; the backend returns the authoritative state. */
 function useAccountMutation<TVariables, TResult>(mutationFn: (variables: TVariables) => Promise<TResult>) {
   const queryClient = useQueryClient()
-  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: accountsKey }) })
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: accountsKey })
+      // A role change or deactivation also leaves choirs, cancels join requests and upcoming events (UserService.cs:286-299, audit G6).
+      for (const queryKey of [['choirs'], ['choir-members'], ['member-profiles'], ['choir-join-requests']]) queryClient.invalidateQueries({ queryKey })
+    },
+  })
 }
 
 export const useCreateAccount = () => useAccountMutation((values: CreateAccountValues) => createAccount(values))

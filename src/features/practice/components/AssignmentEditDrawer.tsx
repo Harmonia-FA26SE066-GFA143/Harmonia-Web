@@ -1,5 +1,6 @@
 import { App, Button, DatePicker, Input, Typography } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
+import { useProgram } from '@/features/liturgical-programs'
 import { parseUtc } from '@/lib/api/dates'
 import { CANCEL_LABEL, Form, FormDrawer, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, component, spacing } from '@/styles/tokens'
@@ -21,6 +22,15 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
   const { message } = App.useApp()
   const [form] = Form.useForm<Values>()
   const update = useUpdateAssignment()
+  // A moved due date must stay before the program's Mass (PRACTICE_DUE_DATE_AFTER_EVENT, PracticeAssignmentService.cs:162-167,
+  // checked only when the date changes); the quick extensions could pass it (audit B-4). Parish wall clock, UTC+7.
+  const program = useProgram(assignment?.eventId ?? '').data
+  const massStart = program ? dayjs(`${program.date}T${program.time.slice(0, 5)}:00+07:00`) : undefined
+  const savedDue = assignment ? dayjs(parseUtc(assignment.dueDate)) : undefined
+  const extend = (target: Dayjs) => {
+    form.setFieldValue('dueDate', target)
+    void form.validateFields(['dueDate']).catch(() => undefined)
+  }
 
   const submit = ({ title, instruction, dueDate }: Values) => {
     if (!assignment || !dueDate || update.isPending) return
@@ -74,6 +84,12 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
                 validator: (_, value?: Dayjs) =>
                   !value || value.isAfter(dayjs()) ? Promise.resolve() : Promise.reject(new Error('Hạn nộp phải sau thời điểm hiện tại.')),
               },
+              {
+                validator: (_, value?: Dayjs) =>
+                  !value || !massStart || (savedDue && value.isSame(savedDue, 'minute')) || !value.isAfter(massStart)
+                    ? Promise.resolve()
+                    : Promise.reject(new Error(`Hạn nộp phải trước giờ cử hành của chương trình (${massStart.format('HH:mm DD/MM/YYYY')}).`)),
+              },
             ]}
           >
             <DatePicker
@@ -88,13 +104,13 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
           </Form.Item>
           <div className="hm-quick-picks">
             <Typography.Text style={{ color: colors.textMuted, fontSize: 12 }}>Gia hạn nhanh:</Typography.Text>
-            <Button size="small" onClick={() => form.setFieldValue('dueDate', dayjs().add(1, 'day').hour(21).minute(0).second(0).millisecond(0))}>
+            <Button size="small" onClick={() => extend(dayjs().add(1, 'day').hour(21).minute(0).second(0).millisecond(0))}>
               Tối mai · 21:00
             </Button>
-            <Button size="small" onClick={() => form.setFieldValue('dueDate', dayjs().add(3, 'day').hour(21).minute(0).second(0).millisecond(0))}>
+            <Button size="small" onClick={() => extend(dayjs().add(3, 'day').hour(21).minute(0).second(0).millisecond(0))}>
               +3 ngày · 21:00
             </Button>
-            <Button size="small" onClick={() => form.setFieldValue('dueDate', dayjs().add(7, 'day').hour(21).minute(0).second(0).millisecond(0))}>
+            <Button size="small" onClick={() => extend(dayjs().add(7, 'day').hour(21).minute(0).second(0).millisecond(0))}>
               +7 ngày · 21:00
             </Button>
           </div>

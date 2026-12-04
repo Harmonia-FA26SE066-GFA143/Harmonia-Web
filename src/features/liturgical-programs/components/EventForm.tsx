@@ -238,6 +238,8 @@ export function EventForm({
             label="Loại Thánh lễ"
             name="massTypeId"
             dependencies={['ceremonyTypeId']}
+            // Audit C-5: the either-or rule is said before the first save, not only as an error.
+            extra="Chọn loại Thánh lễ hoặc loại nghi thức (ít nhất một)."
             rules={[
               ({ getFieldValue }) => ({
                 validator: (_, value?: string) =>

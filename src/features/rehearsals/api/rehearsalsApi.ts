@@ -118,11 +118,31 @@ export async function saveRehearsal({
   const updated = sameDetails
     ? undefined
     : await apiRequest<RehearsalDto>(`/api/rehearsals/${id}`, { method: 'PUT', body: JSON.stringify(details) })
-  await apiRequest<unknown>(`/api/rehearsals/${id}/songs`, {
-    method: 'PUT',
-    body: JSON.stringify({ items: toSongItems(values.songs) }),
-  })
+  try {
+    await apiRequest<unknown>(`/api/rehearsals/${id}/songs`, {
+      method: 'PUT',
+      body: JSON.stringify({ items: toSongItems(values.songs) }),
+    })
+  } catch (error) {
+    // The details are saved and the members told; a retry must send only the songs (audit G10).
+    if (updated && error instanceof Error) throw new RehearsalSongsNotSavedError(error)
+    throw error
+  }
   return updated?.memberConflicts ?? []
+}
+
+/**
+ * The edited time, place or note were saved (and the members notified), but the songs were not. `cause` is the songs'
+ * refusal; the caller records the saved details so that saving again sends only the songs.
+ */
+export class RehearsalSongsNotSavedError extends Error {
+  readonly cause: Error
+
+  constructor(cause: Error) {
+    super('Rehearsal details saved, songs not saved')
+    this.name = 'RehearsalSongsNotSavedError'
+    this.cause = cause
+  }
 }
 
 /** Refused once attendance was recorded (REHEARSAL_HAS_ATTENDANCE). */

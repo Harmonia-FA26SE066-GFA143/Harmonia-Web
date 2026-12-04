@@ -89,11 +89,15 @@ function ParticipationRepliesDrawer({ eventId, onClose }: Readonly<{ eventId: st
   )
 }
 
-function shortageLines(shortages: PreparationStatus['rosterShortages']) {
-  if (shortages === undefined) {
+/**
+ * The BE answers an empty list both when every position is filled and when nothing is declared yet (B39,
+ * RosterService.cs:119-121), so a program with no roster reads as "nothing to staff yet", not "đủ người" (audit G13).
+ */
+function shortageLines(shortages: PreparationStatus['rosterShortages'], hasRoster: boolean) {
+  if (shortages.length === 0 && !hasRoster) {
     return (
       <Typography.Text style={muted}>
-        Chưa tính được nhu cầu nhân sự: danh sách bài hát chưa được duyệt và chưa khai vai cả buổi lễ.
+        Chưa có vị trí nào cần người: danh sách bài hát chưa được duyệt hoặc chưa khai vai cả buổi lễ.
       </Typography.Text>
     )
   }
@@ -115,7 +119,7 @@ function roster({ rosterFinalized, rosterActiveAssignments, rosterShortages }: P
   return (
     <Flex vertical gap={4}>
       <span>{state}</span>
-      {shortageLines(rosterShortages)}
+      {shortageLines(rosterShortages, rosterFinalized !== undefined)}
     </Flex>
   )
 }

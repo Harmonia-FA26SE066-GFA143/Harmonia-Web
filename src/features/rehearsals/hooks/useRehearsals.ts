@@ -96,6 +96,8 @@ function useRehearsalMutation<TVariables, TData = void>(mutationFn: (variables: 
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: rehearsalsKey })
       queryClient.invalidateQueries({ queryKey: ['liturgical-events', 'preparation'] })
+      // Sessions held count in the progress tab (EventPreparationProgressDto.cs:13-19, audit G4).
+      queryClient.invalidateQueries({ queryKey: ['practice', 'preparation-progress'] })
     },
   })
 }

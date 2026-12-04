@@ -1,6 +1,6 @@
 import { Button, Drawer, Flex, Grid, Layout, Menu, type MenuProps } from 'antd'
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { BrandMark, Icon, OfflineNotice } from '@/shared/ui'
 import { layout, sizes, spacing } from '@/styles/tokens'
@@ -147,6 +147,9 @@ export function AppShell({ children }: Readonly<{ children?: ReactNode }>) {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
+      {/* Audit F-6: a new page opens at its top, Back returns to where the list was. Keyed by path, so a filter, page or
+          drawer kept in the query string does not jump the page. */}
+      <ScrollRestoration getKey={(location) => location.pathname} />
       <a
         className="skip-link"
         href="#main-content"

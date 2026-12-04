@@ -74,6 +74,7 @@ function SkillCategoriesPanel() {
   return (
     <CatalogManager
       noun="nhóm kỹ năng"
+      uniqueNames
       query={useCatalogItems('skillCategories')}
       save={useSaveCatalogItem('skillCategories')}
       columns={[descriptionColumn]}

@@ -17,6 +17,11 @@ export interface CatalogManagerProps<T extends CatalogEntry, V> {
   /** Form fields between the name and the status switch. */
   fields: ReactNode
   nameMax?: number
+  /**
+   * The backend refuses a name used anywhere in this catalog (LOOKUP_NAME_DUPLICATE, LookupService.cs:95-311), so the
+   * form says so before saving. Off for skills (unique per skill category) and seasons (no name rule).
+   */
+  uniqueNames?: boolean
 }
 
 type DrawerState<T> = { open: false } | { open: true; item?: T }
@@ -38,6 +43,7 @@ export function CatalogManager<T extends CatalogEntry, V extends { name: string 
   columns,
   fields,
   nameMax = 50,
+  uniqueNames = false,
 }: Readonly<CatalogManagerProps<T, V>>) {
   const labels = labelsFor(noun)
   const { message } = App.useApp()
@@ -72,6 +78,7 @@ export function CatalogManager<T extends CatalogEntry, V extends { name: string 
         nameLabel={labels.nameColumn}
         nameMax={nameMax}
         nameError={nameError}
+        takenNames={uniqueNames ? (query.data ?? []).filter((entry) => entry.id !== editing?.id).map((entry) => entry.name) : undefined}
         fields={fields}
         saving={save.isPending}
         onCancel={close}

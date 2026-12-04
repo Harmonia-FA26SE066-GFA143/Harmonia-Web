@@ -17,9 +17,15 @@ export function useSaveSongList(programId: string, current: SongList | null) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async ({ items, submit }: { items: SongListItemInput[]; submit: boolean }) => {
-      const saved = await saveSongList(programId, current, items)
+      // The newest saved version, also when a second click comes before the reload (audit G9): a draft created a moment
+      // ago is updated, not created again (SONG_LIST_CANNOT_BE_REVISED).
+      const latest = queryClient.getQueryData<SongList | null>(songListKey(programId)) ?? current
+      const saved = await saveSongList(programId, latest, items)
       if (submit) await submitSongList(saved.id)
       return saved
+    },
+    onSuccess: (saved, { submit }) => {
+      if (!submit) queryClient.setQueryData(songListKey(programId), saved)
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: songListKey(programId) })

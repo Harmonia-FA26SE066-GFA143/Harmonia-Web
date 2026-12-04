@@ -135,7 +135,9 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
   const songOptions: SelectProps['options'] = shownEventSongs.length > 0 ? [{ label: 'Trong danh sách của chương trình', options: shownEventSongs }, { label: 'Kho bài hát', options: otherSongs }] : otherSongs
   const songTitle = chosenSong?.label
   const event = events.data?.find((item) => item.id === eventId)
-  const eventStart = event ? dayjs(`${event.eventDate}T${event.time}`) : undefined
+  // The event's date and time are parish wall clock (UTC+7); read as that instant, then shown on the user's clock like
+  // the due date picker (audit A-6).
+  const eventStart = event ? dayjs(`${event.eventDate}T${event.time.slice(0, 5)}:00+07:00`) : undefined
   const beforeEventPreset = eventStart?.subtract(1, 'day').hour(21).minute(0).second(0).millisecond(0)
   const canSuggestBeforeEvent = Boolean(beforeEventPreset && beforeEventPreset.isAfter(dayjs()))
 
@@ -243,7 +245,23 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 options={activeChoirs.map((choir) => ({ value: choir.id, label: choir.name }))}
               />
             </Form.Item>
-            <Form.Item label={PROGRAM_NOUN_SHORT} name="eventId" extra="Các chương trình sắp tới đã công bố.">
+            <Form.Item
+              label={PROGRAM_NOUN_SHORT}
+              name="eventId"
+              // Audit G12: a failed load is said, with a retry, instead of an empty list that reads as "no programs".
+              extra={
+                events.isError ? (
+                  <span>
+                    Không tải được danh sách chương trình.{' '}
+                    <Button type="link" size="small" style={{ padding: 0 }} loading={events.isFetching} onClick={() => events.refetch()}>
+                      Thử lại
+                    </Button>
+                  </span>
+                ) : (
+                  'Các chương trình sắp tới đã công bố.'
+                )
+              }
+            >
               <Select
                 {...SELECT_POPUP_PROPS}
                 allowClear
@@ -251,6 +269,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 optionFilterProp="label"
                 placeholder="Không gắn với chương trình"
                 loading={events.isPending}
+                status={events.isError ? 'error' : undefined}
                 options={(events.data ?? []).map((item) => ({
                   value: item.id,
                   label: formatEventOption(item),

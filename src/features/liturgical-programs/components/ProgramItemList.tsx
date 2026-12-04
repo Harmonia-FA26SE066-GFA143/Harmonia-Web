@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { Flex, Typography } from 'antd'
 import type { ReactNode } from 'react'
 import { MATERIAL_LABELS, StaffDivider, StatusTag } from '@/shared/ui'
@@ -50,11 +51,19 @@ function MaterialChips({ counts }: Readonly<{ counts: NonNullable<SongCredits['m
 function Credits({ songId, title, showMaterials }: Readonly<{ songId?: string; title: string; showMaterials?: boolean }>) {
   const credits = useSongCredits(songId)
   if (!credits.data) return null
-  const { composer, lyricist, materials, materialCounts } = credits.data
+  const { composer, lyricist, materials, materialCounts, timesUsed, lastUsedDate } = credits.data
   const chips = showMaterials && materialCounts
+  // Audit E-10: the reviewer weighs a familiar song against a fresh one, as the Director does when choosing it.
+  const usage =
+    showMaterials && timesUsed !== undefined
+      ? timesUsed === 0 || !lastUsedDate
+        ? 'Chưa hát lần nào'
+        : `Đã hát ${timesUsed} lần, gần nhất ${dayjs(lastUsedDate).format('DD/MM/YYYY')}`
+      : undefined
   const line = [
     composer && `Nhạc: ${composer}`,
     lyricist && `Lời: ${lyricist}`,
+    usage,
     !chips && (materials > 0 ? `${materials} tài liệu đính kèm` : 'Chưa có tài liệu đính kèm'),
   ]
     .filter(Boolean)

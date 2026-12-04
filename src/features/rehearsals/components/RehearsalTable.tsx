@@ -2,6 +2,7 @@ import { Button, Flex, Table, Tooltip, Typography, type TableColumnsType, type T
 import { generatePath, Link } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { formatProgramDate, type LiturgicalProgram } from '@/features/liturgical-programs'
+import { usePublicSettings } from '@/features/settings'
 import { ACTIONS_COLUMN_TITLE, EmptyCell, Icon, PRACTICE_ROOM_ACTION } from '@/shared/ui'
 import { colors, typography } from '@/styles/tokens'
 import { formatRehearsalTime, rehearsalLabel } from '../rehearsalFormat'
@@ -34,6 +35,7 @@ export function RehearsalTable({
   onEdit,
   onDelete,
 }: Readonly<RehearsalTableProps>) {
+  const attendanceSettings = usePublicSettings().data
   const columns: TableColumnsType<Rehearsal> = [
     {
       key: 'time',
@@ -138,9 +140,9 @@ export function RehearsalTable({
                 style={{ paddingInline: 6 }}
                 icon={<Icon name="check-square" />}
                 onClick={() => onTakeAttendance(rehearsal)}
-                aria-label={`${canTakeAttendance(rehearsal) ? 'Điểm danh' : 'Xem điểm danh'} buổi tập ${rehearsalLabel(rehearsal)}`}
+                aria-label={`${canTakeAttendance(rehearsal, attendanceSettings) ? 'Điểm danh' : 'Xem điểm danh'} buổi tập ${rehearsalLabel(rehearsal)}`}
               >
-                {canTakeAttendance(rehearsal) ? 'Điểm danh' : 'Xem điểm danh'}
+                {canTakeAttendance(rehearsal, attendanceSettings) ? 'Điểm danh' : 'Xem điểm danh'}
               </Button>
               {/* The backend refuses to edit a session that has ended (REHEARSAL_ALREADY_PASSED). */}
               {isUpcoming(rehearsal) && (

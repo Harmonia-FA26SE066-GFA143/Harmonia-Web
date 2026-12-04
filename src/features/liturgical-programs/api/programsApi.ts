@@ -117,6 +117,9 @@ interface SongCreditsDto {
   composer: string | null
   lyricist: string | null
   materialCounts: Record<string, number>
+  /** Past published programs whose approved list had the song (SongDto.cs:28-31). */
+  timesUsed?: number
+  lastUsedDate?: string | null
 }
 
 /**
@@ -130,6 +133,8 @@ export async function getSongCredits(songId: string): Promise<SongCredits> {
   return {
     composer: dto.composer ?? undefined,
     lyricist: dto.lyricist ?? undefined,
+    timesUsed: dto.timesUsed,
+    lastUsedDate: dto.lastUsedDate ?? undefined,
     materials: Object.values(dto.materialCounts).reduce((total, value) => total + value, 0),
     materialCounts: {
       sheetMusic: count('SheetMusic'),

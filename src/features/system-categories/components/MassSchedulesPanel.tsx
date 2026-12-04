@@ -291,7 +291,25 @@ export function MassSchedulesPanel() {
             options={optionsOf(massTypes.data, editing?.massTypeId)}
           />
         </Form.Item>
-        <Form.Item label="Nơi cử hành" name="locationId" rules={[{ required: true, message: 'Vui lòng chọn nơi cử hành.' }]}>
+        <Form.Item
+          label="Nơi cử hành"
+          name="locationId"
+          dependencies={['dayOfWeek', 'time']}
+          rules={[
+            { required: true, message: 'Vui lòng chọn nơi cử hành.' },
+            // Told before saving (audit C-7): one Mass per day, time and place (MASS_SCHEDULE_SLOT_TAKEN, MassScheduleService.cs:171-175).
+            ({ getFieldValue }) => ({
+              validator: (_, locationId?: string) => {
+                const day = getFieldValue('dayOfWeek') as DayOfWeek | undefined
+                const time = (getFieldValue('time') as Dayjs | undefined)?.format('HH:mm')
+                const taken = (schedules.data ?? []).some(
+                  (schedule) => schedule.id !== editing?.id && schedule.dayOfWeek === day && schedule.time.slice(0, 5) === time && schedule.locationId === locationId,
+                )
+                return taken ? Promise.reject(new Error('Đã có giờ lễ cố định cùng thứ, giờ và nơi cử hành.')) : Promise.resolve()
+              },
+            }),
+          ]}
+        >
           <Select
             {...SELECT_POPUP_PROPS}
             showSearch

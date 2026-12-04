@@ -2,7 +2,7 @@
 
 Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì với BE, đọc trực tiếp sau khi `git pull` repo Harmonia-Web. Nội dung các file viết bằng tiếng Anh để giữ nguyên tên API, mã lỗi và trích dẫn code; file này là bản tóm tắt tiếng Việt.
 
-- Cập nhật lần cuối: 2026-12-04, đối chiếu với Harmonia-BE `main@48b3a5d` (thêm các mục B72–B79 từ đợt rà soát logic 2026-12-03). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
+- Cập nhật lần cuối: 2026-12-04, đối chiếu với Harmonia-BE `main@48b3a5d` (thêm các mục B72–B79 từ đợt rà soát logic 2026-12-03; quyết định owner 2026-12-04 về xác nhận hộ sau lễ và quy ước giờ). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
 - Cách đọc trích dẫn: `File.cs:12-20` là đường dẫn và số dòng trong code BE ở commit trên; `src/...` là code Web.
 - Web làm theo BE ở mọi chỗ BE đã quy định (trường, trạng thái, ai được làm gì, mã lỗi). Chỗ BE chưa có thì ghi là cần BE bổ sung, kèm quyết định tạm của owner.
 
@@ -41,7 +41,8 @@ Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì vớ
 
 Các việc BE cần xem (không phải mục backlog, chi tiết ở cuối `tbd-backlog.md`):
 
-- `POST api/event-participations/confirm-all` không kiểm tra sự kiện đã qua (có chủ ý, để demo); ngoài demo, Ca trưởng có thể xác nhận hộ cả sự kiện đã diễn ra.
+- `POST api/event-participations/confirm-all` không kiểm tra sự kiện đã qua (có chủ ý, để demo). Owner quyết ngày 2026-12-04: giữ như vậy; Web vẫn hiện nút "Xác nhận hộ" sau lễ, kèm nhắc "chỉ nên dùng khi chạy thử". BE không cần đổi.
+- Quy ước giờ (owner 2026-12-04, chi tiết ở `api-conventions.md`): ngày + giờ của sự kiện là giờ giáo xứ, Web đọc là `+07:00` trước khi so với `DateTime` (giờ kết thúc buổi tập, hạn nộp bài).
 - Changelog BE (`docs/api-changelog.md`, mục mới nhất 2026-11-18) còn thiếu: bỏ `level` kỹ năng, thêm `gender` kỹ năng, yêu cầu vào ca đoàn, duyệt nhiều/gán kỹ năng, `preferredChoirId`, `isPassed`, `PRACTICE_ASSIGNMENT_NO_RECIPIENTS`, và các thay đổi của `1040339` (huỷ lễ xoá buổi tập/bài luyện, gỡ ca viên khỏi lễ sắp tới, ghi chú duyệt tối đa 1000 ký tự).
 - Trên API đã deploy (2026-11-07), mọi bài tập hiện có đều chưa gắn bản mẫu MIDI nên chấm tự động trả `PRACTICE_REFERENCE_MISSING`; cần một bài tập có MIDI để thử điểm thật.
 - Trên API đã deploy, ngày phụng vụ nào cũng còn `color = null`; cần Cha xứ đồng bộ lại năm 2026 thì Web mới hiện màu theo ngày.
