@@ -53,6 +53,7 @@ export function SongSuggestionDrawer({ programId, takenBySlot, onAdd, onCancel }
       okButtonProps={{ disabled: picked.length === 0 || !slot }}
       onOk={() => slot && onAdd(slot, available.filter((song) => picked.includes(song.songId)))}
       onCancel={onCancel}
+      isDirty={() => picked.length > 0}
       size={component.drawer.lg}
     >
       <Flex vertical gap={spacing.md}>

@@ -140,6 +140,12 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
   const eventStart = event ? dayjs(`${event.eventDate}T${event.time.slice(0, 5)}:00+07:00`) : undefined
   const beforeEventPreset = eventStart?.subtract(1, 'day').hour(21).minute(0).second(0).millisecond(0)
   const canSuggestBeforeEvent = Boolean(beforeEventPreset && beforeEventPreset.isAfter(dayjs()))
+  const at21 = (days: number) => dayjs().add(days, 'day').hour(21).minute(0).second(0).millisecond(0)
+  const dayPresets = [
+    { label: 'Tối mai · 21:00', target: at21(1) },
+    { label: '+3 ngày · 21:00', target: at21(3) },
+    { label: '+7 ngày · 21:00', target: at21(7) },
+  ]
 
   const applyDuePreset = (target: Dayjs) => {
     form.setFieldValue('dueDate', target)
@@ -219,32 +225,8 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
         <Card>
           <section className="hm-form-section">
             <p className="hm-rubric">1. Ngữ cảnh</p>
+            {/* The program comes first: it limits which choirs may take the assignment (form-input audit #6). */}
             <div className="hm-form-row-2">
-            <Form.Item
-              label="Ca đoàn"
-              name="choirId"
-              dependencies={['eventId']}
-              rules={[
-                { required: true, message: 'Vui lòng chọn ca đoàn.' },
-                { validator: (_, value?: string) => {
-                  const problem = choirNotServingMessage(value, servingChoirs.data)
-                  return problem ? Promise.reject(new Error(problem)) : Promise.resolve()
-                } },
-              ]}
-              extra={
-                choirs.isSuccess && activeChoirs.length === 0
-                  ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên chọn ca trưởng cho ca đoàn.'
-                  : 'Bài tập chỉ giao cho ca viên của ca đoàn này; nếu gắn chương trình, ca đoàn phải phục vụ chương trình đó.'
-              }
-            >
-              <Select
-                {...SELECT_POPUP_PROPS}
-                placeholder="Chọn ca đoàn"
-                loading={choirs.isPending}
-                onChange={() => form.setFieldValue('memberIds', undefined)}
-                options={activeChoirs.map((choir) => ({ value: choir.id, label: choir.name }))}
-              />
-            </Form.Item>
             <Form.Item
               label={PROGRAM_NOUN_SHORT}
               name="eventId"
@@ -274,6 +256,39 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                   value: item.id,
                   label: formatEventOption(item),
                 }))}
+              />
+            </Form.Item>
+            <Form.Item
+              label="Ca đoàn"
+              name="choirId"
+              dependencies={['eventId']}
+              rules={[
+                { required: true, message: 'Vui lòng chọn ca đoàn.' },
+                { validator: (_, value?: string) => {
+                  const problem = choirNotServingMessage(value, servingChoirs.data)
+                  return problem ? Promise.reject(new Error(problem)) : Promise.resolve()
+                } },
+              ]}
+              extra={
+                choirs.isSuccess && activeChoirs.length === 0
+                  ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên chọn ca trưởng cho ca đoàn.'
+                  : 'Bài tập chỉ giao cho ca viên của ca đoàn này; nếu gắn chương trình, ca đoàn phải phục vụ chương trình đó.'
+              }
+            >
+              <Select
+                {...SELECT_POPUP_PROPS}
+                placeholder="Chọn ca đoàn"
+                loading={choirs.isPending}
+                onChange={() => {
+                  // Members belong to one choir; the ones picked are dropped, and the director is told (audit #5).
+                  if (form.getFieldValue('memberIds')?.length) message.info('Đã bỏ các ca viên đã chọn vì đổi ca đoàn.')
+                  form.setFieldValue('memberIds', undefined)
+                }}
+                // A choir not serving the chosen program is named so and cannot be picked (audit #6).
+                options={activeChoirs.map((choir) => {
+                  const notServing = Boolean(choirNotServingMessage(choir.id, servingChoirs.data))
+                  return { value: choir.id, label: notServing ? `${choir.name} (không phục vụ chương trình này)` : choir.name, disabled: notServing }
+                })}
               />
             </Form.Item>
             </div>
@@ -334,12 +349,12 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               <Radio.Group optionType="button" buttonStyle="solid" options={scopeOptions} />
             </Form.Item>
             {scope === 'skillGroup' && (
-              <Form.Item label="Kỹ năng" name="skillIds" preserve={false} rules={[{ required: true, message: 'Chọn ít nhất một kỹ năng.' }]}>
+              <Form.Item label="Kỹ năng" name="skillIds" rules={[{ required: true, message: 'Chọn ít nhất một kỹ năng.' }]}>
                 <Select {...SELECT_POPUP_PROPS} mode="multiple" showSearch optionFilterProp="label" placeholder="Chọn kỹ năng" options={skills} />
               </Form.Item>
             )}
             {scope === 'individual' && (
-              <Form.Item label="Ca viên" name="memberIds" preserve={false} rules={[{ required: true, message: 'Chọn ít nhất một ca viên.' }]}>
+              <Form.Item label="Ca viên" name="memberIds" rules={[{ required: true, message: 'Chọn ít nhất một ca viên.' }]}>
                 <Select
                   {...SELECT_POPUP_PROPS}
                   mode="multiple"
@@ -381,21 +396,21 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 showTime={{ format: 'HH:mm', minuteStep: 5 }}
                 format="DD/MM/YYYY HH:mm"
                 placeholder="Chọn ngày giờ"
-                disabledDate={(date) => date.isBefore(dayjs(), 'day')}
+                // Days after the chosen program's Mass cannot be picked (PRACTICE_DUE_DATE_AFTER_EVENT, audit #7).
+                disabledDate={(date) => date.isBefore(dayjs(), 'day') || Boolean(eventStart && date.isAfter(eventStart, 'day'))}
                 style={{ width: '100%', maxWidth: 260 }}
               />
             </Form.Item>
             <div className="hm-quick-picks">
               <Typography.Text style={{ ...muted, fontSize: 12 }}>Chọn nhanh:</Typography.Text>
-              <Button size="small" onClick={() => applyDuePreset(dayjs().add(1, 'day').hour(21).minute(0).second(0).millisecond(0))}>
-                Tối mai · 21:00
-              </Button>
-              <Button size="small" onClick={() => applyDuePreset(dayjs().add(3, 'day').hour(21).minute(0).second(0).millisecond(0))}>
-                +3 ngày · 21:00
-              </Button>
-              <Button size="small" onClick={() => applyDuePreset(dayjs().add(7, 'day').hour(21).minute(0).second(0).millisecond(0))}>
-                +7 ngày · 21:00
-              </Button>
+              {/* A preset past the program's Mass would only fill an error, so it is not offered (audit #7). */}
+              {dayPresets
+                .filter(({ target }) => !eventStart || !target.isAfter(eventStart))
+                .map(({ label, target }) => (
+                  <Button key={label} size="small" onClick={() => applyDuePreset(target)}>
+                    {label}
+                  </Button>
+                ))}
               {canSuggestBeforeEvent && beforeEventPreset && (
                 <Button size="small" onClick={() => applyDuePreset(beforeEventPreset)}>
                   Trước lễ 1 ngày · 21:00

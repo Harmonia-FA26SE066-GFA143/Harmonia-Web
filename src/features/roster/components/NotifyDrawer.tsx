@@ -54,6 +54,7 @@ export function NotifyDrawer({ open, members, sending = false, onSend, onCancel 
       cancelButtonProps={{ disabled: sending }}
       onOk={() => onSend(selected)}
       onCancel={onCancel}
+      isDirty={() => Object.keys(choices).length > 0}
       afterClose={() => {
         setChoices({})
         setSearch('')

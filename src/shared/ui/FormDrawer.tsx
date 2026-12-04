@@ -1,7 +1,8 @@
 import { App, Button, Drawer, Flex, type ButtonProps, type DrawerProps } from 'antd'
-import type { ReactNode, RefObject } from 'react'
+import { useCallback, useRef, type ReactNode, type RefObject } from 'react'
 import { component, spacing } from '@/styles/tokens'
 import { withBodyClearance } from './drawerStyles'
+import { FormEditedContext } from './formEdited'
 import { CANCEL_LABEL } from './glossary'
 
 export type DrawerWidthTier = (typeof component.drawer)[keyof typeof component.drawer]
@@ -23,7 +24,8 @@ export interface FormDrawerProps
   initialFocusRef?: RefObject<{ focus?: () => void } | null>
   /**
    * Audit F-4: true when the user has typed or chosen something. Escape, × and Cancel then ask before discarding it;
-   * a drawer left untouched still closes at once. Usually `() => form.isFieldsTouched()`.
+   * a drawer left untouched still closes at once. An edit in a Harmonia `Form` inside the drawer already counts; pass
+   * this for state kept outside a `Form` or for values filled by code.
    */
   isDirty?: () => boolean
 }
@@ -59,8 +61,12 @@ export function FormDrawer({
 }: Readonly<FormDrawerProps>) {
   const busy = Boolean(okButtonProps?.loading)
   const { modal } = App.useApp()
+  const edited = useRef(false)
+  const markEdited = useCallback(() => {
+    edited.current = true
+  }, [])
   const requestCancel = () => {
-    if (!isDirty?.()) return onCancel()
+    if (!edited.current && !isDirty?.()) return onCancel()
     modal.confirm({
       title: 'Bỏ các thông tin vừa nhập?',
       content: 'Những gì bạn đã nhập trong bảng này sẽ mất.',
@@ -74,6 +80,7 @@ export function FormDrawer({
   }
 
   return (
+    <FormEditedContext value={markEdited}>
     <Drawer
       open={open}
       placement={placement}
@@ -86,7 +93,10 @@ export function FormDrawer({
       afterOpenChange={(open) => {
         // Fires after the open motion, also when mounted with open={true}, and after the drawer's own panel focus.
         if (open) initialFocusRef?.current?.focus?.()
-        else afterClose?.()
+        else {
+          edited.current = false
+          afterClose?.()
+        }
         afterOpenChange?.(open)
       }}
       footer={
@@ -101,5 +111,6 @@ export function FormDrawer({
       }
       {...props}
     />
+    </FormEditedContext>
   )
 }

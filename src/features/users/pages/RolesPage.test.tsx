@@ -88,6 +88,9 @@ describe('RolesPage', () => {
     let dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('radio', { name: /Cha xứ/ }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+    // A choice made asks before it is dropped (form-input audit #1).
+    fireEvent.click(await screen.findByRole('button', { name: 'Bỏ thông tin' }))
+    await waitFor(() => expect(screen.queryAllByRole('dialog')).toHaveLength(0))
 
     fireEvent.click(screen.getByRole('button', { name: 'Thay đổi vai trò của Têrêsa Lê Hoàng Vy' }))
     dialog = await screen.findByRole('dialog')

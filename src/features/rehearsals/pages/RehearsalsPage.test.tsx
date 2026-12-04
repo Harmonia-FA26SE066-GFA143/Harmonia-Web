@@ -263,14 +263,18 @@ describe('RehearsalsPage', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /^Sửa buổi tập/ })[1])
     const dialog = await screen.findByRole('dialog')
     // p2's Mass, 08:00 parish time, on the test machine's clock (CI runs in UTC).
-    const mass = dayjs(massStartsAt({ date: dayjs().add(3, 'day').format('YYYY-MM-DD'), time: '08:00' })).format('HH:mm [ngày] DD/MM/YYYY')
-    const setDate = (value: string) => {
-      const input = within(dialog).getByPlaceholderText('Chọn ngày')
+    const massAt = dayjs(massStartsAt({ date: dayjs().add(3, 'day').format('YYYY-MM-DD'), time: '08:00' }))
+    const mass = massAt.format('HH:mm [ngày] DD/MM/YYYY')
+    const type = (placeholder: string, value: string) => {
+      const input = within(dialog).getByPlaceholderText(placeholder)
       fireEvent.mouseDown(input)
       fireEvent.change(input, { target: { value } })
       fireEvent.keyDown(input, { key: 'Enter' })
     }
-    setDate(dayjs().add(4, 'day').format('DD/MM/YYYY'))
+    // Days after the Mass cannot be picked (form-input audit #7); on the Mass day, a session running past it is refused.
+    type('Chọn ngày', massAt.format('DD/MM/YYYY'))
+    type('Bắt đầu', massAt.subtract(30, 'minute').format('HH:mm'))
+    type('Kết thúc', massAt.add(30, 'minute').format('HH:mm'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
 
     expect(await within(dialog).findByText(`Buổi tập phải kết thúc trước Thánh lễ (${mass}).`)).toBeInTheDocument()

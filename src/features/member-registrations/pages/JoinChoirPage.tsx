@@ -95,7 +95,7 @@ export function JoinChoirPage() {
         </div>
         <div className="hm-auth__pair">
           <Form.Item name="gender" label="Giới tính" rules={[{ required: true, message: 'Vui lòng chọn giới tính.' }]}>
-            <Radio.Group options={genderOptions} />
+            <Radio.Group optionType="button" options={genderOptions} />
           </Form.Item>
           <Form.Item name="phone" label="Số điện thoại" rules={[{ max: 20, message: 'Vui lòng nhập tối đa 20 ký tự.' }]}>
             <Input type="tel" autoComplete="tel" placeholder="Ví dụ: 0901 234 567" />

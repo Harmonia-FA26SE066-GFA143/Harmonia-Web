@@ -113,8 +113,8 @@ describe('SongDetailPage timed lyrics', () => {
     await openDrawer()
     fireEvent.click(screen.getByRole('button', { name: 'Hủy' }))
 
-    expect((await screen.findAllByText('Bỏ các mốc thời gian chưa lưu?')).length).toBeGreaterThan(0)
-    fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục sửa' }))
+    expect((await screen.findAllByText('Bỏ các thông tin vừa nhập?')).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục nhập' }))
     expect(screen.getByLabelText('Lời dòng 2')).toHaveValue('Dòng hai')
   }, 30_000)
 })

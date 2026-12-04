@@ -1,5 +1,5 @@
-import { Alert, Button, Checkbox, Flex, Select, Typography, Upload } from 'antd'
-import { useState } from 'react'
+import { Alert, Button, Checkbox, Flex, Select, Typography } from 'antd'
+import { useRef, useState } from 'react'
 import { colors, component, spacing } from '@/styles/tokens'
 import { materialFileProblem } from '../songErrors'
 import {
@@ -10,7 +10,7 @@ import {
   type PlaybackInstrument,
   type SongMaterial,
 } from '../types'
-import { FormDrawer, Icon, SELECT_POPUP_PROPS } from '@/shared/ui'
+import { FormDrawer, Icon, SELECT_POPUP_PROPS, visuallyHidden } from '@/shared/ui'
 
 export interface ReplaceMaterialFileDrawerProps {
   /** The drawer is open while a material is set. */
@@ -27,6 +27,7 @@ export interface ReplaceMaterialFileDrawerProps {
  */
 export function ReplaceMaterialFileDrawer({ material, saving = false, onSubmit, onCancel }: Readonly<ReplaceMaterialFileDrawerProps>) {
   const [file, setFile] = useState<File>()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [resetProgress, setResetProgress] = useState(false)
   const [instrument, setInstrument] = useState<PlaybackInstrument>('piano')
   // Set when "Thay file" is pressed before a file is picked; the button stays clickable and says what is missing.
@@ -59,6 +60,7 @@ export function ReplaceMaterialFileDrawer({ material, saving = false, onSubmit, 
         onCancel()
       }}
       afterClose={reset}
+      isDirty={() => Boolean(file) || resetProgress}
       size={component.drawer.sm}
       destroyOnHidden
     >
@@ -69,18 +71,25 @@ export function ReplaceMaterialFileDrawer({ material, saving = false, onSubmit, 
               {materialKindLabels[material.kind]} · file hiện tại: {material.fileName ?? 'không có'}. Tên, loại, bè và các bài tập đang gắn tài liệu giữ nguyên.
             </Typography.Text>
           </div>
-          <Upload
+          {/* A hidden native input and one Button, never a Button nested in <Upload> (WCAG 4.1.2, audit #12). */}
+          <input
+            ref={fileInputRef}
+            type="file"
             accept={materialExtensions[material.kind].join(',')}
-            maxCount={1}
-            showUploadList={false}
-            beforeUpload={(picked) => {
+            tabIndex={-1}
+            aria-hidden="true"
+            style={visuallyHidden}
+            onChange={(event) => {
+              const picked = event.currentTarget.files?.[0]
+              event.currentTarget.value = ''
+              if (!picked) return
               setFile(picked)
               setMissing(false)
-              return false
             }}
-          >
-            <Button icon={<Icon name="upload" />}>{file ? 'Chọn file khác' : 'Chọn file mới'}</Button>
-          </Upload>
+          />
+          <Button icon={<Icon name="upload" />} onClick={() => fileInputRef.current?.click()} style={{ alignSelf: 'flex-start' }}>
+            {file ? 'Chọn file khác' : 'Chọn file mới'}
+          </Button>
           {file && !problem && <Typography.Text>File mới: {file.name}</Typography.Text>}
           {problem && <Alert type="error" showIcon title={problem} />}
           {missing && <Alert type="error" showIcon title="Vui lòng chọn file mới." />}

@@ -1,5 +1,6 @@
 import { Form as AntForm, type FormInstance, type FormProps } from 'antd'
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
+import { FormEditedContext } from './formEdited'
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== 'object') return false
@@ -63,6 +64,7 @@ export function Form<Values = unknown>({
   ...props
 }: FormProps<Values>) {
   const [instance] = AntForm.useForm<Values>(form)
+  const markEdited = useContext(FormEditedContext)
   return (
     <AntForm
       {...(props as FormProps)}
@@ -72,6 +74,7 @@ export function Form<Values = unknown>({
       validateTrigger={validateTrigger}
       onValuesChange={(changed, values) => {
         clearEditedErrors(instance as FormInstance, changed)
+        markEdited?.()
         onValuesChange?.(changed, values)
       }}
     >

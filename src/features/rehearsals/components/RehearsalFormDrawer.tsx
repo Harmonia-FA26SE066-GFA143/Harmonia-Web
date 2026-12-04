@@ -52,7 +52,7 @@ const newSessionChoir = (values: FormValues) => (values.isJoint && values.eventI
 
 /** Songs of the music library, searched on the server; the program's approved list can fill the field. */
 function SongsField() {
-  const { message } = App.useApp()
+  const { message, modal } = App.useApp()
   const form = Form.useFormInstance<FormValues>()
   const eventId: string | undefined = Form.useWatch('eventId', form)
   const chosen: SongOption[] | undefined = Form.useWatch('songs', form)
@@ -61,16 +61,29 @@ function SongsField() {
   const defaults = useDefaultSongs()
   const options = (songs.data?.items ?? []).map((song) => ({ value: song.id, label: song.title }))
 
+  // Marked touched so closing the drawer asks before dropping them (form-input audit #3).
+  const apply = (list: { songId: string; songTitle: string; note?: string }[]) =>
+    form.setFields([
+      { name: 'songs', value: list.map((song) => ({ value: song.songId, label: song.songTitle })), touched: true },
+      { name: 'songNotes', value: Object.fromEntries(list.map((song) => [song.songId, song.note])), touched: true },
+    ])
+
   const fillFromProgram = () =>
     eventId &&
     defaults.mutate(eventId, {
-      onSuccess: (list) =>
-        list.length === 0
-          ? message.info('Chương trình chưa có danh sách bài hát đã duyệt.')
-          : form.setFieldsValue({
-              songs: list.map((song) => ({ value: song.songId, label: song.songTitle })),
-              songNotes: Object.fromEntries(list.map((song) => [song.songId, song.note])),
-            }),
+      onSuccess: (list) => {
+        if (list.length === 0) return message.info('Chương trình chưa có danh sách bài hát đã duyệt.')
+        // Audit #4: the songs and notes already chosen are replaced only once the director agrees.
+        if (!chosen?.length) return apply(list)
+        modal.confirm({
+          title: 'Thay các bài hát đã chọn?',
+          content: `Danh sách sẽ thay bằng ${list.length} bài đã duyệt của chương trình; ghi chú đã nhập cho từng bài cũng được thay.`,
+          okText: 'Thay danh sách',
+          cancelText: 'Giữ bài đã chọn',
+          focusable: { autoFocusButton: 'cancel' },
+          onOk: () => apply(list),
+        })
+      },
       onError: (error) => message.error(requestFailureMessage(error, 'Không thể lấy danh sách bài hát của chương trình. Vui lòng thử lại.')),
     })
 
@@ -131,8 +144,7 @@ function ChoirField({
   activeChoirs,
   loading,
   noChoir,
-  selectRef,
-}: Readonly<{ activeChoirs: { id: string; name: string }[]; loading: boolean; noChoir: boolean; selectRef: Ref<RefSelectProps> }>) {
+}: Readonly<{ activeChoirs: { id: string; name: string }[]; loading: boolean; noChoir: boolean }>) {
   const isJoint: boolean | undefined = Form.useWatch('isJoint')
   const eventId: string | undefined = Form.useWatch('eventId')
   const serving = useEventChoirs(eventId)
@@ -156,7 +168,16 @@ function ChoirField({
           : 'Danh sách điểm danh và thông báo chỉ gồm ca viên của ca đoàn này.'
       }
     >
-      <Select {...SELECT_POPUP_PROPS} ref={selectRef} placeholder="Chọn ca đoàn" loading={loading} options={activeChoirs.map((choir) => ({ value: choir.id, label: choir.name }))} />
+      <Select
+        {...SELECT_POPUP_PROPS}
+        placeholder="Chọn ca đoàn"
+        loading={loading}
+        // A choir not serving the chosen program is named so and cannot be picked (audit #6).
+        options={activeChoirs.map((choir) => {
+          const notServing = Boolean(choirNotServingMessage(choir.id, serving.data))
+          return { value: choir.id, label: notServing ? `${choir.name} (không phục vụ chương trình này)` : choir.name, disabled: notServing }
+        })}
+      />
     </Form.Item>
   )
 }
@@ -227,9 +248,14 @@ export function RehearsalFormDrawer({
   const locations = useCatalogOptions('worshipLocations')
   const choirs = useChoirs()
   const activeChoirs = (choirs.data ?? []).filter((choir) => choir.isActive)
-  // The first field on open: the choir when creating, the program when editing.
-  const choirRef = useRef<RefSelectProps>(null)
+  // The first field on open: the program.
   const programRef = useRef<RefSelectProps>(null)
+  const eventId: string | undefined = Form.useWatch('eventId', form)
+  // A session for a Mass ends before it (owner 2026-12-03), so days after the Mass cannot be picked (audit #7).
+  const massDay = (() => {
+    const program = programs.find(({ id }) => id === eventId)
+    return program ? dayjs(massStartsAt(program)) : undefined
+  })()
   // A session keeps a location switched off since, and a program no longer upcoming; both stay selectable.
   const locationOptions =
     rehearsal?.locationId && !locations.some((option) => option.value === rehearsal.locationId)
@@ -253,7 +279,7 @@ export function RehearsalFormDrawer({
       okButtonProps={{ htmlType: 'submit', loading: saving }}
       cancelButtonProps={{ disabled: saving }}
       onCancel={onCancel}
-      initialFocusRef={rehearsal ? programRef : choirRef}
+      initialFocusRef={programRef}
       size={component.drawer.md}
       destroyOnHidden
       drawerRender={(dom) => (
@@ -293,23 +319,42 @@ export function RehearsalFormDrawer({
     >
       <section className="hm-form-section">
         <p className="hm-rubric">Ngữ cảnh buổi tập</p>
-        {!rehearsal && (
-          <ChoirField selectRef={choirRef} activeChoirs={activeChoirs} loading={choirs.isPending} noChoir={choirs.isSuccess && activeChoirs.length === 0} />
-        )}
+        {/* The program comes first: it limits the choirs and offers the joint session (form-input audit #6). */}
         <ProgramField rehearsal={rehearsal} options={programOptions} selectRef={programRef} />
         {!rehearsal && <JointField />}
+        {!rehearsal && (
+          <ChoirField activeChoirs={activeChoirs} loading={choirs.isPending} noChoir={choirs.isSuccess && activeChoirs.length === 0} />
+        )}
       </section>
       <section className="hm-form-section">
         <p className="hm-rubric">Thời gian và địa điểm</p>
         <Flex wrap gap={spacing.md}>
-          <Form.Item label="Ngày tập" name="date" rules={[{ required: true, message: 'Vui lòng chọn ngày tập.' }]} style={{ flex: '1 1 180px' }}>
+          <Form.Item
+            label="Ngày tập"
+            name="date"
+            dependencies={['eventId']}
+            rules={[
+              { required: true, message: 'Vui lòng chọn ngày tập.' },
+              // A program chosen after the day: the day is the field to change, so it carries the error.
+              {
+                validator: (_, day?: Dayjs) =>
+                  !day || !massDay || !day.isAfter(massDay, 'day')
+                    ? Promise.resolve()
+                    : Promise.reject(new Error(`Ngày tập phải trước hoặc trong ngày lễ (${massDay.format('DD/MM/YYYY')}).`)),
+              },
+            ]}
+            style={{ flex: '1 1 180px' }}
+          >
             <DatePicker
               {...PICKER_POPUP_PROPS}
               format="DD/MM/YYYY"
               placeholder="Chọn ngày"
               // No past start (REHEARSAL_START_IN_PAST, BE ac4a7bb, create only). Editing keeps a session's own day so
               // one under way can still be saved; BE 48b3a5d does not check an edit, so the Web does (audit A-2).
-              disabledDate={(day) => day.isBefore(dayjs(), 'day') && !(rehearsal && day.isSame(dayjs(rehearsal.startAt), 'day'))}
+              disabledDate={(day) =>
+                (day.isBefore(dayjs(), 'day') && !(rehearsal && day.isSame(dayjs(rehearsal.startAt), 'day'))) ||
+                Boolean(massDay && day.isAfter(massDay, 'day'))
+              }
               style={{ width: '100%' }}
             />
           </Form.Item>

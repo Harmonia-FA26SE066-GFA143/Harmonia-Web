@@ -305,7 +305,7 @@ export function MassSchedulesPanel() {
                 const taken = (schedules.data ?? []).some(
                   (schedule) => schedule.id !== editing?.id && schedule.dayOfWeek === day && schedule.time.slice(0, 5) === time && schedule.locationId === locationId,
                 )
-                return taken ? Promise.reject(new Error('Đã có giờ lễ cố định cùng thứ, giờ và nơi cử hành.')) : Promise.resolve()
+                return taken ? Promise.reject(new Error('Đã có giờ lễ cố định cùng thứ, giờ và nơi cử hành. Đổi thứ, giờ hoặc nơi cử hành.')) : Promise.resolve()
               },
             }),
           ]}

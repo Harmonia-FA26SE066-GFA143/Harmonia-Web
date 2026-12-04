@@ -55,6 +55,7 @@ export function SongPickerDrawer({ listedSongIds, suggestedFilters, onAdd, onCan
       okButtonProps={{ disabled: picked.length === 0 }}
       onOk={() => onAdd(picked)}
       onCancel={onCancel}
+      isDirty={() => picked.length > 0}
       size={component.drawer.lg}
     >
       <Flex vertical gap={spacing.md}>

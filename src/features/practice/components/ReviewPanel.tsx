@@ -1,7 +1,7 @@
 import { App, Button, Flex, Input, Radio, Typography } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { CountUp } from '@/shared/motion'
-import { ErrorState, Form, SectionSkeleton } from '@/shared/ui'
+import { ErrorState, Form, LeaveGuard, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import '../practice-motion.css'
 import { useCommentSubmission, useReviewSubmission, useScoreSubmission, useSubmission } from '../hooks/usePractice'
@@ -76,6 +76,8 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
 export function ReviewPanel({ submissionId, initialResult, initialComment, onDone }: Readonly<ReviewPanelProps>) {
   const { message } = App.useApp()
   const [form] = Form.useForm<FormValues>()
+  // A comment typed and not sent yet: leaving the page asks first (form-input audit #14).
+  const typedComment: string | undefined = Form.useWatch('comment', form)
   // The decision just saved, shown in place for a moment before the next submission is picked.
   const [decided, setDecided] = useState<string>()
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -143,6 +145,9 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
           onFinish={handleFinish}
           className="hm-review-panel__form"
         >
+          <LeaveGuard when={!decided && Boolean(commentWords(typedComment)) && typedComment !== initialComment} title="Rời khỏi trang chấm bài?">
+            Nhận xét chưa gửi sẽ mất.
+          </LeaveGuard>
           <div className="hm-review-panel__head">
             <h2 className="hm-review-panel__name">{data.memberName}</h2>
             <Typography.Paragraph style={{ color: colors.textMuted, margin: 0 }}>

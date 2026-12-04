@@ -142,6 +142,11 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
       okText={copy.ok}
       cancelText={CANCEL_LABEL}
       okButtonProps={{ danger: copy.danger, loading: run.isPending }}
+      // A click beside the dialog never drops what was typed; while saving it cannot close at all.
+      cancelButtonProps={{ disabled: run.isPending }}
+      mask={{ closable: false }}
+      keyboard={!run.isPending}
+      closable={!run.isPending}
       onOk={() => form.submit()}
       onCancel={onClose}
       destroyOnHidden

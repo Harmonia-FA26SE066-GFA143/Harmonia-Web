@@ -1,5 +1,5 @@
 import { Button, Flex, Input, Typography } from 'antd'
-import { Form } from '@/shared/ui'
+import { Form, LeaveGuard } from '@/shared/ui'
 import { colors, spacing } from '@/styles/tokens'
 import type { ReviewDecision, ReviewValues } from '../types'
 
@@ -20,6 +20,8 @@ const missingNote: Partial<Record<ReviewDecision, string>> = {
  */
 export function ReviewForm({ saving = false, onSubmit }: Readonly<ReviewFormProps>) {
   const [form] = Form.useForm<{ notes?: string }>()
+  // A note typed and not sent with a decision yet: leaving the page asks first (form-input audit #14).
+  const notes: string | undefined = Form.useWatch('notes', form)
 
   const decide = (decision: ReviewDecision) => {
     if (saving) return
@@ -42,6 +44,9 @@ export function ReviewForm({ saving = false, onSubmit }: Readonly<ReviewFormProp
       </header>
       <div className="priest-sheet__body">
       <Form form={form} layout="vertical" onValuesChange={() => form.setFields([{ name: 'notes', errors: [] }])}>
+        <LeaveGuard when={Boolean(notes?.trim()) && !saving} title="Rời khỏi trang duyệt?">
+          Nhận xét gửi Ca trưởng chưa gửi sẽ mất.
+        </LeaveGuard>
         <Form.Item
           label="Nhận xét gửi Ca trưởng"
           name="notes"

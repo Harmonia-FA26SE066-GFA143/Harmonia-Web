@@ -314,6 +314,11 @@ export function MemberRegistrationsPage() {
         okText="Từ chối yêu cầu"
         okButtonProps={{ danger: true, loading: remove.isPending }}
         cancelText={CANCEL_LABEL}
+        // A click beside the dialog never drops the typed reason; while sending it cannot close at all.
+        cancelButtonProps={{ disabled: remove.isPending }}
+        mask={{ closable: false }}
+        keyboard={!remove.isPending}
+        closable={!remove.isPending}
         onOk={() => rejectForm.submit()}
         onCancel={() => setRejecting(undefined)}
         destroyOnHidden

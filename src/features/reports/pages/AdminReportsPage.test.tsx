@@ -83,22 +83,20 @@ describe('AdminReportsPage', () => {
     expect(within(row).queryByText('Chưa cập nhật')).toBeNull()
   })
 
-  it('exports by liturgical season in the chosen format and saves the file', async () => {
+  it('exports with both the month and the season of the page in the chosen format and saves the file', async () => {
     vi.spyOn(reportsApi, 'getReport').mockResolvedValue(empty)
     const exportReport = vi.spyOn(reportsApi, 'exportReport').mockResolvedValue(new Blob(['x']))
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    renderPage(<AdminReportsPage />, '/admin/reports')
+    renderPage(<AdminReportsPage />, '/admin/reports', '/admin/reports?month=2026-09&seasonId=s5')
 
-    fireEvent.click(screen.getByRole('button', { name: /Xuất báo cáo/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Xuất báo cáo/ }))
     const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText(/Tháng 09\/2026 · Mùa Thường Niên/)).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('radio', { name: 'CSV' }))
-    fireEvent.click(within(dialog).getByRole('radio', { name: 'Theo mùa phụng vụ' }))
-    fireEvent.mouseDown(await within(dialog).findByRole('combobox', { name: 'Mùa phụng vụ' }))
-    fireEvent.click(await screen.findByTitle('Mùa Thường Niên'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Xuất báo cáo' }))
 
     await waitFor(() =>
-      expect(exportReport).toHaveBeenCalledWith({ kind: 'userActivity', format: 'csv', filters: { seasonId: 's5' } }),
+      expect(exportReport).toHaveBeenCalledWith({ kind: 'userActivity', format: 'csv', filters: { month: '2026-09', seasonId: 's5' } }),
     )
     await waitFor(() => expect(click).toHaveBeenCalled())
     expect(await screen.findByText('Đã xuất báo cáo.')).toBeInTheDocument()
@@ -116,7 +114,7 @@ describe('AdminReportsPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Xuất báo cáo/ }))
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByRole('radio', { name: 'Theo tháng' })).toBeChecked()
+    expect(within(dialog).getByText(/Tháng 09\/2026/)).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Xuất báo cáo' }))
 
     await waitFor(() =>
@@ -125,17 +123,18 @@ describe('AdminReportsPage', () => {
     expect(await screen.findByText('Không có dữ liệu nào để xuất theo phạm vi đã chọn.')).toBeInTheDocument()
   })
 
-  it('requires a month before exporting by month', async () => {
+  it('exports every row when the page is not filtered, as the backend allows', async () => {
     vi.spyOn(reportsApi, 'getReport').mockResolvedValue(empty)
-    const exportReport = vi.spyOn(reportsApi, 'exportReport')
+    const exportReport = vi.spyOn(reportsApi, 'exportReport').mockResolvedValue(new Blob(['x']))
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     renderPage(<AdminReportsPage />, '/admin/reports')
 
     fireEvent.click(screen.getByRole('button', { name: /Xuất báo cáo/ }))
     const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText(/Toàn bộ dữ liệu/)).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Xuất báo cáo' }))
 
-    expect(await within(dialog).findByText('Vui lòng chọn tháng.')).toBeInTheDocument()
-    expect(exportReport).not.toHaveBeenCalled()
+    await waitFor(() => expect(exportReport).toHaveBeenCalledWith({ kind: 'userActivity', format: 'xlsx', filters: {} }))
   })
 
   it('narrows the per-member reports, the chart and the export to the choir in the address', async () => {

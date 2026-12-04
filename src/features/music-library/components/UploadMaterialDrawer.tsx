@@ -76,7 +76,8 @@ export function UploadMaterialDrawer({ pending, material, saving = false, onSubm
 
   return (
     <FormDrawer
-      isDirty={() => form.isFieldsTouched()}
+      // A lyrics draft read by AI from the score is work to keep, even untouched (form-input audit #3).
+      isDirty={() => form.isFieldsTouched() || Boolean(pending?.lyricsText)}
       open={Boolean(pending || material)}
       title={title()}
       okText={okText()}
