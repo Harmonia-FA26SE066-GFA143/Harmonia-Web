@@ -20,6 +20,8 @@ export function useSendParticipationRequests(programId: string) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: participationKey(programId) })
       queryClient.invalidateQueries({ queryKey: ['liturgical-events', 'preparation', programId] })
+      // The progress tab shows each member's answer (EventPreparationProgressDto.cs:13-19, audit G4).
+      queryClient.invalidateQueries({ queryKey: ['practice', 'preparation-progress'] })
     },
   })
 }
@@ -36,6 +38,8 @@ export function useConfirmAllParticipation(programId: string) {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: participationKey(programId) })
       queryClient.invalidateQueries({ queryKey: ['liturgical-events', 'preparation', programId] })
+      // The progress tab shows each member's answer (EventPreparationProgressDto.cs:13-19, audit G4).
+      queryClient.invalidateQueries({ queryKey: ['practice', 'preparation-progress'] })
     },
   })
 }

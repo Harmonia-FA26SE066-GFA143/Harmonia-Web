@@ -211,6 +211,22 @@ describe('SkillCategoriesPage', () => {
     expect(within(dialog).getByRole('textbox', { name: 'Tên kỹ năng' })).toHaveValue('Organ')
   })
 
+  it('says a taken category name before saving, case ignored (LOOKUP_NAME_DUPLICATE, audit C-7)', async () => {
+    vi.spyOn(categoriesApi, 'listSkills').mockResolvedValue(skills)
+    const save = vi.spyOn(categoriesApi, 'saveCatalogItem')
+    renderPage(<SkillCategoriesPage />, '/admin/skill-categories')
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Nhóm kỹ năng' }))
+    expect(await screen.findByText('Nhạc cụ')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Thêm nhóm kỹ năng/ }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Tên nhóm kỹ năng' }), { target: { value: ' nhạc cụ ' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm' }))
+
+    expect(await within(dialog).findByText('Đã có nhóm kỹ năng cùng tên trong danh mục.')).toBeInTheDocument()
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('manages the skill categories in their own tab', async () => {
     vi.spyOn(categoriesApi, 'listSkills').mockResolvedValue(skills)
     const save = vi

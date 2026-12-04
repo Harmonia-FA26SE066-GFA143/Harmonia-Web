@@ -136,6 +136,8 @@ export function ProposalTable({ items, editable, onChange }: Readonly<ProposalTa
     {
       key: 'title',
       title: 'Bài hát',
+      // Fixed shares leave the note column the rest (audit E-2: it was squeezed to ~138px at 1366).
+      width: '30%',
       render: (_, item) => (
         <Link
           to={generatePath(paths.director.songDetail, { songId: item.songId })}
@@ -150,6 +152,7 @@ export function ProposalTable({ items, editable, onChange }: Readonly<ProposalTa
     {
       key: 'slot',
       title: 'Phần phụng vụ',
+      width: 212,
       render: (_, item) =>
         editable ? (
           <Select

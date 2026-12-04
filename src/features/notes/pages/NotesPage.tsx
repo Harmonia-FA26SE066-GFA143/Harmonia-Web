@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
 import { paths } from '@/app/router/paths'
 import { parseUtc } from '@/lib/api/dates'
-import { getSession } from '@/lib/auth/session'
+import { getSession, sessionDraftPrefix } from '@/lib/auth/session'
 import { AnimatedSwap } from '@/shared/motion'
 import { EmptyState, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
@@ -20,6 +20,15 @@ import {
 } from '../hooks/useNotes'
 import { noteErrorMessage } from '../notesErrors'
 import type { DirectorNoteValues } from '../types'
+
+/** Unsent messages per partner, kept for the browser tab (audit F-5); sign-out clears every session draft. */
+const readDrafts = (key: string): Record<string, string> => {
+  try {
+    return JSON.parse(sessionStorage.getItem(key) ?? '{}') as Record<string, string>
+  } catch {
+    return {}
+  }
+}
 
 interface Contact {
   id: string
@@ -55,7 +64,15 @@ function NotesPage({ sender }: Readonly<{ sender: boolean }>) {
   const markRead = useMarkConversationRead()
   const sendNote = useSendNote()
   const [selectedId, setSelectedId] = useState<string>()
-  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const draftKey = `${sessionDraftPrefix}notes.${selfId}`
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => readDrafts(draftKey))
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(Object.entries(drafts).filter(([, text]) => text.trim()))))
+    } catch {
+      // Storage blocked: the drafts still live while the page is open.
+    }
+  }, [draftKey, drafts])
   const [noting, setNoting] = useState(false)
 
   const byId = new Map<string, Contact>()

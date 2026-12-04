@@ -1,11 +1,11 @@
-import { Input, Radio, Select, type InputRef } from 'antd'
+import { Flex, Input, Radio, Select, Typography, type InputRef } from 'antd'
 import { useRef } from 'react'
 import { roleLabels } from '@/shared/types/account'
-import { assignableRoles } from '../roles'
+import { assignableRoles, roleDescriptions } from '../roles'
 import type { Account, CreateAccountValues, UpdateAccountValues } from '../types'
 import { genderOptions, saintNameRules, type Gender } from '@/shared/utils/personName'
 import { CANCEL_LABEL, Form, FormDrawer, SELECT_POPUP_PROPS } from '@/shared/ui'
-import { component } from '@/styles/tokens'
+import { colors, component, typography } from '@/styles/tokens'
 
 export interface AccountFormDrawerProps {
   open: boolean
@@ -87,6 +87,15 @@ export function AccountFormDrawer({ open, account, saving = false, emailError, o
             <Select
               {...SELECT_POPUP_PROPS}
               placeholder="Chọn vai trò"
+              // Audit C-8: each role with what it may do, as the role-change drawer shows it.
+              optionRender={(option) => (
+                <Flex vertical gap={2}>
+                  <span>{option.label}</span>
+                  <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted, whiteSpace: 'normal' }}>
+                    {roleDescriptions[option.value as (typeof assignableRoles)[number]]}
+                  </Typography.Text>
+                </Flex>
+              )}
               options={assignableRoles.map((role) => ({ value: role, label: roleLabels[role] }))}
             />
           </Form.Item>

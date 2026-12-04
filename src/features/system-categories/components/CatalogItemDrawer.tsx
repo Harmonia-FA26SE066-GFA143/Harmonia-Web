@@ -14,6 +14,8 @@ export interface CatalogItemDrawerProps<T extends CatalogEntry, V> {
   nameMax: number
   /** Shown under the name, e.g. when the backend reports it is taken. */
   nameError?: string
+  /** Names of the catalog's other entries, switched-off ones included, to say a duplicate before saving (audit C-7). */
+  takenNames?: string[]
   /** Fields after the name, e.g. the description or the season dates. */
   fields: ReactNode
   saving?: boolean
@@ -29,6 +31,7 @@ export function CatalogItemDrawer<T extends CatalogEntry, V extends { name: stri
   nameLabel,
   nameMax,
   nameError,
+  takenNames = [],
   fields,
   saving = false,
   onSubmit,
@@ -64,7 +67,18 @@ export function CatalogItemDrawer<T extends CatalogEntry, V extends { name: stri
         rules={[
           { required: true, whitespace: true, message: `Vui lòng nhập ${nameLabel.toLowerCase()}.` },
           { max: nameMax, message: `${nameLabel} tối đa ${nameMax} ký tự.` },
+          // LOOKUP_NAME_DUPLICATE (LookupService.cs:95) compares the whole catalog; case is ignored here as the
+          // database collation usually does.
+          {
+            validator: (_, value?: string) => {
+              const name = value?.trim().toLocaleLowerCase('vi')
+              return name && takenNames.some((taken) => taken.trim().toLocaleLowerCase('vi') === name)
+                ? Promise.reject(new Error(`Đã có ${nameLabel.replace(/^Tên /, '').toLowerCase()} cùng tên trong danh mục.`))
+                : Promise.resolve()
+            },
+          },
         ]}
+        extra={`Tối đa ${nameMax} ký tự.`}
       >
         <Input ref={nameRef} />
       </Form.Item>

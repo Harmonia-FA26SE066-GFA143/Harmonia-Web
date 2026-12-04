@@ -145,6 +145,7 @@ function SlotsPanel() {
   return (
     <CatalogManager
       noun="phần phụng vụ"
+      uniqueNames
       query={useSlots()}
       save={useSaveSlot()}
       nameMax={100}
@@ -170,6 +171,7 @@ function LocationsPanel() {
   return (
     <CatalogManager
       noun="nơi cử hành"
+      uniqueNames
       query={useLocations()}
       save={useSaveLocation()}
       nameMax={100}
@@ -194,6 +196,7 @@ function BasicCatalogPanel({ catalog, noun }: Readonly<{ catalog: BasicCatalog; 
   return (
     <CatalogManager
       noun={noun}
+      uniqueNames
       query={useCatalogItems(catalog)}
       save={useSaveCatalogItem(catalog)}
       columns={[descriptionColumn]}

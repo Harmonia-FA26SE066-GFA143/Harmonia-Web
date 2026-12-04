@@ -89,6 +89,9 @@ export interface SongCredits {
   composer?: string
   lyricist?: string
   materials: number
+  /** Past published programs that sang it, and the latest date (YYYY-MM-DD); absent from an older backend. */
+  timesUsed?: number
+  lastUsedDate?: string
   /** Files per kind (`SongDto.MaterialCounts`), for the Director's per-part readiness; absent in older callers' data. */
   materialCounts?: Record<'sheetMusic' | 'lyrics' | 'sampleAudio' | 'rehearsalMaterial' | 'interactiveScore', number>
 }

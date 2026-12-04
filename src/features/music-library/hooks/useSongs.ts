@@ -55,7 +55,11 @@ export function useSaveSong() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, values }: { id?: string; values: SongValues }) => (id ? updateSong(id, values) : createSong(values)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: songsKey }),
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: songsKey })
+      // Program and review pages keep composer and lyricist for 5 minutes (usePrograms.ts useSongCredits, audit G5).
+      if (id) queryClient.invalidateQueries({ queryKey: ['songs', 'credits', id] })
+    },
   })
 }
 

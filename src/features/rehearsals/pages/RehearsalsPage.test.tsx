@@ -12,7 +12,7 @@ import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import { programPage } from '@/test/programs'
 import * as rehearsalsApi from '../api/rehearsalsApi'
-import { endsAfterMass, massStartsAt, type Rehearsal } from '../types'
+import { attendanceWindow, canTakeAttendance, endsAfterMass, massStartsAt, type Rehearsal } from '../types'
 import { RehearsalPracticeRoomPage } from './RehearsalPracticeRoomPage'
 import { RehearsalsPage } from './RehearsalsPage'
 
@@ -235,6 +235,21 @@ describe('RehearsalsPage', () => {
 
     expect(await within(dialog).findByText(`Buổi tập phải kết thúc trước Thánh lễ (08:00 ngày ${massDay}).`)).toBeInTheDocument()
     expect(save).not.toHaveBeenCalled()
+  })
+
+  it('opens and locks attendance as the public settings say, for the sheet and the schedule label (audit G1)', () => {
+    // 19:00–21:00 parish time on 10/12/2026.
+    const session = { startAt: '2026-12-10T12:00:00Z', endAt: '2026-12-10T14:00:00Z' }
+    const settings = { attendanceStartCheck: true, attendanceOpensMinutesBefore: 15, attendanceLockDaysAfter: 1 }
+    const at = (iso: string) => Date.parse(iso)
+    expect(attendanceWindow(session, settings, at('2026-12-10T11:44:00Z'))).toMatchObject({ notOpen: true, locked: false })
+    expect(attendanceWindow(session, settings, at('2026-12-10T11:45:00Z'))).toMatchObject({ notOpen: false, locked: false })
+    // Still open through the end day plus one parish day, locked the day after.
+    expect(attendanceWindow(session, settings, at('2026-12-11T16:59:00Z')).locked).toBe(false)
+    expect(attendanceWindow(session, settings, at('2026-12-11T17:00:00Z')).locked).toBe(true)
+    expect(canTakeAttendance(session, settings, new Date('2026-12-12T09:00:00Z'))).toBe(false)
+    // Check switched off: the server decides, the sheet takes records.
+    expect(attendanceWindow(session, { attendanceStartCheck: false }, at('2026-12-01T00:00:00Z'))).toMatchObject({ notOpen: false, locked: false })
   })
 
   it('reads the Mass time of a program in parish time and lets a session end exactly when the Mass begins', () => {

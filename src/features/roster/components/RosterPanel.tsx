@@ -43,9 +43,18 @@ export interface RosterPanelProps {
 
 const statusColors = { draft: 'default', suggested: 'blue', finalized: 'green' } as const
 
-const uniqueMembers = (lines: RosterAssignment[]) => [
-  ...new Map(lines.map((line) => [line.memberId, { memberId: line.memberId, fullName: line.memberName }])).values(),
-]
+/** Each assigned member once, with where they serve, so the Director sees what each notice will say (audit C-8). */
+const uniqueMembers = (lines: RosterAssignment[], songs: RosterSong[]) => {
+  const titles = new Map(songs.map((song) => [song.id, song.title]))
+  const byMember = new Map<string, { memberId: string; fullName: string; places: string[] }>()
+  for (const line of lines) {
+    const entry = byMember.get(line.memberId) ?? { memberId: line.memberId, fullName: line.memberName, places: [] }
+    const where = line.songListItemId ? titles.get(line.songListItemId) : 'cả buổi lễ'
+    entry.places.push(`${voicePartName(line.skillName)}${where ? ` · ${where}` : ''}`)
+    byMember.set(line.memberId, entry)
+  }
+  return [...byMember.values()].map(({ places, ...member }) => ({ ...member, positions: [...new Set(places)].join('; ') }))
+}
 
 function formatFinalizeError(error: Error, lines: RosterAssignment[], songs: RosterSong[], fallback: string) {
   const detail = error instanceof ApiError ? (error.body as { message?: unknown } | null)?.message : undefined
@@ -151,7 +160,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const songLines = lines.filter((line) => line.songListItemId !== null)
   const wholeServiceCounts = new Map((wholeService.data ?? []).map((row) => [row.skillId, row.requiredCount]))
   // Before the full finalization only the whole-service lines may be announced.
-  const announceable = uniqueMembers(locked ? lines : wholeServiceLines)
+  const announceable = uniqueMembers(locked ? lines : wholeServiceLines, songs)
   const failed = (fallback: string) => (error: Error) => message.error(rosterErrorMessage(error, fallback))
   // The backend stops at the first line that is no longer valid and names it in the message only:
   // "Assignment {id} is no longer valid." (RosterService.FinalizeAsync). Say who and where.
@@ -182,7 +191,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     if (!current) return
     const short = shortages.data.length
     const shortNote = short ? `Còn ${short} vị trí thiếu người. ` : ''
-    const people = uniqueMembers(lines).length
+    const people = uniqueMembers(lines, songs).length
     modal.confirm({
       title: 'Chốt phân công và gửi thông báo?',
       content: `${shortNote}Sau khi chốt, yêu cầu nhân sự và phân công không thể thay đổi. ${

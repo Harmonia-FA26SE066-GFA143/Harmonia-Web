@@ -16,6 +16,9 @@ afterEach(() => {
 // "window is not defined" and Vitest fails the run. Let them settle before the file's environment closes.
 afterAll(() => new Promise<void>((resolve) => setTimeout(resolve, 50)))
 
+// ScrollRestoration (AppShell) scrolls on navigation; jsdom only logs "Not implemented" for window.scrollTo.
+window.scrollTo = () => {}
+
 // Ant Design responsive components (Grid, Layout.Sider breakpoint) need matchMedia, which jsdom lacks.
 if (!window.matchMedia) {
   window.matchMedia = (query: string) =>

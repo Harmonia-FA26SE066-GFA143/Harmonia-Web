@@ -93,6 +93,18 @@ describe('DirectorNotesPage', () => {
     await waitFor(() => expect(composer).toHaveValue(''))
   })
 
+  it('keeps an unsent message when the page is left and opened again (audit F-5)', async () => {
+    vi.spyOn(api, 'listConversations').mockResolvedValue([])
+    vi.spyOn(api, 'listThread').mockResolvedValue(threadPage([]))
+    const first = renderNotes()
+
+    fireEvent.change(await screen.findByLabelText('Nhắn cho Cha Giuse'), { target: { value: 'Dạ con xin phép' } })
+    first.unmount()
+    renderNotes()
+
+    expect(await screen.findByLabelText('Nhắn cho Cha Giuse')).toHaveValue('Dạ con xin phép')
+  })
+
   it('shows the live state in the opaque chat header and a divider for each day', async () => {
     vi.spyOn(api, 'listConversations').mockResolvedValue([{ userId: 'priest-1', fullName: 'Cha Giuse', lastNote: note({}), unreadCount: 0 }])
     vi.spyOn(api, 'listThread').mockResolvedValue(

@@ -243,7 +243,23 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 options={activeChoirs.map((choir) => ({ value: choir.id, label: choir.name }))}
               />
             </Form.Item>
-            <Form.Item label={PROGRAM_NOUN_SHORT} name="eventId" extra="Các chương trình sắp tới đã công bố.">
+            <Form.Item
+              label={PROGRAM_NOUN_SHORT}
+              name="eventId"
+              // Audit G12: a failed load is said, with a retry, instead of an empty list that reads as "no programs".
+              extra={
+                events.isError ? (
+                  <span>
+                    Không tải được danh sách chương trình.{' '}
+                    <Button type="link" size="small" style={{ padding: 0 }} loading={events.isFetching} onClick={() => events.refetch()}>
+                      Thử lại
+                    </Button>
+                  </span>
+                ) : (
+                  'Các chương trình sắp tới đã công bố.'
+                )
+              }
+            >
               <Select
                 {...SELECT_POPUP_PROPS}
                 allowClear
@@ -251,6 +267,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 optionFilterProp="label"
                 placeholder="Không gắn với chương trình"
                 loading={events.isPending}
+                status={events.isError ? 'error' : undefined}
                 options={(events.data ?? []).map((item) => ({
                   value: item.id,
                   label: formatEventOption(item),

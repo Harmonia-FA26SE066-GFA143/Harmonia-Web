@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import { generatePath, Link } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { formatProgramDate, type LiturgicalProgram } from '@/features/liturgical-programs'
+import { usePublicSettings } from '@/features/settings'
 import { vietnamToday } from '@/lib/api/dates'
 import { StaggerGroup } from '@/shared/motion'
 import { Icon, PRACTICE_ROOM_ACTION, StatusTag } from '@/shared/ui'
@@ -124,6 +125,7 @@ export interface RehearsalDetailProps {
 /** The picked session under the week, in three columns: when and for which Mass; the songs and their notes; the note and the actions. */
 export function RehearsalDetail({ rehearsal, program, onOpenRoom, onTakeAttendance, onEdit, onDelete }: Readonly<RehearsalDetailProps>) {
   const label = rehearsalLabel(rehearsal)
+  const attendanceSettings = usePublicSettings().data
   return (
     <section className="hm-rehearsal-detail ctb-detail" aria-label={`Chi tiết buổi tập ${label}`}>
       <div>
@@ -221,8 +223,8 @@ export function RehearsalDetail({ rehearsal, program, onOpenRoom, onTakeAttendan
             {PRACTICE_ROOM_ACTION}
           </Button>
           <PlannerOnly rehearsal={rehearsal}>
-            <Button icon={<Icon name="check-square" />} onClick={() => onTakeAttendance(rehearsal)} aria-label={`${canTakeAttendance(rehearsal) ? 'Điểm danh' : 'Xem điểm danh'} buổi tập ${label}`}>
-              {canTakeAttendance(rehearsal) ? 'Điểm danh' : 'Xem điểm danh'}
+            <Button icon={<Icon name="check-square" />} onClick={() => onTakeAttendance(rehearsal)} aria-label={`${canTakeAttendance(rehearsal, attendanceSettings) ? 'Điểm danh' : 'Xem điểm danh'} buổi tập ${label}`}>
+              {canTakeAttendance(rehearsal, attendanceSettings) ? 'Điểm danh' : 'Xem điểm danh'}
             </Button>
           </PlannerOnly>
         </Flex>

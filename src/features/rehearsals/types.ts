@@ -1,3 +1,6 @@
+import dayjs from 'dayjs'
+import { vietnamToday } from '@/lib/api/dates'
+
 /**
  * A rehearsal or service-preparation session (`RehearsalDto` of Harmonia-BE, FE-26). It has no name and no status;
  * the program and the location are optional. This supersedes the required name, location and songs of the owner
@@ -62,12 +65,36 @@ export const isUpcoming = (rehearsal: Pick<Rehearsal, 'endAt'>, now = Date.now()
 export const isRehearsalDay = (rehearsal: Pick<Rehearsal, 'startAt'>, now = new Date()) =>
   new Date(rehearsal.startAt).toDateString() === now.toDateString()
 
+/** The public settings that open and lock the attendance sheet (B49, `GET /api/system-settings/public`). */
+export interface AttendanceSettings {
+  attendanceStartCheck?: boolean
+  attendanceOpensMinutesBefore?: number
+  attendanceLockDaysAfter?: number
+}
+
 /**
- * Attendance can be recorded: the session is today or already held. The backend accepts a record any time after the
- * sheet opens (RehearsalAttendanceService), also days later; before that day the sheet is only read.
+ * When the attendance sheet takes records (RehearsalAttendanceService.cs:54-63, BE 2e6de91): from
+ * `Rehearsal.AttendanceOpensMinutesBefore` before the start, until the end day plus `Rehearsal.AttendanceLockDaysAfter`
+ * (parish dates). With the check switched off, or settings not read, neither applies and the server decides on save.
  */
-export const canTakeAttendance = (rehearsal: Pick<Rehearsal, 'startAt'>, now = new Date()) =>
-  isRehearsalDay(rehearsal, now) || Date.parse(rehearsal.startAt) <= now.getTime()
+export function attendanceWindow(rehearsal: Pick<Rehearsal, 'startAt' | 'endAt'>, settings?: AttendanceSettings, now = Date.now()) {
+  if (!settings?.attendanceStartCheck) return { notOpen: false, locked: false, opensAt: undefined, lastDate: undefined }
+  const opensAt = Date.parse(rehearsal.startAt) - (settings.attendanceOpensMinutesBefore ?? 0) * 60_000
+  const lastDate = dayjs(vietnamToday(Date.parse(rehearsal.endAt))).add(settings.attendanceLockDaysAfter ?? 0, 'day').format('YYYY-MM-DD')
+  return { notOpen: now < opensAt, locked: vietnamToday(now) > lastDate, opensAt, lastDate }
+}
+
+/**
+ * The schedule's "Điểm danh" (record) or "Xem điểm danh" (read only) label. With the settings known it follows the
+ * sheet's own window (audit G1); without them, the session is today or already held.
+ */
+export const canTakeAttendance = (rehearsal: Pick<Rehearsal, 'startAt' | 'endAt'>, settings?: AttendanceSettings, now = new Date()) => {
+  if (settings?.attendanceStartCheck !== undefined) {
+    const window = attendanceWindow(rehearsal, settings, now.getTime())
+    return !window.notOpen && !window.locked
+  }
+  return isRehearsalDay(rehearsal, now) || Date.parse(rehearsal.startAt) <= now.getTime()
+}
 
 /** A take recorded in the practice room (`RehearsalRecordingDto`, BE 90af733, B43); members of the choir listen on mobile. */
 export interface RehearsalRecording {
