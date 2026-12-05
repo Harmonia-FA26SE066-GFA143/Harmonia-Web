@@ -71,6 +71,8 @@ The owner's "Confirmed Business Decisions" of 2026-10-01 (kept locally, not publ
 - **Confirm all after the Mass:** keep "Xác nhận hộ" on past events, for demos; the BE allows it on purpose (`EventParticipationService.cs:158-159`). The Web warns that it is meant for test runs once the Mass is past.
 - **Times:** `DateTime` values are shown on the user's own clock; an event's date and time are parish wall clock (UTC+7) and are read as `+07:00` before any comparison (see `api-conventions.md`, "Ids and dates").
 - **Overnight rehearsals:** not needed. A rehearsal is entered as one day with a start and an end time; nothing is asked of the BE.
+- **Report export scope:** the export takes exactly the filters on the report page (month, season and choir; month and season may be combined, and both may be empty), as the BE allows (`ExportReportRequestValidator.cs:13-16`). The Web no longer asks for "month or season" (Web #349).
+- **New liturgical slot from the song-list proposal:** kept as it is. A Choir Director may type a new slot name in the slot picker and it is created at once for the whole parish (`POST api/lookups/liturgical-slots`, Admin and Choir Director, `LookupsController.cs:128-129`); no extra confirmation.
 
 ## Use of this register
 
