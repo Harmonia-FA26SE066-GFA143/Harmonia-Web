@@ -2,7 +2,7 @@
 
 Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì với BE, đọc trực tiếp sau khi `git pull` repo Harmonia-Web. Nội dung các file viết bằng tiếng Anh để giữ nguyên tên API, mã lỗi và trích dẫn code; file này là bản tóm tắt tiếng Việt.
 
-- Cập nhật lần cuối: 2026-12-04, đối chiếu với Harmonia-BE `main@5c02ca9` (Web đã nối mọi mục BE làm ở `e86d351` và `5c02ca9`). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
+- Cập nhật lần cuối: 2026-12-05, đối chiếu với Harmonia-BE `main@5c02ca9` (Web đã nối mọi mục BE làm ở `e86d351` và `5c02ca9`; Web đã rà toàn bộ form nhập liệu theo BE ở PR #349). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
 - Cách đọc trích dẫn: `File.cs:12-20` là đường dẫn và số dòng trong code BE ở commit trên; `src/...` là code Web.
 - Web làm theo BE ở mọi chỗ BE đã quy định (trường, trạng thái, ai được làm gì, mã lỗi). Chỗ BE chưa có thì ghi là cần BE bổ sung, kèm quyết định tạm của owner.
 
@@ -25,7 +25,14 @@ Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì vớ
 
 ## Cần bàn với BE (các mục còn mở hoặc đang nối phía Web)
 
-Không còn mục nào chờ BE ở `5c02ca9` (2026-12-04): B57, B72–B75, B77–B79 đã xong và Web đã nối; B76 BE quyết không làm; B52, B53 Web đã nối.
+Mở mới sau đợt rà form nhập liệu (2026-12-04, BE vẫn ở `5c02ca9`):
+
+- **B80** — Báo cho Quản trị viên khi email mật khẩu đầu tiên của tài khoản mới không gửi được. Hiện BE bỏ qua kết quả gửi email (`UserService.cs:100-104`), nên Web chỉ ghi "sẽ được gửi" và chỉ cách dùng "Quên mật khẩu". Đề xuất: thêm cờ `emailSent` trong kết quả tạo tài khoản.
+- **B81** — Trả tên mùa, loại Thánh lễ, loại nghi thức, loại sự kiện trong `LiturgicalEventDto` (hiện chỉ có id, `LiturgicalEventDto.cs:14-24`). Khi mục đã bị tắt, Cha xứ sửa sự kiện chỉ thấy "Mục đã ngừng dùng" vì chỉ Admin đọc được danh mục đã tắt (`LookupsController.cs:19`).
+
+Đợt rà này không đổi hợp đồng API. Web đã nối thêm `preferredChoirId` khi Quản trị viên tạo tài khoản Ca viên, và xuất báo cáo theo đúng bộ lọc trang (tháng + mùa + ca đoàn, để trống được) như BE cho phép.
+
+Các mục trước đó: B57, B72–B75, B77–B79 đã xong và Web đã nối; B76 BE quyết không làm; B52, B53 Web đã nối.
 
 Các việc BE cần xem (không phải mục backlog, chi tiết ở cuối `tbd-backlog.md`):
 
