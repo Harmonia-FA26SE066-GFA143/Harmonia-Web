@@ -224,7 +224,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     const short = shortages.data.filter((item) => item.songListItemId === null).length
     modal.confirm({
       title: 'Chốt nhạc công?',
-      content: `${short ? `Cả buổi lễ còn ${short} vai thiếu người. ` : ''}Sau khi chốt, vai cả buổi lễ chỉ còn thay người được, và bạn gửi được thông báo cho họ ngay, trước khi danh sách bài được duyệt.`,
+      content: `${short ? `Cả buổi lễ còn ${short} vai thiếu người. ` : ''}Sau khi chốt, bạn gửi được thông báo cho nhạc công ngay, trước khi danh sách bài được duyệt. Vai cả buổi lễ vẫn sửa được tới trước giờ lễ; gợi ý lại không đổi các vai đã chốt.`,
       okText: 'Chốt nhạc công',
       cancelText: CANCEL_LABEL,
       onOk: () =>
