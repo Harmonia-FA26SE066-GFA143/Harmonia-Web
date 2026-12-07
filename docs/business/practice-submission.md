@@ -36,7 +36,7 @@ Whether a submission made before the deadline but not reviewed by then is Overdu
 
 ## Re-checked at BE `main@48b3a5d` (2026-12-03)
 
-- **Due before the event (B66, `2e6de91`):** `PRACTICE_DUE_DATE_AFTER_EVENT` (`PracticeAssignmentService.cs:167, 372`); the Web create form validates it.
+- **Due before the event (B66, `2e6de91`):** `PRACTICE_DUE_DATE_AFTER_EVENT` (`PracticeAssignmentService.cs:173, 378` at `5c02ca9`); the Web create form validates it. Web fix 2026-12-07: the create form no longer offers a program whose Mass already took place earlier today, since no due date can be both after now and before it; its times are shown on the user's clock, read as `+07:00`.
 - **Filter by song (B69):** `songId` on `GET /api/practice-assignments` (`SearchPracticeAssignmentsRequest.cs:11`). Web: song filter on "Bài đã giao".
 
 ## Re-checked at BE `main@5c02ca9` (2026-12-04)

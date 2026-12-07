@@ -2,7 +2,7 @@
 
 Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì với BE, đọc trực tiếp sau khi `git pull` repo Harmonia-Web. Nội dung các file viết bằng tiếng Anh để giữ nguyên tên API, mã lỗi và trích dẫn code; file này là bản tóm tắt tiếng Việt.
 
-- Cập nhật lần cuối: 2026-12-05, đối chiếu với Harmonia-BE `main@5c02ca9` (Web đã nối mọi mục BE làm ở `e86d351` và `5c02ca9`; Web đã rà toàn bộ form nhập liệu theo BE ở PR #349). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
+- Cập nhật lần cuối: 2026-12-07, đối chiếu với Harmonia-BE `main@5c02ca9` (BE không đổi từ lần trước; Web sửa cách kết thúc phiên khi token bị từ chối, kể cả kết nối thông báo trực tiếp, xem `api-conventions.md` mục Tokens; lần trước: Web đã nối mọi mục BE làm ở `e86d351` và `5c02ca9` và rà toàn bộ form nhập liệu ở PR #349). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
 - Cách đọc trích dẫn: `File.cs:12-20` là đường dẫn và số dòng trong code BE ở commit trên; `src/...` là code Web.
 - Web làm theo BE ở mọi chỗ BE đã quy định (trường, trạng thái, ai được làm gì, mã lỗi). Chỗ BE chưa có thì ghi là cần BE bổ sung, kèm quyết định tạm của owner.
 
