@@ -78,7 +78,7 @@ export interface ServiceRoster {
 /**
  * A member offered for a line: answered Confirmed or Unsure for the program (the backend checks the answer again).
  * Members with the skill approved come first; the others may still be picked since BE 08e9a40 (Suggested lines are
- * checked at finalization). ponytail: skills are matched by name, as `listChoirMembers` keeps names only; keep skill
+ * checked at finalization). ponytail: skills are matched by name, as `listAllChoirMembers` keeps names only; keep skill
  * ids there if two skills ever share a name.
  */
 export interface EligibleMember {

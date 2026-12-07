@@ -40,6 +40,7 @@ function DirectorSteps({ program }: Readonly<{ program: LiturgicalProgramDetail 
   const prep = usePreparationStatus(program.id)
   const items = preparationItems({
     date: program.date,
+    time: program.time,
     songListStatus: program.songListStatus,
     status: prep.data,
     failed: prep.isError,

@@ -92,7 +92,8 @@ function NotificationList({
   onOpen: (notification: AppNotification, path?: string) => void
 }>) {
   const list = useNotificationList(open)
-  const items = list.data?.pages.flatMap((page) => page.items) ?? []
+  // Offset pages shift when notices arrive between loads: each notice once.
+  const items = [...new Map((list.data?.pages.flatMap((page) => page.items) ?? []).map((item) => [item.id, item])).values()]
 
   if (list.isPending) {
     return (

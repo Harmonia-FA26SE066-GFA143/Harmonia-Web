@@ -88,6 +88,10 @@ export const useUpdateEventChoirs = (eventId: string) => {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: choirsKey })
       queryClient.invalidateQueries({ queryKey: ['liturgical-events', 'preparation', eventId] })
+      // A choir taken off the event takes its members' invitations and roster rows with it.
+      queryClient.invalidateQueries({ queryKey: ['participation', eventId] })
+      queryClient.invalidateQueries({ queryKey: ['roster', eventId] })
+      queryClient.invalidateQueries({ queryKey: ['practice', 'preparation-progress'] })
     },
   })
 }

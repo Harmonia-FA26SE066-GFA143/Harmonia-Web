@@ -57,7 +57,9 @@ function useRefreshOnNewNotices(unread: number | undefined) {
     if (unread === undefined) return
     const previous = last.current
     last.current = unread
-    if (previous !== undefined && unread > previous) {
+    // Any change, not only a rise: a notice read and a new one arriving in the same minute would cancel out, and the
+    // mark-read mutations refetch the count at once, so every arrival still moves it.
+    if (previous !== undefined && unread !== previous) {
       for (const queryKey of affectedByNotices) void queryClient.invalidateQueries({ queryKey: [...queryKey] })
     }
   }, [unread, queryClient])

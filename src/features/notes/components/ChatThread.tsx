@@ -92,7 +92,8 @@ export function ChatThread({ partnerId, partnerName, partnerSubtitle, selfId, dr
   const setDraft = onDraftChange ?? setLocalDraft
   const bottom = useRef<HTMLDivElement>(null)
   // Pages arrive newest first; the view reads top to bottom, oldest first.
-  const notes = (thread.data?.pages.flatMap((page) => page.items) ?? []).toReversed()
+  // Offset pages shift when messages arrive between loads, so an older page can repeat rows: each message once.
+  const notes = [...new Map((thread.data?.pages.flatMap((page) => page.items) ?? []).map((note) => [note.id, note])).values()].toReversed()
   const newest = notes.at(-1)?.id
 
   // Follow new messages, but not when older ones are prepended by "Xem tin cũ hơn".

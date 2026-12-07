@@ -124,7 +124,7 @@ describe('reviewErrorMessage', () => {
   it('translates REVIEW_NOTES_REQUIRED and LITURGICAL_EVENT_NOT_FOUND from BE', () => {
     const notesRequired = new ApiError(400, {
       code: 'VALIDATION_FAILED',
-      errors: { Notes: ['REVIEW_NOTES_REQUIRED'] },
+      errors: { notes: ['REVIEW_NOTES_REQUIRED'] },
     })
     const eventMissing = new ApiError(404, { code: 'LITURGICAL_EVENT_NOT_FOUND' })
 

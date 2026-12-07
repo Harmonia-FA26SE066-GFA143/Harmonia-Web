@@ -25,6 +25,25 @@ export function useEvents(filters: EventFilters, page: EventPage) {
   })
 }
 
+/**
+ * Every event in the range, all pages: one page of 100 silently dropped the rest of a month once the fixed Mass times
+ * were generated (several Masses a day). ponytail: 20 pages (2,000 events) bound against a runaway loop.
+ */
+export function useAllEvents(filters: EventFilters) {
+  return useQuery({
+    queryKey: [...eventsKey, 'all', filters],
+    queryFn: async () => {
+      const pageSize = 100
+      const first = await listEvents(filters, { pageNumber: 1, pageSize })
+      const rest = await Promise.all(
+        Array.from({ length: Math.min(first.totalPages, 20) - 1 }, (_, index) => listEvents(filters, { pageNumber: index + 2, pageSize })),
+      )
+      return { items: [...first.items, ...rest.flatMap((page) => page.items)], totalCount: first.totalCount }
+    },
+    placeholderData: keepPreviousData,
+  })
+}
+
 export function useEvent(id: string) {
   return useQuery({ queryKey: [...eventsKey, 'event', id], queryFn: () => getEvent(id) })
 }
@@ -36,7 +55,8 @@ export function usePreparationStatus(id: string) {
 /** Every change reloads lists and the event: status, dates and location names come from the backend. */
 function useEventMutation<TVariables, TResult>(mutationFn: (variables: TVariables) => Promise<TResult>) {
   const queryClient = useQueryClient()
-  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: eventsKey }) })
+  // Also after a refusal: it usually means the event changed elsewhere meanwhile (cancelled, published).
+  return useMutation({ mutationFn, onSettled: () => queryClient.invalidateQueries({ queryKey: eventsKey }) })
 }
 
 /**

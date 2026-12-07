@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { vietnamToday } from '@/lib/api/dates'
+import { vietnamNow, vietnamToday } from '@/lib/api/dates'
 import type { PreparationStatus, SongListStatus } from './types'
 
 export type PreparationState = 'done' | 'progress' | 'waiting' | 'todo'
@@ -15,6 +15,8 @@ export interface PreparationItem {
 export interface PreparationInput {
   /** Celebration date, YYYY-MM-DD. */
   date: string
+  /** Mass time, HH:mm (parish wall clock); with it, the celebration is done once the Mass has begun, not the next day. */
+  time?: string
   songListStatus?: SongListStatus
   /** The counts behind the preparation items; undefined while loading or after an error. */
   status?: PreparationStatus
@@ -27,10 +29,11 @@ export interface PreparationInput {
  * An independent overview of one program's preparation. The backend exposes raw counts, not a required sequence or a
  * "current step", so a later item may be complete while an earlier one is not (EventPreparationStatusDto).
  */
-export function preparationItems({ date, songListStatus: songList, status, failed, viewer }: PreparationInput): PreparationItem[] {
+export function preparationItems({ date, time, songListStatus: songList, status, failed, viewer }: PreparationInput): PreparationItem[] {
   const unknown = failed ? '—' : 'Đang tải…'
   const director = viewer === 'director'
   const days = dayjs(date).diff(dayjs(vietnamToday()), 'day')
+  const celebrated = days < 0 || (days === 0 && time !== undefined && `${date}T${time.slice(0, 5)}` <= vietnamNow())
 
   const items: PreparationItem[] = [
     !songList || songList === 'draft'
@@ -90,8 +93,8 @@ export function preparationItems({ date, songListStatus: songList, status, faile
 
   items.push({
     label: 'Cử hành',
-    value: days > 0 ? `Còn ${days} ngày` : days === 0 ? 'Hôm nay' : 'Đã cử hành',
-    state: days < 0 ? 'done' : 'todo',
+    value: celebrated ? 'Đã cử hành' : days > 0 ? `Còn ${days} ngày` : 'Hôm nay',
+    state: celebrated ? 'done' : 'todo',
   })
 
   return items

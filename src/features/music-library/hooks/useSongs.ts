@@ -139,13 +139,20 @@ export function useDeleteMaterial(songId: string) {
   })
 }
 
-/** The material keeps its id, so only its list (file name, size, link) is reloaded. */
+/** The material's progress: a reset clears the marks, and a new target skill changes who is expected to learn it. */
+const learningProgressKey = (materialId: string) => [...songsKey, 'learning-progress', materialId] as const
+
+/** The material keeps its id, so its list (file name, size, link) and its learning progress are reloaded. */
 export function useReplaceMaterialFile(songId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, file, resetProgress, instrument }: { id: string; file: File; resetProgress: boolean; instrument?: PlaybackInstrument }) =>
       replaceMaterialFile(id, file, resetProgress, instrument),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: materialsKey(songId) }),
+    onSuccess: (_, { id }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: materialsKey(songId) }),
+        queryClient.invalidateQueries({ queryKey: learningProgressKey(id) }),
+      ]),
   })
 }
 
@@ -153,7 +160,11 @@ export function useUpdateMaterial(songId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, values }: { id: string; values: MaterialValues }) => updateMaterial(id, values),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: materialsKey(songId) }),
+    onSuccess: (_, { id }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: materialsKey(songId) }),
+        queryClient.invalidateQueries({ queryKey: learningProgressKey(id) }),
+      ]),
   })
 }
 
@@ -169,7 +180,7 @@ export function useDeleteSong() {
 /** One page of a material's learning progress; the previous page stays visible while the next one loads. */
 export function useLearningProgress(materialId: string, status: LearningStatus | undefined, page: SongPage) {
   return useQuery({
-    queryKey: [...songsKey, 'learning-progress', materialId, status, page],
+    queryKey: [...learningProgressKey(materialId), status, page],
     queryFn: () => listLearningProgress(materialId, status, page),
     placeholderData: keepPreviousData,
   })
