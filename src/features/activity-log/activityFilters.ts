@@ -45,11 +45,11 @@ export function readActivityState(params: URLSearchParams): { filters: ActivityF
   const fromDate = params.get('fromDate') ?? undefined
   const toDate = params.get('toDate') ?? undefined
   const userId = params.get('userId')
-  const validPeriod = period && period in periodLabels ? (period as ActivityPeriod) : undefined
+  const validPeriod = period && Object.hasOwn(periodLabels, period) ? (period as ActivityPeriod) : undefined
   return {
     filters: {
-      entityType: entityType && entityType in entityTypeLabels ? entityType : undefined,
-      action: action && action in actionLabels ? action : undefined,
+      entityType: entityType && Object.hasOwn(entityTypeLabels, entityType) ? entityType : undefined,
+      action: action && Object.hasOwn(actionLabels, action) ? action : undefined,
       period: validPeriod,
       fromDate: !validPeriod && fromDate && isoDate.test(fromDate) ? fromDate : undefined,
       toDate: !validPeriod && toDate && isoDate.test(toDate) ? toDate : undefined,
