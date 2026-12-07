@@ -57,7 +57,6 @@ beforeEach(() => {
     { id: 'k-tenor', name: 'Tenor' },
     { id: 'k-bass', name: 'Bass' },
   ])
-  vi.spyOn(membersApi, 'listChoirMembers').mockResolvedValue([])
   vi.spyOn(membersApi, 'listAllChoirMembers').mockResolvedValue([])
 })
 

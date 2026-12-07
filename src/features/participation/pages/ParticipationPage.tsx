@@ -133,9 +133,11 @@ export function ParticipationPage() {
   const now = vietnamNow()
   // No request for a program that is already past (EventParticipationService.HasPassed: EventDate+Time <= VietnamTime.Now),
   // cancelled, or served by a non-lead director (D8).
-  const isPast = program !== undefined && `${program.date}T${program.time}` <= now
+  const isPast = program !== undefined && `${program.date}T${program.time.slice(0, 5)}` <= now
   const eventChoirs = useEventChoirs(program?.id)
-  const isLead = eventChoirs.data ? isPlanningDirector(eventChoirs.data) : true
+  // Not lead while the choirs load, so a non-lead director never sees write buttons that would answer CHOIR_NOT_LEAD; if
+  // they fail to load, the backend decides.
+  const isLead = eventChoirs.isPending ? false : eventChoirs.data ? isPlanningDirector(eventChoirs.data) : true
   // Only a published program takes requests (LITURGICAL_EVENT_NOT_PUBLISHED, EventParticipationService.cs:51); a link may
   // still open a draft or a cancelled one (audit B-5).
   const canWrite = !isPast && program?.status === 'published' && isLead
@@ -150,6 +152,13 @@ export function ParticipationPage() {
   const [picking, setPicking] = useState(false)
   const [filter, setFilter] = useState<ResponseFilter>('all')
   const [search, setSearch] = useState('')
+  // Another program starts unfiltered: a filter kept from the last one could make its list look empty.
+  const [filteredProgramId, setFilteredProgramId] = useState(program?.id)
+  if (program?.id !== filteredProgramId) {
+    setFilteredProgramId(program?.id)
+    setFilter('all')
+    setSearch('')
+  }
   const members = useAllChoirMembers()
   const skillsOf = useMemo(() => new Map((members.data ?? []).map((member) => [member.id, member.skills])), [members.data])
   const columns = useMemo(() => columnsFor(skillsOf), [skillsOf])
@@ -275,10 +284,17 @@ export function ParticipationPage() {
             <EmptyState
               icon={<EmptyChoir />}
               title="Chưa gửi yêu cầu xác nhận"
+              // Says why there is no send button, from the same conditions as `canWrite`.
               description={
-                isPast
-                  ? 'Chương trình đã qua nên không gửi được yêu cầu xác nhận.'
-                  : 'Chọn thành viên để gửi yêu cầu xác nhận tham gia phục vụ chương trình này.'
+                program.status === 'cancelled'
+                  ? 'Chương trình đã bị hủy nên không gửi được yêu cầu xác nhận.'
+                  : program.status !== 'published'
+                    ? 'Chương trình chưa được công bố nên chưa gửi được yêu cầu xác nhận.'
+                    : isPast
+                      ? 'Chương trình đã qua nên không gửi được yêu cầu xác nhận.'
+                      : eventChoirs.data && !isLead
+                        ? 'Chỉ ca trưởng của ca đoàn phụ trách chương trình gửi được yêu cầu xác nhận.'
+                        : 'Chọn thành viên để gửi yêu cầu xác nhận tham gia phục vụ chương trình này.'
               }
               action={canWrite ? sendButton : undefined}
             />

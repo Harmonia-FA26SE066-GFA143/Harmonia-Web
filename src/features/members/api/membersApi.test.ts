@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { listAllChoirMembers, listChoirMembers, searchMembers, updateMember } from './membersApi'
+import { listAllChoirMembers, searchMembers, updateMember } from './membersApi'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -13,7 +13,7 @@ afterEach(() => {
   fetchMock.mockReset()
 })
 
-describe('listChoirMembers', () => {
+describe('listAllChoirMembers (one page)', () => {
   it('asks for active members only and keeps the names of their approved skills', async () => {
     fetchMock.mockResolvedValueOnce(
       new Response(
@@ -36,7 +36,7 @@ describe('listChoirMembers', () => {
       ),
     )
 
-    await expect(listChoirMembers()).resolves.toEqual([{ id: 'mp1', choirs: [], fullName: 'Maria Nguyễn Thu Hướng', skills: ['Organ'] }])
+    await expect(listAllChoirMembers()).resolves.toEqual([{ id: 'mp1', choirs: [], fullName: 'Maria Nguyễn Thu Hướng', skills: ['Organ'] }])
     const url = new URL(String(fetchMock.mock.calls[0][0]), 'http://localhost')
     expect(url.pathname).toBe('/api/member-profiles')
     expect(Object.fromEntries(url.searchParams)).toEqual({ status: 'Active', pageNumber: '1', pageSize: '100' })

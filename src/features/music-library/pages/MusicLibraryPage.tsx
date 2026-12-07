@@ -1,5 +1,6 @@
 import { App, Button } from 'antd'
 import { useMemo, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { generatePath, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { requestFailureMessage } from '@/lib/api/errors'
@@ -88,7 +89,8 @@ export function MusicLibraryPage() {
       {
         onSuccess: (song) => {
           message.success('Đã thêm bài hát.')
-          closeForm()
+          // Closed first, synchronously: the open drawer's leave guard would otherwise stop the move to the new song.
+          flushSync(closeForm)
           openSong(song.id)
         },
         onError: (error) =>

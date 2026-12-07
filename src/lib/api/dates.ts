@@ -5,7 +5,8 @@ import dayjs from 'dayjs'
  * (tbd-backlog B7), and the browser would read such a string as local time; it is read as UTC here.
  */
 export function parseUtc(value: string): Date {
-  return new Date(/(Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : `${value}Z`)
+  // A date without a time (a DateOnly) has nothing to mark as UTC: `2026-12-07Z` would be an invalid date.
+  return new Date(!value.includes('T') || /(Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : `${value}Z`)
 }
 
 /** Today in Vietnam (UTC+7, no daylight saving) as `YYYY-MM-DD`: the date the backend compares `DateOnly` values with (VietnamTime). */

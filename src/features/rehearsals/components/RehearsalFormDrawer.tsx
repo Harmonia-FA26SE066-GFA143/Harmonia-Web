@@ -1,6 +1,6 @@
 import { App, Button, Checkbox, DatePicker, Flex, Input, Select, TimePicker, type RefSelectProps } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
-import { useRef, useState, type Ref } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import { choirNotServingMessage, isPlanningDirector, useChoirs, useEventChoirs } from '@/features/choirs'
 import { formatProgramDate, type LiturgicalProgram } from '@/features/liturgical-programs'
 import { useSongs } from '@/features/music-library'
@@ -248,6 +248,11 @@ export function RehearsalFormDrawer({
   const locations = useCatalogOptions('worshipLocations')
   const choirs = useChoirs()
   const activeChoirs = (choirs.data ?? []).filter((choir) => choir.isActive)
+  // `initialValues` is read once: a single choir that loads after the drawer opened is filled in here.
+  const onlyChoirId = activeChoirs.length === 1 ? activeChoirs[0].id : undefined
+  useEffect(() => {
+    if (open && !rehearsal && onlyChoirId && !form.getFieldValue('choirId')) form.setFieldValue('choirId', onlyChoirId)
+  }, [open, rehearsal, onlyChoirId, form])
   // The first field on open: the program.
   const programRef = useRef<RefSelectProps>(null)
   const eventId: string | undefined = Form.useWatch('eventId', form)

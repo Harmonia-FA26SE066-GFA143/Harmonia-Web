@@ -144,7 +144,7 @@ export function RunningHead({ sections, selectedPath, brand, controls, day, scro
                 aria-current={found === index ? 'true' : undefined}
               >
                 {section.label}
-                <AreaWaitingDot items={section.items} />
+                <AreaWaitingDot key={section.items.map((item) => item.path).join("|")} items={section.items} />
               </Link>
             ))}
           </div>
@@ -193,7 +193,8 @@ function TabCount({ useCount }: Readonly<{ useCount: () => number | undefined }>
 
 /** One aggregated ochre dot per area when any of its pages has items waiting; never duplicates dots or SR text. */
 function AreaWaitingDot({ items }: Readonly<{ items: NavSection['items'] }>) {
-  // Hooks are called in fixed order matching the static navigation config of each section.
+  // One hook per counted item, in order: the caller keys this by the items' paths, so another list remounts it
+  // instead of changing the number of hooks between renders.
   let waiting = false
   for (const item of items) {
     if (item.useCount && item.useCount()) waiting = true

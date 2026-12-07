@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
+import { useCallback, useSyncExternalStore } from 'react'
 import { vietnamToday } from '@/lib/api/dates'
 import {
   createRecording,
@@ -36,15 +37,25 @@ export function useRehearsal(id: string | undefined) {
  */
 export function useCachedRehearsal(id: string | undefined): Rehearsal | undefined {
   const queryClient = useQueryClient()
-  if (!id) return undefined
-  for (const [, data] of queryClient.getQueriesData<unknown>({ queryKey: rehearsalsKey })) {
-    const list = Array.isArray(data) ? data : (data as { items?: unknown } | undefined)?.items
-    if (!Array.isArray(list)) continue
-    const found = (list as Rehearsal[]).find((item) => item.id === id)
-    if (found) return found
+  // Stable, so the room's frequent re-renders during playback do not resubscribe to the whole cache.
+  const subscribe = useCallback((onChange: () => void) => queryClient.getQueryCache().subscribe(onChange), [queryClient])
+  const find = () => {
+    if (!id) return undefined
+    for (const [queryKey, data] of queryClient.getQueriesData<unknown>({ queryKey: rehearsalsKey })) {
+      // Only the session lists: recordings and the detail answer are other shapes.
+      if (!sessionListKinds.has(queryKey[1] as string)) continue
+      const list = Array.isArray(data) ? data : (data as { items?: unknown } | undefined)?.items
+      if (!Array.isArray(list)) continue
+      const found = (list as Rehearsal[]).find((item) => item.id === id)
+      if (found) return found
+    }
+    return undefined
   }
-  return undefined
+  // Subscribed, so a list that arrives after the page rendered still fills in the program and choir.
+  return useSyncExternalStore(subscribe, find)
 }
+
+const sessionListKinds = new Set(['list', 'all', 'recent'])
 
 /** Loads every page for a bounded week; no rehearsal is silently omitted by the paging limit. */
 export function useAllRehearsals(filters: RehearsalFilters) {

@@ -221,7 +221,8 @@ function MaterialRow({
           )}
         </Flex>
       </Flex>
-      {material.url && isPlayableAudio(material) && <AudioWaveform url={material.url} title={material.title} />}
+      {/* Keyed by the file revision (not the signed link, which changes on every reload): a replaced file gets a new player. */}
+      {material.url && isPlayableAudio(material) && <AudioWaveform key={`${material.id}-${material.fileRevision}`} url={material.url} title={material.title} />}
       {material.lyricsText !== null && (
         <Typography.Paragraph
           ellipsis={{ rows: 4, expandable: 'collapsible', symbol: (expanded) => (expanded ? 'Thu gọn' : 'Xem hết lời') }}

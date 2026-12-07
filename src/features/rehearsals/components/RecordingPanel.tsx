@@ -57,6 +57,10 @@ export function RecordingPanel({ rehearsalId, songId, songTitle, rehearsal = {},
   const [elapsed, setElapsed] = useState(0)
   const [recordedBytes, setRecordedBytes] = useState(0)
   const [unsaved, setUnsaved] = useState<Take>()
+  // Waiting for the microphone: a second click must not start a second recorder.
+  const [starting, setStarting] = useState(false)
+  // Bumped when the song changes or the panel leaves, so a microphone granted after that is released, not recorded.
+  const session = useRef(0)
 
   useEffect(() => {
     if (startedAt === undefined) return
@@ -67,6 +71,7 @@ export function RecordingPanel({ rehearsalId, songId, songTitle, rehearsal = {},
   // Leaving the page or the song while recording stops it and releases the microphone; nothing is uploaded.
   useEffect(
     () => () => {
+      session.current += 1
       if (recorder.current?.state === 'recording') {
         recorder.current.ondataavailable = null
         recorder.current.stop()
@@ -92,11 +97,20 @@ export function RecordingPanel({ rehearsalId, songId, songTitle, rehearsal = {},
     )
 
   const start = async () => {
+    if (starting) return
+    const ticket = session.current
+    setStarting(true)
     let stream: MediaStream
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
       message.error('Không dùng được micro. Hãy cho phép trình duyệt truy cập micro rồi thử lại.')
+      return
+    } finally {
+      setStarting(false)
+    }
+    if (session.current !== ticket) {
+      stream.getTracks().forEach((track) => track.stop())
       return
     }
     const chunks: Blob[] = []
@@ -159,13 +173,14 @@ export function RecordingPanel({ rehearsalId, songId, songTitle, rehearsal = {},
     <section aria-label={`Bản thu của ${songTitle}`} className="hm-recording-studio">
       <PlannerOnly rehearsal={rehearsal}>
         <Flex wrap gap={spacing.sm} align="center">
+          {/* Keyed apart: a reused antd Button keeps the start button's loading state for a render and drops the first stop click. */}
           {recording ? (
-            <Button danger icon={<Icon name="stop" />} onClick={() => recorder.current?.stop()}>
+            <Button key="stop" danger icon={<Icon name="stop" />} onClick={() => recorder.current?.stop()}>
               Dừng và lưu ({clock(elapsed)} · {megabytes(recordedBytes)})
             </Button>
           ) : (
             // One take at a time: a new one would replace the take still waiting to be saved.
-            <Button icon={<Icon name="audio" />} onClick={start} disabled={unavailable || unsaved !== undefined} loading={create.isPending}>
+            <Button key="start" icon={<Icon name="audio" />} onClick={start} disabled={unavailable || unsaved !== undefined} loading={create.isPending || starting}>
               Thu âm
             </Button>
           )}

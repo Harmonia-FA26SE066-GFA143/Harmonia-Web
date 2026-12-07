@@ -29,11 +29,15 @@ export function SkillApprovalPage() {
   // The page is kept in the URL (audit F-2), so Back and reload return to it.
   const [query, setQuery] = useUrlParams({ page: '1' })
   const page = pageFrom(query.page)
-  const setPage = (next: number) => setQuery({ page: String(next) })
   const pending = usePendingSkills({ pageNumber: page, pageSize })
   const approve = useApproveSkill()
   const approveMany = useApproveSkills()
   const [selected, setSelected] = useState<string[]>([])
+  // Only the rows on screen are approved, so a selection does not follow to another page.
+  const setPage = (next: number) => {
+    setSelected([])
+    setQuery({ page: String(next) })
+  }
   const reject = useRejectSkill()
   const [rejecting, setRejecting] = useState<PendingSkill>()
   const results = useRef<HTMLElement>(null)

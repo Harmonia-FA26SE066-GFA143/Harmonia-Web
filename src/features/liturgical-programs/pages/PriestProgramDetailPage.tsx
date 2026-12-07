@@ -119,8 +119,8 @@ export function PriestProgramDetailPage() {
   const data: LiturgicalEvent = event.data
   const cancelled = data.status === 'cancelled'
   // Not started yet, to the minute: the backend refuses to publish an event that has begun (HasPassed,
-  // LiturgicalEventService.cs:340), and a Mass that has begun is not cancelled either (owner 2026-11-25).
-  const upcoming = `${data.date}T${data.time}` > vietnamNow()
+  // LiturgicalEventService.cs:332 at 5c02ca9), and a Mass that has begun is not cancelled either (owner 2026-11-25).
+  const upcoming = `${data.date}T${data.time.slice(0, 5)}` > vietnamNow()
   const draft = data.status === 'draft'
   const pastDraft = draft && !upcoming
   const canCancel = !cancelled && upcoming

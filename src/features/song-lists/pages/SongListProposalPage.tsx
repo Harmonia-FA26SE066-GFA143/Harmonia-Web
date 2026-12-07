@@ -13,7 +13,7 @@ import { ProposalTable, type DraftItem } from '../components/ProposalTable'
 import { SongListStatusAlert } from '../components/SongListStatusAlert'
 import { SongPickerDrawer } from '../components/SongPickerDrawer'
 import { SongSuggestionDrawer } from '../components/SongSuggestionDrawer'
-import { useSaveSongList, useSongList } from '../hooks/useSongList'
+import { SongListNotSubmittedError, useSaveSongList, useSongList } from '../hooks/useSongList'
 import { songListErrorMessage } from '../songListErrors'
 import { duplicateSlotRows, type SongList } from '../types'
 
@@ -46,7 +46,11 @@ function useEventSongFilters(program: LiturgicalProgram): SongFilters {
 }
 
 /** Composes, saves and submits the list; editable while there is none, as a draft, and after rejection or a revision request. */
-function ProposalEditor({ program, list }: Readonly<{ program: LiturgicalProgram; list: SongList | null }>) {
+function ProposalEditor({
+  program,
+  list,
+  saved,
+}: Readonly<{ program: LiturgicalProgram; list: SongList | null; saved: ReturnType<typeof useJustSaved> }>) {
   const navigate = useNavigate()
   const { message } = App.useApp()
   const save = useSaveSongList(program.id, list)
@@ -62,7 +66,7 @@ function ProposalEditor({ program, list }: Readonly<{ program: LiturgicalProgram
   const [suggesting, setSuggesting] = useState(false)
   const suggestedFilters = useEventSongFilters(program)
   const [confirming, setConfirming] = useState(false)
-  const [justSaved, markSaved] = useJustSaved()
+  const [justSaved, markSaved] = saved
   const missingSlotCount = items.filter((item) => !item.slotId).length
   const repeatedRows = duplicateSlotRows(items)
   // Told before saving, by name: the backend refuses the whole list with SONG_LIST_SLOT_DUPLICATE (audit E-3).
@@ -116,6 +120,13 @@ function ProposalEditor({ program, list }: Readonly<{ program: LiturgicalProgram
         },
         onError: (error) => {
           setConfirming(false)
+          if (error instanceof SongListNotSubmittedError) {
+            // The songs are kept as a draft; only the submission failed.
+            setDirty(false)
+            markSaved()
+            message.error(`Đã lưu bản nháp nhưng chưa gửi được. ${songListErrorMessage(error.cause, 'Vui lòng thử gửi lại.')}`)
+            return
+          }
           message.error(songListErrorMessage(error, submit ? 'Không thể gửi danh sách. Vui lòng thử lại.' : 'Không thể lưu bản nháp. Vui lòng thử lại.'))
         },
       },
@@ -303,6 +314,7 @@ export function SongListProposalPage() {
   const { programId = '' } = useParams()
   const program = useProgram(programId)
   const list = useSongList(programId)
+  const saved = useJustSaved()
   const backButton = (
     <Button icon={<Icon name="arrow-left" />} onClick={() => navigate(generatePath(paths.director.programDetail, { programId }))}>
       Về chương trình
@@ -337,7 +349,9 @@ export function SongListProposalPage() {
         />
       )}
       {program.data && list.isSuccess && (
-        <ProposalEditor key={`${list.data?.id}-${list.data?.status}`} program={program.data} list={list.data} />
+        // Remounted with every new version or status, so a version saved in another tab is never overwritten with stale
+        // items. The "saved" state lives here, so the remount after this tab's own first save keeps it.
+        <ProposalEditor key={`${list.data?.id}-${list.data?.status}`} program={program.data} list={list.data} saved={saved} />
       )}
     </>
   )

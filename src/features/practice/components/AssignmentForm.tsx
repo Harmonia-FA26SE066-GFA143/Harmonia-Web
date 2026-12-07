@@ -6,6 +6,7 @@ import { choirNotServingMessage, isActiveChoirMember, useChoirs, useEventChoirs,
 import { useAllChoirMembers } from '@/features/members'
 import { useSong, useSongMaterials, useSongs } from '@/features/music-library'
 import { useSongList } from '@/features/song-lists'
+import { vietnamNow } from '@/lib/api/dates'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { matchesSearch } from '@/shared/utils/search'
 import { useCatalogOptions } from '@/features/system-categories'
@@ -254,10 +255,13 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 placeholder="Không gắn với chương trình"
                 loading={events.isPending}
                 status={events.isError ? 'error' : undefined}
-                options={(events.data ?? []).map((item) => ({
-                  value: item.id,
-                  label: formatEventOption(item),
-                }))}
+                // A program already celebrated today leaves no valid due date (after now, before its Mass).
+                options={(events.data ?? [])
+                  .filter((item) => item.id === eventId || `${item.eventDate}T${item.time.slice(0, 5)}` > vietnamNow())
+                  .map((item) => ({
+                    value: item.id,
+                    label: formatEventOption(item),
+                  }))}
               />
             </Form.Item>
             <Form.Item

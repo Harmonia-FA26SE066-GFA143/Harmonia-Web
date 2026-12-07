@@ -12,7 +12,7 @@ import { EventStatusTag } from '../components/EventStatusTag'
 import { GenerateEventsButton } from '../components/GenerateEventsButton'
 import { LiturgicalDayInfo, SyncCalendarButton } from '../components/LiturgicalDayInfo'
 import { useEventNames } from '../hooks/useEventNames'
-import { useEvents } from '../hooks/useEvents'
+import { useAllEvents } from '../hooks/useEvents'
 import { useLiturgicalDays } from '../hooks/useLiturgicalDays'
 import { eventStatusLabels, type EventStatus, type LiturgicalEvent } from '../types'
 
@@ -44,7 +44,6 @@ const keySteps: Record<string, [number, 'day' | 'month']> = {
 const eventChip = (status: LiturgicalEvent['status']) => `priest-event priest-event--${status}`
 
 // ponytail: one page of 100 events per month (the backend maximum); a busier month would need a second page.
-const monthPage = { pageNumber: 1, pageSize: 100 }
 
 /**
  * Priest: month calendar of the liturgical events (FE-15), loaded per month with the date filters of
@@ -69,7 +68,7 @@ export function ProgramCalendarPage() {
     () => ({ fromDate: selected.startOf('month').format('YYYY-MM-DD'), toDate: selected.endOf('month').format('YYYY-MM-DD') }),
     [selected],
   )
-  const events = useEvents(month, monthPage)
+  const events = useAllEvents(month)
   const days = useLiturgicalDays(month.fromDate, month.toDate)
 
   const byDate = useMemo(() => {

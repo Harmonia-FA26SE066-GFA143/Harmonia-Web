@@ -86,6 +86,11 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
       queryClient.invalidateQueries({ queryKey: ['choir-members'] }),
       queryClient.invalidateQueries({ queryKey: ['member-profiles'] }),
       queryClient.invalidateQueries({ queryKey: ['choirs'] }),
+      // An approved transfer leaves the old choir's upcoming events (ChoirService.MoveMemberAsync:349-351, StageLeaveAsync).
+      queryClient.invalidateQueries({ queryKey: ['participation'] }),
+      queryClient.invalidateQueries({ queryKey: ['roster'] }),
+      queryClient.invalidateQueries({ queryKey: ['liturgical-events', 'preparation'] }),
+      queryClient.invalidateQueries({ queryKey: ['practice', 'preparation-progress'] }),
     ])
   const approve = useMutation({ mutationFn: approveJoinRequest, onSettled: settled })
   const reject = useMutation({ mutationFn: ({ id, reason }: { id: string; reason: string }) => rejectJoinRequest(id, reason), onSettled: settled })

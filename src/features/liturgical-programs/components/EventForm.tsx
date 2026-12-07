@@ -231,7 +231,7 @@ export function EventForm({
             dependencies={['date']}
             rules={[
               { required: true, message: 'Vui lòng chọn giờ.' },
-              // BE refuses a date and time already passed (LiturgicalEventService.cs:64, 151, 335: LITURGICAL_EVENT_ALREADY_PASSED).
+              // BE refuses a date and time already passed (LiturgicalEventService.cs:77, 169-170, 332 at 5c02ca9: LITURGICAL_EVENT_ALREADY_PASSED).
               ({ getFieldValue }) => ({
                 validator: (_, time?: Dayjs) => {
                   const date = getFieldValue('date') as Dayjs | undefined

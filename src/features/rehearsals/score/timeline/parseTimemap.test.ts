@@ -17,6 +17,16 @@ const tieMap: TieMap = new Map([
 ])
 
 describe('parseTimemap', () => {
+  it('drops an off with nothing open for its element, so an alias of the same note keeps sounding', () => {
+    const aliases: AliasMap = new Map([['x-rend2', 'x']])
+    const { events } = parseTimemap([{ tstamp: 0, on: ['x'] }, { tstamp: 500, off: ['x-rend2'] }, { tstamp: 1000, off: ['x'] }], aliases)
+
+    expect(events.map((e) => [e.type, e.elementId, e.time])).toEqual([
+      ['on', 'x', 0],
+      ['off', 'x', 1],
+    ])
+  })
+
   it('converts ms to seconds', () => {
     const { events } = parseTimemap([{ tstamp: 1500, on: ['n1'] }])
 

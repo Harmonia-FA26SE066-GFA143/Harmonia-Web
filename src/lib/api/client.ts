@@ -3,13 +3,6 @@ import { clearSession, getSession, setSession, type Session } from '@/lib/auth/s
 import { parseUtc } from './dates'
 import { ApiError } from './errors'
 
-/**
- * Thin fetch wrapper. Feature `api/` modules call this; UI components never call fetch directly.
- * Sends the stored access token and, when the backend reports it expired, refreshes the session once and
- * retries (Harmonia-BE JwtAuthenticationExtensions: 401 AUTH_TOKEN_EXPIRED → POST /api/auth/refresh).
- * Pass `init` as a function when the request itself carries session data: it is rebuilt for the retry, after
- * the refresh token has rotated.
- */
 /** `null` when the backend answers 404 (a record the page shows as not found); any other error is passed on. */
 export const orNullOn404 = <T>(request: Promise<T>): Promise<T | null> =>
   request.catch((error: unknown) => {
@@ -17,8 +10,25 @@ export const orNullOn404 = <T>(request: Promise<T>): Promise<T | null> =>
     throw error
   })
 
+/**
+ * Thin fetch wrapper. Feature `api/` modules call this; UI components never call fetch directly.
+ * Sends the stored access token and, when the backend reports it expired, refreshes the session once and
+ * retries (Harmonia-BE JwtAuthenticationExtensions: 401 AUTH_TOKEN_EXPIRED → POST /api/auth/refresh).
+ * Pass `init` as a function when the request itself carries session data: it is rebuilt for the retry, after
+ * the refresh token has rotated.
+ */
 export async function apiRequest<T>(path: string, init: RequestInit | (() => RequestInit) = {}): Promise<T> {
   return (await request(path, init, false)) as T
+}
+
+/**
+ * A request authorized with a token that is not the stored session's (a session that is never stored, e.g. a Choir
+ * Member's on the web). No refresh and no sign-out: those belong to the stored session.
+ */
+export async function apiRequestAs<T>(accessToken: string, path: string, init: RequestInit = {}): Promise<T> {
+  const { response, body } = await send(path, { ...init, headers: { ...init.headers, Authorization: `Bearer ${accessToken}` } })
+  if (!response.ok) throw new ApiError(response.status, body)
+  return body as T
 }
 
 /** A file answer, e.g. a report export: the same session handling as apiRequest, the body kept as a Blob. */
@@ -31,16 +41,14 @@ async function request(path: string, init: RequestInit | (() => RequestInit), as
   let { response, body } = await send(path, build(), asBlob)
 
   if (response.status === 401) {
-    const code = new ApiError(401, body).code
+    let code = new ApiError(401, body).code
     if (code === 'AUTH_TOKEN_EXPIRED' && (await refreshSessionOnce())) {
       ;({ response, body } = await send(path, build(), asBlob))
-    } else if (code === 'AUTH_TOKEN_EXPIRED' || code === 'AUTH_TOKEN_INVALID') {
-      // The refresh was rejected, or there is no valid token at all: start over at sign-in. The full reload also
-      // drops cached data of the previous session.
-      clearSession()
-      // `next` brings the user back to this page after signing in again (LoginPage checks it belongs to their role).
-      location.assign(`/login?reason=session-ended&next=${encodeURIComponent(location.pathname + location.search)}`)
+      // The retry can still be refused (the account was deactivated, or another tab rotated the token meanwhile).
+      code = response.status === 401 ? new ApiError(401, body).code : undefined
     }
+    // The refresh was rejected, or there is no valid token at all: start over at sign-in.
+    if (code === 'AUTH_TOKEN_EXPIRED' || code === 'AUTH_TOKEN_INVALID') endSession()
   }
 
   if (response.status === 403 && new ApiError(403, body).code === 'AUTH_PASSWORD_CHANGE_REQUIRED') {
@@ -76,12 +84,33 @@ async function readBody(response: Response) {
 /**
  * The access token for a connection that does not go through `apiRequest` (the SignalR hub): refreshed first when
  * it has expired, so a reconnect after the token's lifetime still signs in. Empty without a session; a refresh that
- * cannot reach the server hands out the old token and the connection retries on its own schedule.
+ * cannot reach the server hands out the old token and the connection retries on its own schedule. A refresh the
+ * backend rejects ends the session like any other request would.
  */
 export async function freshAccessToken(): Promise<string> {
   const session = getSession()
-  if (session && parseUtc(session.accessTokenExpiresAt).getTime() <= Date.now()) await refreshSessionOnce().catch(() => false)
+  if (session && parseUtc(session.accessTokenExpiresAt).getTime() <= Date.now()) await renewRefusedToken()
   return getSession()?.accessToken ?? ''
+}
+
+/**
+ * For a connection the backend refused with 401 although the token looked valid (revoked, signing key rotated, a
+ * browser clock behind the server): refreshes, and ends the session when the refresh is rejected. An unreachable
+ * server keeps the session.
+ */
+export async function renewRefusedToken(): Promise<void> {
+  const rejected = await refreshSessionOnce().then(
+    (ok) => !ok,
+    () => false,
+  )
+  if (rejected) endSession()
+}
+
+/** Clears the session and opens sign-in; the full reload also drops cached data of the previous session. */
+function endSession() {
+  clearSession()
+  // `next` brings the user back to this page after signing in again (LoginPage checks it belongs to their role).
+  location.assign(`/login?reason=session-ended&next=${encodeURIComponent(location.pathname + location.search)}`)
 }
 
 let refreshing: Promise<boolean> | undefined

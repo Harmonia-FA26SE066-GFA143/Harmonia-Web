@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getSession, setSession, type Session } from '@/lib/auth/session'
-import { apiDownload, apiRequest, freshAccessToken } from './client'
+import { apiDownload, apiRequest, freshAccessToken, renewRefusedToken } from './client'
 import { ApiError, errorMessage } from './errors'
 
 const session = (token: string): Session => ({
@@ -132,6 +132,30 @@ describe('apiRequest', () => {
     expect(assign).not.toHaveBeenCalled()
   })
 
+  it('returns to sign-in when the request is still refused after a successful refresh', async () => {
+    setSession(session('1'))
+    fetchMock
+      .mockResolvedValueOnce(reply(401, { code: 'AUTH_TOKEN_EXPIRED' }))
+      .mockResolvedValueOnce(reply(200, session('2')))
+      .mockResolvedValueOnce(reply(401, { code: 'AUTH_TOKEN_INVALID' }))
+
+    await expect(apiRequest('/api/songs')).rejects.toMatchObject({ status: 401, code: 'AUTH_TOKEN_INVALID' })
+    expect(getSession()).toBeUndefined()
+    expect(assign).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?reason=session-ended&next=/))
+  })
+
+  it('keeps the session when the retry after a refresh is refused without a session code', async () => {
+    setSession(session('1'))
+    fetchMock
+      .mockResolvedValueOnce(reply(401, { code: 'AUTH_TOKEN_EXPIRED' }))
+      .mockResolvedValueOnce(reply(200, session('2')))
+      .mockResolvedValueOnce(reply(401))
+
+    await expect(apiRequest('/api/songs')).rejects.toMatchObject({ status: 401 })
+    expect(getSession()?.refreshToken).toBe('refresh-2')
+    expect(assign).not.toHaveBeenCalled()
+  })
+
   it('returns to sign-in without refreshing when the token is invalid', async () => {
     setSession(session('1'))
     fetchMock.mockResolvedValueOnce(reply(401, { code: 'AUTH_TOKEN_INVALID' }))
@@ -151,6 +175,38 @@ describe('freshAccessToken', () => {
     await expect(freshAccessToken()).resolves.toBe('access-2')
     await expect(freshAccessToken()).resolves.toBe('access-2')
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends the session instead of handing out the expired token when the refresh is rejected', async () => {
+    setSession(session('1'))
+    fetchMock.mockResolvedValueOnce(reply(401, { code: 'AUTH_REFRESH_TOKEN_EXPIRED' }))
+
+    await expect(freshAccessToken()).resolves.toBe('')
+    expect(getSession()).toBeUndefined()
+    expect(assign).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?reason=session-ended&next=/))
+  })
+
+  it('keeps the old token when the refresh cannot reach the server', async () => {
+    setSession(session('1'))
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    await expect(freshAccessToken()).resolves.toBe('access-1')
+    expect(assign).not.toHaveBeenCalled()
+  })
+})
+
+describe('renewRefusedToken', () => {
+  it('refreshes a token the hub refused, and ends the session when the refresh is rejected too', async () => {
+    setSession({ ...session('1'), accessTokenExpiresAt: '2099-01-01T00:00:00Z' })
+    fetchMock.mockResolvedValueOnce(reply(200, session('2'))).mockResolvedValueOnce(reply(403, { code: 'AUTH_ACCOUNT_INACTIVE' }))
+
+    await renewRefusedToken()
+    expect(getSession()?.accessToken).toBe('access-2')
+    expect(assign).not.toHaveBeenCalled()
+
+    await renewRefusedToken()
+    expect(getSession()).toBeUndefined()
+    expect(assign).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?reason=session-ended&next=/))
   })
 })
 

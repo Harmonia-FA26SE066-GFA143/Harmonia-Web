@@ -255,6 +255,7 @@ describe('route guard', () => {
     return vi.spyOn(authApi, 'signOut').mockImplementation(async () => {
       await Promise.resolve()
       clearSession()
+      return { revoked: true }
     })
   }
 

@@ -48,13 +48,10 @@ const toChoirMember = (dto: MemberProfileSummaryDto): ChoirMember => ({
 const activePage = (pageNumber: number, eventId?: string) =>
   apiRequest<PagedList<MemberProfileSummaryDto>>(`/api/member-profiles${toQuery({ status: 'Active', eventId, pageNumber, pageSize: 100 })}`)
 
-/** Active members only (owner decision 2026-10-06): the lists that use them invite members to serve. */
-export async function listChoirMembers(): Promise<ChoirMember[]> {
-  // ponytail: one page of 100, the backend maximum; a larger choir would need paging or a search here.
-  return (await activePage(1)).items.map(toChoirMember)
-}
-
-/** Every active member across all pages, for counts that must not stop at 100 (G2-03, B54). */
+/**
+ * Every active member across all pages (owner decision 2026-10-06: active only, the lists that use them invite members
+ * to serve), for counts that must not stop at 100 (G2-03, B54).
+ */
 export async function listAllChoirMembers(eventId?: string): Promise<ChoirMember[]> {
   const first = await activePage(1, eventId)
   // ponytail: 50 pages (5,000 members) bound against a runaway loop; far beyond a parish.

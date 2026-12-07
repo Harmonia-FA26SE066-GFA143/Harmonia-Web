@@ -13,15 +13,19 @@ export function useMemberProfiles(filters: MemberFilters, page: MemberPage) {
   })
 }
 
-/** A status change also changes who the other pages offer as active members. */
+/**
+ * A status change also changes who the other pages offer as active members, and a member who stops serving leaves
+ * the upcoming events: invitation and roster lines dropped (MemberProfileService.cs:137-146), so those screens reload.
+ */
 export function useUpdateMemberProfile() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, values }: { id: string; values: MemberProfileValues }) => updateMember(id, values),
     onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: profilesKey }),
-        queryClient.invalidateQueries({ queryKey: ['choir-members'] }),
-      ]),
+      Promise.all(
+        [profilesKey, ['choir-members'], ['participation'], ['roster'], ['liturgical-events', 'preparation'], ['practice', 'preparation-progress']].map(
+          (queryKey) => queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   })
 }

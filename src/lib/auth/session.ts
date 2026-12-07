@@ -126,7 +126,11 @@ export function onSessionCleared(listener: () => void) {
  */
 export function clearSession({ passwordChanged = false }: { passwordChanged?: boolean } = {}) {
   passwordChangeCompleted = passwordChanged
-  localStorage.removeItem(storageKey)
+  try {
+    localStorage.removeItem(storageKey)
+  } catch {
+    // Storage blocked: nothing could have been stored, and the listeners below must still run.
+  }
   try {
     for (const key of Object.keys(sessionStorage)) if (key.startsWith(sessionDraftPrefix)) sessionStorage.removeItem(key)
   } catch {

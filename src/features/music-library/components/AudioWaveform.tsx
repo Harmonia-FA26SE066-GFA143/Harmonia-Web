@@ -76,6 +76,9 @@ export function AudioWaveform({ url, title }: Readonly<{ url: string; title: str
         void ws.play()
       })
       ws.on('error', () => {
+        // The plain <audio> fallback takes over: release this player with its media element and decoded data.
+        ws.destroy()
+        if (player.current === ws) player.current = null
         if (mounted.current) setState('failed')
       })
       ws.on('play', () => {

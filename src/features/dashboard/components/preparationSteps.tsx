@@ -90,7 +90,7 @@ function rosterStepDetail(status: PreparationStatus | undefined, shortages: Prep
  * "current step", so each step stands on its own; an unknown count reads "Đang tải…" or "—", never 0.
  */
 export function preparationSteps({ program, status, failed, reviewCount }: StepInput): PreparationStep[] {
-  const items = preparationItems({ date: program.date, songListStatus: program.songListStatus, status, failed, viewer: 'director' })
+  const items = preparationItems({ date: program.date, time: program.time, songListStatus: program.songListStatus, status, failed, viewer: 'director' })
   const item = (label: string) => items.find((entry) => entry.label === label)!
   const query = `?programId=${program.id}`
   const unknown = failed ? '—' : LOADING_COUNT_LABEL
