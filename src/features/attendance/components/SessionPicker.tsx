@@ -34,15 +34,24 @@ const timing = (session: Rehearsal) => {
 }
 
 /** One line under the page title: when, where, the state from the times, and the program it prepares for. */
-export function SessionSummary({ session, program }: Readonly<{ session: Rehearsal; program?: { id: string; eventName: string; date: string } }>) {
+export function SessionSummary({
+  session,
+  program,
+  programUnknown = false,
+}: Readonly<{
+  session: Rehearsal
+  program?: { id: string; eventName: string; date: string }
+  /** The session was read by id, which does not say its program: nothing is claimed about it. */
+  programUnknown?: boolean
+}>) {
   const start = dayjs(session.startAt)
   return (
     <>
       {[`${start.format('DD/MM/YYYY')} · ${start.format('HH:mm')}–${dayjs(session.endAt).format('HH:mm')}`, session.locationName, timing(session)]
         .filter(Boolean)
         .join(' · ')}
-      {' · '}
-      {program ? (
+      {programUnknown && !program ? null : ' · '}
+      {programUnknown && !program ? null : program ? (
         <>
           Tập cho {program.eventName} · {formatProgramDate(program.date)} ·{' '}
           <Link to={generatePath(paths.director.programDetail, { programId: program.id })}>Xem chương trình</Link>

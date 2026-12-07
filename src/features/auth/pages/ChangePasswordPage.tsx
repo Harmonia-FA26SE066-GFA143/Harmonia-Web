@@ -28,6 +28,7 @@ export function ChangePasswordPage() {
   // A weak password fails validation: 400 VALIDATION_FAILED with the code under `errors.newPassword`.
   const passwordRejected = Boolean(error?.errors?.newPassword)
   const currentRejected = error?.code === 'AUTH_CURRENT_PASSWORD_INVALID'
+  const rateLimited = error?.code === 'RATE_LIMIT_EXCEEDED'
   // Leaving the page drops the "just changed" flag, also towards public /login where AuthGuard no longer runs.
   useEffect(() => () => clearPasswordChangeCompleted(), [])
 
@@ -71,7 +72,8 @@ export function ChangePasswordPage() {
       submitText="Đổi mật khẩu"
       onSubmit={({ currentPassword = '', newPassword }) => change.mutate({ currentPassword, newPassword })}
       submitting={change.isPending}
-      failed={change.isError && !passwordRejected && !currentRejected}
+      failed={change.isError && !passwordRejected && !currentRejected && !rateLimited}
+      rateLimited={rateLimited}
       passwordError={passwordRejected ? passwordRuleMessage : undefined}
       currentPasswordError={currentRejected ? 'Mật khẩu hiện tại không đúng.' : undefined}
     />

@@ -1,7 +1,7 @@
 import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr'
 import { useEffect, useRef, useState } from 'react'
 import { env } from '@/config/env'
-import { freshAccessToken } from './client'
+import { freshAccessToken, renewRefusedToken } from './client'
 
 export type HubLiveStatus = 'connecting' | 'connected' | 'reconnecting'
 
@@ -46,8 +46,11 @@ export function useNotificationHub(handlers: Record<string, (payload: unknown) =
           // Pushes may have been missed while offline.
           if (attempt > 0) resyncNow()
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           if (stopped) return
+          // SignalR wraps the negotiate HttpError in a plain error, so its status is only in the message. The next
+          // attempt then uses the renewed token, or the page has gone to sign-in.
+          if (String(error).includes("Status code '401'")) void renewRefusedToken()
           setStatus('reconnecting')
           clearTimeout(retryTimer)
           retryTimer = setTimeout(() => start(attempt + 1), retryDelaysMs[Math.min(attempt, retryDelaysMs.length - 1)])

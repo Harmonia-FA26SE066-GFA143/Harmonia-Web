@@ -27,7 +27,7 @@ export function canEditSongList(status?: SongListStatus): boolean {
  */
 export function isSongListClosed(program: Pick<LiturgicalProgram, 'date' | 'time' | 'status'>, now = Date.now()): boolean {
   const parishNow = new Date(now + 7 * 3_600_000).toISOString().slice(0, 16)
-  return program.status === 'cancelled' || `${program.date}T${program.time}` <= parishNow
+  return program.status === 'cancelled' || `${program.date}T${program.time.slice(0, 5)}` <= parishNow
 }
 
 /**

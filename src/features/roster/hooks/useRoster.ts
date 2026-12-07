@@ -58,7 +58,8 @@ function useRosterChange<TVariables, TResult>(programId: string, mutationFn: (va
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: () => {
+    // Also after a refusal: it usually means the roster changed elsewhere meanwhile.
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: rosterKey(programId) })
       queryClient.invalidateQueries({ queryKey: ['liturgical-events', 'preparation', programId] })
     },
@@ -94,9 +95,8 @@ export const useFinalizeRoster = (programId: string) =>
 
 export const useReopenRoster = (programId: string) => useRosterChange(programId, (rosterId: string) => reopenRoster(rosterId))
 
-export function useSendRosterNotifications() {
-  return useMutation({
-    mutationFn: ({ rosterId, memberIds }: { rosterId: string; memberIds: string[] }) =>
-      sendRosterNotifications(rosterId, memberIds),
-  })
-}
+/** The backend stamps `notifiedAt` on every line it announces (RosterService.cs:331), so the roster is read again. */
+export const useSendRosterNotifications = (programId: string) =>
+  useRosterChange(programId, ({ rosterId, memberIds }: { rosterId: string; memberIds: string[] }) =>
+    sendRosterNotifications(rosterId, memberIds),
+  )

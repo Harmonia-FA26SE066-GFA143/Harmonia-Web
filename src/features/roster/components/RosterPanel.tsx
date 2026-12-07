@@ -113,7 +113,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const finalize = useFinalizeRoster(programId)
   const finalizeWholeService = useFinalizeWholeService(programId)
   const reopen = useReopenRoster(programId)
-  const notify = useSendRosterNotifications()
+  const notify = useSendRosterNotifications(programId)
   const [notifying, setNotifying] = useState(false)
   // One scope at a time: the whole service, or one song of the approved list.
   const [songId, setSongId] = useState<string>()
@@ -199,11 +199,12 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     if (!current) return
     const short = shortages.data.length
     const shortNote = short ? `Còn ${short} vị trí thiếu người. ` : ''
-    const people = uniqueMembers(lines, songs).length
+    // Finalizing announces only the lines not told yet (BE 5c02ca9, RosterService.cs:192).
+    const people = uniqueMembers(lines, songs).filter((member) => !member.notified).length
     modal.confirm({
       title: 'Chốt phân công và gửi thông báo?',
       content: `${shortNote}Sau khi chốt vẫn sửa được phân công tới trước giờ lễ. ${
-        people ? `Hệ thống gửi thông báo phân công ngay cho ${people} ca viên được xếp (người đã được báo trước đó không nhận lại).` : ''
+        people ? `Hệ thống gửi thông báo phân công ngay cho ${people} ca viên chưa được báo (người đã được báo trước đó không nhận lại).` : ''
       }`,
       okText: 'Chốt và gửi thông báo',
       cancelText: CANCEL_LABEL,

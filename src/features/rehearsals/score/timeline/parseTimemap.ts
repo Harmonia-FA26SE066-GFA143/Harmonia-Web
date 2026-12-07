@@ -11,13 +11,6 @@ interface Occurrence {
   offSeq?: number
 }
 
-interface OrphanOff {
-  elementId: string
-  noteId: string
-  time: number
-  seq: number
-}
-
 /**
  * Turns Verovio's timemap into a sorted on/off event list. Ids are mapped to canonical note ids by lookup in
  * `aliases` only (never by cutting a `-rendN` suffix). Tied noteheads keep their own on/off events; `ties` only
@@ -29,7 +22,6 @@ export function parseTimemap(entries: readonly RawTimemapEntry[], aliases?: Alia
 
   const toCanonical = (id: string) => aliases?.get(id) ?? id
   const occurrences: Occurrence[] = []
-  const orphanOffs: OrphanOff[] = []
   const open = new Map<string, Occurrence[]>()
   const seen = new Map<string, number>()
   let seq = 0
@@ -41,9 +33,9 @@ export function parseTimemap(entries: readonly RawTimemapEntry[], aliases?: Alia
       if (opened) {
         opened.offTime = time
         opened.offSeq = seq++
-      } else {
-        orphanOffs.push({ elementId, noteId: toCanonical(elementId), time, seq: seq++ })
       }
+      // An off with nothing open for this element is dropped: under the canonical id it would end another element's
+      // sounding occurrence of the same note.
     }
     for (const elementId of entry.on ?? []) {
       const noteId = toCanonical(elementId)
@@ -74,22 +66,6 @@ export function parseTimemap(entries: readonly RawTimemapEntry[], aliases?: Alia
     }
     onsets.set(occurrence.noteId, [...(onsets.get(occurrence.noteId) ?? []), occurrence.onTime])
   }
-  for (const orphan of orphanOffs) {
-    const tie = ties?.get(orphan.noteId)
-    ranked.push({
-      event: {
-        noteId: orphan.noteId,
-        elementId: orphan.elementId,
-        isTieContinuation: tie?.isTieContinuation ?? false,
-        finalOff: orphan.time,
-        time: orphan.time,
-        type: 'off',
-        ...(tie ? { tieGroupId: tie.tieGroupId } : {}),
-      },
-      seq: orphan.seq,
-    })
-  }
-
   ranked.sort((a, b) => a.event.time - b.event.time || typeRank(a.event) - typeRank(b.event) || a.seq - b.seq)
   return { events: ranked.map((item) => item.event), onsets, duration }
 }

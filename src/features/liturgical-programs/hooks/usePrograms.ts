@@ -33,7 +33,7 @@ export function useNextProgram() {
   const programs = useUpcomingPrograms()
   const now = vietnamNow()
   return (programs.data ?? [])
-    .filter((program) => program.status === 'published' && `${program.date}T${program.time}` > now)
+    .filter((program) => program.status === 'published' && `${program.date}T${program.time.slice(0, 5)}` > now)
     .toSorted((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`))[0]
 }
 

@@ -33,10 +33,16 @@ export function useSignOut() {
   const { message } = App.useApp()
   return useMutation({
     mutationFn: (everywhere?: boolean) => signOut(everywhere),
-    onSuccess: (_data, everywhere) => {
+    onSuccess: ({ revoked }, everywhere) => {
       // Cached data belongs to the signed-out user; the next account must not see it.
       queryClient.clear()
-      message.success(everywhere ? 'Đã đăng xuất khỏi mọi thiết bị.' : 'Đã đăng xuất.')
+      // Other devices are signed out only if the server revoke went through; never claim it otherwise.
+      if (everywhere && !revoked) {
+        message.warning({
+          duration: 10,
+          content: 'Đã đăng xuất trên máy này, nhưng chưa đăng xuất được các thiết bị khác. Hãy đăng nhập lại và thử lại, hoặc đổi mật khẩu.',
+        })
+      } else message.success(everywhere ? 'Đã đăng xuất khỏi mọi thiết bị.' : 'Đã đăng xuất.')
     },
   })
 }

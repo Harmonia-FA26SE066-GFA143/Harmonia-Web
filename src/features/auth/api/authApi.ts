@@ -1,4 +1,4 @@
-import { apiRequest } from '@/lib/api/client'
+import { apiRequest, apiRequestAs } from '@/lib/api/client'
 import { clearSession, getSession, setSession, type Session } from '@/lib/auth/session'
 import { roleByApiName } from '@/shared/types/account'
 import type {
@@ -26,10 +26,10 @@ export async function signInWithGoogle(idToken: string): Promise<SignInResult> {
 }
 
 async function startSession(session: Session): Promise<SignInResult> {
-  setSession(session)
-  // Choir Members use the mobile app and have no web workspace (RoleGuard): revoke the session they just got
-  // instead of leaving a valid refresh token behind. signOut needs it stored to authorize the logout call.
-  if (session.user.roleName === 'ChoirMember') await signOut()
+  // Choir Members use the mobile app and have no web workspace (RoleGuard): revoke the session they just got instead
+  // of leaving a valid refresh token behind. It is never stored, so a session another tab holds in this browser stays.
+  if (session.user.roleName === 'ChoirMember') await revokeUnstoredSession(session)
+  else setSession(session)
   return {
     role: roleByApiName[session.user.roleName],
     mustChangePassword: Boolean(session.user.isPasswordChangeRequired),
@@ -60,11 +60,20 @@ export async function resetPassword(values: PasswordResetValues): Promise<void> 
 }
 
 /**
+ * Logs out a session that was never stored, with its own token (`apiRequest` would use the stored session's).
+ * ponytail: a failed revoke leaves the member's refresh token valid until it expires, as in signOut.
+ */
+async function revokeUnstoredSession({ accessToken, refreshToken }: Session) {
+  await apiRequestAs<void>(accessToken, '/api/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }).catch(() => undefined)
+}
+
+/**
  * Revokes the refresh token on the server (`everywhere`: every refresh token of the account, POST
  * /api/auth/logout-all), then forgets the session on this device. The local session is cleared even when the server
- * call fails, so the user is never stuck signed in.
+ * call fails, so the user is never stuck signed in; the answer says whether the server revoke went through.
  */
-export async function signOut(everywhere = false): Promise<void> {
+export async function signOut(everywhere = false): Promise<{ revoked: boolean }> {
+  let revoked = true
   try {
     if (everywhere) {
       await apiRequest<void>('/api/auth/logout-all', { method: 'POST' })
@@ -77,9 +86,10 @@ export async function signOut(everywhere = false): Promise<void> {
       }))
     }
   } catch {
-    // ponytail: a failed revoke leaves the refresh token valid on the server until it expires; retrying would
-    // close that gap if it matters.
+    // A failed revoke leaves the refresh token valid on the server until it expires; the caller says so.
+    revoked = false
   } finally {
     clearSession()
   }
+  return { revoked }
 }

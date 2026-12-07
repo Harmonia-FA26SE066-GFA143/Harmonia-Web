@@ -57,6 +57,19 @@ describe('signIn', () => {
     expect(fetchMock.mock.calls[1][1]?.body).toBe(JSON.stringify({ refreshToken: 'refresh-1' }))
     expect(getSession()).toBeUndefined()
   })
+
+  it('keeps the session another tab holds when a Choir Member signs in on the same browser', async () => {
+    const directorSession: Session = { ...session, accessToken: 'director-access', refreshToken: 'director-refresh' }
+    setSession(directorSession)
+    const memberSession: Session = { ...session, user: { ...session.user, roleName: 'ChoirMember' } }
+    fetchMock
+      .mockResolvedValueOnce(new Response(JSON.stringify(memberSession), { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    await signIn({ email: 'an@giaoxu.org', password: 'Secret123' })
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('Authorization')).toBe(`Bearer ${memberSession.accessToken}`)
+    expect(getSession()).toEqual(directorSession)
+  })
 })
 
 describe('password reset', () => {
@@ -109,7 +122,7 @@ describe('signOut', () => {
     setSession(session)
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
 
-    await expect(signOut()).resolves.toBeUndefined()
+    await expect(signOut()).resolves.toEqual({ revoked: false })
     expect(getSession()).toBeUndefined()
   })
 

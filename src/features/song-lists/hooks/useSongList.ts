@@ -4,6 +4,16 @@ import type { SongList, SongListItemInput } from '../types'
 
 const songListKey = (programId: string) => ['song-lists', programId] as const
 
+/** The draft was saved but the submission was refused; `cause` is that refusal. */
+export class SongListNotSubmittedError extends Error {
+  readonly cause: Error
+  constructor(cause: Error) {
+    super('Song list saved as a draft, not submitted')
+    this.name = 'SongListNotSubmittedError'
+    this.cause = cause
+  }
+}
+
 /** The newest version of the program's list; `null` while there is none. */
 export function useSongList(programId: string, { enabled = true } = {}) {
   return useQuery({ queryKey: songListKey(programId), queryFn: () => getSongList(programId), enabled })
@@ -21,7 +31,13 @@ export function useSaveSongList(programId: string, current: SongList | null) {
       // ago is updated, not created again (SONG_LIST_CANNOT_BE_REVISED).
       const latest = queryClient.getQueryData<SongList | null>(songListKey(programId)) ?? current
       const saved = await saveSongList(programId, latest, items)
-      if (submit) await submitSongList(saved.id)
+      if (submit) {
+        try {
+          await submitSongList(saved.id)
+        } catch (error) {
+          throw error instanceof Error ? new SongListNotSubmittedError(error) : error
+        }
+      }
       return saved
     },
     onSuccess: (saved, { submit }) => {

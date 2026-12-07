@@ -1,4 +1,4 @@
-export { useRecentRehearsals } from './hooks/useRehearsals'
+export { useCachedRehearsal, useRecentRehearsals, useRehearsal } from './hooks/useRehearsals'
 export { RehearsalsPage } from './pages/RehearsalsPage'
 export { RehearsalPracticeRoomPage } from './pages/RehearsalPracticeRoomPage'
 export { formatRehearsalTime, rehearsalLabel } from './rehearsalFormat'
