@@ -118,7 +118,7 @@ const context = {
   strokeRect: vi.fn(),
 } as unknown as CanvasRenderingContext2D
 
-function playbackResult(audioUrl = 'https://files.example/kyrie.wav') {
+function playbackResult(audioUrl = 'https://files.example/kyrie.wav', createdAt = '2026-11-07T00:00:00Z') {
   return {
     data: {
       playback: {
@@ -131,7 +131,7 @@ function playbackResult(audioUrl = 'https://files.example/kyrie.wav') {
         instrument: 'piano',
         audioUrl,
         notesUrl: 'https://files.example/kyrie.notes.json',
-        createdAt: '2026-11-07T00:00:00Z',
+        createdAt,
       },
       notes: score,
     },
@@ -301,7 +301,28 @@ describe('MidiPracticePlayer synchronized playback', () => {
     expect(clearRect.mock.calls.length - drawsBeforeFrames).toBeGreaterThanOrEqual(60)
   })
 
-  it('changing audio releases the old clock and resets time and Slider', () => {
+  it('keeps playing when the same rendering comes back with a newly signed link (a refetch)', () => {
+    const view = renderPlayer()
+    act(() => {
+      audio().duration = 12
+      audio().dispatch('loadedmetadata')
+    })
+    const slider = screen.getByRole('slider')
+    for (let step = 0; step < 100; step += 1) {
+      fireEvent.keyDown(slider, { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39, which: 39 })
+    }
+    const playing = audio()
+
+    mocks.useMaterialPlayback.mockReturnValue(playbackResult('https://files.example/kyrie.wav?expires=later'))
+    view.rerender(<MidiPracticePlayer materialId="material-1" title="Kyrie" />)
+
+    expect(FakeAudio.instances).toHaveLength(1)
+    expect(audio()).toBe(playing)
+    expect(playing.pauseCalls).toBe(0)
+    expect(screen.getByText('00:01 / 00:12')).toBeInTheDocument()
+  })
+
+  it('a new rendering of the material (replaced file) releases the old clock and resets time and Slider', () => {
     const view = renderPlayer()
     act(() => {
       audio().duration = 12
@@ -314,7 +335,7 @@ describe('MidiPracticePlayer synchronized playback', () => {
     const previousAudio = audio()
     expect(screen.getByText('00:01 / 00:12')).toBeInTheDocument()
 
-    mocks.useMaterialPlayback.mockReturnValue(playbackResult('https://files.example/agnus-dei.wav'))
+    mocks.useMaterialPlayback.mockReturnValue(playbackResult('https://files.example/agnus-dei.wav', '2026-12-07T00:00:00Z'))
     view.rerender(<MidiPracticePlayer materialId="material-1" title="Kyrie" />)
 
     expect(FakeAudio.instances).toHaveLength(2)

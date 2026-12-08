@@ -1,6 +1,6 @@
 import { Alert, App, Button, Flex, Input, InputNumber, Select, Tooltip, Typography, type FormInstance } from 'antd'
 import { useEffect, useRef, useState } from 'react'
-import { ErrorState, Form, FormDrawer, Icon, SectionSkeleton, SELECT_POPUP_PROPS } from '@/shared/ui'
+import { ErrorState, Form, FormDrawer, Icon, SectionSkeleton, SELECT_POPUP_PROPS, useMarkFormEdited } from '@/shared/ui'
 import { colors, component, spacing, typography } from '@/styles/tokens'
 import { useDeleteTimedLyrics, useMaterialPlayback, useSaveTimedLyrics, useTimedLyrics } from '../hooks/useSongs'
 import { timedLyricsErrorMessage } from '../songErrors'
@@ -77,9 +77,13 @@ function TimedLyricsEditor({ material, lyricsMaterials, form, initialValues, has
   const stopAt = useRef<number | undefined>(undefined)
   const chosenId = Form.useWatch('lyricsMaterialId', form)
   const chosenText = lyricsMaterials.find((lyrics) => lyrics.id === chosenId)?.lyricsText
+  // These buttons write the form in code, which the drawer does not see as an edit: tell it, so leaving the page asks.
+  const markEdited = useMarkFormEdited()
 
   const markNow = (name: number, field: 'startSeconds' | 'endSeconds') => {
-    if (audioRef.current) form.setFieldValue(['lines', name, field], Math.round(audioRef.current.currentTime * 100) / 100)
+    if (!audioRef.current) return
+    form.setFieldValue(['lines', name, field], Math.round(audioRef.current.currentTime * 100) / 100)
+    markEdited()
   }
 
   const playLine = (name: number) => {
@@ -93,7 +97,10 @@ function TimedLyricsEditor({ material, lyricsMaterials, form, initialValues, has
 
   const fill = () => {
     const current: TimedLineRow[] = form.getFieldValue('lines') ?? []
-    const apply = () => form.setFieldValue('lines', splitLyricsText(chosenText ?? '').map((text, index) => ({ ...current[index], text })))
+    const apply = () => {
+      form.setFieldValue('lines', splitLyricsText(chosenText ?? '').map((text, index) => ({ ...current[index], text })))
+      markEdited()
+    }
     if (!current.some((row) => row.text?.trim())) return apply()
     modal.confirm({
       title: 'Thay lời của các dòng hiện có?',

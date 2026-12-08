@@ -270,6 +270,7 @@ function ScorePlayer({
           if (relaid) {
             pageWidth.current = wanted
             restored.svgPages = relaid
+            restored.estimatedBytes = estimatedPreparedBytes(restored.package, relaid, restored.timeline)
             restored.pageWidth = wanted
             restored.multiStaff = drawnByMultiStaffRule(wanted)
           }
@@ -354,6 +355,8 @@ function ScorePlayer({
     const prepared = preparedRef.current
     if (prepared) {
       prepared.svgPages = svgPages
+      // Counted again: zoomed-in pages are longer, and the room cache caps idle scores by these bytes.
+      prepared.estimatedBytes = estimatedPreparedBytes(prepared.package, svgPages, prepared.timeline)
       prepared.pageWidth = next
       prepared.zoom = nextZoom
       prepared.multiStaff = multiStaff
