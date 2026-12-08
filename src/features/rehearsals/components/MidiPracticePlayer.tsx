@@ -207,7 +207,11 @@ function SynchronizedPlayer({ title, score, audioUrl, durationSeconds, timedMate
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
   const time = useRef(0)
   const fallbackDuration = Math.max(durationSeconds, score.durationSeconds)
-  const playbackClock = usePlaybackClock(audioUrl, fallbackDuration)
+  // Every answer of the playback endpoint signs a new link: keep the one playing until it fails, then take the newest
+  // (as TimedAudioPlayer does), so a reload of the material never restarts the song.
+  const [src, setSrc] = useState(audioUrl)
+  const playbackClock = usePlaybackClock(src, fallbackDuration)
+  if (playbackClock.error && audioUrl !== src) setSrc(audioUrl)
   const { getTime, subscribe } = playbackClock
   useScoreShortcuts(root, playbackClock)
   const maxNoteDuration = useMemo(
@@ -281,6 +285,10 @@ export function MidiPracticePlayer({ materialId, title, timedMaterial, untimedLy
   onStale?: () => void
 }>) {
   const playback = useMaterialPlayback(materialId)
+  // Bumped by "Tải lại bản phát" only, once its answer is in, so the new player starts on the fresh link; any other
+  // refetch keeps the one playing.
+  const [reloads, setReloads] = useState(0)
+  const reload = () => void playback.refetch().then(() => setReloads((count) => count + 1))
 
   if (playback.isPending) return <SectionSkeleton rows={6} label="Đang tải bản MIDI" />
   if (playback.isError) {
@@ -302,12 +310,14 @@ export function MidiPracticePlayer({ materialId, title, timedMaterial, untimedLy
         <Typography.Text type="secondary">
           Âm sắc {playbackInstrumentLabels[playback.data.playback.instrument]}. Nốt sáng lên theo âm thanh đang phát.
         </Typography.Text>
-        <Button size="small" icon={<Icon name="refresh" />} loading={playback.isFetching} onClick={() => playback.refetch()}>
+        <Button size="small" icon={<Icon name="refresh" />} loading={playback.isFetching} onClick={reload}>
           Tải lại bản phát
         </Button>
       </Flex>
       <SynchronizedPlayer
-        key={playback.data.playback.audioUrl}
+        // Not the signed link, which changes on every answer: a new player only for another material, a new rendering of
+        // it (a replaced file, `createdAt` of PlaybackDto) or an explicit reload.
+        key={`${materialId}:${playback.data.playback.createdAt}:${reloads}`}
         title={title}
         score={playback.data.notes}
         audioUrl={playback.data.playback.audioUrl}

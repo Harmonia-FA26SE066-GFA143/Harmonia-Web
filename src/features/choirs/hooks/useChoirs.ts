@@ -66,7 +66,9 @@ function useChoirMutation<TVariables, TResult>(mutationFn: (variables: TVariable
     mutationFn,
     onSettled: () =>
       Promise.all(
-        [choirsKey, ['choir-members'], ['member-profiles'], ['participation'], ['roster'], ['liturgical-events', 'preparation'], ['practice', 'preparation-progress']].map(
+        // Join requests too: placing a member closes their pending requests and inviting creates rows (ChoirService.cs:232,
+        // InviteAsync), both shown on the requests page and in the menu's waiting count.
+        [choirsKey, ['choir-members'], ['member-profiles'], ['choir-join-requests'], ['participation'], ['roster'], ['liturgical-events', 'preparation'], ['practice', 'preparation-progress']].map(
           (queryKey) => queryClient.invalidateQueries({ queryKey }),
         ),
       ),

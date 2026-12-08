@@ -92,6 +92,10 @@ function TranslationDrawer({ form, onClose }: Readonly<{ form: FormState; onClos
         <Form<LiturgicalNameTranslationValues>
           layout="vertical"
           initialValues={editing ?? (form.open ? form.untranslated : undefined) ?? { kind: 'Celebration' }}
+          // The duplicate refusal no longer applies once the name (or its kind) is changed.
+          onValuesChange={(changed) => {
+            if ('englishName' in changed || 'kind' in changed) setEnglishError(undefined)
+          }}
           onFinish={submit}
         >
           {dom}

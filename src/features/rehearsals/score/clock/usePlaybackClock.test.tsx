@@ -187,6 +187,13 @@ describe('usePlaybackClock', () => {
     expect(result.current.error).toBeNull()
   })
 
+  it('a play() interrupted by pause (AbortError) is not reported as a failure', async () => {
+    FakeAudio.playError = new DOMException('The play() request was interrupted by a call to pause().', 'AbortError')
+    const { result } = setup('a.wav')
+    await act(async () => result.current.play())
+    expect(result.current.error).toBeNull()
+  })
+
   it('play rejection sets error, playing false and leaves no frame pending', async () => {
     FakeAudio.playError = new Error('NotAllowedError')
     const { result } = setup('a.wav')

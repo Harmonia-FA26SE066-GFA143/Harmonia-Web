@@ -1,5 +1,6 @@
 import { App, Button, DatePicker, Input, Typography } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
+import { useReducer } from 'react'
 import { useProgram } from '@/features/liturgical-programs'
 import { parseUtc } from '@/lib/api/dates'
 import { CANCEL_LABEL, Form, FormDrawer, SELECT_POPUP_PROPS } from '@/shared/ui'
@@ -27,9 +28,12 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
   const program = useProgram(assignment?.eventId ?? '').data
   const massStart = program ? dayjs(`${program.date}T${program.time.slice(0, 5)}:00+07:00`) : undefined
   const savedDue = assignment ? dayjs(parseUtc(assignment.dueDate)) : undefined
-  // Marked touched so closing the drawer asks before dropping it (form-input audit A2).
+  // Re-renders the drawer after a write by code, so its leave guard reads the touched field (FormDrawer `isDirty`).
+  const [, rerender] = useReducer((count: number) => count + 1, 0)
+  // Marked touched so closing the drawer, or leaving the page, asks before dropping it (form-input audit A2).
   const extend = (target: Dayjs) => {
     form.setFields([{ name: 'dueDate', value: target, touched: true }])
+    rerender()
     void form.validateFields(['dueDate']).catch(() => undefined)
   }
   const at21 = (days: number) => dayjs().add(days, 'day').hour(21).minute(0).second(0).millisecond(0)

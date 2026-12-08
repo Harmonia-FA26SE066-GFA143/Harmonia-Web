@@ -105,7 +105,7 @@ describe('ChoirsPage', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /^Gửi lời mời/ }))
 
     await waitFor(() => expect(add).toHaveBeenCalled())
-    expect(await screen.findByText('Đã gửi lời mời tới 1 ca viên. Họ sẽ vào Ca đoàn Cecilia khi chấp nhận lời mời.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã gửi lời mời vào Ca đoàn Cecilia; ca viên đã được mời trước đó không nhận lại. Họ vào ca đoàn khi chấp nhận lời mời.')).toBeInTheDocument()
     clearSession()
   })
 

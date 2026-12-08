@@ -154,9 +154,10 @@ export function usePlaybackClock(src: string | undefined, fallbackDuration = 0):
             emit(listenersRef.current, 0)
           }
           await audio.play()
-        } catch {
-          // A rejection from an audio that was already replaced or disposed (AbortError) is not the user's problem.
-          if (audioRef.current !== audio) return
+        } catch (cause) {
+          // A rejection from an audio that was already replaced or disposed is not the user's problem, nor a play()
+          // interrupted by pause() or a seek (AbortError): nothing failed, the user changed their mind.
+          if (audioRef.current !== audio || (cause instanceof DOMException && cause.name === 'AbortError')) return
           setPlaying(false)
           setError(PLAYBACK_ERROR)
         }

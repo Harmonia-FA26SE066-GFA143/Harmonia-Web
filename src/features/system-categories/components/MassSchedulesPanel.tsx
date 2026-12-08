@@ -1,7 +1,7 @@
 import { Alert, App, Button, Card, Flex, Input, Select, Switch, Table, TimePicker, Typography, type RefSelectProps } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useMemo, useRef, useState } from 'react'
-import { ApiError } from '@/lib/api/errors'
+import { errorMessage } from '@/lib/api/errors'
 import {
   ACTIONS_COLUMN_TITLE,
   EmptyCell,
@@ -96,7 +96,8 @@ export function MassSchedulesPanel() {
       time: values.time.format('HH:mm'),
       massTypeId: values.massTypeId,
       locationId: values.locationId,
-      title: values.title ?? null,
+      // Trimmed: a title of spaces would be inherited by every generated event and hide its Mass type as its name.
+      title: values.title?.trim() || null,
       isActive: values.isActive,
     }
     save.mutate(
@@ -107,10 +108,8 @@ export function MassSchedulesPanel() {
           setDrawer({ open: false })
         },
         // The drawer stays open so the entered values are not lost.
-        onError: (error) =>
-          message.error(
-            (error instanceof ApiError && error.code && messages[error.code]) || 'Không thể lưu giờ lễ cố định. Vui lòng thử lại.',
-          ),
+        // Known codes first, then the shared network / server / permission wording.
+        onError: (error) => message.error(errorMessage(error, messages, 'Không thể lưu giờ lễ cố định. Vui lòng thử lại.')),
       },
     )
   }

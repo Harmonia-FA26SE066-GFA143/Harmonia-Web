@@ -80,8 +80,9 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
     add.mutate(picked, {
       onSuccess: () => {
         message.success(
+          // The backend skips anyone already invited to this choir and still answers success, so the count is not claimed.
           invites
-            ? `Đã gửi lời mời tới ${picked.length} ca viên. Họ sẽ vào ${choirName} khi chấp nhận lời mời.`
+            ? `Đã gửi lời mời vào ${choirName}; ca viên đã được mời trước đó không nhận lại. Họ vào ca đoàn khi chấp nhận lời mời.`
             : `Đã thêm ${picked.length} ca viên vào ${choirName}.`,
         )
         closeAdding()

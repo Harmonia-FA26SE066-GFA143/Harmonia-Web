@@ -122,7 +122,9 @@ export function parseMelismas(mei: string): MelismaMap {
         if (!noteId || childrenNamed(verse, 'syl').length === 0) continue
         const n = verseN(verse)
         const notes: string[] = []
-        for (const next of items.slice(i + 1)) {
+        // An index, not `items.slice(i + 1)`: a copy of the rest of the layer per sung note was quadratic on a long score.
+        for (let j = i + 1; j < items.length; j += 1) {
+          const next = items[j]
           const sung = versesOf(next).some((v) => verseN(v) === n && childrenNamed(v, 'syl').length > 0)
           const id = noteIdOf(next)
           if (SILENCE.has(next.localName) || sung || !id) break

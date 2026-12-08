@@ -87,6 +87,8 @@ export function useMaterialPlayback(materialId: string | undefined) {
     enabled: Boolean(materialId),
     // Signed URLs must be obtained again when the user returns instead of being kept as fresh indefinitely.
     staleTime: 0,
+    // Not on window focus: every answer signs a new link, and the player keeps the one it is playing until it fails.
+    refetchOnWindowFocus: false,
   })
 }
 
@@ -168,12 +170,18 @@ export function useUpdateMaterial(songId: string) {
   })
 }
 
-/** Refreshes the library lists; the deleted song's own queries are left to the page, which leaves. */
+/** Refreshes the library lists and drops the deleted song's own cached queries. */
 export function useDeleteSong() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => deleteSong(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...songsKey, 'list'] }),
+    onSuccess: (_, id) => {
+      // Dropped, not refetched: Back to the deleted song must not draw it from the cache before its 404.
+      for (const queryKey of [[...songsKey, 'song', id], materialsKey(id), [...songsKey, 'classification', id], ['songs', 'credits', id]]) {
+        queryClient.removeQueries({ queryKey })
+      }
+      return queryClient.invalidateQueries({ queryKey: [...songsKey, 'list'] })
+    },
   })
 }
 
