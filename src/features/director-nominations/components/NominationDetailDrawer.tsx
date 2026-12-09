@@ -178,9 +178,6 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
                 {/* BE 116e177: appointing changes the role only; the Admin gives the choir afterwards on the choir. */}
                 Tài khoản sẽ đổi sang vai trò Ca trưởng và bị đăng xuất khỏi mọi thiết bị; người này rời các ca đoàn đang tham gia với tư cách ca viên. Bổ nhiệm không gán ca đoàn: sau đó, chọn Ca trưởng cho ca đoàn ở trang Ca đoàn.
               </Typography.Paragraph>
-              {item.proposedChoirName && (
-                <Typography.Paragraph style={{ margin: `${spacing.xs}px 0 0` }}>Ca đoàn được đề xuất: {item.proposedChoirName}</Typography.Paragraph>
-              )}
             </div>
           </>
         )}
@@ -357,7 +354,6 @@ export function NominationDetailDrawer({
         <>
           <Flex wrap align="center" gap={spacing.sm}>
             <StatusTag color={statusColors[item.status]} mark={item.status === 'Cancelled' ? 'struck' : undefined}>{statusLabels[item.status]}</StatusTag>
-            {item.proposedChoirName && <Typography.Text type="secondary">Ca đoàn đề xuất: {item.proposedChoirName}</Typography.Text>}
           </Flex>
           <Steps
             size="small"

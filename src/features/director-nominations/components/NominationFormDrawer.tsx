@@ -23,7 +23,6 @@ const listOpenNominations = async () =>
 interface Values {
   memberId: string
   reason: string
-  proposedChoirId?: string
 }
 
 /**
@@ -37,7 +36,7 @@ export function NominationFormDrawer({
 }: Readonly<{
   open: boolean
   /** Audit D-5: the refused or cancelled nomination this one starts again from. */
-  from?: Pick<Nomination, 'memberId' | 'memberFullName' | 'proposedChoirId' | 'status' | 'reviewNote'>
+  from?: Pick<Nomination, 'memberId' | 'memberFullName' | 'status' | 'reviewNote'>
   onClose: () => void
 }>) {
   const { message } = App.useApp()
@@ -81,10 +80,10 @@ export function NominationFormDrawer({
     retry: false,
   })
   const create = useMutation({ mutationFn: createNomination })
-  // Starting again from an ended nomination: its member and proposed choir are filled in; the reason is written anew.
+  // Starting again from an ended nomination: its member is filled in; the reason is written anew.
   useEffect(() => {
     if (!open || !from) return
-    form.setFieldsValue({ memberId: from.memberId, proposedChoirId: from.proposedChoirId ?? undefined })
+    form.setFieldsValue({ memberId: from.memberId })
   }, [open, from, form])
   // Audit D-2: a member with an open nomination is refused (DIRECTOR_NOMINATION_ALREADY_OPEN); say so on choosing them.
   const openNominations = useQuery({ queryKey: ['director-nominations', 'open'], queryFn: listOpenNominations, enabled: open })
@@ -189,9 +188,6 @@ export function NominationFormDrawer({
           // Audit D-4: the record above is measured; the reason adds what the system cannot see.
           extra="Nêu điều hệ thống không đo được: kinh nghiệm chỉ huy, khả năng nhạc lý, tinh thần phục vụ, uy tín trong ca đoàn." rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập lý do đề cử.' }, { max: 1000, message: 'Vui lòng nhập tối đa 1000 ký tự.' }]}>
           <Input.TextArea rows={4} showCount maxLength={1000} />
-        </Form.Item>
-        <Form.Item name="proposedChoirId" label="Ca đoàn đề xuất" extra="Chỉ để tham khảo. Sau khi bổ nhiệm, Admin chọn Ca trưởng cho ca đoàn ở trang Ca đoàn.">
-          <Select {...SELECT_POPUP_PROPS} allowClear placeholder="Chọn ca đoàn" loading={choirs.isPending && open} options={choirs.data?.map((choir) => ({ value: choir.id, label: choir.name }))} />
         </Form.Item>
         {problem && <Alert type="error" showIcon title={problem} />}
       </Form>
