@@ -94,7 +94,7 @@ describe('NominationsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bổ nhiệm' }))
     const dialog = (await screen.findByText('Bổ nhiệm An Nguyễn')).closest('.ant-modal') as HTMLElement
     expect(within(dialog).queryByRole('combobox')).toBeNull()
-    expect(within(dialog).getByText('Ca đoàn được đề xuất: Ca đoàn Cecilia')).toBeInTheDocument()
+    expect(within(dialog).queryByText(/Ca đoàn Cecilia/)).toBeNull()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Bổ nhiệm' }))
 
     await waitFor(() => expect(appoint).toHaveBeenCalledWith('n1'))
@@ -221,7 +221,7 @@ describe('NominationsPage', () => {
     renderPage(<NominationsPage area="Khu" />, '/x')
 
     expect(await screen.findByRole('columnheader', { name: 'Thao tác' })).toBeInTheDocument()
-    expect(screen.getByText('Chưa đề xuất')).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Ca đoàn đề xuất' })).toBeNull()
     expect(screen.getByRole('status')).toHaveTextContent('1 đề cử')
     expect(screen.getByRole('button', { name: 'Xoá bộ lọc' })).toBeDisabled()
   })

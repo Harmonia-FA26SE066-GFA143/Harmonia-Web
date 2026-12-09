@@ -8,7 +8,6 @@ import { parseUtc } from '@/lib/api/dates'
 import { getSession } from '@/lib/auth/session'
 import {
   ACTIONS_COLUMN_TITLE,
-  EmptyCell,
   EmptyChoir,
   EmptyState,
   ErrorState,
@@ -92,7 +91,6 @@ export function NominationsPage({ area }: Readonly<{ area: string }>) {
   const columns: TableColumnsType<Nomination> = [
     { key: 'member', title: 'Ca viên', render: (_, item) => <Typography.Text strong>{item.memberFullName}</Typography.Text> },
     ...(role === 'ChoirDirector' ? [] : [{ key: 'by', title: 'Người đề cử', render: (_: unknown, item: Nomination) => item.nominatedByFullName }]),
-    { key: 'choir', title: 'Ca đoàn đề xuất', render: (_, item) => item.proposedChoirName ?? <EmptyCell text="Chưa đề xuất" /> },
     { key: 'status', title: 'Trạng thái', render: (_, item) => <StatusTag color={statusColors[item.status]} mark={item.status === 'Cancelled' ? 'struck' : undefined}>{statusLabels[item.status]}</StatusTag> },
     { key: 'at', title: 'Ngày đề cử', render: (_, item) => dayjs(parseUtc(item.createdAt)).format('DD/MM/YYYY') },
     { key: 'open', title: ACTIONS_COLUMN_TITLE, align: 'center', width: 112, render: (_, item) => <Button type="link" onClick={() => setOpenId(item.id)} aria-label={`Xem đề cử ${item.memberFullName}`}>Xem</Button> },
