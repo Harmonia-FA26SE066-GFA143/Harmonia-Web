@@ -84,7 +84,7 @@ export function NotifyDrawer({ open, members, sending = false, onSend, onCancel 
           Chọn tất cả ({selected.length}/{members.length})
         </Checkbox>
         {visible.length === 0 ? (
-          <Typography.Text style={{ color: colors.textMuted }}>Không có ca viên nào khớp từ khóa.</Typography.Text>
+          <Typography.Text style={{ color: colors.textMuted }}>Không có ca viên nào khớp từ khoá.</Typography.Text>
         ) : (
           <Checkbox.Group
             value={selected.filter((id) => visible.some((member) => member.memberId === id))}

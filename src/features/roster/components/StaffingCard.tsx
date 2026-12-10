@@ -100,7 +100,7 @@ export function StaffingCard({
   const [note, setNote] = useState('')
   const noteInputRef = useRef<InputRef>(null)
 
-  const place = song ? `“${song.title}”` : 'cả buổi lễ'
+  const place = song ? `“${song.title}”` : 'cả Thánh lễ'
   // BE e86d351: a finalized roster (whole or whole-service only) is still edited until the Mass begins.
   const editable = !locked
   const saved = requirements.data ?? []
@@ -126,7 +126,7 @@ export function StaffingCard({
         const elsewhere = otherLines.some((line) => line.skillId === row.skillId && line.memberId === member.memberId)
         let why: string | undefined
         if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
-        else if (elsewhere) why = song ? 'đã giữ cả buổi lễ' : 'đang giữ ở bài, gỡ trước'
+        else if (elsewhere) why = song ? 'đã giữ cả Thánh lễ' : 'đang giữ ở bài, gỡ trước'
         const unskilled = member.skills.includes(row.skillName) ? '' : ' · chưa duyệt kỹ năng này'
         return { value: member.memberId, label: why ? `${member.fullName} (${why})` : `${member.fullName}${unskilled}`, disabled: Boolean(why) }
       })
@@ -136,9 +136,9 @@ export function StaffingCard({
       onSuccess: () => {
         setDraft(undefined)
         markSaved()
-        message.success(song ? `Đã lưu yêu cầu nhân sự của “${song.title}”.` : 'Đã lưu vai cả buổi lễ.')
+        message.success(song ? `Đã lưu số người cần của “${song.title}”.` : 'Đã lưu vị trí cho cả Thánh lễ.')
       },
-      onError: failed('Không thể lưu yêu cầu nhân sự. Vui lòng thử lại.'),
+      onError: failed('Không thể lưu số người cần. Vui lòng thử lại.'),
     })
 
   const handleRemove = (line: RosterAssignment) =>
@@ -171,7 +171,7 @@ export function StaffingCard({
       { assignmentId: line.id, memberId },
       {
         onSuccess: () => {
-          const kept = line.note ? `; ca viên mới giữ ghi chú vai “${line.note}”` : ''
+          const kept = line.note ? `; ca viên mới giữ ghi chú vị trí “${line.note}”` : ''
           // BE e86d351: the member who lost a line they were told about is told it changed; the new one still needs a notice.
           message.success(`Đã thay ca viên${kept}.${line.notifiedAt ? ` ${line.memberName} sẽ nhận thông báo thay đổi; nhớ gửi thông báo cho ca viên mới.` : ''}`)
           endReplace(line.skillId, memberId)
@@ -190,7 +190,7 @@ export function StaffingCard({
       { assignmentId: noting.id, note },
       {
         onSuccess: () => {
-          message.success(note.trim() ? 'Đã lưu ghi chú vai.' : 'Đã xoá ghi chú vai.')
+          message.success(note.trim() ? 'Đã lưu ghi chú vị trí.' : 'Đã xoá ghi chú vị trí.')
           setNoting(undefined)
         },
         onError: failed('Không thể lưu ghi chú. Vui lòng thử lại.'),
@@ -217,7 +217,7 @@ export function StaffingCard({
             </span>
           </Flex>
           {coveredByWholeService(row) > 0 && (
-            <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>Cả buổi lễ: {coveredByWholeService(row)} người</Typography.Text>
+            <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>Cả Thánh lễ: {coveredByWholeService(row)} người</Typography.Text>
           )}
         </Flex>
       ),
@@ -282,7 +282,7 @@ export function StaffingCard({
                     menu={{
                       items: [
                         { key: 'replace', label: 'Thay người' },
-                        { key: 'note', label: line.note ? 'Sửa ghi chú vai' : 'Ghi chú vai' },
+                        { key: 'note', label: line.note ? 'Sửa ghi chú vị trí' : 'Ghi chú vai' },
                         { key: 'remove', label: 'Gỡ khỏi vị trí', danger: true },
                       ],
                       onClick: ({ key }) => {
@@ -340,7 +340,7 @@ export function StaffingCard({
                       loading={replace.isPending}
                       disabled={replace.isPending}
                       popupMatchSelectWidth={260}
-                      notFoundContent="Không có ca viên đã nhận lời (Xác nhận hoặc Chưa chắc chắn) có kỹ năng này"
+                      notFoundContent="Không có ca viên đã nhận lời (Sẽ tham gia hoặc Chưa chắc) có kỹ năng này"
                       options={candidates(line)}
                       onChange={(memberId: string) => handleReplace(line, memberId)}
                       onKeyDown={(event) => {
@@ -377,9 +377,9 @@ export function StaffingCard({
                     showSearch
                     optionFilterProp="label"
                     value={null}
-                    aria-label={song ? `Thêm ca viên cho ${row.skillName}` : `Thêm ca viên cho ${row.skillName} (cả buổi lễ)`}
+                    aria-label={song ? `Thêm ca viên cho ${row.skillName}` : `Thêm ca viên cho ${row.skillName} (cả Thánh lễ)`}
                     placeholder={options.some((option) => !option.disabled) ? 'Chọn ca viên' : 'Không còn ca viên phù hợp'}
-                    notFoundContent="Không có ca viên đã nhận lời (Xác nhận hoặc Chưa chắc chắn) có kỹ năng này"
+                    notFoundContent="Không có ca viên đã nhận lời (Sẽ tham gia hoặc Chưa chắc) có kỹ năng này"
                     options={options}
                     onChange={(memberId: string) =>
                       !add.isPending &&
@@ -395,7 +395,7 @@ export function StaffingCard({
             )}
             {covered && (
               <StatusTag color="green" style={{ marginInlineEnd: 0, alignSelf: 'flex-start' }}>
-                {coveredByWholeService(row) >= row.requiredCount ? 'Đủ (cả buổi lễ)' : 'Đủ người'}
+                {coveredByWholeService(row) >= row.requiredCount ? 'Đủ (cả Thánh lễ)' : 'Đủ người'}
               </StatusTag>
             )}
             {editable && !isSaved && <Typography.Text style={muted}>Lưu yêu cầu trước khi phân công.</Typography.Text>}
@@ -429,9 +429,9 @@ export function StaffingCard({
       styles={{ title: { whiteSpace: 'normal' } }}
       title={
         <Flex vertical>
-          <CardTitle>{song ? song.title : 'Cả buổi lễ'}</CardTitle>
+          <CardTitle>{song ? song.title : 'Cả Thánh lễ'}</CardTitle>
           <Typography.Text style={{ ...muted, fontWeight: 400 }}>
-            {song ? song.liturgicalPart : 'Nhạc công, bắt nhịp… phục vụ suốt thánh lễ: một người giữ cho mọi bài, khai được trước khi danh sách bài được duyệt.'}
+            {song ? song.liturgicalPart : 'Nhạc công, bắt nhịp… phục vụ suốt Thánh lễ: một người giữ cho mọi bài, khai được trước khi danh sách bài được duyệt.'}
           </Typography.Text>
         </Flex>
       }
@@ -458,11 +458,11 @@ export function StaffingCard({
         )
       }
     >
-      {requirements.isPending && <SectionSkeleton rows={2} label={`Đang tải yêu cầu nhân sự của ${place}`} />}
+      {requirements.isPending && <SectionSkeleton rows={2} label={`Đang tải số người cần của ${place}`} />}
       {requirements.isError && (
         <ErrorState
           headingLevel={3}
-          title="Không thể tải yêu cầu nhân sự"
+          title="Không thể tải số người cần"
           error={requirements.error}
           onRetry={() => requirements.refetch()}
           retrying={requirements.isFetching}
@@ -483,7 +483,7 @@ export function StaffingCard({
               ))}
             </div>
           ) : (
-            <Typography.Text style={muted}>{song ? 'Chưa có yêu cầu nhân sự.' : 'Chưa khai vai nào cho cả buổi lễ.'}</Typography.Text>
+            <Typography.Text style={muted}>{song ? 'Chưa khai số người cần.' : 'Chưa khai vị trí nào cho cả Thánh lễ.'}</Typography.Text>
           )}
           {editable && (
             <Flex wrap gap={spacing.sm}>
@@ -492,7 +492,7 @@ export function StaffingCard({
                 allowClear
                 showSearch
                 optionFilterProp="label"
-                aria-label={`Kỹ năng cần thêm cho ${song ? song.title : 'cả buổi lễ'}`}
+                aria-label={`Kỹ năng cần thêm cho ${song ? song.title : 'cả Thánh lễ'}`}
                 placeholder="Chọn kỹ năng"
                 value={newSkillId}
                 onChange={setNewSkillId}

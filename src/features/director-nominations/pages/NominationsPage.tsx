@@ -29,9 +29,9 @@ import { statusColors, statusLabels, type Nomination, type NominationDetail, typ
 const pageSize = 20
 
 const intro = {
-  ChoirDirector: 'Các đề cử do bạn tạo. Cha xứ duyệt và quản lý đào tạo, Admin bổ nhiệm.',
-  ParishPriest: 'Đề cử ca viên, duyệt đề cử, cử đi học hoặc miễn đào tạo.',
-  Admin: 'Bổ nhiệm các đề cử đã đào tạo xong hoặc được miễn.',
+  ChoirDirector: 'Các đề cử do bạn tạo. Cha xứ duyệt và theo dõi tập huấn, Quản trị viên bổ nhiệm.',
+  ParishPriest: 'Đề cử ca viên, duyệt đề cử, gửi đi tập huấn hoặc miễn tập huấn.',
+  Admin: 'Bổ nhiệm các đề cử đã tập huấn xong hoặc được miễn.',
 } as const
 
 /**

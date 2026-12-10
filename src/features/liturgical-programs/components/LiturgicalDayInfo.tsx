@@ -68,13 +68,13 @@ export function SyncCalendarButton({ year }: Readonly<{ year: number }>) {
       navigate(generatePath(paths.priest.programDetail, { programId: eventId }))
     }
     const dialog = modal.info({
-      title: `${events.length} chương trình sắp tới đổi ngày lễ`,
+      title: `${events.length} lễ sắp tới đổi ngày lễ`,
       content: (
         <ul style={{ paddingInlineStart: spacing.md, margin: 0 }}>
           {events.map((event) => (
             <li key={event.eventId}>
               <Button type="link" style={{ padding: 0, height: 'auto', fontWeight: 600 }} onClick={() => open(event.eventId)}>
-                {event.title || 'Chương trình'}
+                {event.title || 'Lễ'}
               </Button>{' '}
               {dayjs(event.eventDate).format('DD/MM/YYYY')} {event.time.slice(0, 5)}:{' '}
               {event.previousCelebrationName ?? 'chưa có tên lễ'} → {event.celebrationName ?? 'chưa có tên lễ'}

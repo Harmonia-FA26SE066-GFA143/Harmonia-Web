@@ -13,12 +13,12 @@ export interface ReportDefinition {
 export const reportDefinitions: Record<AdminReportKind, ReportDefinition> = {
   serviceHistory: {
     label: 'Lịch sử phục vụ',
-    description: 'Các chương trình đã diễn ra và kết quả chuẩn bị của ca đoàn cho từng chương trình.',
+    description: 'Các lễ đã diễn ra và kết quả chuẩn bị của ca đoàn cho từng lễ.',
     emptyTitle: 'Chưa có lịch sử phục vụ',
   },
   songUsage: {
     label: 'Sử dụng bài hát',
-    description: 'Số chương trình đã diễn ra có bài hát trong danh sách đã duyệt.',
+    description: 'Số lễ đã diễn ra có bài hát trong danh sách đã duyệt.',
     emptyTitle: 'Chưa có dữ liệu sử dụng bài hát',
   },
   userActivity: {
@@ -38,7 +38,7 @@ export const reportDefinitions: Record<AdminReportKind, ReportDefinition> = {
   },
   assignmentCompletion: {
     label: 'Hoàn thành bài tập',
-    description: 'Bài tập đến hạn trong khoảng thời gian của mỗi ca viên, theo lần nộp mới nhất.',
+    description: 'Bài tập đến hạn trong khoảng thời gian của mỗi ca viên, theo lần gửi mới nhất.',
     emptyTitle: 'Chưa có dữ liệu bài tập',
   },
 }

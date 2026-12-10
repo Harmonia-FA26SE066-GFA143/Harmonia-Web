@@ -39,13 +39,19 @@ Business meaning follows this order: owner instruction, the verified backend con
 | `ChoirDirector` | Ca trưởng | Director, quản lý, trưởng nhóm | |
 | `ChoirMember` | Ca viên | Thành viên, member | “Thành viên” is acceptable only when referring to a generic group outside choir membership. |
 | `Admin` | Quản trị viên | Admin, quản trị hệ thống khi chỉ người | “Quản trị hệ thống” is a workspace label; “Quản trị viên” is a person. |
-| `LiturgicalEvent` in operational pages | Chương trình phụng vụ; short: chương trình | Sự kiện, event | “Sự kiện” remains a technical/backend concept and may remain in audit-field context until the owner confirms the report vocabulary. |
+| `LiturgicalEvent` | Lễ; Thánh lễ when it is a Mass; menu and page title: Lịch lễ | Chương trình, chương trình phụng vụ, sự kiện, buổi lễ, event | Owner 2026-12-10. A rite without a Mass type (Hôn phối, An táng…) is named by its rite; “nghi thức” when a general word is needed. “Chương trình” is not reused for the song list. Backend notifications still say “sự kiện” (requested from the BE). |
 | `SongList` | Danh sách bài hát | Song list, danh sách nhạc | |
 | `Rehearsal` | Buổi tập | Session, rehearsal | |
 | Participation request / response | Xác nhận tham gia; yêu cầu xác nhận tham gia | Request, participation request | Use “phục vụ” only when the sentence needs to explain the liturgical context. |
+| Participation answer | Sẽ tham gia / Báo vắng / Chưa chắc / Chưa phản hồi | Xác nhận, Từ chối, Không tham gia, Chưa chắc chắn | Owner 2026-12-10. “Báo vắng” keeps the answer before the Mass apart from attendance (Vắng có phép / Vắng không phép). |
 | `ServiceRoster` | Phân công | Roster, staffing | Use “phân công phục vụ” when the target is not obvious. |
-| Practice assignment | Bài tập | Assignment, task | A “bài tập” can have an instruction, due date and submission. |
-| Practice submission | Bản thu | Submission, attempt | “Lần nộp” is useful only when distinguishing attempts. |
+| Personnel requirement | Số người cần; per song: Người cần cho bài này; done: Đã đủ người | Yêu cầu nhân sự, nhân sự, vai | Owner 2026-12-10. The whole-Mass scope is always “Cả Thánh lễ”, never “cả buổi lễ”. |
+| Practice assignment | Bài tập; Giao bài tập / Gỡ bài tập | Assignment, task, thu hồi bài tập | Owner 2026-12-10 kept “Bài tập”. |
+| Practice review | Chờ nghe; Nghe và nhận xét (row button: Nghe & góp ý); Đạt yêu cầu; Cần tập thêm; Quá hạn gửi | Chấm, chấm bài, chờ chấm, Đạt, Cần chỉnh sửa | Owner 2026-12-10. Automatic pitch scoring is “Đánh giá tự động”. Backend states unchanged. |
+| Practice submission | Bản thu; gửi bản thu; Hạn gửi bản thu (narrow column: Hạn gửi) | Submission, attempt, nộp, nộp bài, hạn nộp | “Lần gửi” only when distinguishing attempts. |
+| Voice part | Bè; no voice part: Chưa phân bè; menu: Duyệt bè & kỹ năng | Kỹ năng bè, bè từ kỹ năng | The BE stores voice parts as skills; the UI does not say so. |
+| Director nomination training | Tập huấn; Gửi đi tập huấn; Khoá tập huấn; Đang tập huấn; Miễn tập huấn; course result Đạt / Không đạt | Đào tạo, cử đi học, khoá học | Owner 2026-12-10. |
+| Sunday | Chúa Nhật | Chúa nhật, Chủ nhật | Catalog names typed by the Admin are data and stay as entered. |
 | Attendance | Điểm danh | Attendance status | Values: Có mặt, Đi trễ, Vắng có phép, Vắng không phép. |
 | `sampleAudio` | Âm thanh mẫu | Audio mẫu | Pending owner confirmation; use the clearer Vietnamese form in new copy. |
 | File in a user action | Tệp | File | Keep file extensions and format names unchanged. |
@@ -73,7 +79,7 @@ Use this order:
 2. The reason, when the backend provides a user-safe reason.
 3. The recovery action.
 
-Examples: “Không thể tải danh sách ca viên. Vui lòng thử lại.”; “Chương trình đã bị hủy, danh sách bài hát chỉ còn xem.”
+Examples: “Không thể tải danh sách ca viên. Vui lòng thử lại.”; “Lễ đã bị hủy, danh sách bài hát chỉ còn xem.”
 
 Network and server failures use the shared copy in `src/lib/api/errors.ts` and `src/shared/ui/ErrorState.tsx`. Feature-specific backend codes stay in feature error maps.
 
@@ -89,15 +95,19 @@ Say what changed and who will be notified when that is a real consequence: “Đ
 
 ### Fixed in this pass
 
-- Standardized operational copy for the same `LiturgicalEvent` so pages and feature errors use “chương trình” / “Chương trình phụng vụ” rather than switching to “Sự kiện”.
+- Standardized operational copy for the same `LiturgicalEvent` so pages and feature errors use one word instead of switching to “Sự kiện” (later replaced by “lễ” / “Lịch lễ” in the Catholic-choir pass below).
 - Replaced choir-member references in participation and roster actions with “ca viên”.
 - Replaced user-facing “Audio mẫu” / “Trình phát audio” with “Âm thanh mẫu” / “Trình phát âm thanh” in the library and practice surfaces.
 - Kept API codes, enum values, route names, request payloads and technical identifiers unchanged.
 - Preserved the owner-approved “Xác nhận hộ” behavior for past events; its test/demo warning remains required.
 
+### Catholic-choir pass (2026-12-10)
+
+- Applied the owner-approved vocabulary above across pages, feature error maps, activity-log labels and tests: “lễ” / “Thánh lễ” / “Lịch lễ”, the practice review words, participation answers, personnel wording, voice parts and nomination training.
+- Removed “Admin”, “máy chủ” and “cấu hình” from user-facing attendance copy; unified “Chúa Nhật”, “Thánh lễ”, “lời bài hát” and the “hoá / khoá” spelling.
+
 ### Still to review in a later pass
 
-- Audit-log and report vocabulary may need an owner decision on whether `LiturgicalEvent` should be displayed as “Sự kiện phụng vụ” or “Chương trình phụng vụ” in historical records. This pass does not change the technical audit meaning.
 - “Âm thanh mẫu” is clearer Vietnamese but needs owner confirmation before it becomes a product-wide term for all documentation and Mobile copy.
 - Notification titles and content originate from the backend in some flows. The Web must not rewrite those strings without a backend contract or an explicit owner decision.
 - Any domain term not present in the BE contract or business documents stays marked for confirmation; agents must not infer a Catholic liturgical term from general knowledge.

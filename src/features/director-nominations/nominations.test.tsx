@@ -192,7 +192,7 @@ describe('NominationsPage', () => {
     fireEvent.mouseDown(drawer.getByLabelText(/Ca viên/))
     fireEvent.click(await screen.findByTitle('An Nguyễn'))
 
-    expect(await drawer.findByText('An Nguyễn đang có một đề cử chưa kết thúc (Đang đào tạo).')).toBeInTheDocument()
+    expect(await drawer.findByText('An Nguyễn đang có một đề cử chưa kết thúc (Đang tập huấn).')).toBeInTheDocument()
     expect(drawer.getByRole('button', { name: 'Gửi đề cử' })).toBeDisabled()
     expect(create).not.toHaveBeenCalled()
   }, 30_000)

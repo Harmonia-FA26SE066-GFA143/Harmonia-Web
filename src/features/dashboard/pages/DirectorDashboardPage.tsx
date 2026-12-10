@@ -10,7 +10,7 @@ import { usePendingSkills } from '@/features/skill-approval'
 import { useSongList } from '@/features/song-lists'
 import { parseUtc } from '@/lib/api/dates'
 import { CountUp, StaggerGroup } from '@/shared/motion'
-import { AllDone, EmptyState, ErrorState, Icon, PageHeader, PRACTICE_AREA_LABEL, PROGRAM_NOUN, PROGRAM_NOUN_SHORT, SectionSkeleton } from '@/shared/ui'
+import { AllDone, EmptyState, ErrorState, Icon, PageHeader, PRACTICE_AREA_LABEL, PROGRAM_NOUN, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import '../dashboard-motion.css'
 import { NextMassPanel, UpcomingStrip } from '../components/NextMass'
@@ -39,7 +39,7 @@ function PriestNote({ programId }: Readonly<{ programId: string }>) {
 
 /** The area a task belongs to, as a chip in its area's cloth (artifact DirectorDashboard). */
 const areas = {
-  program: { label: PROGRAM_NOUN_SHORT, tone: 'liturgy' },
+  program: { label: PROGRAM_NOUN, tone: 'liturgy' },
   practice: { label: PRACTICE_AREA_LABEL, tone: 'practice' },
   skill: { label: 'Kỹ năng', tone: 'attention' },
 } as const
@@ -141,15 +141,15 @@ function TaskList({ tasks, overflow }: Readonly<{ tasks: Task[]; overflow: numbe
 
 /** The oldest recordings waiting for a grade, graded on the practice page. */
 function PendingSubmissions({ submissions }: Readonly<{ submissions: ReturnType<typeof useSubmissions> }>) {
-  if (submissions.isPending) return <SectionSkeleton rows={3} label="Đang tải bài tập chờ chấm" />
+  if (submissions.isPending) return <SectionSkeleton rows={3} label="Đang tải bài tập chờ nghe" />
   if (submissions.isError) {
-    return <ErrorState headingLevel={3} title="Không thể tải bài tập chờ chấm" error={submissions.error} hasData={false} onRetry={() => submissions.refetch()} retrying={submissions.isFetching} />
+    return <ErrorState headingLevel={3} title="Không thể tải bài tập chờ nghe" error={submissions.error} hasData={false} onRetry={() => submissions.refetch()} retrying={submissions.isFetching} />
   }
   const items = submissions.data.items
   return (
     <>
       {items.length === 0 ? (
-        <Typography.Paragraph className="hm-sheet-section__empty">Không có bản thu nào chờ chấm.</Typography.Paragraph>
+        <Typography.Paragraph className="hm-sheet-section__empty">Không có bản thu nào chờ nghe.</Typography.Paragraph>
       ) : (
         <StaggerGroup as="ul" staggerMs={38} triggerKey={items.length} style={{ margin: 0, padding: 0, listStyle: 'none' }}>
           {items.map((item, index) => (
@@ -158,11 +158,11 @@ function PendingSubmissions({ submissions }: Readonly<{ submissions: ReturnType<
                 <Flex vertical style={{ minWidth: 0 }}>
                   <Typography.Text style={{ fontWeight: 600 }}>{item.memberName}</Typography.Text>
                   <Typography.Text style={muted}>
-                    {item.assignmentTitle} · lần {item.attemptNo} · nộp {dayjs(parseUtc(item.submittedAt)).format('HH:mm DD/MM')}
+                    {item.assignmentTitle} · lần {item.attemptNo} · gửi {dayjs(parseUtc(item.submittedAt)).format('HH:mm DD/MM')}
                   </Typography.Text>
                 </Flex>
-                <Link to={paths.director.practice} aria-label={`Chấm bản thu của ${item.memberName}`} style={{ fontWeight: 500, flexShrink: 0, whiteSpace: 'nowrap' }}>
-                  Chấm bài
+                <Link to={paths.director.practice} aria-label={`Nghe bản thu của ${item.memberName}`} style={{ fontWeight: 500, flexShrink: 0, whiteSpace: 'nowrap' }}>
+                  Nghe và nhận xét
                 </Link>
               </Flex>
             </li>
@@ -213,15 +213,15 @@ export function DirectorDashboardPage() {
       key: 'skills',
       area: 'skill',
       text: skills.isError ? <Typography.Text type="danger">Không thể tải số kỹ năng chờ duyệt.</Typography.Text> : `Duyệt ${skillCount} kỹ năng ca viên đã khai`,
-      action: <Link to={paths.director.skillApproval} aria-label="Duyệt kỹ năng" style={{ fontWeight: 500 }}>Duyệt <Icon name="arrow-right" /></Link>,
+      action: <Link to={paths.director.skillApproval} aria-label="Duyệt bè & kỹ năng" style={{ fontWeight: 500 }}>Duyệt <Icon name="arrow-right" /></Link>,
     })
   }
   if (submissions.isError || submissionCount > 0) {
     tasks.push({
       key: 'submissions',
       area: 'practice',
-      text: submissions.isError ? <Typography.Text type="danger">Không thể tải số bản thu chờ chấm.</Typography.Text> : `Chấm ${submissionCount} bản thu bài tập`,
-      action: <Link to={paths.director.practice} style={{ fontWeight: 500 }}>Chấm bài <Icon name="arrow-right" /></Link>,
+      text: submissions.isError ? <Typography.Text type="danger">Không thể tải số bản thu chờ nghe.</Typography.Text> : `Nghe ${submissionCount} bản thu bài tập`,
+      action: <Link to={paths.director.practice} style={{ fontWeight: 500 }}>Nghe và nhận xét <Icon name="arrow-right" /></Link>,
     })
   }
   // Skills and recordings first: what folds into "và N việc khác" is then song lists, which that link leads to.
@@ -265,25 +265,25 @@ export function DirectorDashboardPage() {
           </div>
           <Section
             id="upcoming-heading"
-            title="Chương trình sắp tới"
+            title="Lễ sắp tới"
             extra={
               <Link to={paths.director.programs} className="hm-sheet-section__link">
-                Tất cả chương trình <Icon name="arrow-right" />
+                Tất cả lễ <Icon name="arrow-right" />
               </Link>
             }
           >
-            {programs.isPending && <SectionSkeleton rows={2} label="Đang tải chương trình sắp tới" />}
+            {programs.isPending && <SectionSkeleton rows={2} label="Đang tải lễ sắp tới" />}
             {programs.isError && (
-              <ErrorState headingLevel={3} title="Không thể tải chương trình sắp tới" error={programs.error} hasData={false} onRetry={() => programs.refetch()} retrying={programs.isFetching} />
+              <ErrorState headingLevel={3} title="Không thể tải lễ sắp tới" error={programs.error} hasData={false} onRetry={() => programs.refetch()} retrying={programs.isFetching} />
             )}
             {programs.data !== undefined && later.length === 0 && (
               <Typography.Paragraph className="hm-sheet-section__empty">
-                {next ? 'Chưa có chương trình nào sau Thánh lễ kế tiếp.' : 'Chưa có chương trình sắp tới. Chương trình Cha xứ công bố sẽ xuất hiện tại đây.'}
+                {next ? 'Chưa có lễ nào sau Thánh lễ kế tiếp.' : 'Chưa có lễ sắp tới. Lễ Cha xứ công bố sẽ xuất hiện tại đây.'}
               </Typography.Paragraph>
             )}
             {later.length > 0 && <UpcomingStrip programs={later.slice(0, programLimit)} />}
           </Section>
-          <Section id="practice-heading" title="Bài tập chờ chấm" extra={submissionCount > 5 && <Typography.Text style={muted}>5 trong {submissionCount} bản thu</Typography.Text>}>
+          <Section id="practice-heading" title="Bài tập chờ nghe" extra={submissionCount > 5 && <Typography.Text style={muted}>5 trong {submissionCount} bản thu</Typography.Text>}>
             <PendingSubmissions submissions={submissions} />
           </Section>
         </StaggerGroup>
@@ -305,7 +305,7 @@ export function DirectorDashboardPage() {
                 action={
                   <Flex gap={spacing.sm} wrap justify="center">
                     <Button type="primary" href={paths.director.programs} onClick={(event) => { event.preventDefault(); navigate(paths.director.programs) }}>
-                      Xem {PROGRAM_NOUN.toLowerCase()}
+                      Xem lịch lễ
                     </Button>
                     <Button href={paths.director.library} onClick={(event) => { event.preventDefault(); navigate(paths.director.library) }}>
                       Mở kho bài hát

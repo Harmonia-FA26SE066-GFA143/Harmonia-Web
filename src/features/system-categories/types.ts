@@ -127,7 +127,7 @@ export type DayOfWeek = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursda
 
 /** Sunday first, as the backend sorts mass schedules. */
 export const dayOfWeekLabels: Record<DayOfWeek, string> = {
-  Sunday: 'Chúa nhật',
+  Sunday: 'Chúa Nhật',
   Monday: 'Thứ Hai',
   Tuesday: 'Thứ Ba',
   Wednesday: 'Thứ Tư',

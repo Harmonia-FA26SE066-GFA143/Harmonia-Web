@@ -52,7 +52,7 @@ export const surfaces: Record<Surface, SurfaceConfig> = {
         label: 'Phụng vụ & lịch',
         items: [
           { path: paths.priest.calendar, label: 'Lịch phụng vụ', icon: 'liturgy-season' },
-          { path: paths.priest.programs, label: 'Chương trình phụng vụ', icon: 'program' },
+          { path: paths.priest.programs, label: 'Lịch lễ', icon: 'program' },
         ],
       },
       { label: 'Ca trưởng', items: [{ path: paths.priest.nominations, label: 'Đề cử Ca trưởng', icon: 'nomination', useCount: usePendingNominationCount }] },
@@ -71,14 +71,14 @@ export const surfaces: Record<Surface, SurfaceConfig> = {
           { path: paths.director.members, label: 'Danh sách ca viên', icon: 'choir-member' },
           { path: paths.director.choirs, label: 'Quản lý ca đoàn', icon: 'choir' },
           { path: paths.director.joinRequests, label: 'Yêu cầu vào ca đoàn', icon: 'member-add', useCount: usePendingJoinRequestCount },
-          { path: paths.director.skillApproval, label: 'Duyệt kỹ năng', icon: 'skill-approval', useCount: usePendingSkillCount },
+          { path: paths.director.skillApproval, label: 'Duyệt bè & kỹ năng', icon: 'skill-approval', useCount: usePendingSkillCount },
           { path: paths.director.nominations, label: 'Đề cử Ca trưởng', icon: 'nomination' },
         ],
       },
       {
         label: 'Phụng vụ & âm nhạc',
         items: [
-          { path: paths.director.programs, label: 'Chương trình phụng vụ', icon: 'program' },
+          { path: paths.director.programs, label: 'Lịch lễ', icon: 'program' },
           { path: paths.director.library, label: 'Kho bài hát', icon: 'song' },
         ],
       },
@@ -145,7 +145,7 @@ export const surfaces: Record<Surface, SurfaceConfig> = {
 /** Shown on role-neutral pages (e.g. Hồ sơ cá nhân) when no signed-in role is known. */
 export const workspaceSections: NavSection[] = [
   {
-    label: 'Không gian làm việc',
+    label: 'Trang làm việc',
     items: (Object.keys(surfaces) as Surface[]).map((surface) => ({
       path: surfaces[surface].basePath,
       label: surfaces[surface].label,

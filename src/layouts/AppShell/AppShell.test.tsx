@@ -195,7 +195,7 @@ describe('AppShell', () => {
     setViewportWidth(1280)
     renderShellAt('/profile')
 
-    const nav = await screen.findByRole('navigation', { name: 'Các trang của Không gian làm việc' })
+    const nav = await screen.findByRole('navigation', { name: 'Các trang của Trang làm việc' })
     expect(within(nav).getByText('Quản trị hệ thống')).toBeInTheDocument()
     expect(within(nav).getByText('Ca trưởng')).toBeInTheDocument()
   })

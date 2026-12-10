@@ -71,7 +71,7 @@ export function MemberFormDrawer({ member, saving = false, onSubmit, onCancel }:
             <dd>{personName(member.fullName, member.saintName)}</dd>
             <dt>Email</dt>
             <dd>{member.email}</dd>
-            <dt>Bè (từ kỹ năng đã duyệt)</dt>
+            <dt>Bè (theo hồ sơ đã duyệt)</dt>
             <dd>
               <VoicePartTags skills={member.skills} voiceOnly showUnassigned />
             </dd>

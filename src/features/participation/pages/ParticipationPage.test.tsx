@@ -154,7 +154,7 @@ describe('ParticipationPage', () => {
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue(null)
     renderParticipation('/director/participation?programId=gone')
 
-    expect(await screen.findByRole('heading', { name: 'Không tìm thấy chương trình phụng vụ' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Không tìm thấy lễ' })).toBeInTheDocument()
     expect(get).not.toHaveBeenCalled()
   })
 
@@ -168,7 +168,7 @@ describe('ParticipationPage', () => {
 
     expect(await screen.findByText(/Lễ Các Thánh/)).toBeInTheDocument()
     expect(get).toHaveBeenCalledWith('old')
-    expect(await screen.findByText('Chương trình đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
+    expect(await screen.findByText('Lễ đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
 
     // Owner 2026-12-04: confirming on the members' behalf stays for demos (the BE allows it after the Mass).
     fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ }))
@@ -217,7 +217,7 @@ describe('ParticipationPage', () => {
 
     expect(await screen.findByText('Maria Nguyễn Thu Hướng')).toBeInTheDocument()
     expect(screen.getByText('Có thể về muộn')).toBeInTheDocument()
-    fireEvent.click(screen.getByText('Chưa chắc chắn (1)'))
+    fireEvent.click(screen.getByText('Chưa chắc (1)'))
     expect(screen.queryByText('Maria Nguyễn Thu Hướng')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /Gửi thêm cho ca viên chưa được mời/ }))
@@ -241,13 +241,13 @@ describe('ParticipationPage', () => {
     expect(screen.getByText(/Cập nhật lúc \d{2}:\d{2}/)).toBeInTheDocument()
     expect(screen.getByText('Tất cả (3)')).toBeInTheDocument()
     // Tag text is darker than the Ant Design preset, which is below 4.5:1 for green and gold.
-    expect(screen.getByText('Xác nhận', { selector: '.ant-tag' })).toHaveStyle({ color: '#24503f' })
-    expect(screen.getByText('Chưa chắc chắn', { selector: '.ant-tag' })).toHaveStyle({ color: '#7a4f0c' })
+    expect(screen.getByText('Sẽ tham gia', { selector: '.ant-tag' })).toHaveStyle({ color: '#24503f' })
+    expect(screen.getByText('Chưa chắc', { selector: '.ant-tag' })).toHaveStyle({ color: '#7a4f0c' })
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Tìm ca viên' }), { target: { value: 'Soprano' } })
     expect(await screen.findByText('Tất cả (1)')).toBeInTheDocument()
     expect(screen.getByText('Chưa phản hồi (1)')).toBeInTheDocument()
-    expect(screen.getByText('Xác nhận (0)')).toBeInTheDocument()
+    expect(screen.getByText('Sẽ tham gia (0)')).toBeInTheDocument()
   })
 
   it('explains a refusal of the backend', async () => {
@@ -261,7 +261,7 @@ describe('ParticipationPage', () => {
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(await within(dialog).findByRole('button', { name: 'Gửi cho 3 ca viên' }))
 
-    expect(await screen.findByText(/đã được gửi yêu cầu cho chương trình này/)).toBeInTheDocument()
+    expect(await screen.findByText(/đã được gửi yêu cầu cho lễ này/)).toBeInTheDocument()
   })
 
   it('offers to confirm on the members’ behalf only while someone has not answered', async () => {
@@ -309,7 +309,7 @@ describe('ParticipationPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận hộ' }))
-    expect(await screen.findByText('Chỉ ca trưởng của ca đoàn phụ trách chương trình mới làm được việc này.')).toBeInTheDocument()
+    expect(await screen.findByText('Chỉ ca trưởng của ca đoàn phụ trách lễ mới làm được việc này.')).toBeInTheDocument()
 
     const retry = screen.getByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ })
     await waitFor(() => expect(retry).toBeEnabled())
@@ -334,7 +334,7 @@ describe('ParticipationPage', () => {
     vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([asked('m3', 'Anna Đặng Thị Mai')])
     renderParticipation('/director/participation?programId=p1')
 
-    expect(await screen.findByText('Chương trình đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
+    expect(await screen.findByText('Lễ đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Gửi thêm cho ca viên chưa được mời/ })).toBeDisabled()
     expect(screen.queryByRole('button', { name: /Gửi yêu cầu xác nhận/ })).toBeNull()
   })
@@ -348,7 +348,7 @@ describe('ParticipationPage', () => {
     vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([asked('m3', 'Anna Đặng Thị Mai')])
     renderParticipation('/director/participation?programId=today-past')
 
-    expect(await screen.findByText('Chương trình đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
+    expect(await screen.findByText('Lễ đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Gửi thêm cho ca viên chưa được mời/ })).toBeDisabled()
   })
 

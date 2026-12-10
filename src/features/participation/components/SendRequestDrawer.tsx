@@ -73,7 +73,7 @@ export function SendRequestDrawer({ open, programId, excludedMemberIds, sending 
         <ErrorState title="Không thể tải danh sách ca viên" error={invitable.error} hasData={false} onRetry={() => invitable.refetch()} retrying={invitable.isFetching} />
       )}
       {invitable.data && available.length === 0 && (
-        <EmptyState title="Mọi ca viên đã được gửi yêu cầu" description="Chỉ ca viên đang sinh hoạt của các ca đoàn phục vụ chương trình được mời." />
+        <EmptyState title="Mọi ca viên đã được gửi yêu cầu" description="Chỉ ca viên đang sinh hoạt của các ca đoàn phục vụ lễ được mời." />
       )}
       {available.length > 0 && (
         <Flex vertical gap={spacing.sm}>
@@ -96,7 +96,7 @@ export function SendRequestDrawer({ open, programId, excludedMemberIds, sending 
             Chọn tất cả ({selected.length}/{available.length})
           </Checkbox>
           {visible.length === 0 ? (
-            <Typography.Text style={{ color: colors.textMuted }}>Không có ca viên nào khớp từ khóa.</Typography.Text>
+            <Typography.Text style={{ color: colors.textMuted }}>Không có ca viên nào khớp từ khoá.</Typography.Text>
           ) : (
             <Checkbox.Group
               value={selected.filter((id) => visible.some((member) => member.id === id))}

@@ -284,7 +284,7 @@ export function EventForm({
           <Form.Item
             label="Mùa phụng vụ"
             name="seasonId"
-            rules={keepSeason ? [{ required: true, message: 'Chương trình đã công bố phải giữ mùa phụng vụ.' }] : undefined}
+            rules={keepSeason ? [{ required: true, message: 'Lễ đã công bố phải giữ mùa phụng vụ.' }] : undefined}
             extra={
               event
                 ? undefined
@@ -293,8 +293,8 @@ export function EventForm({
           >
             <Select {...SELECT_POPUP_PROPS} allowClear={!keepSeason} placeholder="Chọn mùa phụng vụ" options={seasons} notFoundContent={emptyCatalog} />
           </Form.Item>
-          <Form.Item label="Loại chương trình" name="categoryId">
-            <Select {...SELECT_POPUP_PROPS} allowClear placeholder="Chọn loại chương trình" options={categories} notFoundContent={emptyCatalog} />
+          <Form.Item label="Loại lễ" name="categoryId">
+            <Select {...SELECT_POPUP_PROPS} allowClear placeholder="Chọn loại lễ" options={categories} notFoundContent={emptyCatalog} />
           </Form.Item>
         </div>
         <Form.Item

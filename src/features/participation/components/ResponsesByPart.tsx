@@ -46,20 +46,20 @@ export function ResponsesByPart({ requests, skillsOf, programId }: Readonly<{ re
         <Flex wrap gap={spacing.sm} style={{ ...muted, alignItems: 'center' }} aria-hidden>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <span className="hm-part-legend__swatch is-confirmed" />
-            Xác nhận
+            Sẽ tham gia
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <span className="hm-part-legend__swatch is-declined" />
-            Từ chối
+            Báo vắng
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <span className="hm-part-legend__swatch is-open" />
-            Chưa rõ / chưa trả lời
+            Chưa chắc / chưa phản hồi
           </span>
         </Flex>
       )}
       {counted.length === 0 ? (
-        <Typography.Text style={muted}>Chưa có ca viên nào được mời có kỹ năng bè đã duyệt.</Typography.Text>
+        <Typography.Text style={muted}>Chưa có ca viên nào được mời đã được phân bè.</Typography.Text>
       ) : (
         <ul className="hm-part-bars">
           {parts.map((part, index) => (
@@ -91,7 +91,7 @@ export function ResponsesByPart({ requests, skillsOf, programId }: Readonly<{ re
           </Link>
         </div>
       )}
-      <Typography.Text style={muted}>Bè lấy theo kỹ năng đã duyệt của ca viên; ca viên chưa có kỹ năng bè không được tính.</Typography.Text>
+      <Typography.Text style={muted}>Bè lấy theo hồ sơ đã duyệt của ca viên; ca viên chưa phân bè không được tính.</Typography.Text>
     </aside>
   )
 }

@@ -88,9 +88,9 @@ describe('DirectorDashboardPage', () => {
     expect(tasks.getByText('Hạn gửi 20/10/2026')).toBeInTheDocument()
     expect(tasks.getByText(/Lễ cử hành 25\/10\/2026/)).toBeInTheDocument()
     expect(await tasks.findByText('Duyệt 4 kỹ năng ca viên đã khai')).toBeInTheDocument()
-    expect(tasks.getByRole('link', { name: 'Duyệt kỹ năng' })).toHaveAttribute('href', '/director/skill-approval')
-    expect(tasks.getByText('Chấm 7 bản thu bài tập')).toBeInTheDocument()
-    expect(tasks.getByRole('link', { name: 'Chấm bài' })).toHaveAttribute('href', '/director/practice')
+    expect(tasks.getByRole('link', { name: 'Duyệt bè & kỹ năng' })).toHaveAttribute('href', '/director/skill-approval')
+    expect(tasks.getByText('Nghe 7 bản thu bài tập')).toBeInTheDocument()
+    expect(tasks.getByRole('link', { name: 'Nghe và nhận xét' })).toHaveAttribute('href', '/director/practice')
     // Skills and recordings come first, then three of the four song lists; the fourth folds into the last line.
     expect(tasks.queryByRole('link', { name: 'Chúa Nhật I Mùa Vọng' })).toBeNull()
     expect(tasks.getByRole('link', { name: /và 1 việc khác/ })).toHaveAttribute('href', '/director/programs')
@@ -115,7 +115,7 @@ describe('DirectorDashboardPage', () => {
     expect(steps.getByText('Quá hạn gửi 25/10/2099')).toBeInTheDocument()
     // 2. Participation, with who has not said yes.
     expect(steps.getByRole('link', { name: 'Xác nhận tham gia' })).toHaveAttribute('href', '/director/participation?programId=p1')
-    expect(steps.getByText('1 từ chối · 1 chưa chắc chắn · 2 chưa trả lời')).toBeInTheDocument()
+    expect(steps.getByText('1 báo vắng · 1 chưa chắc · 2 chưa trả lời')).toBeInTheDocument()
     // 3. Roster, with each place still open.
     expect(steps.getByRole('link', { name: 'Phân công phục vụ' })).toHaveAttribute('href', '/director/roster?programId=p1')
     expect(steps.getByText('Thiếu 1 vị trí')).toBeInTheDocument()
@@ -129,10 +129,10 @@ describe('DirectorDashboardPage', () => {
     // 5. Practice progress for this Mass, and the review queue of every program.
     expect(steps.getByRole('link', { name: 'Bài tập luyện tập' })).toHaveAttribute('href', '/director/practice?programId=p1')
     expect(steps.getByText('12/30 lượt đạt')).toBeInTheDocument()
-    expect(steps.getByText('4 lượt quá hạn nộp')).toBeInTheDocument()
-    expect(await steps.findByRole('link', { name: '7 bản thu chờ chấm' })).toHaveAttribute('href', '/director/practice')
+    expect(steps.getByText('4 lượt quá hạn gửi')).toBeInTheDocument()
+    expect(await steps.findByRole('link', { name: '7 bản thu chờ nghe' })).toHaveAttribute('href', '/director/practice')
 
-    expect(next.getByRole('link', { name: /Xem chương trình/ })).toHaveAttribute('href', '/director/programs/p1')
+    expect(next.getByRole('link', { name: /Xem lễ/ })).toHaveAttribute('href', '/director/programs/p1')
     expect(screen.getByRole('link', { name: /Lễ Thánh Giuse/ })).toHaveAttribute('href', '/director/programs/p2')
 
     // The one primary is the step waiting on the Director: the list the Priest sent back.
@@ -266,7 +266,7 @@ describe('DirectorDashboardPage', () => {
 
     expect(await screen.findByText('Bạn đã xử lý hết. Không còn việc nào đang chờ.')).toBeInTheDocument()
     expect(await screen.findByRole('region', { name: 'Mùa phụng vụ hôm nay' })).toHaveTextContent('Mùa Vọng')
-    expect(screen.getByText('Không có bản thu nào chờ chấm.')).toBeInTheDocument()
+    expect(screen.getByText('Không có bản thu nào chờ nghe.')).toBeInTheDocument()
   })
 
   it('shows skeletons, not empty copy, while the programs load', () => {
@@ -286,10 +286,10 @@ describe('DirectorDashboardPage', () => {
     renderPage(<DirectorDashboardPage />, '/director')
 
     expect(await screen.findByRole('heading', { name: 'Chưa có Thánh lễ nào được công bố sắp tới' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Xem chương trình phụng vụ' })).toHaveAttribute('href', '/director/programs')
+    expect(screen.getByRole('link', { name: 'Xem lịch lễ' })).toHaveAttribute('href', '/director/programs')
     expect(screen.getByRole('link', { name: 'Mở kho bài hát' })).toHaveAttribute('href', '/director/library')
     // POST /api/liturgical-events is ParishPriest only (LiturgicalEventsController.cs:38-39).
-    expect(screen.queryByText(/Tạo chương trình/)).toBeNull()
+    expect(screen.queryByText(/Thêm lễ/)).toBeNull()
     expect(screen.queryByRole('button', { name: /Tạo/ })).toBeNull()
     expect(screen.queryByRole('list', { name: 'Các mục chuẩn bị' })).toBeNull()
   })
@@ -299,7 +299,7 @@ describe('DirectorDashboardPage', () => {
     vi.spyOn(programsApi, 'listPrograms').mockRejectedValue(new ApiError(403, undefined))
     renderPage(<DirectorDashboardPage />, '/director')
 
-    expect(await screen.findByRole('heading', { name: 'Không thể tải chương trình sắp tới' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Không thể tải lễ sắp tới' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Không thể tải Thánh lễ kế tiếp' })).toBeInTheDocument()
     // The skill and recording counts do not depend on the programs.
     expect(await screen.findByText('Duyệt 4 kỹ năng ca viên đã khai')).toBeInTheDocument()

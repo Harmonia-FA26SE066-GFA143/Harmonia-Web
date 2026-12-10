@@ -397,7 +397,7 @@ export function SongDetailPage() {
           </div>
           <div className="ct-sheet-body">
             <Typography.Paragraph style={{ color: colors.textMuted }}>
-              Xem bản nhạc, đọc lời ca và nghe audio. Tài liệu được sắp theo từng nhóm bên dưới.
+              Xem bản nhạc, đọc lời bài hát và nghe âm thanh mẫu. Tài liệu được sắp theo từng nhóm bên dưới.
             </Typography.Paragraph>
             {materials.isPending && <SectionSkeleton rows={3} label="Đang tải tài liệu" />}
             {materials.isError && (

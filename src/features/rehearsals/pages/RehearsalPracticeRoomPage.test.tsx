@@ -567,13 +567,13 @@ describe('RehearsalPracticeRoomPage cross-links', () => {
     renderFromSchedule('e1')
     await findFallback(SONG_A)
     await waitFor(() => expect(rehearsalsApi.getRehearsal).toHaveBeenCalledWith('r1'))
-    expect(screen.getByRole('link', { name: 'Xem chương trình' })).toHaveAttribute('href', '/director/programs/e1')
+    expect(screen.getByRole('link', { name: 'Xem lễ' })).toHaveAttribute('href', '/director/programs/e1')
   })
 
   it('shows no program link when the rehearsal prepares none', async () => {
     renderFromSchedule()
     await findFallback(SONG_A)
-    expect(screen.queryByRole('link', { name: 'Xem chương trình' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Xem lễ' })).toBeNull()
   })
 
   it('"Điểm danh" opens the attendance page', async () => {
@@ -603,7 +603,7 @@ describe('RehearsalPracticeRoomPage cross-links', () => {
     renderPage(<SeededRoom />, '/director/rehearsals/:rehearsalId', '/director/rehearsals/r1')
     await findFallback(SONG_A)
     await waitFor(() => expect(rehearsalsApi.getRehearsal).toHaveBeenCalledWith('r1'))
-    expect(screen.getByRole('link', { name: 'Xem chương trình' })).toHaveAttribute('href', '/director/programs/e1')
+    expect(screen.getByRole('link', { name: 'Xem lễ' })).toHaveAttribute('href', '/director/programs/e1')
     expect(list).not.toHaveBeenCalled()
   })
 })

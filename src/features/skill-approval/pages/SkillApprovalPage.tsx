@@ -130,9 +130,9 @@ export function SkillApprovalPage() {
   return (
     <>
       <PageHeader
-        title="Duyệt kỹ năng"
+        title="Duyệt bè & kỹ năng"
         description="Ca viên khai báo kỹ năng trên ứng dụng; duyệt hoặc từ chối kèm lý do. Ca viên sẽ nhận được thông báo."
-        breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Duyệt kỹ năng' }]}
+        breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Duyệt bè & kỹ năng' }]}
       />
 
       <section ref={results} tabIndex={-1} aria-label="Kỹ năng chờ duyệt" style={{ outline: 'none' }}>

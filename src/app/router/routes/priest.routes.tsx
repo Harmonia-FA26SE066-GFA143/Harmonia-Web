@@ -3,7 +3,7 @@ import { paths } from '../paths'
 import { pageRoute } from '../pageRoute'
 
 const area = 'Cha xứ'
-const programs = 'Chương trình phụng vụ'
+const programs = 'Lịch lễ'
 const loadPrograms = () => import('@/features/liturgical-programs')
 
 /**
@@ -28,17 +28,17 @@ export const priestRoutes: RouteObject[] = [
   ),
   pageRoute(
     paths.priest.programs,
-    { title: 'Chương trình phụng vụ', breadcrumb: [area, programs] },
+    { title: 'Lịch lễ', breadcrumb: [area, programs] },
     async () => (await loadPrograms()).PriestProgramListPage,
   ),
   pageRoute(
     paths.priest.programCreate,
-    { title: 'Tạo chương trình', breadcrumb: [area, programs, 'Tạo chương trình'] },
+    { title: 'Thêm lễ', breadcrumb: [area, programs, 'Thêm lễ'] },
     async () => (await loadPrograms()).CreateProgramPage,
   ),
   pageRoute(
     paths.priest.programDetail,
-    { title: 'Chi tiết chương trình phụng vụ', breadcrumb: [area, programs, 'Chi tiết chương trình'] },
+    { title: 'Chi tiết lễ', breadcrumb: [area, programs, 'Chi tiết lễ'] },
     async () => (await loadPrograms()).PriestProgramDetailPage,
   ),
   pageRoute(

@@ -104,7 +104,7 @@ export function SubstituteDirectorModal({ eventId, choir, onClose }: Readonly<Su
         >
           <div className="hm-form-context">
             <Typography.Paragraph style={{ margin: 0, color: colors.textMuted }}>
-              Chỉ áp dụng cho chương trình này. Người thay có quyền ca trưởng của ca đoàn ở chương trình này
+              Chỉ áp dụng cho lễ này. Người thay có quyền ca trưởng của ca đoàn ở lễ này
               {choir.directorName ? `; ${choir.directorName} vẫn giữ quyền.` : '.'}
             </Typography.Paragraph>
           </div>

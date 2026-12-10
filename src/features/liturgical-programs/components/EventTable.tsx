@@ -32,7 +32,7 @@ export function EventTable({ events, onOpen, pagination = false, loading, select
     },
     {
       key: 'name',
-      title: 'Chương trình',
+      title: 'Lễ',
       render: (_, event) => (
         <Flex vertical>
           <Typography.Text strong delete={event.status === 'cancelled'}>

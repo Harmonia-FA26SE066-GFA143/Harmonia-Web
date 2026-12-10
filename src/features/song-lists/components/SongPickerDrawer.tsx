@@ -62,7 +62,7 @@ export function SongPickerDrawer({ listedSongIds, suggestedFilters, onAdd, onCan
         {canSuggest && (
           <Flex wrap align="center" gap={spacing.sm}>
             {suggestionApplied ? (
-              <Typography.Text style={{ color: colors.textMuted }}>Đang lọc theo mùa và loại lễ của chương trình.</Typography.Text>
+              <Typography.Text style={{ color: colors.textMuted }}>Đang lọc theo mùa và loại của lễ này.</Typography.Text>
             ) : (
               <Button icon={<Icon name="filter" />} onClick={() => setFilters({ ...filters, ...suggestedFilters, search: filters.search })}>
                 Áp dụng gợi ý mùa & loại lễ

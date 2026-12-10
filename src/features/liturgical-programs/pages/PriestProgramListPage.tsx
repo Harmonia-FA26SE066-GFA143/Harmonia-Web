@@ -34,23 +34,23 @@ export function PriestProgramListPage() {
 
   const confirmPublish = () =>
     modal.confirm({
-      title: `Công bố ${selected.length} chương trình đã chọn?`,
-      content: 'Ca trưởng nhận thông báo, ca viên của các ca đoàn phục vụ được mời xác nhận tham gia, và các chương trình hiện trong lịch.',
+      title: `Công bố ${selected.length} lễ đã chọn?`,
+      content: 'Ca trưởng nhận thông báo, ca viên của các ca đoàn phục vụ được mời xác nhận tham gia, và các lễ hiện trong lịch.',
       okText: 'Công bố',
       cancelText: CANCEL_LABEL,
       onOk: async () => {
         const { published, notInvited, nobody, refused } = await publish.mutateAsync(selected)
         setSelectedIds(refused.map(({ event }) => event.id))
         if (refused.length === 0 && notInvited === 0 && nobody === 0) {
-          message.success(`Đã công bố ${published} chương trình.`)
+          message.success(`Đã công bố ${published} lễ.`)
           return
         }
         modal.warning({
-          title: `Đã công bố ${published} trong số ${selected.length} chương trình`,
+          title: `Đã công bố ${published} trong số ${selected.length} lễ`,
           content: (
             <>
-              {notInvited > 0 && `${notInvited} chương trình chưa gửi được lời mời cho ca viên; ca trưởng có thể gửi ở trang Xác nhận tham gia.`}
-              {nobody > 0 && ` ${nobody} chương trình chưa mời được ai vì các ca đoàn phục vụ chưa có ca viên.`}
+              {notInvited > 0 && `${notInvited} lễ chưa gửi được lời mời cho ca viên; ca trưởng có thể gửi ở trang Xác nhận tham gia.`}
+              {nobody > 0 && ` ${nobody} lễ chưa mời được ai vì các ca đoàn phục vụ chưa có ca viên.`}
               {refused.length > 0 && (
                 <ul style={{ paddingInlineStart: spacing.lg }}>
                   {refused.map(({ event, error }) => (
@@ -88,7 +88,7 @@ export function PriestProgramListPage() {
 
   const createButton = (
     <Button type="primary" icon={<Icon name="add" />} onClick={() => navigate(paths.priest.programCreate)}>
-      Tạo chương trình
+      Thêm lễ
     </Button>
   )
 
@@ -98,8 +98,8 @@ export function PriestProgramListPage() {
   return (
     <>
       <PageHeader
-        title="Chương trình phụng vụ"
-        breadcrumb={[{ title: 'Cha xứ' }, { title: 'Chương trình phụng vụ' }]}
+        title="Lịch lễ"
+        breadcrumb={[{ title: 'Cha xứ' }, { title: 'Lịch lễ' }]}
         extra={
           empty ? (
             <GenerateEventsButton />
@@ -111,14 +111,14 @@ export function PriestProgramListPage() {
           )
         }
       />
-      {events.isPending && <SectionSkeleton rows={6} label="Đang tải danh sách chương trình" />}
+      {events.isPending && <SectionSkeleton rows={6} label="Đang tải danh sách lễ" />}
       {events.isError && (
-        <ErrorState title="Không thể tải danh sách chương trình" error={events.error} hasData={events.data !== undefined} onRetry={() => events.refetch()} retrying={events.isFetching} />
+        <ErrorState title="Không thể tải danh sách lễ" error={events.error} hasData={events.data !== undefined} onRetry={() => events.refetch()} retrying={events.isFetching} />
       )}
       {empty && (
         <EmptyState
-          icon={<EmptyWeek />} title="Chưa có chương trình phụng vụ nào"
-          description="Tạo chương trình đầu tiên, rồi công bố để Ca trưởng bắt đầu chuẩn bị."
+          icon={<EmptyWeek />} title="Chưa có lễ nào"
+          description="Thêm lễ đầu tiên, rồi công bố để Ca trưởng bắt đầu chuẩn bị."
           action={createButton}
         />
       )}
@@ -153,7 +153,7 @@ export function PriestProgramListPage() {
                   }}
                 >
                   <Button type="primary" onClick={confirmPublish}>
-                    Công bố {selected.length} chương trình đã chọn
+                    Công bố {selected.length} lễ đã chọn
                   </Button>
                   <Button size="small" type="text" onClick={() => setSelectedIds([])}>
                     Bỏ chọn

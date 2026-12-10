@@ -39,7 +39,7 @@ const assignMessages: Record<string, string> = {
   SKILL_INACTIVE: 'Kỹ năng đã ngừng dùng.',
   MEMBER_SKILL_GENDER_REQUIRED: 'Ca viên chưa khai giới tính; kỹ năng này chỉ dành cho một giới.',
   MEMBER_SKILL_GENDER_MISMATCH: 'Kỹ năng này dành cho giới khác với ca viên.',
-  MEMBER_SKILL_ALREADY_DECLARED: 'Ca viên đã có hoặc đang khai kỹ năng này. Duyệt khai báo ở trang Duyệt kỹ năng.',
+  MEMBER_SKILL_ALREADY_DECLARED: 'Ca viên đã có hoặc đang khai kỹ năng này. Duyệt khai báo ở trang Duyệt bè & kỹ năng.',
 }
 
 /**

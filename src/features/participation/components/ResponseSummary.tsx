@@ -5,7 +5,7 @@ import { participationResponseLabels, type ParticipationResponse } from '../type
 
 export type ResponseCounts = Record<ParticipationResponse | 'none' | 'sent', number>
 
-// Spec order: Xác nhận, Từ chối, Chưa chắc chắn; "Chưa phản hồi" is the waiting cell.
+// Spec order: Sẽ tham gia, Báo vắng, Chưa chắc; "Chưa phản hồi" is the waiting cell.
 const answers: { key: ParticipationResponse; label: string }[] = [
   { key: 'confirmed', label: participationResponseLabels.confirmed },
   { key: 'declined', label: participationResponseLabels.declined },

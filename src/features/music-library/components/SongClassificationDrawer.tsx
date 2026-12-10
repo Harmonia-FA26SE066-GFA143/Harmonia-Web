@@ -183,7 +183,7 @@ export function SongClassificationDrawer({ open, classification, saving = false,
         </Form.Item>
       </div>
       <div className="hm-form-section">
-        <p className="hm-rubric">Yêu cầu nhân sự và nhạc cụ</p>
+        <p className="hm-rubric">Số người cần và nhạc cụ</p>
         <RequirementList name="vocalRequirements" label="Yêu cầu bè giọng" addLabel="Thêm bè giọng" options={vocal} />
         <RequirementList name="instrumentRequirements" label="Yêu cầu nhạc cụ" addLabel="Thêm nhạc cụ" options={instrument} />
       </div>

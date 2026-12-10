@@ -72,19 +72,19 @@ function SongsField() {
     eventId &&
     defaults.mutate(eventId, {
       onSuccess: (list) => {
-        if (list.length === 0) return message.info('Chương trình chưa có danh sách bài hát đã duyệt.')
+        if (list.length === 0) return message.info('Lễ chưa có danh sách bài hát đã duyệt.')
         // Audit #4: the songs and notes already chosen are replaced only once the director agrees.
         if (!chosen?.length) return apply(list)
         modal.confirm({
           title: 'Thay các bài hát đã chọn?',
-          content: `Danh sách sẽ thay bằng ${list.length} bài đã duyệt của chương trình; ghi chú đã nhập cho từng bài cũng được thay.`,
+          content: `Danh sách sẽ thay bằng ${list.length} bài đã duyệt của lễ; ghi chú đã nhập cho từng bài cũng được thay.`,
           okText: 'Thay danh sách',
           cancelText: 'Giữ bài đã chọn',
           focusable: { autoFocusButton: 'cancel' },
           onOk: () => apply(list),
         })
       },
-      onError: (error) => message.error(requestFailureMessage(error, 'Không thể lấy danh sách bài hát của chương trình. Vui lòng thử lại.')),
+      onError: (error) => message.error(requestFailureMessage(error, 'Không thể lấy danh sách bài hát của lễ. Vui lòng thử lại.')),
     })
 
   return (
@@ -175,7 +175,7 @@ function ChoirField({
         // A choir not serving the chosen program is named so and cannot be picked (audit #6).
         options={activeChoirs.map((choir) => {
           const notServing = Boolean(choirNotServingMessage(choir.id, serving.data))
-          return { value: choir.id, label: notServing ? `${choir.name} (không phục vụ chương trình này)` : choir.name, disabled: notServing }
+          return { value: choir.id, label: notServing ? `${choir.name} (không phục vụ lễ này)` : choir.name, disabled: notServing }
         })}
       />
     </Form.Item>
@@ -199,7 +199,7 @@ function ProgramField({
   const serving = useEventChoirs(rehearsal?.choirId ? eventId : undefined)
   return (
     <Form.Item
-      label="Chương trình phụng vụ"
+      label="Lễ"
       name="eventId"
       rules={[
         { validator: () => {
@@ -208,9 +208,9 @@ function ProgramField({
         } },
       ]}
       // BE 69c9d47: a joint rehearsal keeps its program (REHEARSAL_JOINT_EVENT_LOCKED).
-      extra={rehearsal?.isJoint ? 'Buổi tập chung gắn với chương trình này, không đổi được.' : 'Buổi tập phải kết thúc trước giờ lễ của chương trình. Để trống nếu buổi tập ôn chung không gắn một Thánh lễ cụ thể.'}
+      extra={rehearsal?.isJoint ? 'Buổi tập chung gắn với lễ này, không đổi được.' : 'Buổi tập phải kết thúc trước giờ lễ. Để trống nếu buổi tập ôn chung không gắn một Thánh lễ cụ thể.'}
     >
-      <Select {...SELECT_POPUP_PROPS} ref={selectRef} allowClear={!rehearsal?.isJoint} disabled={rehearsal?.isJoint} showSearch optionFilterProp="label" placeholder="Chọn chương trình" options={options} />
+      <Select {...SELECT_POPUP_PROPS} ref={selectRef} allowClear={!rehearsal?.isJoint} disabled={rehearsal?.isJoint} showSearch optionFilterProp="label" placeholder="Chọn lễ" options={options} />
     </Form.Item>
   )
 }
@@ -224,8 +224,8 @@ function JointOption({ eventId }: Readonly<{ eventId: string }>) {
   const choirs = useEventChoirs(eventId)
   if (choirs.data && !isPlanningDirector(choirs.data)) return null
   return (
-    <Form.Item name="isJoint" valuePropName="checked" preserve={false} extra="Mọi ca đoàn phục vụ chương trình cùng tập; chỉ ca trưởng ca đoàn phụ trách lên lịch được.">
-      <Checkbox>Buổi tập chung các ca đoàn phục vụ chương trình</Checkbox>
+    <Form.Item name="isJoint" valuePropName="checked" preserve={false} extra="Mọi ca đoàn phục vụ lễ cùng tập; chỉ ca trưởng ca đoàn phụ trách lên lịch được.">
+      <Checkbox>Buổi tập chung các ca đoàn phục vụ lễ</Checkbox>
     </Form.Item>
   )
 }
@@ -271,7 +271,7 @@ export function RehearsalFormDrawer({
     label: `${program.eventName} · ${formatProgramDate(program.date)}`,
   }))
   if (rehearsal?.eventId && !programs.some((program) => program.id === rehearsal.eventId)) {
-    programOptions.push({ value: rehearsal.eventId, label: 'Chương trình đã chọn trước đây' })
+    programOptions.push({ value: rehearsal.eventId, label: 'Lễ đã chọn trước đây' })
   }
 
   return (

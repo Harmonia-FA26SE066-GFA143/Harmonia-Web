@@ -189,7 +189,7 @@ describe('ActivityLogPage', () => {
     expect(await screen.findAllByText('Đề cử ca trưởng')).not.toHaveLength(0)
     fireEvent.click(await screen.findByRole('button', { name: /Xem chi tiết: Cập nhật Đề cử ca trưởng/ }))
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText('Đang đào tạo')).toBeInTheDocument()
+    expect(within(dialog).getByText('Đang tập huấn')).toBeInTheDocument()
     expect(within(dialog).getByText('Ghi chú xem xét')).toBeInTheDocument()
   })
 })

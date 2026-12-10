@@ -157,10 +157,10 @@ export function RehearsalDetail({ rehearsal, program, onOpenRoom, onTakeAttendan
             <Icon name="program" />
             {rehearsal.eventId ? (
               <Link to={generatePath(paths.director.programDetail, { programId: rehearsal.eventId })}>
-                Cho Thánh lễ: {program ? `${program.eventName} · ${formatProgramDate(program.date)}` : 'xem chương trình'}
+                Cho Thánh lễ: {program ? `${program.eventName} · ${formatProgramDate(program.date)}` : 'xem lễ'}
               </Link>
             ) : (
-              <Typography.Text style={muted}>Không gắn chương trình</Typography.Text>
+              <Typography.Text style={muted}>Không gắn lễ</Typography.Text>
             )}
           </li>
         </ul>

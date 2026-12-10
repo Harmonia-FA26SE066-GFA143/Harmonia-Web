@@ -68,7 +68,7 @@ export function LoginPage() {
       return
     }
     // No added delay: the label changes and the next page opens as soon as its code is there.
-    setOpening(mustChangePassword ? 'Đang mở trang đổi mật khẩu…' : `Đang mở không gian ${workspaceNames[role]}…`)
+    setOpening(mustChangePassword ? 'Đang mở trang đổi mật khẩu…' : `Đang mở trang ${workspaceNames[role]}…`)
     navigate(mustChangePassword ? paths.changePassword : (returnPath(params.get('next'), home) ?? home))
   }
 

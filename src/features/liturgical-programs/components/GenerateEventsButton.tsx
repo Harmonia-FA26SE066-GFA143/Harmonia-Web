@@ -58,11 +58,11 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
       { fromDate: range[0].format('YYYY-MM-DD'), toDate: range[1].format('YYYY-MM-DD'), choirs: { choirIds, leadChoirId } },
       {
         onSuccess: ({ created }) => {
-          if (created.length > 0) message.success(`Đã tạo ${created.length} chương trình nháp.`)
-          else message.info('Không có chương trình mới: các giờ lễ trong khoảng này đã có chương trình.')
+          if (created.length > 0) message.success(`Đã tạo ${created.length} lễ nháp.`)
+          else message.info('Không có lễ mới: các giờ lễ trong khoảng này đã có lễ.')
           onClose()
         },
-        onError: (error) => message.error(eventErrorMessage(error, 'Không thể tạo chương trình. Vui lòng thử lại.')),
+        onError: (error) => message.error(eventErrorMessage(error, 'Không thể thêm lễ. Vui lòng thử lại.')),
       },
     )
   }
@@ -70,8 +70,8 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
   return (
     <FormDrawer
       open
-      title="Tạo chương trình nháp từ giờ lễ cố định"
-      okText="Tạo chương trình nháp"
+      title="Thêm lễ nháp từ giờ lễ cố định"
+      okText="Thêm lễ nháp"
       okButtonProps={{ loading: generate.isPending, disabled: !range || active.length === 0 || choirsBlocked }}
       cancelButtonProps={{ disabled: generate.isPending }}
       onOk={submit}
@@ -86,8 +86,8 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
     >
       <Flex vertical gap={spacing.md}>
         <Typography.Paragraph style={{ margin: 0 }}>
-          Mỗi giờ lễ đang dùng sẽ tạo một chương trình nháp cho các ngày phù hợp trong khoảng đã chọn. Bỏ qua giờ lễ đã có chương trình.
-          Mùa phụng vụ lấy theo ngày; chương trình chưa có mùa cần chọn mùa trước khi công bố. Ca viên chưa nhận được thông báo.
+          Mỗi giờ lễ đang dùng sẽ tạo một lễ nháp cho các ngày phù hợp trong khoảng đã chọn. Bỏ qua giờ lễ đã có lễ.
+          Mùa phụng vụ lấy theo ngày; lễ chưa có mùa cần chọn mùa trước khi công bố. Ca viên chưa nhận được thông báo.
         </Typography.Paragraph>
         <Flex vertical gap={spacing.xs}>
           <Typography.Text strong>Khoảng ngày</Typography.Text>
@@ -98,7 +98,7 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
             format="DD/MM/YYYY"
             value={range}
             allowClear={false}
-            aria-label="Khoảng ngày tạo chương trình"
+            aria-label="Khoảng ngày thêm lễ"
             onChange={(value) => setRange(value?.[0] && value[1] ? [value[0], value[1]] : null)}
             disabledDate={(date, info) => {
               if (date.isBefore(today, 'day')) return true
@@ -136,7 +136,7 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
             disabled={choirsBlocked}
             allowClear
             aria-label="Ca đoàn phục vụ"
-          placeholder="Chọn sau trong từng chương trình"
+          placeholder="Chọn sau trong từng lễ"
             value={choirIds}
             onChange={setPickedChoirIds}
             options={choirs.map((choir) => ({ value: choir.id, label: choirOptionLabel(choir) }))}
@@ -164,7 +164,7 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
             />
           )}
           <Typography.Text style={{ color: colors.textMuted, fontSize: typography.label.fontSize }}>
-            Gán cho mọi chương trình mới tạo. Chương trình chưa có ca đoàn phụ trách thì chưa công bố được.
+            Gán cho mọi lễ mới tạo. Lễ chưa có ca đoàn phụ trách thì chưa công bố được.
           </Typography.Text>
         </Flex>
         {schedules.isPending && <Typography.Text style={{ color: colors.textMuted }}>Đang tải giờ lễ cố định…</Typography.Text>}

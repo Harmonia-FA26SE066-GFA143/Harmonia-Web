@@ -67,15 +67,15 @@ export function DirectorProgramListPage() {
   return (
     <>
       <PageHeader
-        title="Chương trình phụng vụ"
-        breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Chương trình phụng vụ' }]}
+        title="Lịch lễ"
+        breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Lịch lễ' }]}
         description="Các Thánh lễ Cha xứ đã lên lịch; Ca trưởng đề xuất danh sách bài hát cho từng lễ."
       />
       <NoChoirNotice />
-      {programs.isPending && <SectionSkeleton rows={6} label="Đang tải danh sách chương trình" />}
+      {programs.isPending && <SectionSkeleton rows={6} label="Đang tải danh sách lễ" />}
       {programs.isError && (
         <ErrorState
-          title="Không thể tải danh sách chương trình"
+          title="Không thể tải danh sách lễ"
           error={programs.error} hasData={programs.data !== undefined} onRetry={() => programs.refetch()}
           retrying={programs.isFetching}
         />
@@ -83,8 +83,8 @@ export function DirectorProgramListPage() {
       {programs.data !== undefined && total === 0 && !filtered && (
         <EmptyState
           icon={<EmptyWeek />}
-          title="Chưa có chương trình phụng vụ nào"
-          description="Các chương trình phụng vụ do Cha xứ công bố sẽ xuất hiện tại đây để Ca trưởng đề xuất bài hát và chuẩn bị phụng vụ."
+          title="Chưa có lễ nào"
+          description="Các lễ do Cha xứ công bố sẽ xuất hiện tại đây để Ca trưởng đề xuất bài hát và chuẩn bị phụng vụ."
           // Only the Parish Priest creates events (LiturgicalEventsController.cs:38-67), so the next step here is the library.
           action={<Button onClick={() => navigate(paths.director.library)}>Mở kho bài hát</Button>}
         />
@@ -96,7 +96,7 @@ export function DirectorProgramListPage() {
           onChange={changeFilters}
           onReset={resetFilters}
           resultCount={total}
-          unit="chương trình"
+          unit="lễ"
           statuses={['published', 'cancelled']}
           error={programs.isError}
           style={{ marginBottom: spacing.lg }}

@@ -107,10 +107,10 @@ export function AttendancePage() {
           style={{ marginBottom: spacing.md }}
           title={
             program
-              ? `Chương trình “${program.eventName}” chưa có buổi tập nào trong lịch điểm danh gần đây.`
-              : 'Chương trình này chưa có buổi tập nào trong lịch điểm danh gần đây.'
+              ? `Lễ “${program.eventName}” chưa có buổi tập nào trong lịch điểm danh gần đây.`
+              : 'Lễ này chưa có buổi tập nào trong lịch điểm danh gần đây.'
           }
-          description="Tạo buổi tập cho chương trình trong Lịch tập rồi quay lại đây để điểm danh."
+          description="Tạo buổi tập cho lễ trong Lịch tập rồi quay lại đây để điểm danh."
           action={
             <Button
               size="small"
@@ -155,7 +155,7 @@ export function AttendancePage() {
               {attendance.isPending && <SectionSkeleton rows={8} label="Đang tải danh sách điểm danh" />}
               {/* The session is listed for every director of a serving choir; its sheet is the lead director's. */}
               {attendance.isError && attendance.error instanceof ApiError && attendance.error.code === 'CHOIR_NOT_LEAD' && (
-                <Alert type="info" showIcon title="Buổi tập chung do ca trưởng của ca đoàn phụ trách chương trình điểm danh" description="Chọn một buổi tập khác của ca đoàn bạn ở ô phía trên." />
+                <Alert type="info" showIcon title="Buổi tập chung do ca trưởng của ca đoàn phụ trách lễ điểm danh" description="Chọn một buổi tập khác của ca đoàn bạn ở ô phía trên." />
               )}
               {attendance.isError && !(attendance.error instanceof ApiError && attendance.error.code === 'CHOIR_NOT_LEAD') && (
                 <ErrorState
@@ -172,7 +172,7 @@ export function AttendancePage() {
                   type="info"
                   showIcon
                   title={`Điểm danh mở lúc ${dayjs(opensAt).format('HH:mm DD/MM/YYYY')}.`}
-                  description="Trước giờ này chỉ xem được danh sách; máy chủ chưa nhận điểm danh."
+                  description="Trước giờ này chỉ xem được danh sách, chưa lưu điểm danh được."
                 />
               )}
               {attendance.data !== undefined && locked && (
@@ -188,7 +188,7 @@ export function AttendancePage() {
                   type="info"
                   showIcon
                   title={`Buổi tập bắt đầu lúc ${dayjs(selected.startAt).format('HH:mm DD/MM/YYYY')}.`}
-                  description="Giờ mở điểm danh tuỳ cấu hình của Admin. Nếu chưa tới giờ, máy chủ sẽ từ chối khi lưu và các đánh dấu vẫn giữ trên trang."
+                  description="Giờ mở điểm danh do Quản trị viên đặt. Nếu chưa tới giờ, điểm danh chưa lưu được; các ô đã đánh dấu vẫn giữ trên trang."
                 />
               )}
               {showSheet && (

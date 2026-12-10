@@ -26,7 +26,7 @@ function participation({ invited, confirmed, declined, unsure }: PreparationStat
   if (invited + confirmed + declined + unsure === 0) return <Typography.Text style={muted}>Chưa gửi yêu cầu xác nhận</Typography.Text>
   return (
     <Flex vertical align="start" gap={6}>
-      <span>{`${confirmed} xác nhận · ${declined} từ chối · ${unsure} chưa chắc chắn · ${invited} chưa phản hồi`}</span>
+      <span>{`${confirmed} sẽ tham gia · ${declined} báo vắng · ${unsure} chưa chắc · ${invited} chưa phản hồi`}</span>
       {/* Named apart from the song list's own "Xem danh sách" on the same card. */}
       <Button size="small" aria-label="Xem danh sách phản hồi tham gia" onClick={onShow}>
         Xem danh sách
@@ -97,7 +97,7 @@ function shortageLines(shortages: PreparationStatus['rosterShortages'], hasRoste
   if (shortages.length === 0 && !hasRoster) {
     return (
       <Typography.Text style={muted}>
-        Chưa có vị trí nào cần người: danh sách bài hát chưa được duyệt hoặc chưa khai vai cả buổi lễ.
+        Chưa có vị trí nào cần người: danh sách bài hát chưa được duyệt hoặc chưa khai vị trí cho cả Thánh lễ.
       </Typography.Text>
     )
   }
@@ -105,7 +105,7 @@ function shortageLines(shortages: PreparationStatus['rosterShortages'], hasRoste
   return shortages.map((shortage) => (
     // A shortage is said in words, not in red (brief §12.7).
     <Typography.Text key={`${shortage.songTitle ?? 'whole-service'}-${shortage.skillName}`}>
-      Thiếu {voicePartName(shortage.skillName)} cho {shortage.songTitle ?? 'cả buổi lễ'}: {shortage.assignedCount}/{shortage.requiredCount} người
+      Thiếu {voicePartName(shortage.skillName)} cho {shortage.songTitle ?? 'cả Thánh lễ'}: {shortage.assignedCount}/{shortage.requiredCount} người
     </Typography.Text>
   ))
 }

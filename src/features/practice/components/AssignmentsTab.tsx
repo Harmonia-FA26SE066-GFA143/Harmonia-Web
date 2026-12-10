@@ -12,7 +12,7 @@ import {
   filterAllPlaceholder,
   Icon,
   NoFilterResults,
-  PROGRAM_NOUN_SHORT,
+  PROGRAM_NOUN,
   SectionSkeleton,
   SELECT_POPUP_PROPS,
   ViewDrawer,
@@ -61,7 +61,7 @@ function AssignmentSubmissions({ assignment }: Readonly<{ assignment: PracticeAs
       <div className="hm-form-context" style={{ marginBottom: 0 }}>
         <Flex vertical gap={spacing.xs}>
           <Typography.Text strong>{assignment.title}</Typography.Text>
-          <Typography.Text style={muted}>Hạn nộp {formatDateTime(assignment.dueDate)} · Giao cho: {detailTarget}</Typography.Text>
+          <Typography.Text style={muted}>Hạn gửi bản thu {formatDateTime(assignment.dueDate)} · Giao cho: {detailTarget}</Typography.Text>
           {assignment.instruction && (
             <Typography.Paragraph style={{ margin: `${spacing.xs}px 0 0`, whiteSpace: 'pre-line' }}>
               {assignment.instruction}
@@ -127,9 +127,9 @@ export function AssignmentsTab() {
   // Withdrawn only while nobody has submitted (PRACTICE_ASSIGNMENT_HAS_SUBMISSIONS): a recording is never lost.
   const confirmDelete = (assignment: PracticeAssignment) =>
     modal.confirm({
-      title: `Thu hồi bài tập “${assignment.title}”?`,
-      content: 'Ca viên sẽ không còn thấy bài tập này. Bài tập đã có người nộp thì không thu hồi được.',
-      okText: 'Thu hồi bài tập',
+      title: `Gỡ bài tập “${assignment.title}”?`,
+      content: 'Ca viên sẽ không còn thấy bài tập này. Bài tập đã có người gửi bản thu thì không gỡ được.',
+      okText: 'Gỡ bài tập',
       okButtonProps: { danger: true },
       cancelText: 'Giữ lại',
       // Enter on a destructive dialog must not run it.
@@ -137,11 +137,11 @@ export function AssignmentsTab() {
       onOk: () =>
         remove.mutateAsync(assignment.id).then(
           () => {
-            message.success('Đã thu hồi bài tập.')
+            message.success('Đã gỡ bài tập.')
             setOpen(undefined)
           },
           (error: Error) => {
-            message.error(practiceErrorMessage(error, 'Không thể thu hồi bài tập. Vui lòng thử lại.'))
+            message.error(practiceErrorMessage(error, 'Không thể gỡ bài tập. Vui lòng thử lại.'))
           },
         ),
     })
@@ -167,7 +167,7 @@ export function AssignmentsTab() {
     },
     {
       key: 'due',
-      title: 'Hạn nộp',
+      title: 'Hạn gửi',
       render: (_, assignment) => (
         <Typography.Text style={{ whiteSpace: 'nowrap' }}>
           {formatDateTime(assignment.dueDate)}
@@ -177,12 +177,12 @@ export function AssignmentsTab() {
     { key: 'target', title: 'Giao cho', render: (_, assignment) => targetText(assignment) },
     {
       key: 'event',
-      title: 'Chương trình',
+      title: 'Lễ',
       render: (_, assignment) => {
-        if (!assignment.eventId) return <EmptyCell text="Không gắn chương trình" />
+        if (!assignment.eventId) return <EmptyCell text="Không gắn lễ" />
         const event = eventsById.get(assignment.eventId)
         // Only upcoming events are listed, so an assignment of a past event shows without its name.
-        return event ? formatEventOption(event) : <Typography.Text style={{ color: colors.textMuted }}>Chương trình đã qua</Typography.Text>
+        return event ? formatEventOption(event) : <Typography.Text style={{ color: colors.textMuted }}>Lễ đã qua</Typography.Text>
       },
     },
     {
@@ -211,7 +211,7 @@ export function AssignmentsTab() {
       <Flex gap={spacing.md} wrap>
         <Flex vertical gap={4} style={{ width: 420, maxWidth: '100%' }}>
           <label htmlFor="assignment-filter-event" style={muted}>
-            {PROGRAM_NOUN_SHORT}
+            {PROGRAM_NOUN}
           </label>
           <Select
             {...SELECT_POPUP_PROPS}
@@ -219,7 +219,7 @@ export function AssignmentsTab() {
             allowClear
             showSearch
             optionFilterProp="label"
-            placeholder={filterAllPlaceholder('chương trình')}
+            placeholder={filterAllPlaceholder('lễ')}
             value={eventId}
             onChange={changeEventId}
             loading={events.isPending}
@@ -288,7 +288,7 @@ export function AssignmentsTab() {
                 Sửa
               </Button>
               <Button danger icon={<Icon name="delete" />} onClick={() => confirmDelete(open)}>
-                Thu hồi
+                Gỡ bài tập
               </Button>
             </Flex>
           )

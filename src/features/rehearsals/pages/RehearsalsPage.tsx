@@ -257,11 +257,11 @@ export function RehearsalsPage() {
           title={
             <Flex wrap align="center" justify="space-between" gap={spacing.sm}>
               <Typography.Text>
-                Đang xem lịch tập cho chương trình:{' '}
+                Đang xem lịch tập cho lễ:{' '}
                 <strong>{activeProgram.eventName}</strong> · {formatProgramDate(activeProgram.date)}
               </Typography.Text>
               <Link to={generatePath(paths.director.programDetail, { programId: activeProgram.id })}>
-                Xem chi tiết chương trình
+                Xem chi tiết lễ
               </Link>
             </Flex>
           }
@@ -271,8 +271,8 @@ export function RehearsalsPage() {
         <Alert
           type="warning"
           showIcon
-          title="Không thể tải danh sách chương trình phụng vụ"
-          description="Bộ lọc và ô chọn chương trình trong form cần danh sách này."
+          title="Không thể tải danh sách lễ"
+          description="Bộ lọc và ô chọn lễ trong form cần danh sách này."
           action={
             <Button size="small" onClick={() => programs.refetch()} loading={programs.isFetching}>
               Thử lại
@@ -294,8 +294,8 @@ export function RehearsalsPage() {
                 allowClear
                 showSearch
                 optionFilterProp="label"
-                aria-label="Lọc theo chương trình phụng vụ"
-                placeholder={filterAllPlaceholder('chương trình')}
+                aria-label="Lọc theo lễ"
+                placeholder={filterAllPlaceholder('lễ')}
                 value={filters.eventId}
                 onChange={(eventId?: string) => changeFilters({ ...filters, eventId })}
                 options={(programs.data ?? []).map((program) => ({

@@ -155,14 +155,14 @@ export function EventChoirsCard({ eventId, canEdit = false, locked = false, publ
               ))}
             </Flex>
           ) : (
-            <Typography.Text style={muted}>{locked ? 'Chương trình không có ca đoàn phục vụ.' : 'Chưa có ca đoàn phục vụ.'}</Typography.Text>
+            <Typography.Text style={muted}>{locked ? 'Lễ không có ca đoàn phục vụ.' : 'Chưa có ca đoàn phục vụ.'}</Typography.Text>
           )}
           {nobodyPlans && (
             <Alert
               type="warning"
               showIcon
               title="Ca đoàn phụ trách chưa có ca trưởng"
-              description="Chưa ai lập được danh sách bài, mời tham gia hay phân công cho chương trình này. Cha xứ đặt ca trưởng thay thế, hoặc Quản trị viên chọn ca trưởng cho ca đoàn."
+              description="Chưa ai lập được danh sách bài, mời tham gia hay phân công cho lễ này. Cha xứ đặt ca trưởng thay thế, hoặc Quản trị viên chọn ca trưởng cho ca đoàn."
             />
           )}
           {current.length > 0 && !currentLead && (
@@ -211,14 +211,14 @@ export function EventChoirsCard({ eventId, canEdit = false, locked = false, publ
               </Form.Item>
             )}
           </Form>
-          {empty && <Alert type="warning" showIcon title="Chương trình cần ít nhất một ca đoàn phục vụ." />}
+          {empty && <Alert type="warning" showIcon title="Lễ cần ít nhất một ca đoàn phục vụ." />}
           {removing && !empty && (
             <Form layout="vertical" component="div">
               <Form.Item
                 label="Lý do gỡ ca đoàn"
                 required={published}
                 validateStatus={needsReason ? 'warning' : undefined}
-                help="Gửi kèm thông báo. Ca viên không còn thuộc ca đoàn nào phục vụ sẽ mất lời mời và phân công của chương trình."
+                help="Gửi kèm thông báo. Ca viên không còn thuộc ca đoàn nào phục vụ sẽ mất lời mời và phân công của lễ."
                 style={{ marginBottom: spacing.sm }}
               >
                 <Input.TextArea

@@ -123,7 +123,7 @@ describe('RosterPage', () => {
     // The whole roster is finalized only once the list is approved.
     expect(screen.getByRole('button', { name: /Chốt phân công/ })).toBeDisabled()
 
-    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Organ (cả buổi lễ)' }))
+    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Organ (cả Thánh lễ)' }))
     fireEvent.click(await screen.findByTitle('Simon Phan Văn Đức'))
     await waitFor(() =>
       expect(add).toHaveBeenCalledWith({ eventId: 'p1', songListItemId: undefined, skillId: 'k-organ', memberId: 'm4' }),
@@ -151,9 +151,9 @@ describe('RosterPage', () => {
     // The note shows next to the member; the song's organ is covered by the whole-service organist.
     expect(await screen.findByRole('button', { name: /Simon Phan Văn Đức · Đàn chính/ })).toBeInTheDocument()
     await showSongs()
-    expect(await screen.findByText('Đủ (cả buổi lễ)')).toBeInTheDocument()
+    expect(await screen.findByText('Đủ (cả Thánh lễ)')).toBeInTheDocument()
     fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Organ' }))
-    const option = await screen.findByTitle('Simon Phan Văn Đức (đã giữ cả buổi lễ)')
+    const option = await screen.findByTitle('Simon Phan Văn Đức (đã giữ cả Thánh lễ)')
     expect(option.closest('.ant-select-item-option')).toHaveClass('ant-select-item-option-disabled')
   })
 
@@ -400,7 +400,7 @@ describe('RosterPage', () => {
     const getRoster = vi.spyOn(rosterApi, 'getRoster')
     renderPage(<RosterPage />, '/director/roster', '/director/roster?programId=gone')
 
-    expect(await screen.findByRole('heading', { name: 'Không tìm thấy chương trình phụng vụ' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Không tìm thấy lễ' })).toBeInTheDocument()
     expect(getRoster).not.toHaveBeenCalled()
   })
 })

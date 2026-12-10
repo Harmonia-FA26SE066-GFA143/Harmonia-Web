@@ -182,7 +182,7 @@ describe('AttendancePage', () => {
     const group = within(screen.getByRole('radiogroup', { name: 'Điểm danh Maria Nguyễn Thu Hướng' }))
     expect(group.getByRole('radio', { name: 'Có mặt' })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Đánh dấu tất cả có mặt/ })).toBeDisabled()
-    expect(screen.queryByText(/Giờ mở điểm danh tuỳ cấu hình của Admin/)).toBeNull()
+    expect(screen.queryByText(/Giờ mở điểm danh do Quản trị viên đặt/)).toBeNull()
   })
 
   it('keeps the sheet open before the start and keeps the marks when the server refuses', async () => {
@@ -194,7 +194,7 @@ describe('AttendancePage', () => {
     ])
     renderAttendance('/director/attendance?rehearsalId=r0')
 
-    expect(await screen.findByText(/Giờ mở điểm danh tuỳ cấu hình của Admin/)).toBeInTheDocument()
+    expect(await screen.findByText(/Giờ mở điểm danh do Quản trị viên đặt/)).toBeInTheDocument()
     const save = vi.spyOn(attendanceApi, 'saveAttendance').mockRejectedValue(new ApiError(409, { code: 'REHEARSAL_NOT_STARTED' }))
     const group = within(screen.getByRole('radiogroup', { name: 'Điểm danh Maria Nguyễn Thu Hướng' }))
     fireEvent.click(group.getByRole('radio', { name: 'Vắng' }))

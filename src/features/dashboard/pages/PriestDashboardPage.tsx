@@ -27,13 +27,13 @@ function PendingSongList({
   const navigate = useNavigate()
   const event = useEvent(eventId)
   const { eventName } = useEventNames()
-  const label = event.data ? `${eventName(event.data)} · ${formatProgramDate(event.data.date)}` : 'Chương trình phụng vụ'
+  const label = event.data ? `${eventName(event.data)} · ${formatProgramDate(event.data.date)}` : 'Lễ'
 
   return (
     <>
       {event.isPending ? (
         // Keeps the title's place so the row does not jump when the event name arrives.
-        <output aria-label="Đang tải tên chương trình">
+        <output aria-label="Đang tải tên lễ">
           <Skeleton.Input active size="small" />
         </output>
       ) : (
@@ -93,7 +93,7 @@ export function PriestDashboardPage() {
 
   const createButton = (
     <Button type="primary" icon={<Icon name="add" />} onClick={() => navigate(paths.priest.programCreate)}>
-      Tạo chương trình
+      Thêm lễ
     </Button>
   )
 
@@ -108,29 +108,29 @@ export function PriestDashboardPage() {
           <TodaySeason />
           <Section
             id="upcoming-heading"
-            title="Chương trình sắp tới"
+            title="Lễ sắp tới"
             extra={
               <Flex align="center" gap={12}>
                 {upcoming.data && upcoming.data.totalCount > 0 && (
                   <span className="week-list__meta">
-                    <CountUp value={upcoming.data.totalCount} suffix=" chương trình" />
+                    <CountUp value={upcoming.data.totalCount} suffix=" lễ" />
                   </span>
                 )}
                 <Link to={paths.priest.programs} className="hm-sheet-section__link">
-                  Tất cả chương trình
+                  Tất cả lễ
                 </Link>
               </Flex>
             }
           >
-            {upcoming.isPending && <SectionSkeleton rows={upcomingLimit} label="Đang tải chương trình sắp tới" />}
+            {upcoming.isPending && <SectionSkeleton rows={upcomingLimit} label="Đang tải lễ sắp tới" />}
             {upcoming.isError && (
-              <ErrorState headingLevel={3} title="Không thể tải chương trình sắp tới" error={upcoming.error} hasData={upcoming.data !== undefined} onRetry={() => upcoming.refetch()} retrying={upcoming.isFetching} />
+              <ErrorState headingLevel={3} title="Không thể tải lễ sắp tới" error={upcoming.error} hasData={upcoming.data !== undefined} onRetry={() => upcoming.refetch()} retrying={upcoming.isFetching} />
             )}
             {upcoming.data !== undefined && upcoming.data.totalCount === 0 && (
               <EmptyState
                 headingLevel={3}
-                icon={<EmptyWeek />} title="Chưa có chương trình sắp tới"
-                description="Tạo và công bố chương trình phụng vụ để Ca trưởng bắt đầu chuẩn bị."
+                icon={<EmptyWeek />} title="Chưa có lễ sắp tới"
+                description="Tạo và công bố lễ để Ca trưởng bắt đầu chuẩn bị."
                 action={createButton}
               />
             )}

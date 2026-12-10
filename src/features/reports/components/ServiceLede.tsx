@@ -41,7 +41,7 @@ export function ServiceLede({ filters, scope }: Readonly<{ filters: ReportFilter
         <div style={{ fontFamily: typography.displayFontFamily, fontWeight: typography.displayNumeral.fontWeight, fontSize: typography.displayNumeral.fontSize, lineHeight: typography.displayNumeral.lineHeight, letterSpacing: typography.displayNumeral.letterSpacing, color: colors.textPrimary, fontVariantNumeric: 'lining-nums', marginTop: spacing.xs }}>
           <CountUp value={services.data.totalCount} />
         </div>
-        <Typography.Text style={{ display: 'block', fontWeight: 500, color: colors.textPrimary }}>Thánh lễ và chương trình đã phục vụ</Typography.Text>
+        <Typography.Text style={{ display: 'block', fontWeight: 500, color: colors.textPrimary }}>Thánh lễ và nghi thức đã phục vụ</Typography.Text>
         <Flex vertical gap={spacing.xs} style={{ marginTop: spacing.md, paddingTop: spacing.md, borderTop: `1px solid ${colors.border}` }}>
           <Typography.Text style={{ color: colors.textPrimary }}>
             {held.length ? (

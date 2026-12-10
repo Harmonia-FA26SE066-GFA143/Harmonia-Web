@@ -43,9 +43,9 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
   return (
     <Flex vertical gap={spacing.xs} className={result ? 'hm-review-panel__autoscore has-result' : 'hm-review-panel__autoscore'}>
       <Flex align="center" justify="space-between" gap={spacing.sm} wrap>
-        <Typography.Text strong>Chấm tự động (tham khảo)</Typography.Text>
+        <Typography.Text strong>Đánh giá tự động (tham khảo)</Typography.Text>
         <Button size="small" loading={score.isPending} onClick={() => score.mutate(submissionId)}>
-          {result ? 'Chấm lại' : 'Chấm tự động'}
+          {result ? 'Đánh giá lại' : 'Đánh giá tự động'}
         </Button>
       </Flex>
       {result && (
@@ -57,11 +57,11 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
         </Typography.Text>
       )}
       {score.isError && (
-        <Typography.Text type="danger">{practiceErrorMessage(score.error, 'Không chấm tự động được. Vui lòng thử lại.')}</Typography.Text>
+        <Typography.Text type="danger">{practiceErrorMessage(score.error, 'Không đánh giá tự động được. Vui lòng thử lại.')}</Typography.Text>
       )}
       {!result && !score.isError && (
         <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
-          So với bản mẫu MIDI của bài tập: 70% cao độ, 30% nhịp. Chỉ để tham khảo, không lưu và không thay kết quả chấm.
+          So với bản mẫu MIDI của bài tập: 70% cao độ, 30% nhịp. Chỉ để tham khảo, không lưu và không thay kết quả nhận xét.
         </Typography.Text>
       )}
     </Flex>
@@ -94,12 +94,12 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
     if (!data || saving) return
     const callbacks = {
       onSuccess: () => {
-        message.success(reviewed ? 'Đã thêm nhận xét.' : 'Đã chấm bài.')
+        message.success(reviewed ? 'Đã thêm nhận xét.' : 'Đã lưu nhận xét.')
         const outcome: ReviewResult = result === 'needsRevision' ? 'needsRevision' : 'passed'
         if (reviewed) {
           form.setFieldValue('comment', '')
         } else {
-          setDecided(`Đã chấm: ${practiceStatusLabels[outcome]}`)
+          setDecided(`Đã nhận xét: ${practiceStatusLabels[outcome]}`)
           clearTimeout(advanceTimer.current)
           advanceTimer.current = setTimeout(onDone, 700)
         }
@@ -123,14 +123,14 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
 
   if (!submissionId) {
     return (
-      <aside className="hm-review-panel" aria-label="Chấm bài">
-        <Typography.Text style={{ color: colors.textMuted }}>Chọn một bản thu trong danh sách để nghe và chấm.</Typography.Text>
+      <aside className="hm-review-panel" aria-label="Nghe & góp ý">
+        <Typography.Text style={{ color: colors.textMuted }}>Chọn một bản thu trong danh sách để nghe và nhận xét.</Typography.Text>
       </aside>
     )
   }
 
   return (
-    <aside className="hm-review-panel" aria-label={data ? `Chấm bài của ${data.memberName}` : 'Chấm bài'}>
+    <aside className="hm-review-panel" aria-label={data ? `Nghe & góp ý của ${data.memberName}` : 'Nghe & góp ý'}>
       {submission.isPending && <SectionSkeleton rows={4} label="Đang tải bản thu" />}
       {submission.isError && (
         <ErrorState title="Không thể tải bản thu" error={submission.error} hasData={submission.data !== undefined} onRetry={() => submission.refetch()} retrying={submission.isFetching} />
@@ -145,13 +145,13 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
           onFinish={handleFinish}
           className="hm-review-panel__form"
         >
-          <LeaveGuard when={!decided && Boolean(commentWords(typedComment)) && typedComment !== initialComment} title="Rời khỏi trang chấm bài?">
+          <LeaveGuard when={!decided && Boolean(commentWords(typedComment)) && typedComment !== initialComment} title="Rời khỏi trang nhận xét?">
             Nhận xét chưa gửi sẽ mất.
           </LeaveGuard>
           <div className="hm-review-panel__head">
             <h2 className="hm-review-panel__name">{data.memberName}</h2>
             <Typography.Paragraph style={{ color: colors.textMuted, margin: 0 }}>
-              {data.assignmentTitle} · lần {data.attemptNo}, nộp lúc {formatDateTime(data.submittedAt)} ·{' '}
+              {data.assignmentTitle} · lần {data.attemptNo}, gửi lúc {formatDateTime(data.submittedAt)} ·{' '}
               {formatDuration(data.durationSeconds)}
             </Typography.Paragraph>
           </div>
@@ -199,7 +199,7 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
                 ({ getFieldValue }) => ({
                   validator: (_, value?: string) => {
                     if (commentWords(value) || (!reviewed && getFieldValue('result') !== 'needsRevision')) return Promise.resolve()
-                    const required = reviewed ? 'Vui lòng nhập nhận xét.' : 'Vui lòng nhập nhận xét khi cần chỉnh sửa.'
+                    const required = reviewed ? 'Vui lòng nhập nhận xét.' : 'Vui lòng nhập nhận xét khi cần tập thêm.'
                     return Promise.reject(new Error(required))
                   },
                 }),

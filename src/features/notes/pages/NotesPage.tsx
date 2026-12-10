@@ -130,7 +130,7 @@ function NotesPage({ sender }: Readonly<{ sender: boolean }>) {
         extra={
           sender && (
             <Button icon={<Icon name="send" />} onClick={() => setNoting(true)}>
-              Gửi ghi chú theo ngày/chương trình
+              Gửi ghi chú theo ngày/lễ
             </Button>
           )
         }

@@ -13,7 +13,7 @@ export function NoChoirNotice() {
       type="warning"
       showIcon
       title="Bạn chưa phụ trách ca đoàn nào"
-      description="Chương trình, buổi tập và bài tập chỉ hiện khi bạn phụ trách một ca đoàn. Quản trị viên chọn ca trưởng cho ca đoàn ở trang Ca đoàn."
+      description="Lễ, buổi tập và bài tập chỉ hiện khi bạn phụ trách một ca đoàn. Quản trị viên chọn ca trưởng cho ca đoàn ở trang Ca đoàn."
       style={{ marginBottom: 16 }}
     />
   )

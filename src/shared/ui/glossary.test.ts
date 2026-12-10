@@ -17,7 +17,7 @@ import {
 describe('glossary', () => {
   it('defines canonical Vietnamese terms per 02-ux-architecture §6', () => {
     expect(MATERIAL_LABELS.rehearsalMaterial).toBe('Tài liệu tập luyện')
-    expect(PROGRAM_NOUN).toBe('Chương trình phụng vụ')
+    expect(PROGRAM_NOUN).toBe('Lễ')
     expect(CHOIR_NAV_LABEL).toBe('Quản lý ca đoàn')
     expect(ATTENDANCE_LATE_LABEL).toBe('Đi trễ')
     expect(FILTER_RESET_LABEL).toBe('Xoá bộ lọc')

@@ -7,7 +7,7 @@ import { StaggerGroup } from '@/shared/motion'
 import { Icon } from '@/shared/ui'
 
 /**
- * The next Mass's songs by part, read from its song list (artifact SongLibraryPage, "Bài cho Lễ sắp tới"). A list not
+ * The next Mass's songs by part, read from its song list (artifact SongLibraryPage, "Bài cho lễ sắp tới"). A list not
  * started yet is one dashed "Chưa chọn bài nào", never red. Links to the proposal.
  */
 export function NextMassSongs({ program, list }: Readonly<{ program: LiturgicalProgram; list: SongList | null | undefined }>) {
@@ -16,9 +16,9 @@ export function NextMassSongs({ program, list }: Readonly<{ program: LiturgicalP
   const items = list?.items ?? []
 
   return (
-    <section className="song-next" aria-label="Bài cho Lễ sắp tới">
+    <section className="song-next" aria-label="Bài cho lễ sắp tới">
       <header className="song-next__head">
-        <h2 className="hm-rubric" style={{ margin: 0 }}>Bài cho Lễ sắp tới</h2>
+        <h2 className="hm-rubric" style={{ margin: 0 }}>Bài cho lễ sắp tới</h2>
         <span className="song-card__meta">
           {program.eventName} · {hour ? `${massTimeLabels[hour]} ` : ''}{dayjs(program.date).format('DD/MM')} {program.time} · {status}
         </span>

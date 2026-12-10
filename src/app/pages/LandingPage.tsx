@@ -12,9 +12,9 @@ import { LandingStory } from './LandingStory'
 import './landing-motion.css'
 
 const roles = [
-  { title: 'Cha xứ', where: 'Trên web', text: 'Lập chương trình phụng vụ, duyệt danh sách bài hát và theo dõi việc chuẩn bị cho các lễ quan trọng.' },
+  { title: 'Cha xứ', where: 'Trên web', text: 'Lên lịch lễ, duyệt danh sách bài hát và theo dõi việc chuẩn bị cho các lễ quan trọng.' },
   { title: 'Ca trưởng', where: 'Trên web', text: 'Quản lý ca viên và kho bài hát, lập lịch tập, phân công, giao bài và điểm danh.' },
-  { title: 'Ca viên, nhạc công', where: 'Trên ứng dụng di động', text: 'Xác nhận tham gia, xem bài đã duyệt, nộp bản thu luyện tập và đọc nhận xét.' },
+  { title: 'Ca viên, nhạc công', where: 'Trên ứng dụng di động', text: 'Xác nhận tham gia, xem bài đã duyệt, gửi bản thu luyện tập và đọc nhận xét.' },
   { title: 'Quản trị viên', where: 'Trên web', text: 'Cấp tài khoản, cấu hình danh mục phụng vụ và xuất báo cáo.' },
 ]
 
@@ -252,7 +252,7 @@ export function LandingPage() {
             <BrandMark size={24} />
             <span style={{ minWidth: 0, textWrap: 'balance' }}>Harmonia · Hệ thống điều phối ca đoàn và quản lý âm nhạc phụng vụ</span>
           </span>
-          <span>Không gian phụng vụ: Giáo xứ Tân Định</span>
+          <span>Giáo xứ Tân Định</span>
         </footer>
       </section>
     </main>

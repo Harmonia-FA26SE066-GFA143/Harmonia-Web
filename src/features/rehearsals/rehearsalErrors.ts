@@ -10,21 +10,21 @@ const messages: Record<string, string> = {
   REHEARSAL_START_IN_PAST: 'Giờ bắt đầu phải sau thời điểm hiện tại.',
   REHEARSAL_TIME_CONFLICT: 'Địa điểm đã có buổi tập khác trùng giờ.',
   // BE 5c02ca9 (B72): a session linked to a program ends by the time its Mass begins, on create and on every edit.
-  REHEARSAL_AFTER_EVENT: 'Buổi tập phải kết thúc trước giờ Thánh lễ của chương trình đã chọn.',
+  REHEARSAL_AFTER_EVENT: 'Buổi tập phải kết thúc trước giờ Thánh lễ đã chọn.',
   REHEARSAL_SONG_DUPLICATE: 'Mỗi bài hát chỉ chọn một lần.',
   CHOIR_NOT_FOUND: 'Ca đoàn đã chọn không còn do bạn phụ trách. Vui lòng tải lại trang.',
   CHOIR_INACTIVE: 'Ca đoàn đã chọn đang ngừng hoạt động.',
-  CHOIR_NOT_SERVING_EVENT: 'Ca đoàn đã chọn không phục vụ chương trình này.',
+  CHOIR_NOT_SERVING_EVENT: 'Ca đoàn đã chọn không phục vụ lễ này.',
   LOOKUP_NOT_FOUND: 'Địa điểm đã chọn không còn tồn tại.',
   LOOKUP_INACTIVE: 'Địa điểm đã chọn đã ngừng dùng.',
-  LITURGICAL_EVENT_NOT_FOUND: 'Chương trình đã chọn không còn tồn tại.',
-  LITURGICAL_EVENT_CANCELLED: 'Chương trình đã chọn đã bị hủy.',
+  LITURGICAL_EVENT_NOT_FOUND: 'Lễ đã chọn không còn tồn tại.',
+  LITURGICAL_EVENT_CANCELLED: 'Lễ đã chọn đã bị hủy.',
   SONG_NOT_FOUND: 'Có bài hát đã chọn không còn trong kho.',
   SONG_INACTIVE: 'Có bài hát đã chọn đã bị xoá khỏi kho.',
   // Joint rehearsals (BE 69c9d47): only the lead choir's director plans, changes or records one
   // (CheckCanManageRehearsalAsync), and its program stays. One sentence for scheduling and for the practice room.
-  CHOIR_NOT_LEAD: 'Với buổi tập chung, chỉ ca trưởng của ca đoàn phụ trách chương trình mới làm được việc này.',
-  REHEARSAL_JOINT_EVENT_LOCKED: 'Buổi tập chung gắn với chương trình đã chọn, không đổi sang chương trình khác được.',
+  CHOIR_NOT_LEAD: 'Với buổi tập chung, chỉ ca trưởng của ca đoàn phụ trách lễ mới làm được việc này.',
+  REHEARSAL_JOINT_EVENT_LOCKED: 'Buổi tập chung gắn với lễ đã chọn, không đổi sang lễ khác được.',
   // Practice-room takes (BE 90af733, B43).
   REHEARSAL_RECORDING_NOT_FOUND: 'Bản thu không còn tồn tại. Danh sách đã được tải lại.',
   REHEARSAL_RECORDING_REQUIRED: 'Bản thu rỗng. Vui lòng thu lại.',

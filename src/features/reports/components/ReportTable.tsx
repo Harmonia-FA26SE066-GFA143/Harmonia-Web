@@ -49,7 +49,7 @@ export function ReportTable({ columns, rows, pagination, loading, onOpenProgram 
             render: (_: unknown, { programId, cells }: ReportRow) =>
               programId && (
                 // Every row has this button, so the event is part of its name.
-                <Button onClick={() => onOpenProgram(programId)} aria-label={`Xem chương trình ${cells.title ?? ''}`.trim()}>
+                <Button onClick={() => onOpenProgram(programId)} aria-label={`Xem lễ ${cells.title ?? ''}`.trim()}>
                   Xem
                 </Button>
               ),

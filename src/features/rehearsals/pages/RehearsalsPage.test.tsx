@@ -144,7 +144,7 @@ describe('RehearsalsPage', () => {
 
     fireEvent.click(early.closest('button')!)
     detail = screen.getByRole('region', { name: /^Chi tiết buổi tập/ })
-    expect(within(detail).getByText('Không gắn chương trình')).toBeInTheDocument()
+    expect(within(detail).getByText('Không gắn lễ')).toBeInTheDocument()
     expect(within(detail).getByText('Chưa chọn bài tập.')).toBeInTheDocument()
     expect(screen.queryByText('Tuần này chưa có buổi tập nào.')).toBeNull()
   })
@@ -157,7 +157,7 @@ describe('RehearsalsPage', () => {
     expect(list).toHaveBeenCalledWith({ eventId: 'p1' }, { pageNumber: 1, pageSize: 20 })
     expect(await screen.findByRole('link', { name: 'Lễ Bổn mạng' })).toBeInTheDocument()
     // An older program is not in the upcoming list: a plain link instead of its name.
-    expect(screen.getByRole('link', { name: 'Xem chương trình' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Xem lễ' })).toBeInTheDocument()
     // FilterBar: one reset button, active while a filter is on, and the result count.
     expect(screen.getByRole('button', { name: 'Xoá bộ lọc' })).toBeEnabled()
     expect(screen.getByText('3 buổi tập')).toBeInTheDocument()
@@ -358,7 +358,7 @@ describe('RehearsalsPage', () => {
     expect(await within(dialog).findByText('Vui lòng chọn ca đoàn.')).toBeInTheDocument()
     expect(await within(dialog).findByText('Vui lòng chọn ngày tập.')).toBeInTheDocument()
     expect(await within(dialog).findByText('Vui lòng chọn giờ bắt đầu và kết thúc.')).toBeInTheDocument()
-    expect(within(dialog).queryByText(/Vui lòng (nhập|chọn) (địa điểm|chương trình)/)).toBeNull()
+    expect(within(dialog).queryByText(/Vui lòng (nhập|chọn) (địa điểm|lễ)/)).toBeNull()
     expect(save).not.toHaveBeenCalled()
 
     // A new session cannot start in the past (REHEARSAL_START_IN_PAST, BE ac4a7bb): earlier days are not offered.

@@ -41,16 +41,16 @@ describe('PriestProgramListPage', () => {
     vi.spyOn(eventsApi, 'listEvents').mockRejectedValue(new ApiError(403, undefined))
     renderPage(<PriestProgramListPage />, '/priest/programs')
 
-    expect(await screen.findByRole('heading', { name: 'Không thể tải danh sách chương trình' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Không thể tải danh sách lễ' })).toBeInTheDocument()
   })
 
   it('shows the empty state with a create action', async () => {
     vi.spyOn(eventsApi, 'listEvents').mockResolvedValue(page([]))
     renderPage(<PriestProgramListPage />, '/priest/programs')
 
-    expect(await screen.findByRole('heading', { name: 'Chưa có chương trình phụng vụ nào' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Chưa có lễ nào' })).toBeInTheDocument()
     // SYS-06: the empty state keeps the only create button; the header keeps the generation.
-    expect(screen.getAllByRole('button', { name: /Tạo chương trình/ })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /Thêm lễ/ })).toHaveLength(1)
     expect(screen.getByRole('button', { name: /Tạo từ giờ lễ cố định/ })).toBeInTheDocument()
   })
 
@@ -64,7 +64,7 @@ describe('PriestProgramListPage', () => {
     expect(table.getByText('Bản nháp')).toBeInTheDocument()
     expect(table.getAllByText('04/10/2026 · 07:00')).toHaveLength(2)
     expect(screen.getByRole('complementary', { name: /Xem trước/ })).toBeInTheDocument()
-    expect(screen.getByText('2 chương trình')).toBeInTheDocument()
+    expect(screen.getByText('2 lễ')).toBeInTheDocument()
     expect(table.getByRole('columnheader', { name: 'Thao tác' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Xem chi tiết Lễ Bổn mạng ngày 04/10/2026' }))
@@ -109,9 +109,9 @@ describe('PriestProgramListPage', () => {
     await waitFor(() => expect(fromInput).toHaveFocus())
     expect(document.querySelector('.ant-picker-dropdown:not(.ant-picker-dropdown-hidden)')).toBeNull()
     // Only the active Mass time is used.
-    expect(await within(dialog).findByText('Chúa nhật · 05:00 · Lễ sáng sớm · Nhà thờ chính')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Chúa Nhật · 05:00 · Lễ sáng sớm · Nhà thờ chính')).toBeInTheDocument()
     expect(within(dialog).queryByText(/Lễ chiều/)).not.toBeInTheDocument()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Tạo chương trình nháp' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm lễ nháp' }))
 
     const today = dayjs(vietnamToday())
     await waitFor(() =>
@@ -120,7 +120,7 @@ describe('PriestProgramListPage', () => {
         leadChoirId: undefined,
       }),
     )
-    expect(await screen.findByText('Đã tạo 1 chương trình nháp.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã tạo 1 lễ nháp.')).toBeInTheDocument()
   })
 
   it('gives the created drafts the only active choir, as serving and lead choir', async () => {
@@ -142,10 +142,10 @@ describe('PriestProgramListPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Tạo từ giờ lễ cố định/ }))
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByText('Ca đoàn Cecilia')).toBeInTheDocument()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Tạo chương trình nháp' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm lễ nháp' }))
 
     // B55: the choirs travel with the generation request; no per-draft update follows.
-    expect(await screen.findByText('Đã tạo 2 chương trình nháp.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã tạo 2 lễ nháp.')).toBeInTheDocument()
     expect(generate.mock.calls[0]?.[2]).toEqual({ choirIds: ['c1'], leadChoirId: 'c1' })
     expect(setChoirs).not.toHaveBeenCalled()
   })
@@ -163,7 +163,7 @@ describe('PriestProgramListPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Tạo từ giờ lễ cố định/ }))
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByText('Không thể tải danh sách ca đoàn.')).toBeInTheDocument()
-    expect(within(dialog).getByRole('button', { name: 'Tạo chương trình nháp' })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'Thêm lễ nháp' })).toBeDisabled()
 
     const calls = listChoirs.mock.calls.length
     fireEvent.click(within(dialog).getByRole('button', { name: 'Thử lại' }))
@@ -189,10 +189,10 @@ describe('PriestProgramListPage', () => {
     expect(screen.getByRole('checkbox', { name: /Chọn Lễ đã qua/ })).toBeDisabled()
     fireEvent.click(screen.getByRole('checkbox', { name: /Chọn Lễ Bổn mạng/ }))
     fireEvent.click(screen.getByRole('checkbox', { name: /Chọn Lễ sáng/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Công bố 2 chương trình đã chọn' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Công bố 2 lễ đã chọn' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Công bố' }))
 
-    expect((await screen.findAllByText('Đã công bố 1 trong số 2 chương trình')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Đã công bố 1 trong số 2 lễ')).length).toBeGreaterThan(0)
     expect(screen.getByText(/Lễ sáng: Chọn ca đoàn phục vụ và ca đoàn phụ trách/)).toBeInTheDocument()
     expect(publish.mock.calls.map(([id]) => id)).toEqual(['e2', 'e3'])
     expect(invite.mock.calls).toEqual([['e2']])

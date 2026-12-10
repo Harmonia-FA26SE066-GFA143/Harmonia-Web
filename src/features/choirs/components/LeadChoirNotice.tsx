@@ -14,7 +14,7 @@ export function LeadChoirNotice({ eventId }: Readonly<{ eventId: string }>) {
     <Alert
       type="info"
       showIcon
-      title={`${lead?.name ?? 'Ca đoàn khác'} phụ trách chương trình này`}
+      title={`${lead?.name ?? 'Ca đoàn khác'} phụ trách lễ này`}
       description="Bạn xem được danh sách bài, xác nhận tham gia và phân công; chỉ ca trưởng của ca đoàn phụ trách được lập và sửa."
     />
   )

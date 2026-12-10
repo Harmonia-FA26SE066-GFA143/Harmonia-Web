@@ -6,7 +6,7 @@ import { gold } from '@/styles/tokens'
 import './landing-motion.css'
 
 const chapters = [
-  { numeral: 'I', title: 'Chương trình hình thành', who: 'Ca trưởng', text: 'Ca trưởng chọn bài cho từng phần của Thánh lễ, ngay trên lịch phụng vụ của giáo xứ.' },
+  { numeral: 'I', title: 'Danh sách bài hình thành', who: 'Ca trưởng', text: 'Ca trưởng chọn bài cho từng phần của Thánh lễ, ngay trên lịch phụng vụ của giáo xứ.' },
   { numeral: 'II', title: 'Cha xứ duyệt', who: 'Cha xứ', text: 'Cha xứ duyệt danh sách, yêu cầu sửa hoặc từ chối kèm ghi chú. Ca trưởng đọc được ngay lý do.' },
   {
     numeral: 'III',
@@ -69,7 +69,7 @@ export function LandingStory() {
             Từ danh sách bài hát đến ngày cử hành
           </Typography.Title>
           <Typography.Paragraph className="landing-story__lead">
-            Mỗi Chúa Nhật trên lịch là một chương trình. Mỗi phần việc có người lo, và ai cũng thấy phần nào còn thiếu.
+            Mỗi Chúa Nhật trên lịch là một Thánh lễ cần chuẩn bị. Mỗi phần việc có người lo, và ai cũng thấy phần nào còn thiếu.
           </Typography.Paragraph>
         </ScrollReveal>
         <div className="landing-story__chapters-wrap" style={{ '--story-progress': progress } as CSSProperties}>
@@ -100,7 +100,7 @@ export function LandingStory() {
         </div>
       </div>
 
-      <aside aria-label="Tờ chương trình minh hoạ" className="landing-sheet">
+      <aside aria-label="Tờ bài hát minh hoạ" className="landing-sheet">
         <span aria-hidden className="landing-sheet__top-rule" />
         <span aria-hidden className={`landing-sheet__ribbon${shown(3)}`} style={{ background: gold.line }} />
         <div className="landing-sheet__head">

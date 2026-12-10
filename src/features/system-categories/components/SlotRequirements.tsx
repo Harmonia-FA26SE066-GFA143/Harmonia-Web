@@ -58,7 +58,7 @@ function SlotRequirementsDrawer({
     >
       <Typography.Paragraph style={muted}>
         Phần này luôn cần những người này, dù chọn bài nào (ví dụ Đáp ca cần 1 người xướng). Khi ca trưởng lập danh sách bài,
-        yêu cầu nhân sự của bài ở phần này được điền sẵn theo đây.
+        số người cần của bài ở phần này được điền sẵn theo đây.
       </Typography.Paragraph>
       <Form.List name="requirements">
         {(fields, { add, remove }) => (

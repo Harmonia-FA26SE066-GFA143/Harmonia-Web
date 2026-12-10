@@ -111,7 +111,7 @@ export function MusicLibraryPage() {
     <>
       <PageHeader
         title="Kho bài hát"
-        description="Tìm bài hát theo mùa phụng vụ, phần lễ và chủ đề; mở bản nhạc, lời ca và tài liệu tập luyện."
+        description="Tìm bài hát theo mùa phụng vụ, phần lễ và chủ đề; mở bản nhạc, lời bài hát và tài liệu tập luyện."
         breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Kho bài hát' }]}
         extra={
           <>

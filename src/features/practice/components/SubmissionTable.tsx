@@ -55,7 +55,7 @@ export function SubmissionTable({
         <Flex vertical gap={spacing.xs}>
           <InlinePlayer submission={submission} />
           <Typography.Text style={muted}>
-            Lần {submission.attemptNo} · nộp {formatDateTime(submission.submittedAt)}
+            Lần {submission.attemptNo} · gửi {formatDateTime(submission.submittedAt)}
           </Typography.Text>
         </Flex>
       ),
@@ -76,8 +76,8 @@ export function SubmissionTable({
         const open = submission.id === selectedId
         const reviewed = submission.feedbacks.length > 0
         // The open row says so in words, not only by its tint.
-        let label = reviewed ? 'Xem nhận xét' : 'Chấm bài'
-        if (open) label = reviewed ? 'Đang xem' : 'Đang chấm'
+        let label = reviewed ? 'Xem nhận xét' : 'Nghe & góp ý'
+        if (open) label = reviewed ? 'Đang xem' : 'Đang nghe'
         return (
           <Button
             type={open ? 'primary' : 'default'}
@@ -85,7 +85,7 @@ export function SubmissionTable({
             style={{ paddingInline: 12 }}
             onClick={() => onOpen(submission)}
             aria-current={open ? 'true' : undefined}
-            aria-label={`${reviewed ? 'Xem nhận xét' : 'Chấm bài'} của ${submission.memberName}`}
+            aria-label={`${reviewed ? 'Xem nhận xét' : 'Nghe & góp ý'} của ${submission.memberName}`}
           >
             {label}
           </Button>

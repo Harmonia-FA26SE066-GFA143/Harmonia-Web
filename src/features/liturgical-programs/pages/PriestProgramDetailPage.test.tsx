@@ -101,7 +101,7 @@ describe('PriestProgramDetailPage', () => {
     vi.spyOn(eventsApi, 'getEvent').mockRejectedValue(new ApiError(403, undefined))
     renderDetail()
 
-    expect(await screen.findByRole('heading', { name: 'Không thể tải chương trình' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Không thể tải lễ' })).toBeInTheDocument()
   })
 
   it('still finds both neighbours when more than a page of programs comes before this one', async () => {
@@ -142,7 +142,7 @@ describe('PriestProgramDetailPage', () => {
     vi.spyOn(eventsApi, 'getEvent').mockResolvedValue(null)
     renderDetail()
 
-    expect(await screen.findByRole('heading', { name: 'Không tìm thấy chương trình phụng vụ' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Không tìm thấy lễ' })).toBeInTheDocument()
   })
 
   it('shows every field of a draft with its catalog names', async () => {
@@ -164,10 +164,10 @@ describe('PriestProgramDetailPage', () => {
     renderDetail()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Công bố' }))
-    fireEvent.click(within(await confirmDialog('Công bố chương trình?')).getByRole('button', { name: 'Công bố' }))
+    fireEvent.click(within(await confirmDialog('Công bố lễ?')).getByRole('button', { name: 'Công bố' }))
 
     await waitFor(() => expect(publish.mock.calls[0]?.[0]).toBe('e1'))
-    expect(await screen.findByText('Đã công bố chương trình và mời ca viên xác nhận tham gia.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã công bố lễ và mời ca viên xác nhận tham gia.')).toBeInTheDocument()
     expect(invite.mock.calls).toEqual([['e1']])
   })
 
@@ -178,10 +178,10 @@ describe('PriestProgramDetailPage', () => {
     renderDetail()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Công bố' }))
-    fireEvent.click(within(await confirmDialog('Công bố chương trình?')).getByRole('button', { name: 'Công bố' }))
+    fireEvent.click(within(await confirmDialog('Công bố lễ?')).getByRole('button', { name: 'Công bố' }))
 
-    expect(await screen.findByText(/Đã công bố chương trình, nhưng chưa mời được ai/)).toBeInTheDocument()
-    expect(screen.queryByText('Đã công bố chương trình và mời ca viên xác nhận tham gia.')).toBeNull()
+    expect(await screen.findByText(/Đã công bố lễ, nhưng chưa mời được ai/)).toBeInTheDocument()
+    expect(screen.queryByText('Đã công bố lễ và mời ca viên xác nhận tham gia.')).toBeNull()
   })
 
   it('keeps the publish and offers to send the invitations again when they fail', async () => {
@@ -191,9 +191,9 @@ describe('PriestProgramDetailPage', () => {
     renderDetail()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Công bố' }))
-    fireEvent.click(within(await confirmDialog('Công bố chương trình?')).getByRole('button', { name: 'Công bố' }))
+    fireEvent.click(within(await confirmDialog('Công bố lễ?')).getByRole('button', { name: 'Công bố' }))
 
-    expect(await screen.findByText(/Đã công bố chương trình, nhưng chưa gửi được lời mời/)).toBeInTheDocument()
+    expect(await screen.findByText(/Đã công bố lễ, nhưng chưa gửi được lời mời/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Gửi lại' }))
     expect(await screen.findByText('Đã gửi lời mời xác nhận tham gia cho ca viên.')).toBeInTheDocument()
     expect(invite).toHaveBeenCalledTimes(2)
@@ -206,9 +206,9 @@ describe('PriestProgramDetailPage', () => {
 
     expect(await screen.findByText('Chưa chọn mùa phụng vụ')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Công bố' }))
-    fireEvent.click(within(await confirmDialog('Công bố chương trình?')).getByRole('button', { name: 'Công bố' }))
+    fireEvent.click(within(await confirmDialog('Công bố lễ?')).getByRole('button', { name: 'Công bố' }))
 
-    expect(await screen.findByText('Chương trình cần có mùa phụng vụ: chọn mùa trong Sửa chương trình rồi thử lại.')).toBeInTheDocument()
+    expect(await screen.findByText('Lễ cần có mùa phụng vụ: chọn mùa trong Sửa lễ rồi thử lại.')).toBeInTheDocument()
   })
 
   it('explains why a past draft cannot be published and offers to correct its date', async () => {
@@ -217,11 +217,11 @@ describe('PriestProgramDetailPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Lễ Chúa Nhật XXVI' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Công bố' })).toBeDisabled()
-    expect(screen.getByText('Chương trình đã qua')).toBeInTheDocument()
+    expect(screen.getByText('Lễ đã qua')).toBeInTheDocument()
     expect(screen.getByText(/không thể công bố vì ngày tổ chức là 05\/01\/2020/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Sửa ngày tổ chức' }))
-    expect(await screen.findByRole('dialog', { name: 'Sửa chương trình' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Sửa lễ' })).toBeInTheDocument()
   })
 
   it('chooses the lead choir among the choirs serving the event', async () => {
@@ -256,7 +256,7 @@ describe('PriestProgramDetailPage', () => {
     expect(await screen.findByText('Chưa có ca đoàn phục vụ.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Sửa ca đoàn phục vụ/ }))
     // At least one choir serves (BE 678fc34): nothing chosen yet, nothing to save.
-    expect(screen.getByText('Chương trình cần ít nhất một ca đoàn phục vụ.')).toBeInTheDocument()
+    expect(screen.getByText('Lễ cần ít nhất một ca đoàn phục vụ.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled()
     fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Ca đoàn phục vụ' }))
     fireEvent.click(await screen.findByTitle('Ca đoàn Cecilia'))
@@ -395,11 +395,11 @@ describe('PriestProgramDetailPage', () => {
 
     expect(await screen.findByText('Đã công bố')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Công bố' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Hủy chương trình/ }))
-    const dialog = await confirmDialog(/^Hủy chương trình “.+”?$/)
+    fireEvent.click(screen.getByRole('button', { name: /Hủy lễ/ }))
+    const dialog = await confirmDialog(/^Hủy lễ “.+”?$/)
     expect(within(dialog).getByText(/sẽ nhận thông báo hủy/)).toBeInTheDocument()
     fireEvent.change(within(dialog).getByLabelText('Lý do hủy'), { target: { value: 'Mưa bão' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy chương trình' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy lễ' }))
 
     await waitFor(() => expect(cancel).toHaveBeenCalledWith('e1', 'Mưa bão'))
   })
@@ -408,7 +408,7 @@ describe('PriestProgramDetailPage', () => {
     vi.spyOn(eventsApi, 'getEvent').mockResolvedValue({ ...draft, status: 'cancelled', cancelledAt: '2026-09-21T02:00:00Z', cancelReason: 'Mưa bão' })
     renderDetail()
 
-    expect(await screen.findByText(/^Chương trình đã hủy lúc/)).toBeInTheDocument()
+    expect(await screen.findByText(/^Lễ đã hủy lúc/)).toBeInTheDocument()
     expect(screen.getByText('Lý do: Mưa bão')).toBeInTheDocument()
   })
 
@@ -416,7 +416,7 @@ describe('PriestProgramDetailPage', () => {
     const get = vi.spyOn(eventsApi, 'getEvent').mockResolvedValue({ ...draft, status: 'published' })
     const { unmount } = renderDetail()
 
-    expect(await screen.findByText('5 xác nhận · 1 từ chối · 0 chưa chắc chắn · 2 chưa phản hồi')).toBeInTheDocument()
+    expect(await screen.findByText('5 sẽ tham gia · 1 báo vắng · 0 chưa chắc · 2 chưa phản hồi')).toBeInTheDocument()
     expect(eventsApi.getPreparationStatus).toHaveBeenCalledWith('e1')
     expect(screen.getByRole('button', { name: 'Xem danh sách' })).toBeInTheDocument()
     expect(screen.getByText('Đang phân công · 4 lượt phân công')).toBeInTheDocument()
@@ -461,20 +461,20 @@ describe('PriestProgramDetailPage', () => {
 
     expect(await screen.findByText('Đã hủy')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Sửa/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Hủy chương trình/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Hủy lễ/ })).toBeNull()
     unmount()
 
     get.mockResolvedValue({ ...draft, date: '2020-01-05' })
     const second = renderDetail()
-    expect(await screen.findByRole('button', { name: /Sửa chương trình$/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Hủy chương trình/ })).toBeNull()
+    expect(await screen.findByRole('button', { name: /Sửa lễ$/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Hủy lễ/ })).toBeNull()
     second.unmount()
 
     // A celebrated Mass is history (BE 48b3a5d: 409 LITURGICAL_EVENT_ALREADY_PASSED); only a past draft may be moved.
     get.mockResolvedValue({ ...draft, date: '2020-01-05', status: 'published' })
     renderDetail()
     expect(await screen.findByText('Đã công bố')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Sửa chương trình/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Sửa lễ/ })).toBeNull()
   })
 
   it('edits the event in a dialog with its current values', async () => {
@@ -482,7 +482,7 @@ describe('PriestProgramDetailPage', () => {
     const update = vi.spyOn(eventsApi, 'updateEvent').mockResolvedValue({ ...draft, title: 'Lễ Bổn mạng' })
     renderDetail()
 
-    fireEvent.click(await screen.findByRole('button', { name: /Sửa chương trình/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Sửa lễ/ }))
     const dialog = await screen.findByRole('dialog')
     const title = within(dialog).getByRole('textbox', { name: 'Tiêu đề' })
     expect(title).toHaveValue('Lễ Chúa Nhật XXVI')

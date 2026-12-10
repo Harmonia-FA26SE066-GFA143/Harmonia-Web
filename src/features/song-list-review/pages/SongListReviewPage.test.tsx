@@ -161,7 +161,7 @@ describe('SongListReviewPage', () => {
     })
     renderReview()
 
-    expect(await screen.findByText('Chương trình đã bị hủy')).toBeInTheDocument()
+    expect(await screen.findByText('Lễ đã bị hủy')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Duyệt' })).toBeNull()
   })
 

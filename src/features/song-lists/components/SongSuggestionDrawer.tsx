@@ -76,7 +76,7 @@ export function SongSuggestionDrawer({ programId, takenBySlot, onAdd, onCancel }
             style={{ maxWidth: 320 }}
           />
           <Typography.Text style={muted}>
-            Bài khớp phần phụng vụ, loại lễ và mùa của chương trình lên trước; cùng mức thì bài để trống ít phân loại hơn, rồi bài
+            Bài khớp phần phụng vụ, loại lễ và mùa của lễ lên trước; cùng mức thì bài để trống ít phân loại hơn, rồi bài
             lâu chưa hát.
           </Typography.Text>
         </Flex>

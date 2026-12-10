@@ -44,10 +44,10 @@ export function CreateProgramPage() {
       onSuccess: ({ event, invited }) => {
         // Left empty, the season is filled by the backend with the one covering the date (BE d1ca63e).
         const filled = !values.seasonId && event.seasonId && seasons.find((season) => season.value === event.seasonId)
-        const created = values.isPublished ? 'Đã tạo và công bố chương trình' : 'Đã tạo bản nháp chương trình'
+        const created = values.isPublished ? 'Đã tạo và công bố lễ' : 'Đã tạo bản nháp lễ'
         message.success(filled ? `${created}, mùa phụng vụ được điền là ${filled.label}.` : `${created}.`)
         // Published at once: the members were invited like a publish from the detail page, which offers to resend.
-        if (invited === 'failed') message.warning('Chưa gửi được lời mời cho ca viên. Mở chương trình để gửi lại.')
+        if (invited === 'failed') message.warning('Chưa gửi được lời mời cho ca viên. Xem lễ để gửi lại.')
         if (invited === 'nobody') message.warning({ duration: 8, content: 'Chưa mời được ai: các ca đoàn phục vụ chưa có ca viên nào để mời. Quản trị viên thêm ca viên vào ca đoàn ở trang Ca đoàn.' })
         saved.current = true
         navigate(generatePath(paths.priest.programDetail, { programId: event.id }))
@@ -58,7 +58,7 @@ export function CreateProgramPage() {
         message.error(
           errorCodes(error).includes('LITURGICAL_EVENT_SEASON_REQUIRED')
             ? 'Không tìm được mùa phụng vụ theo lịch cho ngày này. Chọn mùa phụng vụ rồi bấm Tạo và công bố lại.'
-            : eventErrorMessage(error, 'Không thể lưu chương trình. Vui lòng thử lại.'),
+            : eventErrorMessage(error, 'Không thể lưu lễ. Vui lòng thử lại.'),
         ),
       onSettled: () => setSubmitMode(null),
     })
@@ -67,17 +67,17 @@ export function CreateProgramPage() {
   return (
     <>
       <PageHeader
-        title="Tạo chương trình"
+        title="Thêm lễ"
         breadcrumb={[
           { title: 'Cha xứ' },
-          { title: <Link to={paths.priest.programs}>Chương trình phụng vụ</Link> },
-          { title: 'Tạo chương trình' },
+          { title: <Link to={paths.priest.programs}>Lễ</Link> },
+          { title: 'Thêm lễ' },
         ]}
         description="Lưu bản nháp để công bố sau, hoặc tạo và công bố ngay."
       />
       {/* A long form on its own page with a short summary on the right third (artifact PriestCreateProgram). */}
       <div className="hm-split priest-create">
-        <section className="hm-sheet-section priest-form" aria-label="Thông tin chương trình">
+        <section className="hm-sheet-section priest-form" aria-label="Thông tin lễ">
           <EventForm
             formId={formId}
             hideActions
@@ -94,7 +94,7 @@ export function CreateProgramPage() {
             Sau khi lưu
           </p>
           <ul className="priest-day-events priest-facts">
-            <li>Chương trình được lưu là bản nháp; Ca trưởng chưa thấy.</li>
+            <li>Lễ được lưu là bản nháp; Ca trưởng chưa thấy.</li>
             <li>Công bố cần có mùa phụng vụ. Để trống, hệ thống ưu tiên điền mùa từ lịch phụng vụ đã đồng bộ (gồm lễ vọng).</li>
             <li>Khi công bố, Ca trưởng nhận thông báo và ca viên của các ca đoàn phục vụ được mời xác nhận tham gia.</li>
           </ul>
@@ -134,7 +134,7 @@ export function CreateProgramPage() {
       </div>
       <Modal
         open={blocker.state === 'blocked'}
-        title="Rời khỏi trang tạo chương trình?"
+        title="Rời khỏi trang thêm lễ?"
         okText="Rời khỏi trang"
         cancelText="Ở lại"
         okButtonProps={{ danger: true }}

@@ -74,7 +74,7 @@ export function ProgramPreview({
             {program.songListStatus ? 'Tiếp tục đề xuất' : 'Đề xuất bài hát'}
           </Button>
         )}
-        {program.status !== 'cancelled' && <Button onClick={onOpen}>Mở chương trình</Button>}
+        {program.status !== 'cancelled' && <Button onClick={onOpen}>Xem lễ</Button>}
       </Flex>
     </aside>
   )

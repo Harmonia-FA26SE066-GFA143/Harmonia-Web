@@ -62,7 +62,7 @@ export function PracticePage() {
       <PageHeader
         title={PRACTICE_AREA_LABEL}
         breadcrumb={[{ title: 'Ca trưởng' }, { title: PRACTICE_AREA_LABEL }]}
-        description="Chấm bản thu đang chờ, xem bài tập đã giao và theo dõi tiến độ chuẩn bị."
+        description="Nghe bản thu đang chờ, xem bài tập đã giao và theo dõi tiến độ chuẩn bị."
         extra={
           <>
             {activeEvent && (
@@ -70,7 +70,7 @@ export function PracticePage() {
                 icon={<Icon name="arrow-left" />}
                 onClick={() => navigate(generatePath(paths.director.programDetail, { programId: activeEvent.id }))}
               >
-                Về chi tiết chương trình
+                Về chi tiết lễ
               </Button>
             )}
             <Button
@@ -84,14 +84,14 @@ export function PracticePage() {
         }
       />
       {activeEvent && (
-        <Flex wrap align="center" justify="space-between" gap={spacing.sm} className="hm-context-banner" role="region" aria-label="Chương trình đang chọn">
+        <Flex wrap align="center" justify="space-between" gap={spacing.sm} className="hm-context-banner" role="region" aria-label="Lễ đang chọn">
           <Typography.Text>
-            Đang chuẩn bị luyện tập cho chương trình:{' '}
+            Đang chuẩn bị luyện tập cho lễ:{' '}
             <strong>{activeEvent.title || PROGRAM_NOUN}</strong> · {formatProgramDate(activeEvent.eventDate)} ({activeEvent.locationName})
-            {tab === 'review' && ' — Hàng chờ chấm hiển thị bản thu của mọi bài tập.'}
+            {tab === 'review' && ' — Hàng chờ nghe hiển thị bản thu của mọi bài tập.'}
           </Typography.Text>
-          <Button type="link" size="small" onClick={clearEventContext} style={{ padding: 0 }} aria-label="Xem tất cả chương trình (bỏ lọc ngữ cảnh)">
-            Xem tất cả chương trình
+          <Button type="link" size="small" onClick={clearEventContext} style={{ padding: 0 }} aria-label="Xem tất cả lễ (bỏ lọc ngữ cảnh)">
+            Xem tất cả lễ
           </Button>
         </Flex>
       )}

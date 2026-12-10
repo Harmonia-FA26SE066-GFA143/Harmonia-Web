@@ -91,7 +91,7 @@ describe('MembersPage', () => {
 
     fireEvent.click(view.getByRole('button', { name: 'Chỉnh sửa hồ sơ' }))
     const form = within(await screen.findByRole('dialog', { name: 'Chỉnh sửa hồ sơ' }))
-    expect(form.getByText('Bè (từ kỹ năng đã duyệt)')).toBeInTheDocument()
+    expect(form.getByText('Bè (theo hồ sơ đã duyệt)')).toBeInTheDocument()
     expect(form.getByText(/Họ tên và email thuộc tài khoản/)).toBeInTheDocument()
     expect(form.queryByText(/không bắt buộc/)).toBeNull()
   })

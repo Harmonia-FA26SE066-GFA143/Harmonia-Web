@@ -97,7 +97,7 @@ export function ChoirFormDrawer({
           label="Đang hoạt động"
           name="isActive"
           valuePropName="checked"
-          extra="Ca đoàn ngừng hoạt động vẫn giữ ca viên và các chương trình đã gán, nhưng không nhận thêm."
+          extra="Ca đoàn ngừng hoạt động vẫn giữ ca viên và các lễ đã gán, nhưng không nhận thêm."
         >
           <Switch />
         </Form.Item>

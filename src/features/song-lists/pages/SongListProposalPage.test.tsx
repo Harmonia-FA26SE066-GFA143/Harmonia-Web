@@ -134,7 +134,7 @@ describe('SongListProposalPage', () => {
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ seasonId: 'season-ot', massTypeId: 'mass-sunday' }), expect.anything()),
     )
-    expect(within(picker).getByText('Đang lọc theo mùa và loại lễ của chương trình.')).toBeInTheDocument()
+    expect(within(picker).getByText('Đang lọc theo mùa và loại của lễ này.')).toBeInTheDocument()
 
     // The picker keeps the compact filter panel; only the full library exposes its primary filters.
     expect(within(picker).queryByRole('combobox', { name: 'Mùa phụng vụ' })).not.toBeInTheDocument()
@@ -229,7 +229,7 @@ describe('SongListProposalPage', () => {
 
     fireEvent.click(within(dialog).getByRole('checkbox', { name: /Lễ Vật Tâm Tình/ }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm 1 bài vào Ca dâng lễ' }))
-    expect(await screen.findByText(/yêu cầu nhân sự của từng bài được điền sẵn/)).toBeInTheDocument()
+    expect(await screen.findByText(/số người cần của từng bài được điền sẵn/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Lưu nháp/ }))
 
     await waitFor(() =>
@@ -358,7 +358,7 @@ describe('SongListProposalPage', () => {
     setSession({ accessToken: 't', accessTokenExpiresAt: '2099-01-01T00:00:00Z', refreshToken: 'r', user: { id: 'u1', email: 'a@b.c', roleName: 'ChoirDirector' } })
     renderProposal()
 
-    expect(await screen.findByText('Ca đoàn Cecilia phụ trách chương trình này')).toBeInTheDocument()
+    expect(await screen.findByText('Ca đoàn Cecilia phụ trách lễ này')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Gửi duyệt/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Thêm bài hát từ kho/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /khỏi danh sách/ })).toBeNull()
@@ -397,7 +397,7 @@ describe('SongListProposalPage', () => {
     renderProposal()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Bỏ Con Bước Lên Bàn Thờ khỏi danh sách' }))
-    fireEvent.click(screen.getByRole('button', { name: /Về chương trình/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Về lễ/ }))
     expect(await screen.findByRole('dialog', { name: 'Rời khỏi trang đề xuất?' })).toBeInTheDocument()
   })
 

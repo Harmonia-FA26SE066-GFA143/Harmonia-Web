@@ -232,7 +232,7 @@ export function ParticipationPage() {
       {programs.data !== undefined && !program && !searchParams.get('programId') && (
         <>
           <NoChoirNotice />
-          <EmptyState icon={<EmptyWeek />} title="Chưa có chương trình phụng vụ" description="Yêu cầu xác nhận tham gia được gửi theo từng chương trình." />
+          <EmptyState icon={<EmptyWeek />} title="Chưa có lễ" description="Yêu cầu xác nhận tham gia được gửi theo từng lễ." />
         </>
       )}
       {program && (
@@ -270,7 +270,7 @@ export function ParticipationPage() {
             />
           )}
           {isPast && requests.length > 0 && (
-            <Alert type="info" showIcon title="Chương trình đã qua: không gửi thêm yêu cầu xác nhận được." />
+            <Alert type="info" showIcon title="Lễ đã qua: không gửi thêm yêu cầu xác nhận được." />
           )}
           {participation.isPending && <SectionSkeleton rows={8} label="Đang tải phản hồi" />}
           {participation.isError && (
@@ -287,14 +287,14 @@ export function ParticipationPage() {
               // Says why there is no send button, from the same conditions as `canWrite`.
               description={
                 program.status === 'cancelled'
-                  ? 'Chương trình đã bị hủy nên không gửi được yêu cầu xác nhận.'
+                  ? 'Lễ đã bị hủy nên không gửi được yêu cầu xác nhận.'
                   : program.status !== 'published'
-                    ? 'Chương trình chưa được công bố nên chưa gửi được yêu cầu xác nhận.'
+                    ? 'Lễ chưa được công bố nên chưa gửi được yêu cầu xác nhận.'
                     : isPast
-                      ? 'Chương trình đã qua nên không gửi được yêu cầu xác nhận.'
+                      ? 'Lễ đã qua nên không gửi được yêu cầu xác nhận.'
                       : eventChoirs.data && !isLead
-                        ? 'Chỉ ca trưởng của ca đoàn phụ trách chương trình gửi được yêu cầu xác nhận.'
-                        : 'Chọn ca viên để gửi yêu cầu xác nhận tham gia phục vụ chương trình này.'
+                        ? 'Chỉ ca trưởng của ca đoàn phụ trách lễ gửi được yêu cầu xác nhận.'
+                        : 'Chọn ca viên để gửi yêu cầu xác nhận tham gia phục vụ lễ này.'
               }
               action={canWrite ? sendButton : undefined}
             />
@@ -312,7 +312,7 @@ export function ParticipationPage() {
                         id="participation-search"
                         allowClear
                         prefix={<Icon name="search" />}
-                        placeholder="Họ tên hoặc kỹ năng…"
+                        placeholder="Họ tên, bè hoặc nhạc cụ…"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                       />
@@ -347,8 +347,8 @@ export function ParticipationPage() {
                         title={`Xác nhận hộ ${counts.none} ca viên chưa phản hồi?`}
                         description={
                           isPast
-                            ? 'Thánh lễ đã diễn ra: chỉ nên dùng khi chạy thử. Phản hồi Không tham gia và Chưa chắc chắn được giữ nguyên. Ca viên không nhận thông báo.'
-                            : 'Phản hồi Không tham gia và Chưa chắc chắn được giữ nguyên. Ca viên không nhận thông báo.'
+                            ? 'Thánh lễ đã diễn ra: chỉ nên dùng khi chạy thử. Phản hồi Báo vắng và Chưa chắc được giữ nguyên. Ca viên không nhận thông báo.'
+                            : 'Phản hồi Báo vắng và Chưa chắc được giữ nguyên. Ca viên không nhận thông báo.'
                         }
                         okText="Xác nhận hộ"
                         cancelText={CANCEL_LABEL}

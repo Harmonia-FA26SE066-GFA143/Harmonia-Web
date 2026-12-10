@@ -162,7 +162,7 @@ describe('PriestNotesPage', () => {
     vi.spyOn(api, 'listThread').mockResolvedValue(threadPage([]))
     renderPage(<PriestNotesPage />, '/priest/notes')
 
-    expect(await screen.findByRole('button', { name: /Gửi ghi chú theo ngày\/chương trình/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Gửi ghi chú theo ngày\/lễ/ })).toBeInTheDocument()
     expect(await screen.findByRole('log', { name: 'Tin nhắn với Cha Giuse' })).toBeInTheDocument()
   })
 })

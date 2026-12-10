@@ -213,7 +213,7 @@ function ParticipationStep({ programId, prep, onNavigate }: Readonly<{ programId
   const confirmedCount = prep?.participation.confirmed ?? 0
   let tag: ReactNode = <StatusTag color="gold" style={{ marginInlineEnd: 0 }}>Chờ phản hồi</StatusTag>
   if (totalInvited === 0) tag = <StatusTag mark="draft" style={{ marginInlineEnd: 0 }}>Chưa gửi</StatusTag>
-  else if (confirmedCount > 0) tag = <StatusTag color="green" style={{ marginInlineEnd: 0 }}>{confirmedCount} đã xác nhận</StatusTag>
+  else if (confirmedCount > 0) tag = <StatusTag color="green" style={{ marginInlineEnd: 0 }}>{confirmedCount} sẽ tham gia</StatusTag>
 
   return (
     <StepCard
@@ -233,14 +233,14 @@ function ParticipationStep({ programId, prep, onNavigate }: Readonly<{ programId
     >
       {totalInvited === 0 ? (
         <Typography.Text style={muted}>
-          Chưa gửi yêu cầu xác nhận nào đến ca viên cho chương trình này.
+          Chưa gửi yêu cầu xác nhận nào đến ca viên cho lễ này.
         </Typography.Text>
       ) : (
         <Flex vertical gap={2}>
           <Typography.Text>
-            <strong>{confirmedCount}</strong> xác nhận ·{' '}
-            <span>{prep?.participation.unsure ?? 0}</span> chưa chắc chắn ·{' '}
-            <span>{prep?.participation.declined ?? 0}</span> từ chối
+            <strong>{confirmedCount}</strong> sẽ tham gia ·{' '}
+            <span>{prep?.participation.unsure ?? 0}</span> chưa chắc ·{' '}
+            <span>{prep?.participation.declined ?? 0}</span> báo vắng
           </Typography.Text>
           {(prep?.participation.invited ?? 0) > 0 && (
             <Typography.Text style={muted}>
@@ -345,13 +345,13 @@ function PracticeStep({ programId, prep, onNavigate }: Readonly<{ programId: str
     >
       {practiceExpected === 0 ? (
         <Typography.Text style={muted}>
-          Giao bài tập nộp bản thu cho từng bè hoặc từng ca viên để chấm tiến độ.
+          Giao bài tập gửi bản thu cho từng bè hoặc từng ca viên để theo dõi tiến độ.
         </Typography.Text>
       ) : (
         <Flex vertical gap={4}>
           <Flex align="center" justify="space-between">
             <Typography.Text>
-              Đạt <strong>{practicePassed}</strong> / {practiceExpected} lượt nộp
+              Đạt <strong>{practicePassed}</strong> / {practiceExpected} lượt gửi
             </Typography.Text>
             {practiceRate !== undefined && (
               <Typography.Text style={muted}>
@@ -415,7 +415,7 @@ function RosterStep({
           </Typography.Text>
           {shortages.length > 0 && (
             <Typography.Text style={{ fontSize: 13 }}>
-              Còn thiếu nhân sự cho <strong>{shortages.length}</strong> vị trí
+              Còn thiếu người cho <strong>{shortages.length}</strong> vị trí
             </Typography.Text>
           )}
         </Flex>

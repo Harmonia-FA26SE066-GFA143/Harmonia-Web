@@ -12,8 +12,8 @@ export const MATERIAL_LABELS = {
   interactiveScore: 'Bản nhạc tương tác',
 } as const
 
-export const PROGRAM_NOUN = 'Chương trình phụng vụ'
-export const PROGRAM_NOUN_SHORT = 'Chương trình'
+export const PROGRAM_NOUN = 'Lễ'
+export const PROGRAM_NAV_LABEL = 'Lịch lễ'
 export const MASS_NOUN = 'Thánh lễ'
 
 export const CHOIR_NAV_LABEL = 'Quản lý ca đoàn'
@@ -26,7 +26,7 @@ export const PRACTICE_ROOM_TITLE = 'Phòng luyện tập'
 export const PRACTICE_ROOM_ACTION = 'Vào phòng tập'
 export const PRACTICE_AREA_LABEL = 'Luyện tập'
 export const CREATE_ASSIGNMENT_LABEL = 'Giao bài tập'
-export const PRACTICE_REVIEW_TAB_LABEL = 'Cần chấm'
+export const PRACTICE_REVIEW_TAB_LABEL = 'Chờ nghe'
 export const PRACTICE_ASSIGNMENTS_TAB_LABEL = 'Bài tập đã giao'
 export const PRACTICE_READINESS_TAB_LABEL = 'Tiến độ chuẩn bị'
 

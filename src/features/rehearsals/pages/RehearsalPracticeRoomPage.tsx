@@ -305,7 +305,7 @@ export function RehearsalPracticeRoomPage() {
           <Flex wrap align="center" gap={spacing.md}>
             {room.eventId && (
               <Link to={generatePath(paths.director.programDetail, { programId: room.eventId })} className="practice-room-song-link">
-                <Icon name="program" /> Xem chương trình
+                <Icon name="program" /> Xem lễ
               </Link>
             )}
             {/* A joint rehearsal's attendance belongs to the lead choir's director (CheckCanManageRehearsalAsync). */}
