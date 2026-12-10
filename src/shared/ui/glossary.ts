@@ -7,7 +7,7 @@
 export const MATERIAL_LABELS = {
   sheetMusic: 'Bản nhạc',
   lyrics: 'Lời bài hát',
-  sampleAudio: 'Audio mẫu',
+  sampleAudio: 'Âm thanh mẫu',
   rehearsalMaterial: 'Tài liệu tập luyện',
   interactiveScore: 'Bản nhạc tương tác',
 } as const
@@ -17,6 +17,7 @@ export const PROGRAM_NOUN_SHORT = 'Chương trình'
 export const MASS_NOUN = 'Thánh lễ'
 
 export const CHOIR_NAV_LABEL = 'Quản lý ca đoàn'
+export const CHOIR_MEMBER_LABEL = 'ca viên'
 export const CHOIR_SWITCHER_PREFIX = 'Ca đoàn:'
 export const CHOIR_ALL_LABEL = 'Tất cả ca đoàn'
 

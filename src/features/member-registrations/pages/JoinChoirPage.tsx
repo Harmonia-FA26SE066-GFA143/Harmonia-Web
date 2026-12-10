@@ -16,7 +16,7 @@ const failureMessage = (error: Error) =>
       RATE_LIMIT_EXCEEDED: 'Bạn đã gửi nhiều lần trong thời gian ngắn. Vui lòng thử lại sau 10 phút.',
       VALIDATION_FAILED: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại các ô rồi gửi lại.',
       // The chosen choir was switched off or removed meanwhile (MemberRegistrationService.cs:27-30).
-      CHOIR_NOT_FOUND: 'Ca đoàn bạn chọn không còn nhận thành viên. Vui lòng chọn ca đoàn khác hoặc để trống.',
+      CHOIR_NOT_FOUND: 'Ca đoàn bạn chọn không còn nhận yêu cầu tham gia. Vui lòng chọn ca đoàn khác hoặc để trống.',
     },
     'Không thể gửi yêu cầu. Vui lòng thử lại.',
   )

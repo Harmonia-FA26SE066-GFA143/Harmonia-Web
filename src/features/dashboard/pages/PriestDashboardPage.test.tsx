@@ -19,7 +19,7 @@ describe('PriestDashboardPage', () => {
     vi.spyOn(reviewApi, 'listPendingSongLists').mockRejectedValue(new ApiError(403, undefined))
     renderPage(<PriestDashboardPage />, '/priest')
 
-    expect(await screen.findByRole('heading', { name: 'Chưa có sự kiện sắp tới' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Chưa có chương trình sắp tới' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Không thể tải danh sách bài hát chờ xem xét' })).toBeInTheDocument()
     // SYS-06: with no upcoming event the empty state keeps the only create button.
     expect(screen.getAllByRole('button', { name: /Tạo chương trình/ })).toHaveLength(1)
@@ -30,7 +30,7 @@ describe('PriestDashboardPage', () => {
     vi.spyOn(reviewApi, 'listPendingSongLists').mockResolvedValue([])
     renderPage(<PriestDashboardPage />, '/priest')
 
-    expect(await screen.findByRole('heading', { name: 'Không thể tải sự kiện sắp tới' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Không thể tải chương trình sắp tới' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Không có danh sách bài hát nào chờ xem xét' })).toBeInTheDocument()
   })
 
@@ -68,7 +68,7 @@ describe('PriestDashboardPage', () => {
 
     expect(await screen.findByText('Lễ Chúa Nhật tới')).toBeInTheDocument()
     // Counts sit beside the section titles; no metric tiles.
-    expect(screen.getByText('7 sự kiện')).toBeInTheDocument()
+    expect(screen.getByText('7 chương trình')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Tạo chương trình/ })).toBeInTheDocument()
     expect(screen.getByLabelText('1 danh sách chờ xem xét')).toBeInTheDocument()
 

@@ -98,7 +98,7 @@ describe('ParticipationPage', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Gửi yêu cầu xác nhận/ })[0])
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(await within(dialog).findByRole('checkbox', { name: /Simon Phan Văn Đức/ }))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 2 thành viên' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 2 ca viên' }))
 
     await waitFor(() => expect(send).toHaveBeenCalledWith('p2', ['m1', 'm3']))
   })
@@ -118,7 +118,7 @@ describe('ParticipationPage', () => {
     )
     renderParticipation()
 
-    fireEvent.click((await screen.findAllByRole('button', { name: /Gửi thêm cho thành viên chưa được mời/ }))[0])
+    fireEvent.click((await screen.findAllByRole('button', { name: /Gửi thêm cho ca viên chưa được mời/ }))[0])
     const dialog = await screen.findByRole('dialog')
     // Another director's member is picked by name; the one already asked is not offered again.
     expect(await within(dialog).findByRole('checkbox', { name: /Giuse Lê Văn Bình/ })).toBeInTheDocument()
@@ -127,7 +127,7 @@ describe('ParticipationPage', () => {
     expect(membersApi.listAllChoirMembers).toHaveBeenCalledWith('p2')
 
     fireEvent.click(within(dialog).getByRole('checkbox', { name: /Maria Nguyễn Thu Hướng/ }))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 ca viên' }))
     await waitFor(() => expect(send).toHaveBeenCalledWith('p2', ['m4']))
   })
 
@@ -171,7 +171,7 @@ describe('ParticipationPage', () => {
     expect(await screen.findByText('Chương trình đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
 
     // Owner 2026-12-04: confirming on the members' behalf stays for demos (the BE allows it after the Mass).
-    fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ người chưa phản hồi/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ }))
     expect(await screen.findByText(/Thánh lễ đã diễn ra: chỉ nên dùng khi chạy thử\./)).toBeInTheDocument()
   })
 
@@ -220,11 +220,11 @@ describe('ParticipationPage', () => {
     fireEvent.click(screen.getByText('Chưa chắc chắn (1)'))
     expect(screen.queryByText('Maria Nguyễn Thu Hướng')).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: /Gửi thêm cho thành viên chưa được mời/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Gửi thêm cho ca viên chưa được mời/ }))
     const dialog = await screen.findByRole('dialog')
     expect(await within(dialog).findByRole('checkbox', { name: /Anna Đặng Thị Mai/ })).toBeInTheDocument()
     expect(within(dialog).queryByRole('checkbox', { name: /Maria Nguyễn Thu Hướng/ })).toBeNull()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 ca viên' }))
 
     await waitFor(() => expect(send).toHaveBeenCalledWith('p2', ['m3']))
   })
@@ -244,7 +244,7 @@ describe('ParticipationPage', () => {
     expect(screen.getByText('Xác nhận', { selector: '.ant-tag' })).toHaveStyle({ color: '#24503f' })
     expect(screen.getByText('Chưa chắc chắn', { selector: '.ant-tag' })).toHaveStyle({ color: '#7a4f0c' })
 
-    fireEvent.change(screen.getByRole('textbox', { name: 'Tìm thành viên' }), { target: { value: 'Soprano' } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tìm ca viên' }), { target: { value: 'Soprano' } })
     expect(await screen.findByText('Tất cả (1)')).toBeInTheDocument()
     expect(screen.getByText('Chưa phản hồi (1)')).toBeInTheDocument()
     expect(screen.getByText('Xác nhận (0)')).toBeInTheDocument()
@@ -259,7 +259,7 @@ describe('ParticipationPage', () => {
 
     fireEvent.click((await screen.findAllByRole('button', { name: /Gửi yêu cầu xác nhận/ }))[0])
     const dialog = await screen.findByRole('dialog')
-    fireEvent.click(await within(dialog).findByRole('button', { name: 'Gửi cho 3 thành viên' }))
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Gửi cho 3 ca viên' }))
 
     expect(await screen.findByText(/đã được gửi yêu cầu cho chương trình này/)).toBeInTheDocument()
   })
@@ -283,17 +283,17 @@ describe('ParticipationPage', () => {
     const confirmAll = vi.spyOn(participationApi, 'confirmAllParticipation').mockResolvedValue()
     renderParticipation('/director/participation?programId=p2')
 
-    fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ người chưa phản hồi/ }))
-    expect(await screen.findByText('Xác nhận hộ 1 thành viên chưa phản hồi?')).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ }))
+    expect(await screen.findByText('Xác nhận hộ 1 ca viên chưa phản hồi?')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Hủy' }))
     expect(confirmAll).not.toHaveBeenCalled()
 
     const loads = get.mock.calls.length
-    fireEvent.click(screen.getByRole('button', { name: /Xác nhận hộ người chưa phản hồi/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận hộ' }))
 
     await waitFor(() => expect(confirmAll).toHaveBeenCalledWith('p2'))
-    expect(await screen.findByText('Đã xác nhận hộ các thành viên chưa phản hồi.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã xác nhận hộ các ca viên chưa phản hồi.')).toBeInTheDocument()
     await waitFor(() => expect(get.mock.calls.length).toBeGreaterThan(loads))
     // The mutation runs asynchronously, so the cancelled attempt is counted once everything has settled.
     expect(confirmAll).toHaveBeenCalledTimes(1)
@@ -307,11 +307,11 @@ describe('ParticipationPage', () => {
       .mockResolvedValueOnce()
     renderParticipation('/director/participation?programId=p2')
 
-    fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ người chưa phản hồi/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận hộ' }))
     expect(await screen.findByText('Chỉ ca trưởng của ca đoàn phụ trách chương trình mới làm được việc này.')).toBeInTheDocument()
 
-    const retry = screen.getByRole('button', { name: /Xác nhận hộ người chưa phản hồi/ })
+    const retry = screen.getByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ })
     await waitFor(() => expect(retry).toBeEnabled())
     fireEvent.click(retry)
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận hộ' }))
@@ -335,7 +335,7 @@ describe('ParticipationPage', () => {
     renderParticipation('/director/participation?programId=p1')
 
     expect(await screen.findByText('Chương trình đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Gửi thêm cho thành viên chưa được mời/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Gửi thêm cho ca viên chưa được mời/ })).toBeDisabled()
     expect(screen.queryByRole('button', { name: /Gửi yêu cầu xác nhận/ })).toBeNull()
   })
 
@@ -349,7 +349,7 @@ describe('ParticipationPage', () => {
     renderParticipation('/director/participation?programId=today-past')
 
     expect(await screen.findByText('Chương trình đã qua: không gửi thêm yêu cầu xác nhận được.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Gửi thêm cho thành viên chưa được mời/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Gửi thêm cho ca viên chưa được mời/ })).toBeDisabled()
   })
 
   it('parses requestedAt as UTC even when Z suffix is omitted', async () => {

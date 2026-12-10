@@ -35,7 +35,7 @@ function FeedbackAlert({ feedback }: Readonly<{ feedback: LoginFeedback }>) {
         <Alert
           type="error"
           showIcon
-          title="Tài khoản đã bị vô hiệu hoá"
+          title="Tài khoản đã bị vô hiệu hóa"
           description={
             <>
               Vui lòng liên hệ Quản trị viên giáo xứ để được hỗ trợ:{' '}

@@ -130,7 +130,7 @@ export function UploadMaterialDrawer({ pending, material, saving = false, onSubm
           { max: 200, message: 'Tiêu đề tối đa 200 ký tự.' },
         ]}
       >
-        <Input ref={titleRef} placeholder="Ví dụ: Audio mẫu bè Tenor" />
+        <Input ref={titleRef} placeholder="Ví dụ: Âm thanh mẫu bè Tenor" />
       </Form.Item>
       {typedLyrics && (
         <Form.Item

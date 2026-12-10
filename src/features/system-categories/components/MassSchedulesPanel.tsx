@@ -128,7 +128,7 @@ export function MassSchedulesPanel() {
     content = (
       <EmptyState
         title="Chưa có giờ lễ cố định nào"
-        description="Thêm các giờ lễ hằng tuần của giáo xứ (vd Chúa nhật 05:00, 07:00) để Cha xứ tạo nhanh sự kiện nháp."
+        description="Thêm các giờ lễ hằng tuần của giáo xứ (vd Chúa nhật 05:00, 07:00) để Cha xứ tạo nhanh chương trình nháp."
         action={addButton}
       />
     )
@@ -167,7 +167,7 @@ export function MassSchedulesPanel() {
           />
         </FilterBar>
         <Typography.Text style={{ color: colors.textMuted }}>
-          Cha xứ tạo sự kiện nháp từ các giờ lễ đang dùng. Sửa giờ lễ không đổi các sự kiện đã tạo trước đó.
+          Cha xứ tạo chương trình nháp từ các giờ lễ đang dùng. Sửa giờ lễ không đổi các chương trình đã tạo trước đó.
         </Typography.Text>
         <Card styles={{ body: { padding: 0 } }}>
           {visible.length === 0 ? (
@@ -323,13 +323,13 @@ export function MassSchedulesPanel() {
         <Form.Item
           label="Tiêu đề"
           name="title"
-          extra="Đặt làm tiêu đề cho sự kiện được tạo từ giờ lễ này, vd “Lễ sáng sớm”."
+          extra="Đặt làm tiêu đề cho chương trình được tạo từ giờ lễ này, vd “Lễ sáng sớm”."
           rules={[{ max: 200, message: 'Tiêu đề tối đa 200 ký tự.' }]}
         >
           <Input maxLength={200} />
         </Form.Item>
         {editing && (
-          <Form.Item label="Đang sử dụng" name="isActive" valuePropName="checked" extra="Giờ lễ ngừng dùng không còn được dùng để tạo sự kiện.">
+          <Form.Item label="Đang sử dụng" name="isActive" valuePropName="checked" extra="Giờ lễ ngừng dùng không còn được dùng để tạo chương trình.">
             <Switch />
           </Form.Item>
         )}

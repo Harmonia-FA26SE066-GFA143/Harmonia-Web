@@ -241,7 +241,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     modal.confirm({
       title: 'Mở lại phân công?',
       content:
-        'Phân công trở về bản nháp để bạn sửa yêu cầu nhân sự và người phục vụ. Ca viên đã được báo sẽ nhận thông báo phân công đang được điều chỉnh; khi chốt lại, chỉ người mới được xếp nhận thông báo.',
+        'Phân công trở về bản nháp để bạn sửa yêu cầu nhân sự và người phục vụ. Ca viên đã được thông báo sẽ nhận thông báo phân công đang được điều chỉnh; khi chốt lại, chỉ ca viên mới được xếp nhận thông báo.',
       okText: 'Mở lại',
       cancelText: CANCEL_LABEL,
       focusable: { autoFocusButton: 'cancel' },
@@ -259,7 +259,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
       { rosterId: current.id, memberIds },
       {
         onSuccess: () => {
-          message.success(`Đã gửi thông báo phân công cho ${memberIds.length} thành viên.`)
+          message.success(`Đã gửi thông báo phân công cho ${memberIds.length} ca viên.`)
           setNotifying(false)
         },
         onError: failed('Không thể gửi thông báo. Vui lòng thử lại.'),

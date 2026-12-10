@@ -8,4 +8,4 @@ export const formatDuration = (seconds: number | null) =>
  * user's clock like the due-date checks (owner decision 2026-12-04).
  */
 export const formatEventOption = (event: { title: string | null; eventDate: string; time: string; locationName: string }) =>
-  [event.title || 'Sự kiện', dayjs(`${event.eventDate}T${event.time.slice(0, 5)}:00+07:00`).format('DD/MM/YYYY HH:mm'), event.locationName].join(' · ')
+  [event.title || 'Chương trình', dayjs(`${event.eventDate}T${event.time.slice(0, 5)}:00+07:00`).format('DD/MM/YYYY HH:mm'), event.locationName].join(' · ')

@@ -313,7 +313,7 @@ export function SongListReviewPage() {
         />
       )}
       {!failed && event.data && !list && (
-        <EmptyState title="Chưa có danh sách bài hát" description="Ca trưởng chưa gửi danh sách bài hát cho sự kiện này." />
+        <EmptyState title="Chưa có danh sách bài hát" description="Ca trưởng chưa gửi danh sách bài hát cho chương trình này." />
       )}
       {!failed && event.data && list && (
         // The list on the reading surface, the decision beside it (artifact PriestSongListReview).

@@ -177,7 +177,7 @@ export function PriestProgramDetailPage() {
       duration: 0,
       content: (
         <>
-          Đã công bố sự kiện, nhưng chưa gửi được lời mời xác nhận tham gia cho ca viên.{' '}
+          Đã công bố chương trình, nhưng chưa gửi được lời mời xác nhận tham gia cho ca viên.{' '}
           <Button
             size="small"
             onClick={() => {
@@ -210,33 +210,33 @@ export function PriestProgramDetailPage() {
   const invitedMessage = (invited: InviteOutcome, sent: string) => {
     if (invited === 'failed') return inviteFailed()
     if (invited === 'sent') return message.success(sent)
-    return message.warning({ duration: 8, content: 'Đã công bố sự kiện, nhưng chưa mời được ai: các ca đoàn phục vụ chưa có ca viên nào để mời. Quản trị viên thêm ca viên vào ca đoàn ở trang Ca đoàn.' })
+    return message.warning({ duration: 8, content: 'Đã công bố chương trình, nhưng chưa mời được ai: các ca đoàn phục vụ chưa có ca viên nào để mời. Quản trị viên thêm ca viên vào ca đoàn ở trang Ca đoàn.' })
   }
 
   const confirmPublish = () =>
     modal.confirm({
-      title: 'Công bố sự kiện?',
-      content: 'Ca trưởng nhận thông báo, ca viên của các ca đoàn phục vụ được mời xác nhận tham gia, và sự kiện hiện trong lịch.',
+      title: 'Công bố chương trình?',
+      content: 'Ca trưởng nhận thông báo, ca viên của các ca đoàn phục vụ được mời xác nhận tham gia, và chương trình hiện trong lịch.',
       okText: 'Công bố',
       cancelText: CANCEL_LABEL,
       onOk: () =>
         publish
           .mutateAsync(data.id)
-          .then(({ invited }) => invitedMessage(invited, 'Đã công bố sự kiện và mời ca viên xác nhận tham gia.'))
-          .catch((error: Error) => message.error(eventErrorMessage(error, 'Không thể công bố sự kiện. Vui lòng thử lại.'))),
+          .then(({ invited }) => invitedMessage(invited, 'Đã công bố chương trình và mời ca viên xác nhận tham gia.'))
+          .catch((error: Error) => message.error(eventErrorMessage(error, 'Không thể công bố chương trình. Vui lòng thử lại.'))),
     })
 
   const confirmCancel = () => {
     // Read when the dialog is confirmed; the dialog lives outside React state.
     let reason = ''
     modal.confirm({
-      title: `Hủy sự kiện “${eventName(data)}”?`,
+      title: `Hủy chương trình “${eventName(data)}”?`,
       content: (
         <Flex vertical gap={spacing.sm}>
           <span>
             {data.status === 'published'
               ? // BE origin/main 1040339 (LiturgicalEventService.CancelAsync) deletes what would be stuck on a cancelled event.
-                'Sự kiện đã công bố: Ca trưởng và ca viên sẽ nhận thông báo hủy. Các buổi tập chưa diễn ra (trừ buổi đã có điểm danh hoặc bản thu) và bài tập chưa có ai nộp của sự kiện sẽ bị xoá. Không thể hoàn tác.'
+                'Chương trình đã công bố: Ca trưởng và ca viên sẽ nhận thông báo hủy. Các buổi tập chưa diễn ra (trừ buổi đã có điểm danh hoặc bản thu) và bài tập chưa có ai nộp của chương trình sẽ bị xoá. Không thể hoàn tác.'
               : 'Bản nháp sẽ bị hủy. Không thể hoàn tác.'}
           </span>
           {/* B65: CancelLiturgicalEventRequest.Reason, ≤ 500 characters, optional; added to the cancel notice. */}
@@ -255,7 +255,7 @@ export function PriestProgramDetailPage() {
           </span>
         </Flex>
       ),
-      okText: 'Hủy sự kiện',
+      okText: 'Hủy chương trình',
       okButtonProps: { danger: true },
       cancelText: 'Quay lại',
       // Enter on a destructive dialog must not run it.
@@ -263,13 +263,13 @@ export function PriestProgramDetailPage() {
       onOk: () =>
         cancel
           .mutateAsync({ id: data.id, reason })
-          .then(() => message.success('Đã hủy sự kiện.'))
+          .then(() => message.success('Đã hủy chương trình.'))
           // The shared "already passed" text names creating and publishing; here the refused step is the cancel (audit B-3).
           .catch((error: Error) =>
             message.error(
               errorCodes(error).includes('LITURGICAL_EVENT_ALREADY_PASSED')
                 ? 'Thánh lễ đã bắt đầu nên không hủy được nữa.'
-                : eventErrorMessage(error, 'Không thể hủy sự kiện. Vui lòng thử lại.'),
+                : eventErrorMessage(error, 'Không thể hủy chương trình. Vui lòng thử lại.'),
             ),
           ),
     })
@@ -291,7 +291,7 @@ export function PriestProgramDetailPage() {
             <PriestAdjacentNav id={data.id} date={data.date} />
             {canEdit && (
               <Button icon={<Icon name="edit" />} onClick={() => setEditing(true)}>
-                Sửa sự kiện
+                Sửa chương trình
               </Button>
             )}
             {data.status === 'published' && upcoming && (
@@ -303,7 +303,7 @@ export function PriestProgramDetailPage() {
             {canCancel && <span className="priest-actions__gap" aria-hidden />}
             {canCancel && (
               <Button danger icon={<Icon name="close-circle" />} onClick={confirmCancel}>
-                Hủy sự kiện
+                Hủy chương trình
               </Button>
             )}
             {draft && (
@@ -322,7 +322,7 @@ export function PriestProgramDetailPage() {
           <Alert
             type="error"
             showIcon
-            title={`Sự kiện đã hủy${data.cancelledAt ? ` lúc ${formatDateTime(data.cancelledAt)}` : ''}`}
+            title={`Chương trình đã hủy${data.cancelledAt ? ` lúc ${formatDateTime(data.cancelledAt)}` : ''}`}
             description={data.cancelReason ? `Lý do: ${data.cancelReason}` : undefined}
           />
         )}
@@ -330,7 +330,7 @@ export function PriestProgramDetailPage() {
           <Alert
             type="warning"
             showIcon
-            title="Sự kiện đã qua"
+            title="Chương trình đã qua"
             description={`Bản nháp này không thể công bố vì ngày tổ chức là ${formatProgramDate(data.date)}. Nếu ngày chưa đúng, hãy cập nhật lại.`}
             action={
               <Button size="small" onClick={() => setEditing(true)}>
@@ -344,7 +344,7 @@ export function PriestProgramDetailPage() {
             type="warning"
             showIcon
             title="Chưa chọn mùa phụng vụ"
-            description="Sự kiện cần có mùa phụng vụ trước khi công bố. Bạn có thể chọn mùa ngay tại đây."
+            description="Chương trình cần có mùa phụng vụ trước khi công bố. Bạn có thể chọn mùa ngay tại đây."
             action={
               <Button size="small" onClick={() => setEditing(true)}>
                 Chọn mùa phụng vụ
@@ -370,7 +370,7 @@ export function PriestProgramDetailPage() {
       {/* The footer's save submits the form by its id; while saving the drawer cannot be closed (FormDrawer). */}
       <FormDrawer
         open={editing}
-        title="Sửa sự kiện"
+        title="Sửa chương trình"
         okText="Lưu thay đổi"
         okButtonProps={{ htmlType: 'submit', form: editFormId, loading: update.isPending }}
         cancelButtonProps={{ disabled: update.isPending }}

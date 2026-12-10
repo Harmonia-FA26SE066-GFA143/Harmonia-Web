@@ -53,7 +53,7 @@ export function SendRequestDrawer({ open, programId, excludedMemberIds, sending 
     <FormDrawer
       open={open}
       title="Gửi yêu cầu xác nhận tham gia"
-      okText={selected.length ? `Gửi cho ${selected.length} thành viên` : 'Gửi yêu cầu'}
+      okText={selected.length ? `Gửi cho ${selected.length} ca viên` : 'Gửi yêu cầu'}
       cancelText={CANCEL_LABEL}
       initialFocusRef={firstCheckboxRef}
       okButtonProps={{ disabled: !invitable.data || selected.length === 0, loading: sending }}
@@ -68,12 +68,12 @@ export function SendRequestDrawer({ open, programId, excludedMemberIds, sending 
       size={component.drawer.md}
       destroyOnHidden
     >
-      {invitable.isPending && <SectionSkeleton rows={5} label="Đang tải thành viên" />}
+      {invitable.isPending && <SectionSkeleton rows={5} label="Đang tải ca viên" />}
       {invitable.isError && (
-        <ErrorState title="Không thể tải thành viên" error={invitable.error} hasData={false} onRetry={() => invitable.refetch()} retrying={invitable.isFetching} />
+        <ErrorState title="Không thể tải danh sách ca viên" error={invitable.error} hasData={false} onRetry={() => invitable.refetch()} retrying={invitable.isFetching} />
       )}
       {invitable.data && available.length === 0 && (
-        <EmptyState title="Mọi thành viên đã được gửi yêu cầu" description="Chỉ ca viên đang sinh hoạt của các ca đoàn phục vụ chương trình được mời." />
+        <EmptyState title="Mọi ca viên đã được gửi yêu cầu" description="Chỉ ca viên đang sinh hoạt của các ca đoàn phục vụ chương trình được mời." />
       )}
       {available.length > 0 && (
         <Flex vertical gap={spacing.sm}>
@@ -82,7 +82,7 @@ export function SendRequestDrawer({ open, programId, excludedMemberIds, sending 
               allowClear
               prefix={<Icon name="search" />}
               value={search}
-              aria-label="Tìm thành viên cần mời"
+              aria-label="Tìm ca viên cần mời"
               placeholder={severalChoirs ? 'Tìm theo họ tên, kỹ năng hoặc ca đoàn…' : 'Tìm theo họ tên hoặc kỹ năng…'}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -96,7 +96,7 @@ export function SendRequestDrawer({ open, programId, excludedMemberIds, sending 
             Chọn tất cả ({selected.length}/{available.length})
           </Checkbox>
           {visible.length === 0 ? (
-            <Typography.Text style={{ color: colors.textMuted }}>Không có thành viên nào khớp từ khóa.</Typography.Text>
+            <Typography.Text style={{ color: colors.textMuted }}>Không có ca viên nào khớp từ khóa.</Typography.Text>
           ) : (
             <Checkbox.Group
               value={selected.filter((id) => visible.some((member) => member.id === id))}

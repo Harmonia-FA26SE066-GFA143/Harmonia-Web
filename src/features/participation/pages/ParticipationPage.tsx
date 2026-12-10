@@ -186,7 +186,7 @@ export function ParticipationPage() {
   const handleSend = (memberIds?: string[]) =>
     send.mutate(memberIds, {
       onSuccess: () => {
-        message.success(memberIds ? `Đã gửi yêu cầu xác nhận cho ${memberIds.length} thành viên.` : 'Đã gửi yêu cầu xác nhận cho các ca viên chưa được mời.')
+        message.success(memberIds ? `Đã gửi yêu cầu xác nhận cho ${memberIds.length} ca viên.` : 'Đã gửi yêu cầu xác nhận cho các ca viên chưa được mời.')
         setPicking(false)
       },
       onError: (error) => message.error(participationErrorMessage(error, 'Không thể gửi yêu cầu. Vui lòng thử lại.')),
@@ -197,15 +197,15 @@ export function ParticipationPage() {
       onSuccess: ({ remindedCount, pendingCount }) =>
         message.success(
           remindedCount === pendingCount
-            ? `Đã nhắc ${remindedCount} thành viên chưa phản hồi.`
-            : `Đã nhắc ${remindedCount} trong ${pendingCount} thành viên chưa phản hồi; những người còn lại vừa được nhắc gần đây.`,
+            ? `Đã nhắc ${remindedCount} ca viên chưa phản hồi.`
+            : `Đã nhắc ${remindedCount} trong ${pendingCount} ca viên chưa phản hồi; những người còn lại vừa được nhắc gần đây.`,
         ),
       onError: (error) => message.error(participationErrorMessage(error, 'Không thể gửi lời nhắc. Vui lòng thử lại.')),
     })
 
   const handleConfirmAll = () =>
     confirmAll.mutate(undefined, {
-      onSuccess: () => message.success('Đã xác nhận hộ các thành viên chưa phản hồi.'),
+      onSuccess: () => message.success('Đã xác nhận hộ các ca viên chưa phản hồi.'),
       onError: (error) => message.error(participationErrorMessage(error, 'Không thể xác nhận hộ. Vui lòng thử lại.')),
     })
 
@@ -294,7 +294,7 @@ export function ParticipationPage() {
                       ? 'Chương trình đã qua nên không gửi được yêu cầu xác nhận.'
                       : eventChoirs.data && !isLead
                         ? 'Chỉ ca trưởng của ca đoàn phụ trách chương trình gửi được yêu cầu xác nhận.'
-                        : 'Chọn thành viên để gửi yêu cầu xác nhận tham gia phục vụ chương trình này.'
+                        : 'Chọn ca viên để gửi yêu cầu xác nhận tham gia phục vụ chương trình này.'
               }
               action={canWrite ? sendButton : undefined}
             />
@@ -306,7 +306,7 @@ export function ParticipationPage() {
                   <Flex wrap gap={spacing.sm} align="end" justify="space-between">
                     <Flex vertical gap={4} style={{ flex: '1 1 240px', maxWidth: 360 }}>
                       <label htmlFor="participation-search" style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>
-                        Tìm thành viên
+                        Tìm ca viên
                       </label>
                       <Input
                         id="participation-search"
@@ -335,7 +335,7 @@ export function ParticipationPage() {
                   </Flex>
                   <Flex wrap gap={spacing.sm} align="center">
                     <Button icon={<Icon name="send" />} onClick={() => setPicking(true)} disabled={!canWrite || send.isPending}>
-                      Gửi thêm cho thành viên chưa được mời
+                      Gửi thêm cho ca viên chưa được mời
                     </Button>
                     {counts.none > 0 && canWrite && (
                       <Button icon={<Icon name="notification" />} onClick={handleRemind} loading={remind.isPending}>
@@ -344,18 +344,18 @@ export function ParticipationPage() {
                     )}
                     {counts.none > 0 && canConfirmAll && (
                       <Popconfirm
-                        title={`Xác nhận hộ ${counts.none} thành viên chưa phản hồi?`}
+                        title={`Xác nhận hộ ${counts.none} ca viên chưa phản hồi?`}
                         description={
                           isPast
-                            ? 'Thánh lễ đã diễn ra: chỉ nên dùng khi chạy thử. Phản hồi Không tham gia và Chưa chắc chắn được giữ nguyên. Thành viên không nhận thông báo.'
-                            : 'Phản hồi Không tham gia và Chưa chắc chắn được giữ nguyên. Thành viên không nhận thông báo.'
+                            ? 'Thánh lễ đã diễn ra: chỉ nên dùng khi chạy thử. Phản hồi Không tham gia và Chưa chắc chắn được giữ nguyên. Ca viên không nhận thông báo.'
+                            : 'Phản hồi Không tham gia và Chưa chắc chắn được giữ nguyên. Ca viên không nhận thông báo.'
                         }
                         okText="Xác nhận hộ"
                         cancelText={CANCEL_LABEL}
                         onConfirm={handleConfirmAll}
                       >
                         <Button icon={<Icon name="check" />} loading={confirmAll.isPending}>
-                          Xác nhận hộ người chưa phản hồi
+                          Xác nhận hộ ca viên chưa phản hồi
                         </Button>
                       </Popconfirm>
                     )}

@@ -142,7 +142,7 @@ describe('CreateProgramPage', () => {
     await choose('Loại Thánh lễ', 'Thánh lễ Chúa Nhật')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu bản nháp' }))
 
-    expect(await screen.findByText('Đã tạo bản nháp sự kiện, mùa phụng vụ được điền là Mùa Thường Niên.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã tạo bản nháp chương trình, mùa phụng vụ được điền là Mùa Thường Niên.')).toBeInTheDocument()
   }, FILL_FORM_TIMEOUT_MS)
 
   it('saves a draft when the form is submitted after a refused "Tạo và công bố"', async () => {
@@ -204,7 +204,7 @@ describe('CreateProgramPage', () => {
     await choose('Loại Thánh lễ', 'Thánh lễ Chúa Nhật')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu bản nháp' }))
 
-    expect(await screen.findByText('Đã có sự kiện khác cùng ngày, giờ và nơi cử hành.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã có chương trình khác cùng ngày, giờ và nơi cử hành.')).toBeInTheDocument()
     expect(screen.getByDisplayValue(dayjs(future).format('DD/MM/YYYY'))).toBeInTheDocument()
   }, FILL_FORM_TIMEOUT_MS)
 

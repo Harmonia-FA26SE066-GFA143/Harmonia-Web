@@ -189,7 +189,7 @@ describe('RosterPage', () => {
     // Before the full finalization only the whole-service members are announced.
     fireEvent.click(screen.getByRole('button', { name: /Gửi thông báo phân công/ }))
     const dialog = (await screen.findAllByRole('dialog')).at(-1) as HTMLElement
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 ca viên' }))
     await waitFor(() => expect(notify).toHaveBeenCalledWith('r1', ['m4']))
   })
   it('replaces a member in place, with no dialog, among members who accepted', async () => {
@@ -363,10 +363,10 @@ describe('RosterPage', () => {
     // Already told: not selected by default, and can be ticked to send again.
     fireEvent.click(screen.getByRole('button', { name: /Gửi thông báo phân công/ }))
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText('Đã được báo')).toBeInTheDocument()
+    expect(within(dialog).getByText('Đã được thông báo')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Gửi thông báo' })).toBeDisabled()
     fireEvent.click(within(dialog).getByRole('checkbox', { name: /Giuse Vũ Đình Khôi/ }))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 ca viên' }))
 
     await waitFor(() => expect(notify).toHaveBeenCalledWith('r1', ['m1']))
   })

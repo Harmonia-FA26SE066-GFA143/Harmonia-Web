@@ -335,7 +335,7 @@ describe('PracticePage', () => {
     })
     vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([
       material('m1', 'sheetMusic', 'Bản nhạc', 'con-buoc.pdf'),
-      material('m2', 'sampleAudio', 'Audio mẫu', 'con-buoc.mp3'),
+      material('m2', 'sampleAudio', 'Âm thanh mẫu', 'con-buoc.mp3'),
     ])
     vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
     const create = vi.spyOn(practiceApi, 'createAssignment').mockResolvedValue()
@@ -356,7 +356,7 @@ describe('PracticePage', () => {
     const sheet = await screen.findByLabelText(/^Bản nhạc/)
     expect(sheet).toHaveAttribute('type', 'checkbox')
     fireEvent.click(sheet)
-    const audio = screen.getByLabelText(/^Audio mẫu/)
+    const audio = screen.getByLabelText(/^Âm thanh mẫu/)
     expect(audio).toHaveAttribute('type', 'checkbox')
     fireEvent.click(audio)
     const due = screen.getByPlaceholderText('Chọn ngày giờ')

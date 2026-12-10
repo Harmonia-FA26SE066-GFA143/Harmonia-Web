@@ -460,8 +460,8 @@ describe('RehearsalPracticeRoomPage page states', () => {
   it('a song with no audio or MIDI says so and links to its song page', async () => {
     vi.mocked(songsApi.listMaterials).mockResolvedValue([])
     renderPlainRoom()
-    expect(await screen.findByRole('heading', { name: 'Chưa có audio mẫu hoặc MIDI', level: 3 })).toBeInTheDocument()
-    expect(screen.getByText('Chưa có audio mẫu')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Chưa có âm thanh mẫu hoặc MIDI', level: 3 })).toBeInTheDocument()
+    expect(screen.getByText('Chưa có âm thanh mẫu')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Mở chi tiết bài hát' }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/director/library/s1')
   })
@@ -475,10 +475,10 @@ describe('RehearsalPracticeRoomPage page states', () => {
     await findFallback(SONG_A)
     fireEvent.click(await screen.findByText('Nam cao'))
     expect(await screen.findByText('Bè: Nam cao')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Chưa có audio mẫu hoặc MIDI' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Chưa có âm thanh mẫu hoặc MIDI' })).toBeNull()
     expect(fallbackAudio(SONG_A)).toBeInTheDocument()
     expect(screen.queryByLabelText(/bè Tenor/)).toBeNull()
-    expect(screen.getByText('Audio mẫu')).toBeInTheDocument()
+    expect(screen.getByText('Âm thanh mẫu')).toBeInTheDocument()
   })
 })
 
@@ -506,7 +506,7 @@ describe('RehearsalPracticeRoomPage console', () => {
   it('reads out what plays and for which part', async () => {
     renderPlainRoom()
     await findFallback(SONG_A)
-    expect(screen.getByText('Audio mẫu')).toBeInTheDocument()
+    expect(screen.getByText('Âm thanh mẫu')).toBeInTheDocument()
     expect(screen.getByText('Bè: Tất cả')).toBeInTheDocument()
     fireEvent.click(screen.getByText('Nữ cao'))
     expect(await screen.findByText('Bè: Nữ cao')).toBeInTheDocument()

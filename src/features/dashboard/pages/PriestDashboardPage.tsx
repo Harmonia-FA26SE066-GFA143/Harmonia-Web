@@ -27,13 +27,13 @@ function PendingSongList({
   const navigate = useNavigate()
   const event = useEvent(eventId)
   const { eventName } = useEventNames()
-  const label = event.data ? `${eventName(event.data)} · ${formatProgramDate(event.data.date)}` : 'Sự kiện phụng vụ'
+  const label = event.data ? `${eventName(event.data)} · ${formatProgramDate(event.data.date)}` : 'Chương trình phụng vụ'
 
   return (
     <>
       {event.isPending ? (
         // Keeps the title's place so the row does not jump when the event name arrives.
-        <output aria-label="Đang tải tên sự kiện">
+        <output aria-label="Đang tải tên chương trình">
           <Skeleton.Input active size="small" />
         </output>
       ) : (
@@ -108,12 +108,12 @@ export function PriestDashboardPage() {
           <TodaySeason />
           <Section
             id="upcoming-heading"
-            title="Sự kiện sắp tới"
+            title="Chương trình sắp tới"
             extra={
               <Flex align="center" gap={12}>
                 {upcoming.data && upcoming.data.totalCount > 0 && (
                   <span className="week-list__meta">
-                    <CountUp value={upcoming.data.totalCount} suffix=" sự kiện" />
+                    <CountUp value={upcoming.data.totalCount} suffix=" chương trình" />
                   </span>
                 )}
                 <Link to={paths.priest.programs} className="hm-sheet-section__link">
@@ -122,15 +122,15 @@ export function PriestDashboardPage() {
               </Flex>
             }
           >
-            {upcoming.isPending && <SectionSkeleton rows={upcomingLimit} label="Đang tải sự kiện sắp tới" />}
+            {upcoming.isPending && <SectionSkeleton rows={upcomingLimit} label="Đang tải chương trình sắp tới" />}
             {upcoming.isError && (
-              <ErrorState headingLevel={3} title="Không thể tải sự kiện sắp tới" error={upcoming.error} hasData={upcoming.data !== undefined} onRetry={() => upcoming.refetch()} retrying={upcoming.isFetching} />
+              <ErrorState headingLevel={3} title="Không thể tải chương trình sắp tới" error={upcoming.error} hasData={upcoming.data !== undefined} onRetry={() => upcoming.refetch()} retrying={upcoming.isFetching} />
             )}
             {upcoming.data !== undefined && upcoming.data.totalCount === 0 && (
               <EmptyState
                 headingLevel={3}
-                icon={<EmptyWeek />} title="Chưa có sự kiện sắp tới"
-                description="Tạo và công bố sự kiện phụng vụ để Ca trưởng bắt đầu chuẩn bị."
+                icon={<EmptyWeek />} title="Chưa có chương trình sắp tới"
+                description="Tạo và công bố chương trình phụng vụ để Ca trưởng bắt đầu chuẩn bị."
                 action={createButton}
               />
             )}

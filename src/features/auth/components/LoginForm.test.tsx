@@ -34,7 +34,7 @@ describe('LoginForm', () => {
 
   it.each([
     [{ kind: 'invalid-credentials' } as const, 'Email hoặc mật khẩu không chính xác.'],
-    [{ kind: 'inactive' } as const, 'Tài khoản đã bị vô hiệu hoá'],
+    [{ kind: 'inactive' } as const, 'Tài khoản đã bị vô hiệu hóa'],
     [{ kind: 'unavailable' } as const, 'Không thể đăng nhập lúc này'],
     [{ kind: 'member-web' } as const, 'Tài khoản Ca viên sử dụng ứng dụng di động Harmonia'],
   ])('shows feedback for %o', (feedback, text) => {

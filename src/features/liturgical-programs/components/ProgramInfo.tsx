@@ -9,7 +9,7 @@ const orNone = (value?: string) => value || <span className="ct-facts__none">Kh�
  */
 export function ProgramInfo({ program }: Readonly<{ program: LiturgicalProgram }>) {
   const facts = [
-    { label: 'Tên sự kiện', value: program.eventName, wide: true },
+    { label: 'Tên chương trình', value: program.eventName, wide: true },
     { label: 'Ngày giờ cử hành', value: `${program.time} · ${formatProgramDate(program.date)}` },
     { label: 'Nơi cử hành', value: program.locationName },
     { label: 'Mùa phụng vụ', value: orNone(program.seasonName) },

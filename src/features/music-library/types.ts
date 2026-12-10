@@ -1,4 +1,5 @@
 import { fileExtension } from '@/shared/utils/media'
+import { MATERIAL_LABELS } from '@/shared/ui/glossary'
 
 /**
  * Material kinds named in Report 1 FE-08 and FE-28, plus the interactive score (backend `MaterialType`, mapped in
@@ -11,7 +12,7 @@ export const materialKinds: MaterialKind[] = ['sheetMusic', 'lyrics', 'sampleAud
 export const materialKindLabels: Record<MaterialKind, string> = {
   sheetMusic: 'Bản nhạc',
   lyrics: 'Lời bài hát',
-  sampleAudio: 'Audio mẫu',
+  sampleAudio: MATERIAL_LABELS.sampleAudio,
   rehearsalMaterial: 'Tài liệu tập luyện',
   interactiveScore: 'Bản nhạc tương tác',
 }

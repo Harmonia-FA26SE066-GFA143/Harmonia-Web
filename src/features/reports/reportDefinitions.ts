@@ -13,12 +13,12 @@ export interface ReportDefinition {
 export const reportDefinitions: Record<AdminReportKind, ReportDefinition> = {
   serviceHistory: {
     label: 'Lịch sử phục vụ',
-    description: 'Các sự kiện đã diễn ra và kết quả chuẩn bị của ca đoàn cho từng sự kiện.',
+    description: 'Các chương trình đã diễn ra và kết quả chuẩn bị của ca đoàn cho từng chương trình.',
     emptyTitle: 'Chưa có lịch sử phục vụ',
   },
   songUsage: {
     label: 'Sử dụng bài hát',
-    description: 'Số sự kiện đã diễn ra có bài hát trong danh sách đã duyệt.',
+    description: 'Số chương trình đã diễn ra có bài hát trong danh sách đã duyệt.',
     emptyTitle: 'Chưa có dữ liệu sử dụng bài hát',
   },
   userActivity: {

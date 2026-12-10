@@ -34,23 +34,23 @@ export function PriestProgramListPage() {
 
   const confirmPublish = () =>
     modal.confirm({
-      title: `Công bố ${selected.length} sự kiện đã chọn?`,
-      content: 'Ca trưởng nhận thông báo, ca viên của các ca đoàn phục vụ được mời xác nhận tham gia, và các sự kiện hiện trong lịch.',
+      title: `Công bố ${selected.length} chương trình đã chọn?`,
+      content: 'Ca trưởng nhận thông báo, ca viên của các ca đoàn phục vụ được mời xác nhận tham gia, và các chương trình hiện trong lịch.',
       okText: 'Công bố',
       cancelText: CANCEL_LABEL,
       onOk: async () => {
         const { published, notInvited, nobody, refused } = await publish.mutateAsync(selected)
         setSelectedIds(refused.map(({ event }) => event.id))
         if (refused.length === 0 && notInvited === 0 && nobody === 0) {
-          message.success(`Đã công bố ${published} sự kiện.`)
+          message.success(`Đã công bố ${published} chương trình.`)
           return
         }
         modal.warning({
-          title: `Đã công bố ${published} trên ${selected.length} sự kiện`,
+          title: `Đã công bố ${published} trong số ${selected.length} chương trình`,
           content: (
             <>
-              {notInvited > 0 && `${notInvited} sự kiện chưa gửi được lời mời cho ca viên; ca trưởng có thể gửi ở trang Xác nhận tham gia.`}
-              {nobody > 0 && ` ${nobody} sự kiện chưa mời được ai vì các ca đoàn phục vụ chưa có ca viên.`}
+              {notInvited > 0 && `${notInvited} chương trình chưa gửi được lời mời cho ca viên; ca trưởng có thể gửi ở trang Xác nhận tham gia.`}
+              {nobody > 0 && ` ${nobody} chương trình chưa mời được ai vì các ca đoàn phục vụ chưa có ca viên.`}
               {refused.length > 0 && (
                 <ul style={{ paddingInlineStart: spacing.lg }}>
                   {refused.map(({ event, error }) => (
@@ -118,7 +118,7 @@ export function PriestProgramListPage() {
       {empty && (
         <EmptyState
           icon={<EmptyWeek />} title="Chưa có chương trình phụng vụ nào"
-          description="Tạo sự kiện đầu tiên, rồi công bố để Ca trưởng bắt đầu chuẩn bị."
+          description="Tạo chương trình đầu tiên, rồi công bố để Ca trưởng bắt đầu chuẩn bị."
           action={createButton}
         />
       )}
@@ -153,7 +153,7 @@ export function PriestProgramListPage() {
                   }}
                 >
                   <Button type="primary" onClick={confirmPublish}>
-                    Công bố {selected.length} sự kiện đã chọn
+                    Công bố {selected.length} chương trình đã chọn
                   </Button>
                   <Button size="small" type="text" onClick={() => setSelectedIds([])}>
                     Bỏ chọn

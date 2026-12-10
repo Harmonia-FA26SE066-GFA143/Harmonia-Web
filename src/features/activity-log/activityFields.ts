@@ -159,7 +159,7 @@ const enumLabels: Record<string, string> = {
   Cancelled: 'Đã hủy',
   SheetMusic: 'Bản nhạc',
   Lyrics: 'Lời bài hát',
-  SampleAudio: 'Audio mẫu',
+  SampleAudio: 'Âm thanh mẫu',
   RehearsalMaterial: 'Tài liệu tập luyện',
   InteractiveScore: 'Bản nhạc tương tác',
   Present: 'Có mặt',

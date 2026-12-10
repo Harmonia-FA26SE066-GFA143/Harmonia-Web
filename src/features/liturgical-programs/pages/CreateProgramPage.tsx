@@ -44,7 +44,7 @@ export function CreateProgramPage() {
       onSuccess: ({ event, invited }) => {
         // Left empty, the season is filled by the backend with the one covering the date (BE d1ca63e).
         const filled = !values.seasonId && event.seasonId && seasons.find((season) => season.value === event.seasonId)
-        const created = values.isPublished ? 'Đã tạo và công bố sự kiện' : 'Đã tạo bản nháp sự kiện'
+        const created = values.isPublished ? 'Đã tạo và công bố chương trình' : 'Đã tạo bản nháp chương trình'
         message.success(filled ? `${created}, mùa phụng vụ được điền là ${filled.label}.` : `${created}.`)
         // Published at once: the members were invited like a publish from the detail page, which offers to resend.
         if (invited === 'failed') message.warning('Chưa gửi được lời mời cho ca viên. Mở chương trình để gửi lại.')
@@ -53,7 +53,7 @@ export function CreateProgramPage() {
         navigate(generatePath(paths.priest.programDetail, { programId: event.id }))
       },
       // The form keeps its values so nothing is lost.
-      // The shared messages point to "Sửa sự kiện", which is not here; nothing was saved (LiturgicalEventService.cs:133-138).
+      // The shared messages point to "Sửa chương trình", which is not here; nothing was saved (LiturgicalEventService.cs:133-138).
       onError: (error) =>
         message.error(
           errorCodes(error).includes('LITURGICAL_EVENT_SEASON_REQUIRED')
@@ -77,7 +77,7 @@ export function CreateProgramPage() {
       />
       {/* A long form on its own page with a short summary on the right third (artifact PriestCreateProgram). */}
       <div className="hm-split priest-create">
-        <section className="hm-sheet-section priest-form" aria-label="Thông tin sự kiện">
+        <section className="hm-sheet-section priest-form" aria-label="Thông tin chương trình">
           <EventForm
             formId={formId}
             hideActions
@@ -94,7 +94,7 @@ export function CreateProgramPage() {
             Sau khi lưu
           </p>
           <ul className="priest-day-events priest-facts">
-            <li>Sự kiện được lưu là bản nháp; Ca trưởng chưa thấy.</li>
+            <li>Chương trình được lưu là bản nháp; Ca trưởng chưa thấy.</li>
             <li>Công bố cần có mùa phụng vụ. Để trống, hệ thống ưu tiên điền mùa từ lịch phụng vụ đã đồng bộ (gồm lễ vọng).</li>
             <li>Khi công bố, Ca trưởng nhận thông báo và ca viên của các ca đoàn phục vụ được mời xác nhận tham gia.</li>
           </ul>

@@ -144,7 +144,7 @@ describe('MusicLibraryPage', () => {
     // Materials in words, as the "Thiếu tài liệu" filter names them.
     const index = within(screen.getByRole('region', { name: 'Mục lục bài hát' }))
     expect(index.getByText('Bản nhạc')).toBeInTheDocument()
-    expect(index.getByText('Chưa có audio mẫu')).toBeInTheDocument()
+    expect(index.getByText('Chưa có âm thanh mẫu')).toBeInTheDocument()
     expect(index.getByText('Chưa có lời bài hát')).toBeInTheDocument()
     expect(request).toHaveBeenCalledWith('/api/songs?isClassified=false&missingMaterialType=SampleAudio&pageNumber=1&pageSize=24')
 
@@ -281,7 +281,7 @@ describe('MusicLibraryPage', () => {
     const index = screen.getByRole('region', { name: 'Mục lục bài hát' })
     expect(within(index).getByText('Bản nhạc')).toBeInTheDocument()
     expect(within(index).getByText('Lời bài hát')).toBeInTheDocument()
-    expect(within(index).getByText('Chưa có audio mẫu')).toBeInTheDocument()
+    expect(within(index).getByText('Chưa có âm thanh mẫu')).toBeInTheDocument()
   })
 
   it('shows the score-page cards by default and the picked song in the quick look', async () => {
@@ -332,7 +332,7 @@ describe('MusicLibraryPage', () => {
 
     const card = await screen.findByRole('button', { name: /Con Bước Lên Bàn Thờ/ })
     const peek = screen.getByRole('complementary', { name: 'Xem nhanh bài hát' })
-    for (const label of ['Bản nhạc', 'Lời bài hát', 'Audio mẫu', 'Tài liệu tập luyện', 'Bản nhạc tương tác']) {
+    for (const label of ['Bản nhạc', 'Lời bài hát', 'Âm thanh mẫu', 'Tài liệu tập luyện', 'Bản nhạc tương tác']) {
       expect(card).toHaveTextContent(label)
       expect(within(peek).getByText(label)).toBeInTheDocument()
     }

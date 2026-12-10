@@ -171,13 +171,13 @@ export function StaffingCard({
       { assignmentId: line.id, memberId },
       {
         onSuccess: () => {
-          const kept = line.note ? `; người mới giữ ghi chú vai “${line.note}”` : ''
+          const kept = line.note ? `; ca viên mới giữ ghi chú vai “${line.note}”` : ''
           // BE e86d351: the member who lost a line they were told about is told it changed; the new one still needs a notice.
-          message.success(`Đã thay người${kept}.${line.notifiedAt ? ` ${line.memberName} sẽ nhận thông báo thay đổi; nhớ gửi thông báo cho người mới.` : ''}`)
+          message.success(`Đã thay ca viên${kept}.${line.notifiedAt ? ` ${line.memberName} sẽ nhận thông báo thay đổi; nhớ gửi thông báo cho ca viên mới.` : ''}`)
           endReplace(line.skillId, memberId)
         },
         onError: (error) => {
-          failed('Không thể thay người. Vui lòng thử lại.')(error)
+          failed('Không thể thay ca viên. Vui lòng thử lại.')(error)
           endReplace(line.skillId, line.memberId)
         },
       },

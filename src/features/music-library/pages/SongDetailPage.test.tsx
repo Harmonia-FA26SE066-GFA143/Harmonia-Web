@@ -156,7 +156,7 @@ describe('SongDetailPage', () => {
     expect(screen.getByText('Nữ cao ×1 (bắt buộc)')).toBeInTheDocument()
     expect(screen.getAllByText('Chưa phân loại')).toHaveLength(4)
 
-    for (const kind of ['Bản nhạc', 'Lời bài hát', 'Audio mẫu', 'Tài liệu tập luyện']) {
+    for (const kind of ['Bản nhạc', 'Lời bài hát', 'Âm thanh mẫu', 'Tài liệu tập luyện']) {
       expect(await screen.findByRole('heading', { level: 3, name: kind })).toBeInTheDocument()
     }
     expect(screen.getByText('Bản nhạc SATB')).toBeInTheDocument()
@@ -372,11 +372,11 @@ describe('SongDetailPage', () => {
     const upload = vi.spyOn(songsApi, 'uploadMaterial')
     renderDetail('materials')
 
-    const audio = (await screen.findByRole('heading', { level: 3, name: 'Audio mẫu' })).closest('section')!
+    const audio = (await screen.findByRole('heading', { level: 3, name: 'Âm thanh mẫu' })).closest('section')!
     const input = audio.querySelector('input[type="file"]') as HTMLInputElement
     fireEvent.change(input, { target: { files: [new File(['x'], 'ban-nhac.pdf', { type: 'application/pdf' })] } })
 
-    expect(await screen.findByText('Audio mẫu chỉ nhận tệp .mp3, .m4a, .wav, .mid, .midi.')).toBeInTheDocument()
+    expect(await screen.findByText('Âm thanh mẫu chỉ nhận tệp .mp3, .m4a, .wav, .mid, .midi.')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(upload).not.toHaveBeenCalled()
   })

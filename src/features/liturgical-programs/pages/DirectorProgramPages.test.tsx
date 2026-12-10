@@ -264,7 +264,7 @@ describe('DirectorProgramDetailPage', () => {
 
     const order = await screen.findByRole('list', { name: 'Các bài hát theo thứ tự trong lễ' })
     expect(within(order).getByText('Ca nhập lễ')).toBeInTheDocument()
-    expect(await within(order).findByRole('group', { name: 'Tài liệu của Con Bước Lên Bàn Thờ' })).toHaveTextContent('Bản nhạcAudio mẫu')
+    expect(await within(order).findByRole('group', { name: 'Tài liệu của Con Bước Lên Bàn Thờ' })).toHaveTextContent('Bản nhạcÂm thanh mẫu')
     expect(await within(order).findByText('Chưa có tài liệu đính kèm')).toBeInTheDocument()
     expect(await within(order).findByText('Thiếu Xướng đáp ca (0/1)')).toBeInTheDocument()
     // The backend lists shortages only: a part it does not list is "not short", never claimed as fully staffed.

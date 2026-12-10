@@ -210,8 +210,8 @@ export function RehearsalPracticeRoomPage() {
             <EmptyState
               headingLevel={3}
               icon={<Icon name="audio" size={32} />}
-              title="Chưa có audio mẫu hoặc MIDI"
-              description="Tải audio mẫu hoặc tệp MIDI cho bài hát này ở trang chi tiết bài hát để ca đoàn có bản nghe khi tập."
+              title="Chưa có âm thanh mẫu hoặc MIDI"
+              description="Tải âm thanh mẫu hoặc tệp MIDI cho bài hát này ở trang chi tiết bài hát để ca đoàn có bản nghe khi tập."
               action={
                 <Button onClick={() => navigate(generatePath(paths.director.songDetail, { songId: song.id }))}>Mở chi tiết bài hát</Button>
               }
@@ -266,10 +266,10 @@ export function RehearsalPracticeRoomPage() {
       modeLabel = 'Bản nốt MIDI'
       statusPillState = 'fallback'
     } else if (partAudio) {
-      modeLabel = 'Audio mẫu'
+      modeLabel = 'Âm thanh mẫu'
       statusPillState = 'fallback'
     } else if (!materials.isPending && !materials.isError) {
-      modeLabel = 'Chưa có audio mẫu'
+      modeLabel = 'Chưa có âm thanh mẫu'
       statusPillState = 'idle'
     } else {
       statusPillState = 'loading'

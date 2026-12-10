@@ -29,8 +29,8 @@ const messages: Record<string, string> = {
   SONG_LIST_ITEM_NOT_FOUND: 'Bài này không còn trong danh sách bài hát. Vui lòng tải lại trang.',
   SKILL_INACTIVE: 'Kỹ năng đã chọn đã ngừng dùng.',
   SKILL_NOT_FOUND: 'Kỹ năng đã chọn không còn tồn tại.',
-  LITURGICAL_EVENT_CANCELLED: 'Sự kiện đã bị hủy.',
-  LITURGICAL_EVENT_ALREADY_PASSED: 'Sự kiện đã diễn ra, không thể thay đổi phân công.',
+  LITURGICAL_EVENT_CANCELLED: 'Chương trình đã bị hủy.',
+  LITURGICAL_EVENT_ALREADY_PASSED: 'Chương trình đã diễn ra, không thể thay đổi phân công.',
 }
 
 export function rosterErrorMessage(error: Error, fallback: string): string {

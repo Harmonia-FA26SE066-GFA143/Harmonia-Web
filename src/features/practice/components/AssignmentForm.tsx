@@ -342,7 +342,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               <Form.Item
                 label="Tài liệu gửi kèm"
                 name="materialIds"
-                extra="Chọn một hoặc nhiều tài liệu, ví dụ bản nhạc và audio mẫu. Bản nhạc và audio của bài dành cho cả ca đoàn hoặc cho kỹ năng của ca viên vẫn hiện trong mục tài liệu trên ứng dụng của ca viên."
+                extra="Chọn một hoặc nhiều tài liệu, ví dụ bản nhạc và âm thanh mẫu. Bản nhạc và âm thanh của bài dành cho cả ca đoàn hoặc cho kỹ năng của ca viên vẫn hiện trong mục tài liệu trên ứng dụng của ca viên."
               >
                 <MaterialPicker materials={materials.data} />
               </Form.Item>

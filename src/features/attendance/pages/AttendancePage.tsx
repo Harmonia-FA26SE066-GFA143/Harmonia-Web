@@ -165,7 +165,7 @@ export function AttendancePage() {
                 />
               )}
               {attendance.data !== undefined && attendance.data.length === 0 && (
-                <EmptyState title="Chưa có thành viên trong danh sách điểm danh" />
+                <EmptyState title="Chưa có ca viên trong danh sách điểm danh" />
               )}
               {attendance.data !== undefined && notOpen && (
                 <Alert

@@ -51,7 +51,7 @@ describe('ProgramCalendarPage', () => {
     })
     const { container } = renderPage(<ProgramCalendarPage />, '/priest/calendar')
 
-    await screen.findByRole('group', { name: 'Lịch sự kiện phụng vụ' })
+    await screen.findByRole('group', { name: 'Lịch chương trình phụng vụ' })
     openToday(container)
     expect(await screen.findByRole('button', { name: 'Xem chi tiết Thánh lễ hôm nay lúc 18:00' })).toBeInTheDocument()
     // In the day panel beside the month (the key under the grid names the status too).
@@ -118,7 +118,7 @@ describe('ProgramCalendarPage', () => {
     )
     const { container } = renderPage(<ProgramCalendarPage />, '/priest/calendar')
 
-    await screen.findByRole('group', { name: 'Lịch sự kiện phụng vụ' })
+    await screen.findByRole('group', { name: 'Lịch chương trình phụng vụ' })
     openToday(container)
 
     // Named in its calendar cell on wide screens and in the day panel.

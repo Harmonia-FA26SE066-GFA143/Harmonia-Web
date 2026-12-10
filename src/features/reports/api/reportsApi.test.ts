@@ -59,7 +59,7 @@ describe('getReport', () => {
       cells: {
         eventDate: '15/11/2026',
         time: '07:30',
-        title: 'Sự kiện phụng vụ',
+        title: 'Chương trình phụng vụ',
         liturgicalSeasonName: undefined,
         locationName: 'Nhà thờ chính tòa',
         songCount: 4,

@@ -106,7 +106,7 @@ export function ProgramCalendarPage() {
   const renderDate = (date: Dayjs) => {
     const key = date.format('YYYY-MM-DD')
     const items = byDate.get(key) ?? []
-    if (!screens.md) return items.length > 0 ? <Badge color={colors.primary} aria-label={`${items.length} sự kiện`} /> : null
+    if (!screens.md) return items.length > 0 ? <Badge color={colors.primary} aria-label={`${items.length} chương trình`} /> : null
     const day = days.data?.get(key)
     const celebration = day?.celebrationName
     // Interpreted: a season chip on the first day of the month and where the season changes, so the name is always
@@ -240,7 +240,7 @@ export function ProgramCalendarPage() {
           <section className="hm-sheet-section priest-calendar__grid" aria-label="Lịch tháng">
               {/* The previous month stays on screen while the next one loads (keepPreviousData), so it is dimmed. */}
               <Spin spinning={events.isPlaceholderData} description="Đang tải tháng…">
-                <div role="group" aria-label="Lịch sự kiện phụng vụ" aria-describedby={hintId} onKeyDown={moveByKey}>
+                <div role="group" aria-label="Lịch chương trình phụng vụ" aria-describedby={hintId} onKeyDown={moveByKey}>
                   <span id={hintId} style={visuallyHidden}>
                     Dùng phím mũi tên để đổi ngày, PageUp và PageDown để đổi tháng.
                   </span>
@@ -276,7 +276,7 @@ export function ProgramCalendarPage() {
           {/* The picked day beside the month (owner 2026-11-17: no drawer): its liturgical day, its events, one action. */}
           <aside className="hm-preview" aria-label={dayTitle(selected)}>
             <span role="status" style={visuallyHidden}>
-              {events.isPlaceholderData ? '' : `Ngày ${selected.format('DD/MM/YYYY')}: ${selectedEvents.length} sự kiện`}
+              {events.isPlaceholderData ? '' : `Ngày ${selected.format('DD/MM/YYYY')}: ${selectedEvents.length} chương trình`}
             </span>
             <AnimatedSwap swapKey={selectedKey} direction="up">
               <Flex vertical gap={spacing.sm}>
