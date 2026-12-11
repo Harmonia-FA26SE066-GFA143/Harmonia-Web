@@ -30,7 +30,7 @@ function SlotRequirementsDrawer({
   return (
     <FormDrawer
       open
-      title={`Người cần cho ${slot.name}`}
+      title={`Vị trí cần cho ${slot.name}`}
       okText="Lưu"
       okButtonProps={{ htmlType: 'submit', loading: save.isPending }}
       cancelButtonProps={{ disabled: save.isPending }}
@@ -45,7 +45,7 @@ function SlotRequirementsDrawer({
             !save.isPending &&
             save.mutate(rows ?? [], {
               onSuccess: () => {
-                message.success(`Đã lưu người cần cho ${slot.name}.`)
+                message.success(`Đã lưu vị trí cần cho ${slot.name}.`)
                 onClose()
               },
               onError: (error) => message.error(catalogErrorMessage(error, 'Không thể lưu. Vui lòng thử lại.')),
@@ -57,8 +57,8 @@ function SlotRequirementsDrawer({
       )}
     >
       <Typography.Paragraph style={muted}>
-        Phần này luôn cần những người này, dù chọn bài nào (ví dụ Đáp ca cần 1 người xướng). Khi ca trưởng lập danh sách bài,
-        yêu cầu nhân sự của bài ở phần này được điền sẵn theo đây.
+        Phần phụng vụ này luôn cần những vị trí này dù chọn bài hát nào (ví dụ: Đáp ca cần 1 người xướng). Khi Ca trưởng lập danh sách bài hát, số người
+        cần ở phần này sẽ được điền sẵn theo thiết lập tại đây.
       </Typography.Paragraph>
       <Form.List name="requirements">
         {(fields, { add, remove }) => (
@@ -85,7 +85,7 @@ function SlotRequirementsDrawer({
                 </Form.Item>
                 <Form.Item
                   name={[field.name, 'requiredCount']}
-                  rules={[{ required: true, message: 'Nhập số người.' }]}
+                  rules={[{ required: true, message: 'Vui lòng nhập số người.' }]}
                   style={{ margin: 0 }}
                 >
                   <InputNumber min={1} max={50} precision={0} suffix="người" aria-label={`Số người ${index + 1}`} style={{ width: 130 }} />
@@ -130,9 +130,9 @@ export function SlotRequirementsCell({ slot }: Readonly<{ slot: LiturgicalSlot }
         icon={<Icon name="roster" />}
         disabled={!requirements.isSuccess}
         onClick={() => setEditing(true)}
-        aria-label={`Sửa người cần cho ${slot.name}`}
+        aria-label={`Sửa vị trí cần cho ${slot.name}`}
       >
-        Nhân sự
+        Vị trí cần
       </Button>
       {editing && requirements.data && (
         <SlotRequirementsDrawer slot={slot} requirements={requirements.data} onClose={() => setEditing(false)} />

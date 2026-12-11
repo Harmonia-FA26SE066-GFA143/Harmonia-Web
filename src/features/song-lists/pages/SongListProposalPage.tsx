@@ -19,8 +19,8 @@ import { duplicateSlotRows, type SongList } from '../types'
 
 const breadcrumbFor = (programId: string) => [
   { title: 'Ca trưởng' },
-  { title: <Link to={paths.director.programs}>Chương trình phụng vụ</Link> },
-  { title: <Link to={generatePath(paths.director.programDetail, { programId })}>Chi tiết chương trình</Link> },
+  { title: <Link to={paths.director.programs}>Lịch lễ</Link> },
+  { title: <Link to={generatePath(paths.director.programDetail, { programId })}>Chi tiết lễ</Link> },
   { title: 'Đề xuất danh sách bài hát' },
 ]
 
@@ -88,7 +88,7 @@ function ProposalEditor({
 
   const handleRequestSubmit = () => {
     if (missingSlotCount > 0) {
-      message.warning('Chọn phần phụng vụ cho mọi bài hát trước khi lưu.')
+      message.warning('Vui lòng chọn phần phụng vụ cho mọi bài hát trước khi gửi duyệt.')
       return
     }
     if (repeatedProblem) {
@@ -101,7 +101,7 @@ function ProposalEditor({
   const handleSave = (submit: boolean) => {
     if (items.some((item) => !item.slotId)) {
       setConfirming(false)
-      message.warning('Chọn phần phụng vụ cho mọi bài hát trước khi lưu.')
+      message.warning('Vui lòng chọn phần phụng vụ cho mọi bài hát trước khi lưu.')
       return
     }
     if (repeatedProblem) {
@@ -186,8 +186,8 @@ function ProposalEditor({
             <Alert
               type="warning"
               showIcon
-              title={program.status === 'cancelled' ? 'Chương trình đã bị hủy' : 'Thánh lễ đã bắt đầu'}
-              description="Danh sách bài hát chỉ còn xem, không lưu hay gửi duyệt được nữa."
+              title={program.status === 'cancelled' ? 'Lễ đã bị hủy' : 'Thánh lễ đã bắt đầu'}
+              description="Danh sách bài hát chỉ có thể xem, không thể chỉnh sửa hay gửi duyệt được nữa."
             />
           )}
           {list && <SongListStatusAlert list={list} />}
@@ -238,7 +238,7 @@ function ProposalEditor({
                 </Button>
               </Flex>
               <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
-                Khi lưu, yêu cầu nhân sự của từng bài được điền sẵn theo kho bài hát và phần phụng vụ (ví dụ Đáp ca cần 1 người
+                Khi lưu, số người cần của từng bài được điền sẵn theo kho bài hát và phần phụng vụ (ví dụ Đáp ca cần 1 người
                 xướng); xem và sửa ở trang Phân công phục vụ.
               </Typography.Text>
             </>
@@ -290,7 +290,7 @@ function ProposalEditor({
       >
         <Typography.Paragraph style={{ margin: 0 }}>
           {items.length} bài hát cho “{program.eventName}” ({formatProgramDate(program.date)}) sẽ được gửi Cha xứ xem xét.
-          Trong lúc chờ duyệt, danh sách chỉ xem.
+          Trong lúc chờ duyệt, danh sách tạm thời không thể chỉnh sửa.
         </Typography.Paragraph>
       </Modal>
       <Modal
@@ -317,7 +317,7 @@ export function SongListProposalPage() {
   const saved = useJustSaved()
   const backButton = (
     <Button icon={<Icon name="arrow-left" />} onClick={() => navigate(generatePath(paths.director.programDetail, { programId }))}>
-      Về chương trình
+      Về chi tiết lễ
     </Button>
   )
 
@@ -344,8 +344,8 @@ export function SongListProposalPage() {
       {program.isSuccess && !program.data && (
         <EmptyState
           icon={<LostLeaf />}
-          title="Không tìm thấy chương trình phụng vụ"
-          description="Chương trình không tồn tại, đã bị hủy hoặc đường dẫn không đúng."
+          title="Không tìm thấy lễ"
+          description="Lễ không tồn tại, đã bị hủy hoặc đường dẫn không đúng."
         />
       )}
       {program.data && list.isSuccess && (

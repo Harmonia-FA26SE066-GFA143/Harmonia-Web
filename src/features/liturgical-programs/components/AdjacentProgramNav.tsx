@@ -21,7 +21,7 @@ export function AdjacentProgramNav({ previous, next, detailPath }: Readonly<Adja
   const open = (program: AdjacentProgram) => navigate(generatePath(detailPath, { programId: program.id }))
 
   return (
-    <Flex gap={spacing.xs} role="group" aria-label="Chuyển chương trình">
+    <Flex gap={spacing.xs} role="group" aria-label="Chuyển lễ">
       <Tooltip title={previous && describe(previous)} trigger={['hover', 'focus']}>
         <Button
           icon={<Icon name="chevron-left" />}

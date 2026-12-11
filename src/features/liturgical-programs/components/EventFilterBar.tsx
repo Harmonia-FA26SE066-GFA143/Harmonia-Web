@@ -15,7 +15,7 @@ export interface EventFilterBarProps {
   statuses?: EventStatus[]
   /** A control before the status (the Director's "Sắp tới / Đã qua"). */
   leading?: ReactNode
-  /** What the count counts; "sự kiện" by default. */
+  /** What the count counts; "lễ" by default. */
   unit?: string
   /** Space around the bar, e.g. its bottom margin outside a card. */
   style?: CSSProperties
@@ -33,7 +33,7 @@ export function EventFilterBar({
   resultCount,
   statuses = allStatuses,
   leading,
-  unit = 'sự kiện',
+  unit = 'lễ',
   style,
   error,
 }: Readonly<EventFilterBarProps>) {

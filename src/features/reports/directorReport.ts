@@ -20,7 +20,7 @@ export function participationTotals(rows: ReportRow[]) {
 
 /** The members counted, saying so when only the first page of a larger report was loaded. */
 export const memberScope = (loaded: number, totalCount: number) =>
-  totalCount > loaded ? `trong ${loaded}/${totalCount} ca viên` : `${totalCount} ca viên`
+  totalCount > loaded ? `tính trên ${loaded}/${totalCount} ca viên đang hiển thị` : `${totalCount} ca viên`
 
 export type Granularity = 'week' | 'month' | 'year'
 

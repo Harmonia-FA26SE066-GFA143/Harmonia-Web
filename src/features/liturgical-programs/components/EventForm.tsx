@@ -46,7 +46,7 @@ function MassSchedulePicks({ form, onDirty }: Readonly<{ form: ReturnType<typeof
     if (!differs) return apply(schedule)
     modal.confirm({
       title: 'Thay giờ, nơi và loại Thánh lễ đã chọn?',
-      content: 'Các ô này sẽ lấy theo giờ lễ cố định vừa bấm.',
+      content: 'Giờ, nơi cử hành và loại Thánh lễ sẽ được điền theo khung giờ lễ cố định vừa chọn.',
       okText: 'Thay theo giờ lễ',
       cancelText: 'Giữ lựa chọn',
       focusable: { autoFocusButton: 'cancel' },
@@ -215,7 +215,7 @@ export function EventForm({
     >
       {/* Grouped under rubrics (artifact PriestCreateProgram). */}
       <section className="hm-form-section">
-        <h2 className="hm-rubric">Thời gian và nơi</h2>
+        <h2 className="hm-rubric">Thời gian và nơi cử hành</h2>
         <Flex wrap gap={spacing.md}>
           <Form.Item
             label="Ngày cử hành"
@@ -270,7 +270,7 @@ export function EventForm({
                 validator: (_, value?: string) =>
                   value || getFieldValue('ceremonyTypeId')
                     ? Promise.resolve()
-                    : Promise.reject(new Error('Chọn loại Thánh lễ hoặc loại nghi thức.')),
+                    : Promise.reject(new Error('Vui lòng chọn loại Thánh lễ hoặc loại nghi thức.')),
               }),
             ]}
           >
@@ -284,7 +284,7 @@ export function EventForm({
           <Form.Item
             label="Mùa phụng vụ"
             name="seasonId"
-            rules={keepSeason ? [{ required: true, message: 'Sự kiện đã công bố phải giữ mùa phụng vụ.' }] : undefined}
+            rules={keepSeason ? [{ required: true, message: 'Lễ đã công bố phải giữ mùa phụng vụ.' }] : undefined}
             extra={
               event
                 ? undefined
@@ -293,8 +293,8 @@ export function EventForm({
           >
             <Select {...SELECT_POPUP_PROPS} allowClear={!keepSeason} placeholder="Chọn mùa phụng vụ" options={seasons} notFoundContent={emptyCatalog} />
           </Form.Item>
-          <Form.Item label="Loại sự kiện" name="categoryId">
-            <Select {...SELECT_POPUP_PROPS} allowClear placeholder="Chọn loại sự kiện" options={categories} notFoundContent={emptyCatalog} />
+          <Form.Item label="Loại lễ" name="categoryId">
+            <Select {...SELECT_POPUP_PROPS} allowClear placeholder="Chọn loại lễ" options={categories} notFoundContent={emptyCatalog} />
           </Form.Item>
         </div>
         <Form.Item
@@ -312,7 +312,7 @@ export function EventForm({
             <Form.Item
               label="Ca đoàn phục vụ"
               name="choirIds"
-              rules={[{ required: true, type: 'array', min: 1, message: 'Chọn ít nhất một ca đoàn phục vụ.' }]}
+              rules={[{ required: true, type: 'array', min: 1, message: 'Vui lòng chọn ít nhất một ca đoàn phục vụ.' }]}
               extra={choirs.isError ? 'Không thể tải danh sách ca đoàn. Vui lòng tải lại trang.' : undefined}
             >
               <Select
@@ -329,8 +329,8 @@ export function EventForm({
             <Form.Item
               label="Ca đoàn phụ trách"
               name="leadChoirId"
-              rules={[{ required: true, message: 'Chọn ca đoàn phụ trách.' }]}
-              extra="Ca trưởng của ca đoàn này lập danh sách bài, mời tham gia và phân công."
+              rules={[{ required: true, message: 'Vui lòng chọn ca đoàn phụ trách.' }]}
+              extra="Ca trưởng của ca đoàn này đề xuất danh sách bài hát, mời xác nhận tham gia và phân công phục vụ."
             >
               <Select
                 {...SELECT_POPUP_PROPS}

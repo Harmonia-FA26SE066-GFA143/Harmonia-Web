@@ -17,6 +17,6 @@ export function useEventNames() {
   }
   const name = (kind: keyof typeof names, id?: string) => (id ? names[kind].get(id) : undefined)
   const eventName = (event: LiturgicalEvent) =>
-    event.title || name('massType', event.massTypeId) || name('ceremonyType', event.ceremonyTypeId) || 'Sự kiện phụng vụ'
+    event.title || name('massType', event.massTypeId) || name('ceremonyType', event.ceremonyTypeId) || 'Lễ'
   return { name, eventName }
 }

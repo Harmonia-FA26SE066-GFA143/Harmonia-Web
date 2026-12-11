@@ -106,7 +106,7 @@ export function ProgramCalendarPage() {
   const renderDate = (date: Dayjs) => {
     const key = date.format('YYYY-MM-DD')
     const items = byDate.get(key) ?? []
-    if (!screens.md) return items.length > 0 ? <Badge color={colors.primary} aria-label={`${items.length} sự kiện`} /> : null
+    if (!screens.md) return items.length > 0 ? <Badge color={colors.primary} aria-label={`${items.length} lễ`} /> : null
     const day = days.data?.get(key)
     const celebration = day?.celebrationName
     // Interpreted: a season chip on the first day of the month and where the season changes, so the name is always
@@ -153,7 +153,7 @@ export function ProgramCalendarPage() {
           </button>
         ))}
         {items.length > cellLimit && (
-          <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textBody }}>+{items.length - cellLimit} khác</Typography.Text>
+          <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textBody }}>+{items.length - cellLimit} lễ khác</Typography.Text>
         )}
       </Flex>
     )
@@ -180,7 +180,7 @@ export function ProgramCalendarPage() {
               <Button icon={<Icon name="more" />}>Thao tác khác</Button>
             </Popover>
             <Button type="primary" icon={<Icon name="add" />} onClick={() => navigate(paths.priest.programCreate)}>
-              Tạo chương trình
+              Thêm lễ
             </Button>
           </Flex>
         }
@@ -232,15 +232,15 @@ export function ProgramCalendarPage() {
             <Alert
               type="info"
               showIcon
-              title="Chưa có chương trình nào trong tháng này."
-              description="Chọn một ngày trên lịch để xem ngày phụng vụ hoặc tạo chương trình."
+              title="Chưa có lễ nào trong tháng này."
+              description="Chọn một ngày trên lịch để xem ngày phụng vụ hoặc thêm lễ."
             />
           )}
           <div className="hm-split priest-calendar__split">
           <section className="hm-sheet-section priest-calendar__grid" aria-label="Lịch tháng">
               {/* The previous month stays on screen while the next one loads (keepPreviousData), so it is dimmed. */}
               <Spin spinning={events.isPlaceholderData} description="Đang tải tháng…">
-                <div role="group" aria-label="Lịch sự kiện phụng vụ" aria-describedby={hintId} onKeyDown={moveByKey}>
+                <div role="group" aria-label="Lịch lễ" aria-describedby={hintId} onKeyDown={moveByKey}>
                   <span id={hintId} style={visuallyHidden}>
                     Dùng phím mũi tên để đổi ngày, PageUp và PageDown để đổi tháng.
                   </span>
@@ -268,7 +268,7 @@ export function ProgramCalendarPage() {
                     <Icon name="close-circle" /> <s>{eventStatusLabels.cancelled}</s>
                   </li>
                   <li>
-                    <strong style={{ color: colors.textPrimary }}>Chữ đậm</strong>: ngày phụng vụ đồng bộ từ lịch trực tuyến
+                    <strong style={{ color: colors.textPrimary }}>Chữ đậm</strong>: tên ngày lễ theo lịch phụng vụ
                   </li>
                 </Flex>
               )}
@@ -276,21 +276,21 @@ export function ProgramCalendarPage() {
           {/* The picked day beside the month (owner 2026-11-17: no drawer): its liturgical day, its events, one action. */}
           <aside className="hm-preview" aria-label={dayTitle(selected)}>
             <span role="status" style={visuallyHidden}>
-              {events.isPlaceholderData ? '' : `Ngày ${selected.format('DD/MM/YYYY')}: ${selectedEvents.length} sự kiện`}
+              {events.isPlaceholderData ? '' : `Ngày ${selected.format('DD/MM/YYYY')}: ${selectedEvents.length} lễ`}
             </span>
             <AnimatedSwap swapKey={selectedKey} direction="up">
               <Flex vertical gap={spacing.sm}>
                 <Typography.Text style={{ color: gold.ink, fontSize: typography.label.fontSize, fontWeight: 600 }}>{dayTitle(selected)}</Typography.Text>
                 <LiturgicalDayInfo date={selectedKey} days={days} />
                 <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
-                  <p className="hm-rubric" style={{ margin: `0 0 ${spacing.sm}px` }}>Chương trình trong ngày</p>
-                  {events.isPlaceholderData && <Typography.Text style={{ color: colors.textMuted }}>Đang tải chương trình…</Typography.Text>}
+                  <p className="hm-rubric" style={{ margin: `0 0 ${spacing.sm}px` }}>Lễ trong ngày</p>
+                  {events.isPlaceholderData && <Typography.Text style={{ color: colors.textMuted }}>Đang tải lễ…</Typography.Text>}
                   {!events.isPlaceholderData && selectedEvents.length === 0 && (
                     <Flex vertical align="start" gap={spacing.xs}>
                       <Typography.Text style={{ color: colors.textMuted }}>
                         {statusFilter === 'all'
-                          ? 'Chưa có chương trình nào.'
-                          : `Không có chương trình ở trạng thái “${eventStatusLabels[statusFilter]}” trong ngày này.`}
+                          ? 'Chưa có lễ nào.'
+                          : `Không có lễ ở trạng thái “${eventStatusLabels[statusFilter]}” trong ngày này.`}
                       </Typography.Text>
                       {statusFilter !== 'all' && (
                         <Button size="small" type="link" style={{ paddingInline: 0 }} onClick={() => setStatusFilter('all')}>
@@ -321,11 +321,11 @@ export function ProgramCalendarPage() {
                 </div>
                 {/* A day already gone takes no new program: BE refuses it (LITURGICAL_EVENT_ALREADY_PASSED). */}
                 {selected.isBefore(today, 'day') ? (
-                  <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>Ngày đã qua, không tạo thêm chương trình.</Typography.Text>
+                  <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>Ngày này đã qua nên không thể tạo thêm lễ mới.</Typography.Text>
                 ) : (
                   <div>
                     <Button icon={<Icon name="add" />} onClick={createForDate}>
-                      Tạo chương trình cho ngày này
+                      Thêm lễ cho ngày này
                     </Button>
                   </div>
                 )}

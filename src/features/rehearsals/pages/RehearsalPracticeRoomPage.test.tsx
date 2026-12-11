@@ -454,14 +454,14 @@ describe('RehearsalPracticeRoomPage page states', () => {
   it('while the materials load, shows a section skeleton', async () => {
     vi.mocked(songsApi.listMaterials).mockReturnValue(never())
     renderPlainRoom()
-    expect(await screen.findByRole('status', { name: 'Đang tải tài liệu tập' })).toBeInTheDocument()
+    expect(await screen.findByRole('status', { name: 'Đang tải tài liệu tập luyện' })).toBeInTheDocument()
   })
 
   it('a song with no audio or MIDI says so and links to its song page', async () => {
     vi.mocked(songsApi.listMaterials).mockResolvedValue([])
     renderPlainRoom()
-    expect(await screen.findByRole('heading', { name: 'Chưa có audio mẫu hoặc MIDI', level: 3 })).toBeInTheDocument()
-    expect(screen.getByText('Chưa có audio mẫu')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Chưa có âm thanh mẫu hoặc MIDI', level: 3 })).toBeInTheDocument()
+    expect(screen.getByText('Chưa có âm thanh mẫu')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Mở chi tiết bài hát' }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/director/library/s1')
   })
@@ -475,10 +475,10 @@ describe('RehearsalPracticeRoomPage page states', () => {
     await findFallback(SONG_A)
     fireEvent.click(await screen.findByText('Nam cao'))
     expect(await screen.findByText('Bè: Nam cao')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Chưa có audio mẫu hoặc MIDI' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Chưa có âm thanh mẫu hoặc MIDI' })).toBeNull()
     expect(fallbackAudio(SONG_A)).toBeInTheDocument()
     expect(screen.queryByLabelText(/bè Tenor/)).toBeNull()
-    expect(screen.getByText('Audio mẫu')).toBeInTheDocument()
+    expect(screen.getByText('Âm thanh mẫu')).toBeInTheDocument()
   })
 })
 
@@ -506,7 +506,7 @@ describe('RehearsalPracticeRoomPage console', () => {
   it('reads out what plays and for which part', async () => {
     renderPlainRoom()
     await findFallback(SONG_A)
-    expect(screen.getByText('Audio mẫu')).toBeInTheDocument()
+    expect(screen.getByText('Âm thanh mẫu')).toBeInTheDocument()
     expect(screen.getByText('Bè: Tất cả')).toBeInTheDocument()
     fireEvent.click(screen.getByText('Nữ cao'))
     expect(await screen.findByText('Bè: Nữ cao')).toBeInTheDocument()
@@ -515,16 +515,16 @@ describe('RehearsalPracticeRoomPage console', () => {
   it('"Tài liệu" is off while the song has no score', async () => {
     renderPlainRoom()
     await findFallback(SONG_A)
-    expect(screen.getByRole('button', { name: 'Tài liệu' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Bản nhạc' })).toBeDisabled()
   })
 
   it('"Tài liệu" opens a drawer of the same name with the song', async () => {
     vi.mocked(songsApi.listMaterials).mockResolvedValue([material('all', 'sampleAudio', 'all.wav'), material('pdf', 'sheetMusic', 'score.pdf')])
     renderPlainRoom()
     await findFallback(SONG_A)
-    fireEvent.click(screen.getByRole('button', { name: 'Tài liệu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Bản nhạc' }))
     const drawer = await screen.findByRole('dialog')
-    expect(within(drawer).getByText('Tài liệu')).toBeInTheDocument()
+    expect(within(drawer).getByText('Bản nhạc')).toBeInTheDocument()
     expect(await within(drawer).findByText(`Trình xem bản nhạc ${SONG_A}`)).toBeInTheDocument()
   })
 
@@ -533,9 +533,9 @@ describe('RehearsalPracticeRoomPage console', () => {
     vi.mocked(rehearsalsApi.listRecordings).mockReturnValue(new Promise((resolve) => (answer = resolve)))
     renderPlainRoom()
     await findFallback(SONG_A)
-    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thu âm' }))
     const drawer = await screen.findByRole('dialog')
-    expect(within(drawer).getByText('Ghi âm')).toBeInTheDocument()
+    expect(within(drawer).getByText('Thu âm', { selector: '.ant-drawer-title' })).toBeInTheDocument()
     expect(within(drawer).getByText(SONG_A)).toBeInTheDocument()
     expect(await within(drawer).findByRole('status', { name: 'Đang tải bản thu' })).toBeInTheDocument()
     expect(within(drawer).queryByText('Chưa có bản thu nào cho bài hát này')).toBeNull()
@@ -567,13 +567,13 @@ describe('RehearsalPracticeRoomPage cross-links', () => {
     renderFromSchedule('e1')
     await findFallback(SONG_A)
     await waitFor(() => expect(rehearsalsApi.getRehearsal).toHaveBeenCalledWith('r1'))
-    expect(screen.getByRole('link', { name: 'Xem chương trình' })).toHaveAttribute('href', '/director/programs/e1')
+    expect(screen.getByRole('link', { name: 'Xem lễ' })).toHaveAttribute('href', '/director/programs/e1')
   })
 
   it('shows no program link when the rehearsal prepares none', async () => {
     renderFromSchedule()
     await findFallback(SONG_A)
-    expect(screen.queryByRole('link', { name: 'Xem chương trình' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Xem lễ' })).toBeNull()
   })
 
   it('"Điểm danh" opens the attendance page', async () => {
@@ -603,7 +603,7 @@ describe('RehearsalPracticeRoomPage cross-links', () => {
     renderPage(<SeededRoom />, '/director/rehearsals/:rehearsalId', '/director/rehearsals/r1')
     await findFallback(SONG_A)
     await waitFor(() => expect(rehearsalsApi.getRehearsal).toHaveBeenCalledWith('r1'))
-    expect(screen.getByRole('link', { name: 'Xem chương trình' })).toHaveAttribute('href', '/director/programs/e1')
+    expect(screen.getByRole('link', { name: 'Xem lễ' })).toHaveAttribute('href', '/director/programs/e1')
     expect(list).not.toHaveBeenCalled()
   })
 })
@@ -636,7 +636,7 @@ describe('RehearsalPracticeRoomPage joint rehearsal', () => {
     expect(screen.getByRole('button', { name: 'Hiện lời' })).toBeInTheDocument()
     expect(screen.getByText('Buổi tập chung')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thu âm' }))
     const drawer = await screen.findByRole('dialog')
     expect(await within(drawer).findByLabelText(`Nghe bản thu 1 của ${SONG_A}`)).toBeInTheDocument()
     expect(within(drawer).queryByRole('button', { name: 'Thu âm' })).toBeNull()
@@ -652,7 +652,7 @@ describe('RehearsalPracticeRoomPage joint rehearsal', () => {
     await act(async () => {})
     expect(screen.getByRole('button', { name: 'Điểm danh' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thu âm' }))
     const drawer = await screen.findByRole('dialog')
     expect(await within(drawer).findByRole('button', { name: `Xoá bản thu 1 của ${SONG_A}` })).toBeInTheDocument()
     expect(within(drawer).getByRole('button', { name: 'Thu âm' })).toBeInTheDocument()

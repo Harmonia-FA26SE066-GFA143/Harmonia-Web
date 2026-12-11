@@ -46,20 +46,20 @@ export function ResponsesByPart({ requests, skillsOf, programId }: Readonly<{ re
         <Flex wrap gap={spacing.sm} style={{ ...muted, alignItems: 'center' }} aria-hidden>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <span className="hm-part-legend__swatch is-confirmed" />
-            Xác nhận
+            Sẽ tham gia
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <span className="hm-part-legend__swatch is-declined" />
-            Từ chối
+            Báo vắng
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <span className="hm-part-legend__swatch is-open" />
-            Chưa rõ / chưa trả lời
+            Chưa chắc / chưa phản hồi
           </span>
         </Flex>
       )}
       {counted.length === 0 ? (
-        <Typography.Text style={muted}>Chưa có ca viên nào được mời có kỹ năng bè đã duyệt.</Typography.Text>
+        <Typography.Text style={muted}>Chưa có ca viên được phân bè trong danh sách đã mời.</Typography.Text>
       ) : (
         <ul className="hm-part-bars">
           {parts.map((part, index) => (
@@ -69,7 +69,7 @@ export function ResponsesByPart({ requests, skillsOf, programId }: Readonly<{ re
                   <VoicePartIcon name={part.label} /> <b>{voicePartName(part.label)}</b>
                 </span>
                 <span style={muted}>
-                  {part.total === 0 ? 'Chưa mời ai' : `${part.confirmed} xác nhận · ${part.declined} từ chối · ${part.open} chưa`}
+                  {part.total === 0 ? 'Chưa mời ai' : `${part.confirmed} sẽ tham gia · ${part.declined} báo vắng · ${part.open} còn chờ`}
                 </span>
               </div>
               <div className="hm-part-bars__track mg-fill" aria-hidden style={{ '--i': index, width: `${(part.total / largest) * 100}%` } as CSSProperties}>
@@ -84,14 +84,14 @@ export function ResponsesByPart({ requests, skillsOf, programId }: Readonly<{ re
       {weakest && (
         <div className="hm-reading-note">
           <Typography.Text>
-            Bè <b>{voicePartName(weakest.label)}</b> ít xác nhận nhất: {weakest.confirmed} trên {weakest.total} người được mời.
+            Bè <b>{voicePartName(weakest.label)}</b> có ít phản hồi tham gia nhất: {weakest.confirmed}/{weakest.total} ca viên được mời.
           </Typography.Text>
           <Link to={`${paths.director.roster}?programId=${programId}`}>
             Mở phân công <Icon name="arrow-right" />
           </Link>
         </div>
       )}
-      <Typography.Text style={muted}>Bè lấy theo kỹ năng đã duyệt của ca viên; ca viên chưa có kỹ năng bè không được tính.</Typography.Text>
+      <Typography.Text style={muted}>Bè lấy theo hồ sơ đã duyệt của ca viên; ca viên chưa phân bè không được tính.</Typography.Text>
     </aside>
   )
 }

@@ -41,7 +41,7 @@ export function ViewDrawer({
       placement={placement}
       size={size}
       onClose={onClose}
-      closable={{ 'aria-label': 'Đóng bảng' }}
+      closable={{ 'aria-label': 'Đóng ngăn' }}
       styles={withBodyClearance(styles)}
       footer={resolvedFooter}
       {...props}

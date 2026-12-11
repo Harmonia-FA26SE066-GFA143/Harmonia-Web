@@ -18,7 +18,7 @@ export function NotFoundPage({ inShell = false, homePath }: Readonly<{ inShell?:
       picture={<LostLeaf width={240} />}
       code="Lỗi 404"
       title="Không tìm thấy trang"
-      description="Không tìm thấy trang bạn cần. Đường dẫn có thể đã đổi hoặc không còn tồn tại."
+      description="Đường dẫn truy cập có thể đã thay đổi hoặc không còn tồn tại. Xin vui lòng kiểm tra lại địa chỉ hoặc quay về trang chủ."
       actions={
         <Button type="primary" onClick={() => navigate(target)}>
           Về trang chủ

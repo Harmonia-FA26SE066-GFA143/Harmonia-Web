@@ -84,7 +84,7 @@ export function ChoirFormDrawer({
           allowClear
           showSearch
           optionFilterProp="label"
-          placeholder="Chưa có ca trưởng"
+          placeholder="Chưa có Ca trưởng"
           loading={directorsLoading}
           options={directorOptions}
         />
@@ -97,7 +97,7 @@ export function ChoirFormDrawer({
           label="Đang hoạt động"
           name="isActive"
           valuePropName="checked"
-          extra="Ca đoàn ngừng hoạt động vẫn giữ ca viên và các sự kiện đã gán, nhưng không nhận thêm."
+          extra="Ca đoàn ngừng hoạt động vẫn giữ danh sách ca viên và các Thánh lễ đã phân công phục vụ, nhưng không nhận thêm mới."
         >
           <Switch />
         </Form.Item>

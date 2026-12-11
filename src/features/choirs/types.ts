@@ -68,7 +68,7 @@ export interface ChoirMembership {
  */
 export function choirNotServingMessage(choirId: string | undefined, serving: Pick<EventChoir, 'choirId' | 'name'>[] | undefined) {
   if (!choirId || !serving || serving.length === 0 || serving.some((choir) => choir.choirId === choirId)) return undefined
-  return `Ca đoàn này không phục vụ chương trình đã chọn. Chọn ${serving.map((choir) => choir.name).join(', ')}, hoặc bỏ chương trình.`
+  return `Ca đoàn này không phục vụ lễ đã chọn. Vui lòng chọn ${serving.map((choir) => choir.name).join(', ')} hoặc bỏ chọn lễ.`
 }
 
 export const isActiveChoirMember = (member: Pick<ChoirMembership, 'status'>) => (member.status ?? 'Active') === 'Active'

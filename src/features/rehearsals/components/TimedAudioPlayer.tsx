@@ -36,7 +36,7 @@ export function TimedAudioPlayer({
       <div className="hm-studio-player-card__head">
         <span className="hm-studio-player-card__badge">
           <LiveWaveformEq active={clock.playing} bars={5} />
-          <span>Trình phát audio</span>
+          <span>Trình phát âm thanh</span>
         </span>
       </div>
       {showLyrics && (supportsTimedLyrics(material) ? <TimedLyricsView material={material} clock={clock} onStale={onStale} untimed={untimed} /> : untimed)}

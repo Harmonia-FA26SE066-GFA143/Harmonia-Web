@@ -81,7 +81,7 @@ export function RehearsalTable({
     },
     {
       key: 'program',
-      title: 'Chương trình phụng vụ',
+      title: 'Lễ',
       width: 218,
       render: (_, rehearsal) => {
         if (!rehearsal.eventId) return none
@@ -93,7 +93,7 @@ export function RehearsalTable({
             <Typography.Text style={muted}>{formatProgramDate(program.date)}</Typography.Text>
           </Flex>
         ) : (
-          <Link to={link}>Xem chương trình</Link>
+          <Link to={link}>Xem lễ</Link>
         )
       },
     },

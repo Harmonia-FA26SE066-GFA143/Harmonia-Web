@@ -134,7 +134,7 @@ export function AppShell({ children }: Readonly<{ children?: ReactNode }>) {
             className="hm-chrome-btn"
             type="text"
             icon={<Icon name="menu" />}
-            aria-label="Mở menu điều hướng"
+            aria-label="Mở danh mục điều hướng"
             onClick={() => setDrawerOpen(true)}
             style={{ width: sizes.touchTarget, height: sizes.touchTarget }}
           />

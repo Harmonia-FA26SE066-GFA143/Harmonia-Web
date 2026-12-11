@@ -95,7 +95,7 @@ export function MembersPage() {
     { label: 'Đang sinh hoạt', value: activeTotal, active: filters.status === 'active', onClick: () => toggleStatus('active') },
     { label: 'Tạm nghỉ', value: onLeave, active: filters.status === 'inactive', onClick: () => toggleStatus('inactive') },
     { label: 'Đã rời ca đoàn', value: left, active: filters.status === 'left', onClick: () => toggleStatus('left') },
-    { label: 'Chờ duyệt kỹ năng', value: pendingSkills, waiting: <Link to={paths.director.skillApproval}>Duyệt kỹ năng</Link> },
+    { label: 'Chờ duyệt kỹ năng', value: pendingSkills, waiting: <Link to={paths.director.skillApproval}>Duyệt bè & kỹ năng</Link> },
   ]
   const voiceCells: SummaryCell[] = [
     ...voiceParts.map(({ label, name }) => ({ label: name, value: voices?.[label] })),

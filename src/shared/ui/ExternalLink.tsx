@@ -22,7 +22,7 @@ export function ExternalLink({
   inheritColor = false,
   showIcon = true,
   className,
-  'aria-description': ariaDescription = 'Mở trong tab mới',
+  'aria-description': ariaDescription = 'Mở trong thẻ mới',
   ...props
 }: Readonly<ExternalLinkProps>) {
   const classes = ['hm-external-link', inheritColor ? 'hm-external-link--inherit' : undefined, className]

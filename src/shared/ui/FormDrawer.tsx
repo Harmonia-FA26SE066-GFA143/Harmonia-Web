@@ -71,7 +71,7 @@ export function FormDrawer({
     if (!dirty()) return onCancel()
     modal.confirm({
       title: 'Bỏ các thông tin vừa nhập?',
-      content: 'Những gì bạn đã nhập trong bảng này sẽ mất.',
+      content: 'Các thông tin vừa nhập chưa được lưu và sẽ không được giữ lại.',
       okText: 'Bỏ thông tin',
       okButtonProps: { danger: true },
       cancelText: 'Tiếp tục nhập',
@@ -86,14 +86,14 @@ export function FormDrawer({
     {/* Closing asks above; a menu link, Back or a reload ask here, with the same dirty check. Off while saving: a
         save that then opens another page (a new song) must not be stopped by its own drawer. */}
     <LeaveGuard when={Boolean(open) && !busy && dirty()} title="Rời khỏi trang?">
-      Những gì bạn đã nhập chưa được lưu sẽ mất.
+      Các thông tin vừa nhập chưa được lưu và sẽ không được giữ lại nếu rời trang.
     </LeaveGuard>
     <Drawer
       open={open}
       placement={placement}
       size={size}
       onClose={requestCancel}
-      closable={busy ? false : { 'aria-label': 'Đóng bảng' }}
+      closable={busy ? false : { 'aria-label': 'Đóng ngăn' }}
       keyboard={!busy}
       mask={{ closable: false }}
       styles={withBodyClearance(styles)}

@@ -68,7 +68,7 @@ export interface Training {
 export const statusLabels: Record<NominationStatus, string> = {
   Pending: 'Chờ Cha xứ duyệt',
   Approved: 'Đã duyệt',
-  InTraining: 'Đang đào tạo',
+  InTraining: 'Đang tập huấn',
   Trained: 'Chờ bổ nhiệm',
   Appointed: 'Đã bổ nhiệm',
   Rejected: 'Bị từ chối',
@@ -85,7 +85,7 @@ export const statusColors: Record<NominationStatus, StatusTagColor> = {
   Cancelled: 'default',
 }
 
-export const trainingResultLabels: Record<TrainingResult, string> = { InProgress: 'Đang học', Passed: 'Đạt', Failed: 'Không đạt' }
+export const trainingResultLabels: Record<TrainingResult, string> = { InProgress: 'Đang tham dự', Passed: 'Đạt', Failed: 'Không đạt' }
 
 export type NominationAction = 'withdraw' | 'approve' | 'reject' | 'cancel' | 'waive' | 'startTraining' | 'appoint'
 
@@ -111,7 +111,7 @@ export function nominationActions(status: NominationStatus, role: ApiRoleName | 
 export const nominationSteps: { status: NominationStatus; title: string }[] = [
   { status: 'Pending', title: 'Đề cử' },
   { status: 'Approved', title: 'Cha xứ duyệt' },
-  { status: 'InTraining', title: 'Đào tạo' },
-  { status: 'Trained', title: 'Hoàn tất đào tạo' },
+  { status: 'InTraining', title: 'Tập huấn' },
+  { status: 'Trained', title: 'Hoàn tất tập huấn' },
   { status: 'Appointed', title: 'Bổ nhiệm' },
 ]

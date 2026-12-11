@@ -122,7 +122,7 @@ function TimedLyricsEditor({ material, lyricsMaterials, form, initialValues, has
       scrollToFirstError
     >
       <Typography.Paragraph type="secondary">
-        Lời có mốc thời gian đi theo đúng bản âm thanh này. Khi thay tệp âm thanh, máy chủ sẽ xoá mốc và cần soạn lại. Lời nằm trong bản MusicXML sáng theo từng nốt và không đổi ở đây.
+        Lời bài hát có mốc thời gian đi theo đúng bản âm thanh này. Khi thay tệp âm thanh mới, các mốc thời gian cũ sẽ được xoá và cần soạn lại. Lời nằm trong bản MusicXML sáng theo từng nốt và không đổi ở đây.
       </Typography.Paragraph>
 
       {audioUrl ? (
@@ -180,7 +180,7 @@ function TimedLyricsEditor({ material, lyricsMaterials, form, initialValues, has
         />
       </Form.Item>
       {lyricsMaterials.length === 0 && (
-        <Alert type="info" showIcon title="Bài hát chưa có tài liệu lời. Vui lòng thêm lời trong nhóm Lời trước khi soạn mốc." style={{ marginBottom: spacing.md }} />
+        <Alert type="info" showIcon title="Bài hát chưa có lời bài hát. Vui lòng thêm trong mục Lời bài hát trước khi soạn mốc thời gian." style={{ marginBottom: spacing.md }} />
       )}
 
       <Flex justify="space-between" align="center" gap={spacing.sm} style={{ marginBottom: spacing.sm }}>
@@ -315,7 +315,7 @@ function OpenDrawer({ material, materials, onClose }: Readonly<{ material: SongM
   const handleDelete = () =>
     modal.confirm({
       title: `Xoá mốc thời gian của “${material.title}”?`,
-      content: 'Phòng tập sẽ không còn hiện lời theo thời gian cho âm thanh này. Tài liệu lời vẫn được giữ.',
+      content: 'Phòng luyện tập sẽ không còn hiện lời theo thời gian cho âm thanh này. Tài liệu lời bài hát vẫn được giữ nguyên.',
       okText: 'Xoá mốc thời gian',
       okButtonProps: { danger: true },
       cancelText: 'Hủy',

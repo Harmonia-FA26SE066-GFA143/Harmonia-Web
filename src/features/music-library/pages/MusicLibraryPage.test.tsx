@@ -144,7 +144,7 @@ describe('MusicLibraryPage', () => {
     // Materials in words, as the "Thiếu tài liệu" filter names them.
     const index = within(screen.getByRole('region', { name: 'Mục lục bài hát' }))
     expect(index.getByText('Bản nhạc')).toBeInTheDocument()
-    expect(index.getByText('Chưa có audio mẫu')).toBeInTheDocument()
+    expect(index.getByText('Chưa có âm thanh mẫu')).toBeInTheDocument()
     expect(index.getByText('Chưa có lời bài hát')).toBeInTheDocument()
     expect(request).toHaveBeenCalledWith('/api/songs?isClassified=false&missingMaterialType=SampleAudio&pageNumber=1&pageSize=24')
 
@@ -217,12 +217,12 @@ describe('MusicLibraryPage', () => {
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Tên bài hát' }), { target: { value: 'Xin Vâng' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu bài hát' }))
 
-    expect(await within(dialog).findByText(/^Kho đã có bài hát cùng tên và cùng nhạc sĩ./)).toBeInTheDocument()
+    expect(await within(dialog).findByText(/^Kho bài hát đã có bài trùng tên và nhạc sĩ\./)).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: 'Tên bài hát' })).toHaveValue('Xin Vâng')
 
     // Audit E-7: once the title or composer changes, the refusal no longer describes the form.
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Nhạc sĩ' }), { target: { value: 'Hải Linh' } })
-    await waitFor(() => expect(within(dialog).queryByText(/^Kho đã có bài hát cùng tên và cùng nhạc sĩ./)).toBeNull())
+    await waitFor(() => expect(within(dialog).queryByText(/^Kho bài hát đã có bài trùng tên và nhạc sĩ\./)).toBeNull())
   })
 
   it('asks before discarding typed input on Hủy, and keeps it on Tiếp tục nhập (audit F-4)', async () => {
@@ -281,7 +281,7 @@ describe('MusicLibraryPage', () => {
     const index = screen.getByRole('region', { name: 'Mục lục bài hát' })
     expect(within(index).getByText('Bản nhạc')).toBeInTheDocument()
     expect(within(index).getByText('Lời bài hát')).toBeInTheDocument()
-    expect(within(index).getByText('Chưa có audio mẫu')).toBeInTheDocument()
+    expect(within(index).getByText('Chưa có âm thanh mẫu')).toBeInTheDocument()
   })
 
   it('shows the score-page cards by default and the picked song in the quick look', async () => {
@@ -332,7 +332,7 @@ describe('MusicLibraryPage', () => {
 
     const card = await screen.findByRole('button', { name: /Con Bước Lên Bàn Thờ/ })
     const peek = screen.getByRole('complementary', { name: 'Xem nhanh bài hát' })
-    for (const label of ['Bản nhạc', 'Lời bài hát', 'Audio mẫu', 'Tài liệu tập luyện', 'Bản nhạc tương tác']) {
+    for (const label of ['Bản nhạc', 'Lời bài hát', 'Âm thanh mẫu', 'Tài liệu tập luyện', 'Bản nhạc tương tác']) {
       expect(card).toHaveTextContent(label)
       expect(within(peek).getByText(label)).toBeInTheDocument()
     }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { pageFrom, useUrlParams } from '@/shared/hooks/useUrlParams'
 import { AnimatedSwap } from '@/shared/motion'
 import { spacing } from '@/styles/tokens'
-import { AllDone, CANCEL_LABEL, EmptyState, ErrorState, PageHeader, SectionSkeleton } from '@/shared/ui'
+import { AllDone, CANCEL_LABEL, EmptyState, ErrorState, PageHeader, SectionSkeleton, voicePartName } from '@/shared/ui'
 import { PendingSkillTable } from '../components/PendingSkillTable'
 import { RejectSkillModal } from '../components/RejectSkillModal'
 import { useApproveSkill, useApproveSkills, usePendingSkills, useRejectSkill } from '../hooks/usePendingSkills'
@@ -64,7 +64,7 @@ export function SkillApprovalPage() {
   const handleApprove = (skill: PendingSkill) => {
     modal.confirm({
       title: 'Duyệt kỹ năng?',
-      content: `${skill.memberName} sẽ được ghi nhận kỹ năng ${skill.skillName} để dùng trong phân công. Nếu cần, bạn vẫn có thể thu hồi sau trong hồ sơ ca viên.`,
+      content: `${skill.memberName} sẽ được ghi nhận ${voicePartName(skill.skillName)} để dùng trong phân công. Nếu cần, bạn vẫn có thể thu hồi sau trong hồ sơ ca viên.`,
       okText: 'Duyệt',
       cancelText: CANCEL_LABEL,
       afterClose: focusAfterDialog,
@@ -72,7 +72,7 @@ export function SkillApprovalPage() {
         approve
           .mutateAsync(skill.id)
           .then(() => {
-            message.success(`Đã duyệt ${skill.skillName} của ${skill.memberName}.`)
+            message.success(`Đã duyệt ${voicePartName(skill.skillName)} của ${skill.memberName}.`)
             decided.current = true
             setDecisions((count) => count + 1)
             afterDecision()
@@ -112,7 +112,7 @@ export function SkillApprovalPage() {
       { id: rejecting.id, reason },
       {
         onSuccess: () => {
-          message.success(`Đã từ chối ${rejecting.skillName} của ${rejecting.memberName}.`)
+          message.success(`Đã từ chối ${voicePartName(rejecting.skillName)} của ${rejecting.memberName}.`)
           decided.current = true
           setDecisions((count) => count + 1)
           setRejecting(undefined)
@@ -130,9 +130,9 @@ export function SkillApprovalPage() {
   return (
     <>
       <PageHeader
-        title="Duyệt kỹ năng"
+        title="Duyệt bè & kỹ năng"
         description="Ca viên khai báo kỹ năng trên ứng dụng; duyệt hoặc từ chối kèm lý do. Ca viên sẽ nhận được thông báo."
-        breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Duyệt kỹ năng' }]}
+        breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Duyệt bè & kỹ năng' }]}
       />
 
       <section ref={results} tabIndex={-1} aria-label="Kỹ năng chờ duyệt" style={{ outline: 'none' }}>
@@ -158,7 +158,7 @@ export function SkillApprovalPage() {
             </p>
             <Flex align="center" gap={spacing.sm} wrap style={{ marginBottom: spacing.md }}>
               <Button type="primary" disabled={selected.length === 0} loading={approveMany.isPending} onClick={handleApproveSelected}>
-                {selected.length > 0 ? `Duyệt ${selected.length} mục đã chọn` : 'Duyệt các mục đã chọn'}
+                {selected.length > 0 ? `Duyệt ${selected.length} kỹ năng đã chọn` : 'Duyệt các kỹ năng đã chọn'}
               </Button>
               {selected.length > 0 && <Button onClick={() => setSelected([])}>Bỏ chọn</Button>}
             </Flex>

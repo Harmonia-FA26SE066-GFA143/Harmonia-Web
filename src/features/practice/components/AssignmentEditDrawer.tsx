@@ -87,24 +87,24 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
             <Input.TextArea rows={3} showCount maxLength={1000} placeholder="Hướng dẫn luyện tập cho ca viên" />
           </Form.Item>
           <Form.Item
-            label="Hạn nộp"
+            label="Hạn gửi bản thu"
             name="dueDate"
-            extra="Người được giao và tài liệu giữ nguyên như lúc giao."
+            extra="Ca viên nhận bài và tài liệu gửi kèm vẫn giữ nguyên như lúc giao."
             style={{ marginBottom: spacing.xs }}
             rules={[
-              { required: true, message: 'Vui lòng chọn hạn nộp.' },
+              { required: true, message: 'Vui lòng chọn hạn gửi bản thu.' },
               {
                 // BE 5c02ca9 (B77): checked only when the date moves, so an overdue assignment can still be retitled.
                 validator: (_, value?: Dayjs) =>
                   !value || value.isAfter(dayjs()) || (savedDue && value.isSame(savedDue, 'minute'))
                     ? Promise.resolve()
-                    : Promise.reject(new Error('Hạn nộp phải sau thời điểm hiện tại.')),
+                    : Promise.reject(new Error('Hạn gửi bản thu phải sau thời điểm hiện tại.')),
               },
               {
                 validator: (_, value?: Dayjs) =>
                   !value || !massStart || (savedDue && value.isSame(savedDue, 'minute')) || !value.isAfter(massStart)
                     ? Promise.resolve()
-                    : Promise.reject(new Error(`Hạn nộp phải trước giờ cử hành của chương trình (${massStart.format('HH:mm DD/MM/YYYY')}).`)),
+                    : Promise.reject(new Error(`Hạn gửi bản thu phải trước giờ cử hành của lễ (${massStart.format('HH:mm DD/MM/YYYY')}).`)),
               },
             ]}
           >

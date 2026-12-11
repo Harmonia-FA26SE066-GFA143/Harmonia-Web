@@ -53,7 +53,7 @@ function PreviewSongs({ eventId, onReview, onOpen }: Readonly<{ eventId: string;
             {program.data?.songListStatus === 'submitted' ? 'Duyệt danh sách bài hát' : 'Xem danh sách bài hát'}
           </Button>
         )}
-        <Button onClick={onOpen}>Mở chương trình</Button>
+        <Button onClick={onOpen}>Xem lễ</Button>
       </Flex>
     </>
   )
@@ -92,7 +92,7 @@ export function EventPreview({ event, onOpen, onReview }: Readonly<{ event: Litu
         <PreviewSongs eventId={event.id} onReview={onReview} onOpen={onOpen} />
       ) : (
         <Flex gap={spacing.sm} wrap style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
-          <Button onClick={onOpen}>Mở chương trình</Button>
+          <Button onClick={onOpen}>Xem lễ</Button>
         </Flex>
       )}
     </aside>

@@ -22,7 +22,7 @@ describe('timed line rules', () => {
 
   it('needs an end after the start and inside the audio', () => {
     expect(lineEndProblem([{ startSeconds: 3, endSeconds: 3 }], 0, 10)).toMatch(/lớn hơn/)
-    expect(lineEndProblem([{ startSeconds: 3, endSeconds: 11 }], 0, 10)).toMatch(/chỉ dài 10/)
+    expect(lineEndProblem([{ startSeconds: 3, endSeconds: 11 }], 0, 10)).toMatch(/không được vượt quá thời lượng âm thanh \(10 giây\)/)
     expect(lineEndProblem([{ startSeconds: 3, endSeconds: 11 }], 0, undefined)).toBeUndefined()
   })
 

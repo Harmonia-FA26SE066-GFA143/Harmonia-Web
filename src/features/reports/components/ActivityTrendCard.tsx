@@ -15,14 +15,14 @@ const attendanceSeries: BarSeries<'presentCount' | 'lateCount' | 'excusedCount' 
   { key: 'presentCount', label: 'Có mặt', color: outcomeColors.good },
   { key: 'lateCount', label: 'Đi trễ', color: outcomeColors.late },
   { key: 'excusedCount', label: 'Vắng có phép', color: outcomeColors.excused },
-  { key: 'absentCount', label: 'Vắng', color: outcomeColors.missed },
+  { key: 'absentCount', label: 'Vắng không phép', color: outcomeColors.missed },
 ]
 
 const practiceSeries: BarSeries<'passedCount' | 'needsRevisionCount' | 'awaitingReviewCount' | 'notSubmittedCount'>[] = [
-  { key: 'passedCount', label: 'Đạt', color: outcomeColors.good },
-  { key: 'needsRevisionCount', label: 'Cần chỉnh sửa', color: outcomeColors.late },
+  { key: 'passedCount', label: 'Đạt yêu cầu', color: outcomeColors.good },
+  { key: 'needsRevisionCount', label: 'Cần tập thêm', color: outcomeColors.late },
   { key: 'awaitingReviewCount', label: 'Chờ nhận xét', color: outcomeColors.excused },
-  { key: 'notSubmittedCount', label: 'Chưa nộp', color: outcomeColors.missed },
+  { key: 'notSubmittedCount', label: 'Chưa gửi', color: outcomeColors.missed },
 ]
 
 const percent = (rate?: number) => (rate === undefined ? undefined : `${Math.round(rate * 100)}%`)
@@ -108,7 +108,7 @@ export function ActivityTrendCard({
               <Typography.Text style={{ color: colors.textMuted }}>
                 {view === 'attendance'
                   ? 'Buổi tập tính vào kỳ có giờ bắt đầu; chuyên cần là có mặt và đi trễ trên tổng lượt điểm danh.'
-                  : 'Bài tập tính vào kỳ có hạn nộp, theo lần nộp mới nhất của từng ca viên.'}
+                  : 'Bài tập tính vào kỳ có hạn gửi, theo lần gửi mới nhất của từng ca viên.'}
               </Typography.Text>
             </Flex>
           )}

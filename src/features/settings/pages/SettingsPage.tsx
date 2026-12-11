@@ -57,7 +57,7 @@ function SettingField({
         valuePropName={dataType === 'bool' ? 'checked' : 'value'}
         style={isLast && !showPreview && !hasCounter ? { marginBottom: 0 } : undefined}
         rules={[
-          ...(dataType === 'int' && !off ? [{ required: true, message: `Vui lòng nhập ${label.toLowerCase()}.` }] : []),
+          ...(dataType === 'int' && !off ? [{ required: true, message: `Vui lòng nhập giá trị cho mục “${label}”.` }] : []),
           ...(dataType === 'json'
             ? [
                 {
@@ -66,7 +66,7 @@ function SettingField({
                       JSON.parse(value ?? '')
                       return Promise.resolve()
                     } catch {
-                      return Promise.reject(new Error('Giá trị phải là JSON hợp lệ.'))
+                      return Promise.reject(new Error('Vui lòng nhập đúng định dạng dữ liệu JSON.'))
                     }
                   },
                 },
@@ -163,7 +163,7 @@ export function SettingsPage() {
       onError: (error) => {
         const reason = settingErrorMessage(error, 'Không thể lưu cấu hình. Vui lòng thử lại.')
         const saved = (error as { savedCount?: number }).savedCount ?? 0
-        message.error(saved > 0 ? `Đã lưu ${saved} trên ${changes.length} thiết lập, phần còn lại chưa lưu. ${reason}` : reason)
+        message.error(saved > 0 ? `Đã lưu ${saved}/${changes.length} thiết lập, các mục còn lại chưa lưu được. ${reason}` : reason)
       },
     })
   }
@@ -173,7 +173,7 @@ export function SettingsPage() {
       <PageHeader
         title="Cấu hình chung"
         breadcrumb={[{ title: 'Quản trị hệ thống' }, { title: 'Cấu hình chung' }]}
-        description="Thiết lập do hệ thống quy định. Chỉ những mục bạn thay đổi được lưu."
+        description="Các thiết lập chung của hệ thống giáo xứ. Hệ thống chỉ cập nhật những mục đã được thay đổi."
       />
       {settings.isPending && <SectionSkeleton rows={6} label="Đang tải cấu hình" />}
       {settings.isError && (

@@ -36,10 +36,10 @@ const assignMessages: Record<string, string> = {
   MEMBER_NOT_FOUND: 'Ca viên không thuộc ca đoàn bạn phụ trách.',
   MEMBER_NOT_ACTIVE: 'Ca viên không còn sinh hoạt.',
   SKILL_NOT_FOUND: 'Kỹ năng không còn tồn tại.',
-  SKILL_INACTIVE: 'Kỹ năng đã ngừng dùng.',
-  MEMBER_SKILL_GENDER_REQUIRED: 'Ca viên chưa khai giới tính; kỹ năng này chỉ dành cho một giới.',
-  MEMBER_SKILL_GENDER_MISMATCH: 'Kỹ năng này dành cho giới khác với ca viên.',
-  MEMBER_SKILL_ALREADY_DECLARED: 'Ca viên đã có hoặc đang khai kỹ năng này. Duyệt khai báo ở trang Duyệt kỹ năng.',
+  SKILL_INACTIVE: 'Kỹ năng này đã ngừng sử dụng.',
+  MEMBER_SKILL_GENDER_REQUIRED: 'Ca viên chưa cập nhật giới tính, trong khi bè hoặc kỹ năng này yêu cầu giới tính phù hợp.',
+  MEMBER_SKILL_GENDER_MISMATCH: 'Bè hoặc kỹ năng này không phù hợp với giới tính của ca viên.',
+  MEMBER_SKILL_ALREADY_DECLARED: 'Ca viên đã có hoặc đã khai báo kỹ năng này. Vui lòng kiểm tra tại trang Duyệt bè & kỹ năng.',
 }
 
 /**
@@ -158,7 +158,7 @@ export function MemberDetailDrawer({ member, onClose, onEdit }: Readonly<MemberD
           </dl>
           <section aria-labelledby="member-detail-skills">
             <Typography.Title id="member-detail-skills" level={4} style={{ margin: `0 0 ${spacing.sm}px`, fontSize: typography.label.fontSize }}>
-              Bè & Kỹ năng đã duyệt
+              Bè & kỹ năng đã duyệt
             </Typography.Title>
             {editable && approved.length > 0 ? (
               // One row per skill, its tag beside its revoke action, so each skill is listed once.
@@ -186,7 +186,7 @@ export function MemberDetailDrawer({ member, onClose, onEdit }: Readonly<MemberD
                 <Select
                   {...SELECT_POPUP_PROPS}
                   aria-label="Kỹ năng ghi nhận"
-                  placeholder="Ghi nhận kỹ năng bạn đã nghe ca viên"
+                  placeholder="Chọn bè hoặc kỹ năng đã nghe trực tiếp"
                   showSearch
                   optionFilterProp="label"
                   value={skillToAdd}

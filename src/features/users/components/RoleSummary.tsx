@@ -38,7 +38,7 @@ export function RoleSummary({ counts, activeRole, onSelectRole }: Readonly<RoleS
               )}
             </h2>
             <p>{roleDescriptions[role]}</p>
-            <span className="admin-roles__label">Đang gán</span>
+            <span className="admin-roles__label">Tài khoản đảm nhận</span>
             <span className={count === undefined ? 'hm-summary__figure is-unknown' : 'hm-summary__figure'}>
               {count ?? UNKNOWN_METRIC_LABEL}
             </span>

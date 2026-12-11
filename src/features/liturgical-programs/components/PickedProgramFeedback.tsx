@@ -22,10 +22,10 @@ interface PickedProgramFeedbackProps {
 export function PickedProgramFeedback({ programs, lookup, looking, missing, onShowUpcoming }: Readonly<PickedProgramFeedbackProps>) {
   return (
     <>
-      {(programs.isPending || looking) && <SectionSkeleton rows={6} label="Đang tải chương trình phụng vụ" />}
+      {(programs.isPending || looking) && <SectionSkeleton rows={6} label="Đang tải lễ" />}
       {programs.isError && (
         <ErrorState
-          title="Không thể tải chương trình phụng vụ"
+          title="Không thể tải lễ"
           error={programs.error}
           hasData={programs.data !== undefined}
           onRetry={() => programs.refetch()}
@@ -34,7 +34,7 @@ export function PickedProgramFeedback({ programs, lookup, looking, missing, onSh
       )}
       {lookup.isError && (
         <ErrorState
-          title="Không thể tải chương trình phụng vụ"
+          title="Không thể tải lễ"
           error={lookup.error}
           hasData={false}
           onRetry={() => lookup.refetch()}
@@ -43,9 +43,9 @@ export function PickedProgramFeedback({ programs, lookup, looking, missing, onSh
       )}
       {missing && (
         <EmptyState
-          title="Không tìm thấy chương trình phụng vụ"
-          description="Chương trình không tồn tại, đã bị hủy hoặc đường dẫn không đúng."
-          action={<Button onClick={onShowUpcoming}>Xem chương trình sắp tới</Button>}
+          title="Không tìm thấy lễ"
+          description="Lễ không tồn tại, đã bị hủy hoặc đường dẫn không đúng."
+          action={<Button onClick={onShowUpcoming}>Xem lễ sắp tới</Button>}
         />
       )}
     </>

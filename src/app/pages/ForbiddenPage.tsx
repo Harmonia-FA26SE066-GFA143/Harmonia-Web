@@ -13,7 +13,7 @@ export function ForbiddenPage({ homePath, inShell = false }: Readonly<{ homePath
       picture={<LockedDoor width={240} />}
       code="Lỗi 403"
       title="Không có quyền truy cập"
-      description="Bạn không có quyền xem trang này. Trang thuộc không gian làm việc của vai trò khác."
+      description="Trang này dành cho vai trò phụ trách khác trong giáo xứ. Xin vui lòng quay về trang làm việc của mình."
       actions={
         <Button type="primary" onClick={() => navigate(homePath)}>
           Về trang của tôi

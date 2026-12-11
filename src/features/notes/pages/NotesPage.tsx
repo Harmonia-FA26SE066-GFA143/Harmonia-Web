@@ -126,11 +126,11 @@ function NotesPage({ sender }: Readonly<{ sender: boolean }>) {
       <PageHeader
         title={sender ? 'Trao đổi với Ca trưởng' : 'Trao đổi với Cha xứ'}
         breadcrumb={[{ title: sender ? 'Cha xứ' : 'Ca trưởng' }, { title: 'Trao đổi' }]}
-        description="Nhắn tin trực tiếp, tin mới hiện ngay không cần tải lại trang."
+        description="Trao đổi trực tiếp về công việc chuẩn bị Thánh lễ và mục vụ ca đoàn."
         extra={
           sender && (
             <Button icon={<Icon name="send" />} onClick={() => setNoting(true)}>
-              Gửi ghi chú theo ngày/sự kiện
+              Gửi ghi chú theo ngày/lễ
             </Button>
           )
         }
@@ -142,8 +142,8 @@ function NotesPage({ sender }: Readonly<{ sender: boolean }>) {
       )}
       {!loading && !failed && contacts.length === 0 && (
         <EmptyState
-          title={sender ? 'Chưa có Ca trưởng nào để nhắn' : 'Chưa có Cha xứ nào để nhắn'}
-          description="Khi có tài khoản đang hoạt động, bạn sẽ nhắn được tại đây."
+          title={sender ? 'Chưa có Ca trưởng đang hoạt động' : 'Chưa có tài khoản Cha xứ để trao đổi'}
+          description="Khi tài khoản được kích hoạt trên hệ thống, hai bên có thể trao đổi trực tiếp tại đây."
         />
       )}
       {partial && (

@@ -35,7 +35,7 @@ function figuresOf(kind: Exclude<DirectorReportKind, 'participation'>, sum: Coun
     { label: 'Bài tập đến hạn', value: String(sum.assignmentsDue), note: `${sum.assignedCount} lượt giao` },
     { label: 'Tỉ lệ hoàn thành', value: percent(sum.passedCount, sum.assignedCount), note: 'đạt trên lượt giao' },
     { label: 'Chờ nhận xét', value: String(sum.awaitingReviewCount), note: 'bản thu' },
-    { label: 'Chưa nộp', value: String(sum.notSubmittedCount), note: 'lượt' },
+    { label: 'Chưa gửi', value: String(sum.notSubmittedCount), note: 'lượt' },
   ]
 }
 
@@ -99,7 +99,7 @@ export function ReportHeadlines({ kind, query }: Readonly<{ kind: DirectorReport
           { label: 'Lượt mời đã gửi', value: String(sum.sent), note: memberScope(items.length, totalCount) },
           { label: 'Tỉ lệ xác nhận', value: percent(sum.confirmed, sum.sent), note: 'xác nhận trên tổng lời mời' },
           { label: 'Đã xác nhận', value: String(sum.confirmed), note: 'lượt đồng ý' },
-          { label: 'Chưa phản hồi', value: String(sum.invited), note: `${sum.declined} từ chối · ${sum.unsure} chưa chắc` },
+          { label: 'Chưa phản hồi', value: String(sum.invited), note: `${sum.declined} báo vắng · ${sum.unsure} chưa chắc` },
         ]}
       />
     )

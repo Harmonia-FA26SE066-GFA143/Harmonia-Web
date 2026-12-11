@@ -257,6 +257,6 @@ describe('AccountsPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Ngừng hoạt động Giuse Trần' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Ngừng hoạt động' }))
 
-    expect(await screen.findByText(/còn phụ trách ca đoàn\. Hãy giao ca đoàn cho ca trưởng khác/)).toBeInTheDocument()
+    expect(await screen.findByText(/còn phụ trách ca đoàn\. Vui lòng giao ca đoàn cho Ca trưởng khác/)).toBeInTheDocument()
   })
 })

@@ -16,7 +16,7 @@ import { practiceErrorMessage } from '../practiceErrors'
 import { formatEventOption } from '../practiceFormat'
 import { MaterialPicker } from './MaterialPicker'
 import type { AssignmentScope, AssignmentValues } from '../types'
-import { CANCEL_LABEL, CREATE_ASSIGNMENT_LABEL, EmptyCell, Form, Icon, PROGRAM_NOUN_SHORT, SELECT_POPUP_PROPS, voicePartName } from '@/shared/ui'
+import { CANCEL_LABEL, CREATE_ASSIGNMENT_LABEL, EmptyCell, Form, Icon, PROGRAM_NOUN, SELECT_POPUP_PROPS, voicePartName } from '@/shared/ui'
 
 interface FormValues extends Omit<AssignmentValues, 'dueDate'> {
   dueDate?: Dayjs
@@ -133,7 +133,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
     ...(chosenSong && !inEvent.has(chosenSong.value) && !librarySongs.some((option) => option.value === chosenSong.value) ? [chosenSong] : []),
     ...librarySongs.filter((option) => !inEvent.has(option.value)),
   ]
-  const songOptions: SelectProps['options'] = shownEventSongs.length > 0 ? [{ label: 'Trong danh sách của chương trình', options: shownEventSongs }, { label: 'Kho bài hát', options: otherSongs }] : otherSongs
+  const songOptions: SelectProps['options'] = shownEventSongs.length > 0 ? [{ label: 'Trong danh sách của lễ', options: shownEventSongs }, { label: 'Kho bài hát', options: otherSongs }] : otherSongs
   const songTitle = chosenSong?.label
   const event = events.data?.find((item) => item.id === eventId)
   // The event's date and time are parish wall clock (UTC+7); read as that instant, then shown on the user's clock like
@@ -180,7 +180,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
       message.warning(
         values.scope === 'all'
           ? 'Ca đoàn này chưa có ca viên nào, nên chưa giao bài được.'
-          : 'Không ca viên nào của ca đoàn này có kỹ năng đã chọn. Chọn kỹ năng khác hoặc giao cho từng ca viên.',
+          : 'Chưa có ca viên nào trong ca đoàn có kỹ năng đã chọn. Vui lòng chọn kỹ năng khác hoặc giao cho từng ca viên.',
       )
       return
     }
@@ -227,23 +227,23 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
       <div className="hm-split hm-split--assign">
         <Card>
           <section className="hm-form-section">
-            <p className="hm-rubric">1. Ngữ cảnh</p>
+            <p className="hm-rubric">1. Lễ và ca đoàn</p>
             {/* The program comes first: it limits which choirs may take the assignment (form-input audit #6). */}
             <div className="hm-form-row-2">
             <Form.Item
-              label={PROGRAM_NOUN_SHORT}
+              label={PROGRAM_NOUN}
               name="eventId"
               // Audit G12: a failed load is said, with a retry, instead of an empty list that reads as "no programs".
               extra={
                 events.isError ? (
                   <span>
-                    Không tải được danh sách chương trình.{' '}
+                    Không tải được danh sách lễ.{' '}
                     <Button type="link" size="small" style={{ padding: 0 }} loading={events.isFetching} onClick={() => events.refetch()}>
                       Thử lại
                     </Button>
                   </span>
                 ) : (
-                  'Các chương trình sắp tới đã công bố.'
+                  'Các lễ sắp tới đã công bố.'
                 )
               }
             >
@@ -252,7 +252,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 allowClear
                 showSearch
                 optionFilterProp="label"
-                placeholder="Không gắn với chương trình"
+                placeholder="Không gắn với lễ"
                 loading={events.isPending}
                 status={events.isError ? 'error' : undefined}
                 // A program already celebrated today leaves no valid due date (after now, before its Mass).
@@ -277,8 +277,8 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               ]}
               extra={
                 choirs.isSuccess && activeChoirs.length === 0
-                  ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên chọn ca trưởng cho ca đoàn.'
-                  : 'Bài tập chỉ giao cho ca viên của ca đoàn này; nếu gắn chương trình, ca đoàn phải phục vụ chương trình đó.'
+                  ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên phân công Ca trưởng cho ca đoàn.'
+                  : 'Bài tập chỉ giao cho ca viên của ca đoàn này; nếu gắn lễ, ca đoàn phải phục vụ lễ đó.'
               }
             >
               <Select
@@ -293,7 +293,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 // A choir not serving the chosen program is named so and cannot be picked (audit #6).
                 options={activeChoirs.map((choir) => {
                   const notServing = Boolean(choirNotServingMessage(choir.id, servingChoirs.data))
-                  return { value: choir.id, label: notServing ? `${choir.name} (không phục vụ chương trình này)` : choir.name, disabled: notServing }
+                  return { value: choir.id, label: notServing ? `${choir.name} (không phục vụ lễ này)` : choir.name, disabled: notServing }
                 })}
               />
             </Form.Item>
@@ -336,13 +336,13 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
             {songId && materials.isPending && <Typography.Paragraph style={muted}>Đang tải tài liệu của bài…</Typography.Paragraph>}
             {songId && materials.isError && <Typography.Paragraph type="danger">Không thể tải tài liệu của bài hát.</Typography.Paragraph>}
             {songId && materials.data?.length === 0 && (
-              <Typography.Paragraph style={muted}>Bài hát chưa có bản nhạc hay audio; tải lên trong Kho bài hát.</Typography.Paragraph>
+              <Typography.Paragraph style={muted}>Bài hát chưa có bản nhạc hay âm thanh mẫu; bạn có thể tải lên trong Kho bài hát.</Typography.Paragraph>
             )}
             {songId && !!materials.data?.length && (
               <Form.Item
                 label="Tài liệu gửi kèm"
                 name="materialIds"
-                extra="Chọn một hoặc nhiều tài liệu, ví dụ bản nhạc và audio mẫu. Bản nhạc và audio của bài dành cho cả ca đoàn hoặc cho kỹ năng của ca viên vẫn hiện trong mục tài liệu trên ứng dụng của ca viên."
+                extra="Chọn một hoặc nhiều tài liệu, ví dụ bản nhạc và âm thanh mẫu. Bản nhạc và âm thanh của bài dành cho cả ca đoàn hoặc cho kỹ năng của ca viên vẫn hiện trong mục tài liệu trên ứng dụng của ca viên."
               >
                 <MaterialPicker materials={materials.data} />
               </Form.Item>
@@ -357,12 +357,12 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               <Radio.Group optionType="button" buttonStyle="solid" options={scopeOptions} />
             </Form.Item>
             {scope === 'skillGroup' && (
-              <Form.Item label="Kỹ năng" name="skillIds" rules={[{ required: true, message: 'Chọn ít nhất một kỹ năng.' }]}>
+              <Form.Item label="Kỹ năng" name="skillIds" rules={[{ required: true, message: 'Vui lòng chọn ít nhất một kỹ năng.' }]}>
                 <Select {...SELECT_POPUP_PROPS} mode="multiple" showSearch optionFilterProp="label" placeholder="Chọn kỹ năng" options={skills} />
               </Form.Item>
             )}
             {scope === 'individual' && (
-              <Form.Item label="Ca viên" name="memberIds" rules={[{ required: true, message: 'Chọn ít nhất một ca viên.' }]}>
+              <Form.Item label="Ca viên" name="memberIds" rules={[{ required: true, message: 'Vui lòng chọn ít nhất một ca viên.' }]}>
                 <Select
                   {...SELECT_POPUP_PROPS}
                   mode="multiple"
@@ -377,24 +377,24 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
             )}
           </section>
           <section className="hm-form-section">
-            <p className="hm-rubric">4. Hạn nộp</p>
+            <p className="hm-rubric">4. Hạn gửi bản thu</p>
             <Form.Item
-              label="Hạn nộp"
+              label="Hạn gửi bản thu"
               name="dueDate"
               style={{ marginBottom: spacing.xs }}
               dependencies={['eventId']}
               rules={[
-                { required: true, message: 'Vui lòng chọn hạn nộp.' },
+                { required: true, message: 'Vui lòng chọn hạn gửi bản thu.' },
                 {
                   validator: (_, value?: Dayjs) =>
-                    !value || value.isAfter(dayjs()) ? Promise.resolve() : Promise.reject(new Error('Hạn nộp phải sau thời điểm hiện tại.')),
+                    !value || value.isAfter(dayjs()) ? Promise.resolve() : Promise.reject(new Error('Hạn gửi bản thu phải sau thời điểm hiện tại.')),
                 },
                 {
                   // BE 47a05a9: refused with PRACTICE_DUE_DATE_AFTER_EVENT (PracticeAssignmentService.cs:359-361).
                   validator: (_, value?: Dayjs) =>
                     !value || !eventStart || !value.isAfter(eventStart)
                       ? Promise.resolve()
-                      : Promise.reject(new Error(`Hạn nộp phải trước giờ cử hành của chương trình đã chọn (${eventStart.format('HH:mm DD/MM/YYYY')}).`)),
+                      : Promise.reject(new Error(`Hạn gửi bản thu phải trước giờ cử hành của lễ đã chọn (${eventStart.format('HH:mm DD/MM/YYYY')}).`)),
                 },
               ]}
             >
@@ -439,10 +439,10 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               <dd>{songTitle ?? 'Không gắn bài hát'}</dd>
               <dt>Tài liệu</dt>
               <dd>{materialIds?.length ? `${materialIds.length} tài liệu gửi kèm` : 'Không gửi kèm'}</dd>
-              <dt>Hạn nộp</dt>
+              <dt>Hạn gửi bản thu</dt>
               <dd>{dueSummary(dueDate)}</dd>
-              <dt>Chương trình</dt>
-              <dd>{event ? formatEventOption(event) : 'Không gắn chương trình'}</dd>
+              <dt>Lễ</dt>
+              <dd>{event ? formatEventOption(event) : 'Không gắn lễ'}</dd>
             </dl>
             <Typography.Paragraph style={{ ...muted, marginTop: spacing.md }}>
               Ca viên nhận được thông báo ngay sau khi bài được giao.

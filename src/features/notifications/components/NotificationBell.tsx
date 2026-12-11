@@ -245,7 +245,7 @@ export function NotificationBell() {
           ref={bell}
           className={unread > 0 ? 'hm-chrome-btn hm-bell-btn has-unread' : 'hm-chrome-btn hm-bell-btn'}
           type="text"
-          aria-label={unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'}
+          aria-label={unread ? `Thông báo, ${unread} tin chưa đọc` : 'Thông báo'}
           aria-haspopup="dialog"
           aria-expanded={open}
           style={{ width: sizes.touchTarget, height: sizes.touchTarget }}

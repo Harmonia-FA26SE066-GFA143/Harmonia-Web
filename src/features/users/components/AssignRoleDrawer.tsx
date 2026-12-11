@@ -63,7 +63,7 @@ export function AssignRoleDrawer({ account, saving = false, onSubmit, onCancel }
         label="Vai trò mới"
         name="role"
         rules={[{ required: true, message: 'Vui lòng chọn vai trò.' }]}
-        extra="Người dùng sẽ phải đăng nhập lại sau khi đổi vai trò."
+        extra="Chủ tài khoản sẽ cần đăng nhập lại sau khi đổi vai trò."
       >
         <Radio.Group style={{ display: 'flex', flexDirection: 'column', gap: spacing.sm, width: '100%' }}>
           {assignableRoles.map((role) => (
@@ -87,7 +87,7 @@ export function AssignRoleDrawer({ account, saving = false, onSubmit, onCancel }
           type="warning"
           showIcon
           style={{ marginTop: spacing.sm }}
-          title="Đổi vai trò sẽ rút tài khoản này khỏi các ca đoàn hiện tại và gỡ khỏi xác nhận tham gia, phân công của các lễ sắp tới; không tự khôi phục nếu đổi lại làm Ca viên."
+          title="Đổi vai trò sẽ rút tài khoản này khỏi các ca đoàn hiện tại và gỡ khỏi xác nhận tham gia, phân công của các Thánh lễ sắp tới. Các thông tin này không tự động khôi phục nếu đổi lại làm Ca viên."
         />
       )}
     </FormDrawer>

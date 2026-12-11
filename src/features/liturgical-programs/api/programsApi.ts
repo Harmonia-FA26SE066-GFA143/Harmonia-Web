@@ -41,7 +41,7 @@ interface SongListDto {
 
 const toProgram = (dto: ProgramFields, status: ApiEventStatus, songListStatus: ApiSongListStatus | null): LiturgicalProgram => ({
   id: dto.id,
-  eventName: dto.title || dto.massTypeName || dto.ceremonyTypeName || 'Sự kiện phụng vụ',
+    eventName: dto.title || dto.massTypeName || dto.ceremonyTypeName || 'Lễ',
   date: dto.eventDate,
   time: dto.time.slice(0, 5),
   locationName: dto.locationName,

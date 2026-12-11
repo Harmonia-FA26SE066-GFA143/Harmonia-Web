@@ -33,12 +33,12 @@ function NoteFields() {
     const event = events.data?.items.find(({ id }) => id === form.getFieldValue('eventId'))
     if (!day || !event || event.date === day.format('YYYY-MM-DD')) return
     form.setFieldValue('eventId', undefined)
-    message.info('Đã bỏ sự kiện đã chọn vì sự kiện đó không thuộc ngày này.')
+    message.info('Đã bỏ lễ đã chọn vì lễ đó không thuộc ngày này.')
   }
 
   return (
     <>
-      <Form.Item label="Gửi đến" name="toUserIds" rules={[{ required: true, message: 'Chọn ít nhất một Ca trưởng.' }]}>
+      <Form.Item label="Gửi đến" name="toUserIds" rules={[{ required: true, message: 'Vui lòng chọn ít nhất một Ca trưởng.' }]}>
         <Select
           {...SELECT_POPUP_PROPS}
           autoFocus
@@ -56,9 +56,9 @@ function NoteFields() {
           <DatePicker getPopupContainer={SELECT_POPUP_PROPS.getPopupContainer} placement="bottomLeft" format="DD/MM/YYYY" placeholder="Chọn ngày" onChange={dropEventOfAnotherDay} style={{ width: '100%' }} />
         </Form.Item>
         <Form.Item
-          label="Sự kiện"
+          label="Lễ"
           name="eventId"
-          extra="Chọn ngày, sự kiện hoặc cả hai."
+          extra="Chọn ngày, lễ hoặc cả hai."
           dependencies={['noteDate']}
           style={{ flex: '1 1 280px' }}
           rules={[
@@ -66,7 +66,7 @@ function NoteFields() {
               validator: (_, value?: string) =>
                 value || getFieldValue('noteDate')
                   ? Promise.resolve()
-                  : Promise.reject(new Error('Chọn ngày hoặc sự kiện cho ghi chú.')),
+                  : Promise.reject(new Error('Vui lòng chọn ngày hoặc lễ cho ghi chú.')),
             }),
           ]}
         >
@@ -75,7 +75,7 @@ function NoteFields() {
             allowClear
             showSearch
             optionFilterProp="label"
-            placeholder={onDay ? 'Các sự kiện của ngày đã chọn' : 'Các sự kiện từ hôm nay'}
+            placeholder={onDay ? 'Các lễ của ngày đã chọn' : 'Các lễ từ hôm nay'}
             loading={events.isPending}
             options={(events.data?.items ?? [])
               .filter((event) => event.status !== 'cancelled')

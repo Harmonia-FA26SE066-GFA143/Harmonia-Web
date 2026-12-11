@@ -75,7 +75,7 @@ export function SongQuickLook({ song, number, part }: Readonly<{ song: Song; num
             <div className={`song-peek__audio-box${isAudioPlaying ? ' is-playing' : ''}`}>
               <div className="song-peek__audio-head">
                 <LiveWaveformEq active={isAudioPlaying} bars={5} />
-                <span>{isAudioPlaying ? 'Đang phát audio mẫu' : 'Audio mẫu'}</span>
+                <span>{isAudioPlaying ? 'Đang phát âm thanh mẫu' : 'Âm thanh mẫu'}</span>
               </div>
               <audio
                 key={audio.url}
@@ -83,7 +83,7 @@ export function SongQuickLook({ song, number, part }: Readonly<{ song: Song; num
                 controls
                 preload="none"
                 src={audio.url}
-                aria-label={`Audio mẫu: ${audio.title}`}
+                aria-label={`Âm thanh mẫu: ${audio.title}`}
                 onPlay={() => setPlayingUrl(audio.url ?? undefined)}
                 onPause={() => setPlayingUrl(undefined)}
                 onEnded={() => setPlayingUrl(undefined)}

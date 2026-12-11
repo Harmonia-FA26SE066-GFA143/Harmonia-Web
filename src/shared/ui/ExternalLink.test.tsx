@@ -10,7 +10,7 @@ describe('ExternalLink', () => {
     expect(link).toHaveAttribute('href', 'https://example.com/score')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(link).toHaveAttribute('aria-description', 'Mở trong tab mới')
+    expect(link).toHaveAttribute('aria-description', 'Mở trong thẻ mới')
     expect(link).toHaveClass('hm-external-link')
     expect(link.querySelector('svg')).not.toBeNull()
   })
@@ -24,7 +24,7 @@ describe('ExternalLink', () => {
 
     const link = screen.getByRole('link', { name: 'LGPL-3.0' })
     expect(link).toHaveClass('hm-external-link', 'hm-external-link--inherit')
-    expect(link).toHaveAttribute('aria-description', 'Mở trong tab mới')
+    expect(link).toHaveAttribute('aria-description', 'Mở trong thẻ mới')
     expect(link.querySelector('svg')).toBeNull()
   })
 })

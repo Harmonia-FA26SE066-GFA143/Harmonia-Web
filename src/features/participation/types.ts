@@ -5,9 +5,9 @@
 export type ParticipationResponse = 'confirmed' | 'declined' | 'unsure'
 
 export const participationResponseLabels: Record<ParticipationResponse, string> = {
-  confirmed: 'Xác nhận',
-  declined: 'Từ chối',
-  unsure: 'Chưa chắc chắn',
+  confirmed: 'Sẽ tham gia',
+  declined: 'Báo vắng',
+  unsure: 'Chưa chắc',
 }
 
 /** One member asked to serve at the event (`EventParticipationDto`). */

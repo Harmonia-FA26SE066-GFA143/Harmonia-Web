@@ -132,7 +132,7 @@ describe('AttendancePage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Đánh dấu tất cả có mặt/ }))
     // Saving the inactive member would refuse the whole sheet (MEMBER_NOT_ACTIVE).
     expect(screen.getByText('2 thay đổi chưa lưu')).toBeInTheDocument()
-    expect(screen.getByText('Không còn sinh hoạt · chỉ xem')).toBeInTheDocument()
+    expect(screen.getByText('Đã ngừng sinh hoạt · không chỉnh sửa')).toBeInTheDocument()
     expect(within(screen.getByRole('radiogroup', { name: 'Điểm danh Phêrô Lê Văn Nam' })).getByRole('radio', { name: 'Có mặt' })).toBeDisabled()
     // Glossary terms: "Đi trễ" in the counts and the mark's title; a member without a voice-part skill is "Chưa phân bè".
     expect(within(screen.getByLabelText(/^Điểm danh: /)).getByText('Đi trễ')).toBeInTheDocument()
@@ -182,7 +182,7 @@ describe('AttendancePage', () => {
     const group = within(screen.getByRole('radiogroup', { name: 'Điểm danh Maria Nguyễn Thu Hướng' }))
     expect(group.getByRole('radio', { name: 'Có mặt' })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Đánh dấu tất cả có mặt/ })).toBeDisabled()
-    expect(screen.queryByText(/Giờ mở điểm danh tuỳ cấu hình của Admin/)).toBeNull()
+    expect(screen.queryByText(/Giờ mở điểm danh do Quản trị viên đặt/)).toBeNull()
   })
 
   it('keeps the sheet open before the start and keeps the marks when the server refuses', async () => {
@@ -194,7 +194,7 @@ describe('AttendancePage', () => {
     ])
     renderAttendance('/director/attendance?rehearsalId=r0')
 
-    expect(await screen.findByText(/Giờ mở điểm danh tuỳ cấu hình của Admin/)).toBeInTheDocument()
+    expect(await screen.findByText(/Giờ mở điểm danh do Quản trị viên đặt/)).toBeInTheDocument()
     const save = vi.spyOn(attendanceApi, 'saveAttendance').mockRejectedValue(new ApiError(409, { code: 'REHEARSAL_NOT_STARTED' }))
     const group = within(screen.getByRole('radiogroup', { name: 'Điểm danh Maria Nguyễn Thu Hướng' }))
     fireEvent.click(group.getByRole('radio', { name: 'Vắng' }))

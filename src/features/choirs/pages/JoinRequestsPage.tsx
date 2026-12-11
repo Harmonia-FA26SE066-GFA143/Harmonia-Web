@@ -186,7 +186,7 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
       render: (_, item) => {
-        if (item.status !== 'Pending') return <EmptyCell text="Đã xong" />
+        if (item.status !== 'Pending') return <EmptyCell text="Đã xử lý" />
         if (item.isInvitation) {
           return (
             <Button danger onClick={() => handleWithdraw(item)} aria-label={`Rút lời mời ${item.memberFullName}`}>
@@ -299,7 +299,7 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
         onCancel={() => setRejecting(undefined)}
         destroyOnHidden
       >
-        <Typography.Paragraph style={{ color: colors.textMuted }}>Ca viên nhận thông báo kèm lý do.</Typography.Paragraph>
+        <Typography.Paragraph style={{ color: colors.textMuted }}>Ca viên sẽ nhận được thông báo kèm lý do.</Typography.Paragraph>
         <Form form={rejectForm} layout="vertical" onFinish={submitReject}>
           <Form.Item
             name="reason"

@@ -51,7 +51,7 @@ describe('ProgramCalendarPage', () => {
     })
     const { container } = renderPage(<ProgramCalendarPage />, '/priest/calendar')
 
-    await screen.findByRole('group', { name: 'Lịch sự kiện phụng vụ' })
+    await screen.findByRole('group', { name: 'Lịch lễ' })
     openToday(container)
     expect(await screen.findByRole('button', { name: 'Xem chi tiết Thánh lễ hôm nay lúc 18:00' })).toBeInTheDocument()
     // In the day panel beside the month (the key under the grid names the status too).
@@ -90,9 +90,9 @@ describe('ProgramCalendarPage', () => {
     vi.spyOn(eventsApi, 'listEvents').mockResolvedValue(empty)
     const { container } = renderPage(<ProgramCalendarPage />, '/priest/calendar')
 
-    expect(await screen.findByText('Chưa có chương trình nào trong tháng này.')).toBeInTheDocument()
+    expect(await screen.findByText('Chưa có lễ nào trong tháng này.')).toBeInTheDocument()
     openToday(container)
-    fireEvent.click(screen.getByRole('button', { name: /Tạo chương trình cho ngày này/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Thêm lễ cho ngày này/ }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/priest/programs/new')
   })
 
@@ -118,7 +118,7 @@ describe('ProgramCalendarPage', () => {
     )
     const { container } = renderPage(<ProgramCalendarPage />, '/priest/calendar')
 
-    await screen.findByRole('group', { name: 'Lịch sự kiện phụng vụ' })
+    await screen.findByRole('group', { name: 'Lịch lễ' })
     openToday(container)
 
     // Named in its calendar cell on wide screens and in the day panel.
@@ -142,18 +142,18 @@ describe('ProgramCalendarPage', () => {
     })
     renderPage(<ProgramCalendarPage />, '/priest/calendar', '/priest/calendar?date=2027-03-10')
 
-    expect(await screen.findByText(/Đồng bộ lịch phụng vụ của năm để hiển thị/)).toBeInTheDocument()
+    expect(await screen.findByText(/Vui lòng đồng bộ lịch phụng vụ của năm để hiển thị/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Thao tác khác' }))
     fireEvent.click(await screen.findByRole('button', { name: /Đồng bộ lịch phụng vụ 2027/ }))
     // Ant Design renders a confirm title twice; the first one sits in the visible dialog.
     const dialog = (await screen.findAllByText('Đồng bộ lịch phụng vụ năm 2027?'))[0].closest('.ant-modal') as HTMLElement
-    expect(within(dialog).getByText(/ghi đè các ngày phụng vụ đã có của năm này/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/cập nhật lại thông tin các ngày phụng vụ của năm này/)).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Đồng bộ' }))
 
     await waitFor(() => expect(sync).toHaveBeenCalledWith(2027))
     expect(await screen.findByText('Đã đồng bộ 365 ngày phụng vụ năm 2027.')).toBeInTheDocument()
     // Upcoming events on a day whose celebration changed are listed for the priest.
-    expect((await screen.findAllByText('1 chương trình sắp tới đổi ngày lễ'))[0]).toBeInTheDocument()
+    expect((await screen.findAllByText('1 lễ sắp tới có thay đổi tên ngày phụng vụ'))[0]).toBeInTheDocument()
     expect(screen.getByText(/Chúa Nhật IV Mùa Chay → Thánh Giuse/)).toBeInTheDocument()
   })
 

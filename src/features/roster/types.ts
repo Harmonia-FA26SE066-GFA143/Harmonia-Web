@@ -12,7 +12,7 @@ export type RosterStatus = 'draft' | 'suggested' | 'finalized'
 
 export const rosterStatusLabels: Record<RosterStatus, string> = {
   draft: 'Bản nháp',
-  suggested: 'Đã gợi ý',
+  suggested: 'Bản gợi ý',
   finalized: 'Đã chốt',
 }
 

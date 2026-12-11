@@ -14,7 +14,7 @@ import { useSignIn, useSignInWithGoogle } from '../hooks/useAuthMutations'
 import type { SignInResult, SignInValues } from '../types'
 
 /** The workspace named while it opens after sign-in. */
-const workspaceNames: Partial<Record<SystemRole, string>> = { priest: 'Cha xứ', director: 'Ca trưởng', admin: 'Quản trị' }
+const workspaceNames: Partial<Record<SystemRole, string>> = { priest: 'Cha xứ', director: 'Ca trưởng', admin: 'Quản trị hệ thống' }
 
 /** Web workspaces per role. Choir Members use the mobile app (FE-01–FE-14). */
 const roleHomePaths: Partial<Record<SystemRole, string>> = {
@@ -68,7 +68,7 @@ export function LoginPage() {
       return
     }
     // No added delay: the label changes and the next page opens as soon as its code is there.
-    setOpening(mustChangePassword ? 'Đang mở trang đổi mật khẩu…' : `Đang mở không gian ${workspaceNames[role]}…`)
+    setOpening(mustChangePassword ? 'Đang mở trang đổi mật khẩu…' : `Đang mở trang ${workspaceNames[role]}…`)
     navigate(mustChangePassword ? paths.changePassword : (returnPath(params.get('next'), home) ?? home))
   }
 
@@ -90,10 +90,10 @@ export function LoginPage() {
       <div className={busy ? 'hm-auth-busy' : undefined} inert={busy} aria-busy={busy}>
         <AuthCard
           title="Đăng nhập"
-          description="Mừng bạn trở lại. Đăng nhập để tiếp tục sử dụng Harmonia."
+          description="Xin mời đăng nhập để tiếp tục công việc phụng vụ và điều phối ca đoàn."
           footer={
             <>
-              Chưa có tài khoản? <Link to={paths.join}>Gửi yêu cầu tham gia ca đoàn</Link>, quản trị viên giáo xứ sẽ xét và cấp tài khoản. Cần hỗ trợ, liên hệ{' '}
+              Chưa có tài khoản? <Link to={paths.join}>Đăng ký tham gia ca đoàn</Link>, Quản trị viên giáo xứ sẽ xem xét và cấp tài khoản. Nếu cần hỗ trợ, xin liên hệ{' '}
               <Typography.Link href={`mailto:${contactEmail}`}>{contactEmail}</Typography.Link>.
             </>
           }

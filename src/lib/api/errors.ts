@@ -29,15 +29,15 @@ export function requestFailureMessage(error: Error, fallback: string): string {
     return 'Không có kết nối mạng. Vui lòng kiểm tra kết nối rồi thử lại.'
   }
   if (error instanceof ApiError && error.status >= 500) {
-    return 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.'
+    return 'Hệ thống đang tạm gián đoạn. Vui lòng thử lại sau ít phút.'
   }
   // Harmonia-BE ErrorStatusMap.cs:20,24 (48b3a5d): Forbidden → 403, RateLimitExceeded → 429. Features map their own
   // 403 codes first; this explains the rest instead of a bare "could not save".
   if (error instanceof ApiError && error.status === 403) {
-    return 'Tài khoản của bạn không có quyền thực hiện thao tác này. Nếu cần, hãy liên hệ Quản trị viên giáo xứ.'
+    return 'Tài khoản hiện tại chưa được phân quyền cho thao tác này. Nếu cần hỗ trợ, vui lòng liên hệ Quản trị viên giáo xứ.'
   }
   if (error instanceof ApiError && error.status === 429) {
-    return 'Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.'
+    return 'Thao tác được gửi liên tiếp quá nhanh. Vui lòng đợi một lát rồi thử lại.'
   }
   return fallback
 }

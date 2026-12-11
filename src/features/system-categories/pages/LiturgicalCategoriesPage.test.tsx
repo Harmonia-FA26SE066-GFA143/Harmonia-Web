@@ -38,7 +38,7 @@ describe('LiturgicalCategoriesPage', () => {
       'Mùa phụng vụ',
       'Loại Thánh lễ',
       'Loại nghi thức',
-      'Danh mục sự kiện',
+      'Danh mục lễ',
       'Chủ đề bài hát',
       'Phần phụng vụ',
       'Nơi cử hành',
@@ -161,7 +161,7 @@ describe('LiturgicalCategoriesPage', () => {
     renderPage(<LiturgicalCategoriesPage />, '/admin/liturgical-categories', '/admin/liturgical-categories?tab=liturgicalSlots')
 
     expect(await screen.findByText('Xướng đáp ca ×1')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Sửa người cần cho Đáp ca' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa vị trí cần cho Đáp ca' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: /Thêm kỹ năng/ }))
     fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Kỹ năng 2' }))
@@ -175,7 +175,7 @@ describe('LiturgicalCategoriesPage', () => {
         { skillId: 'k2', requiredCount: 2 },
       ]),
     )
-    expect(await screen.findByText('Đã lưu người cần cho Đáp ca.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã lưu vị trí cần cho Đáp ca.')).toBeInTheDocument()
   })
 
   it('places a song theme under another, never under one of its own sub-themes, and explains a refusal', async () => {
@@ -212,7 +212,7 @@ describe('LiturgicalCategoriesPage', () => {
     const again = await screen.findByRole('dialog')
     fireEvent.click(within(again).getByRole('switch', { name: 'Đang sử dụng' }))
     fireEvent.click(within(again).getByRole('button', { name: 'Lưu thay đổi' }))
-    expect(await screen.findByText('Chủ đề này còn chủ đề con đang dùng. Ngừng dùng các chủ đề con trước.')).toBeInTheDocument()
+    expect(await screen.findByText('Chủ đề này còn chủ đề con đang dùng. Vui lòng ngừng dùng các chủ đề con trước.')).toBeInTheDocument()
   })
 
   it('lists the fixed Mass times with their catalog names and switches one off', async () => {
@@ -226,11 +226,11 @@ describe('LiturgicalCategoriesPage', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Giờ lễ cố định' }))
     expect(await screen.findByText('Lễ sáng sớm')).toBeInTheDocument()
-    expect(screen.getByText('Chúa nhật')).toBeInTheDocument()
+    expect(screen.getByText('Chúa Nhật')).toBeInTheDocument()
     expect(await screen.findByText('Nhà thờ chính')).toBeInTheDocument()
     expect(screen.getByText('Lễ Chúa Nhật')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa giờ lễ Chúa nhật 05:00' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa giờ lễ Chúa Nhật 05:00' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('switch', { name: 'Đang sử dụng' }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
@@ -260,7 +260,7 @@ describe('LiturgicalCategoriesPage', () => {
     ])
     renderPage(<LiturgicalCategoriesPage />, '/admin/liturgical-categories', '/admin/liturgical-categories?tab=massSchedules')
 
-    const row = (await screen.findByText('Chúa nhật')).closest('tr') as HTMLElement
+    const row = (await screen.findByText('Chúa Nhật')).closest('tr') as HTMLElement
     expect(within(row).getByText('Không có')).toBeInTheDocument()
     // The locations loaded but this one is not among them: missing, not loading.
     await waitFor(() => expect(within(row).getByText('Chưa cập nhật')).toBeInTheDocument())
@@ -284,7 +284,7 @@ describe('LiturgicalCategoriesPage', () => {
     const row = (await screen.findByText('Lễ sáng sớm')).closest('tr') as HTMLElement
     await waitFor(() => expect(within(row).getByText('Chưa tải được')).toBeInTheDocument())
 
-    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa giờ lễ Chúa nhật 05:00' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa giờ lễ Chúa Nhật 05:00' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('Không tải được danh sách loại Thánh lễ hoặc nơi cử hành.')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Lưu thay đổi' })).toBeDisabled()

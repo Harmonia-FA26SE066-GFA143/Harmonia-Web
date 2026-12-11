@@ -123,7 +123,7 @@ describe('RosterPage', () => {
     // The whole roster is finalized only once the list is approved.
     expect(screen.getByRole('button', { name: /Chốt phân công/ })).toBeDisabled()
 
-    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Organ (cả buổi lễ)' }))
+    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Organ (cả Thánh lễ)' }))
     fireEvent.click(await screen.findByTitle('Simon Phan Văn Đức'))
     await waitFor(() =>
       expect(add).toHaveBeenCalledWith({ eventId: 'p1', songListItemId: undefined, skillId: 'k-organ', memberId: 'm4' }),
@@ -151,9 +151,9 @@ describe('RosterPage', () => {
     // The note shows next to the member; the song's organ is covered by the whole-service organist.
     expect(await screen.findByRole('button', { name: /Simon Phan Văn Đức · Đàn chính/ })).toBeInTheDocument()
     await showSongs()
-    expect(await screen.findByText('Đủ (cả buổi lễ)')).toBeInTheDocument()
+    expect(await screen.findByText('Đủ (cả Thánh lễ)')).toBeInTheDocument()
     fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Organ' }))
-    const option = await screen.findByTitle('Simon Phan Văn Đức (đã giữ cả buổi lễ)')
+    const option = await screen.findByTitle('Simon Phan Văn Đức (đã giữ cả Thánh lễ)')
     expect(option.closest('.ant-select-item-option')).toHaveClass('ant-select-item-option-disabled')
   })
 
@@ -182,14 +182,14 @@ describe('RosterPage', () => {
     renderRoster()
 
     expect(await screen.findByText(/Đã chốt nhạc công lúc/)).toBeInTheDocument()
-    expect(screen.getByText('1 người chưa được báo vị trí phục vụ.')).toBeInTheDocument()
+    expect(screen.getByText('1 ca viên chưa được báo vị trí phục vụ.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Simon Phan Văn Đức, Organ/ }))
     expect(await screen.findByRole('menuitem', { name: 'Gỡ khỏi vị trí' })).toBeInTheDocument()
 
     // Before the full finalization only the whole-service members are announced.
     fireEvent.click(screen.getByRole('button', { name: /Gửi thông báo phân công/ }))
     const dialog = (await screen.findAllByRole('dialog')).at(-1) as HTMLElement
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 ca viên' }))
     await waitFor(() => expect(notify).toHaveBeenCalledWith('r1', ['m4']))
   })
   it('replaces a member in place, with no dialog, among members who accepted', async () => {
@@ -199,7 +199,7 @@ describe('RosterPage', () => {
     await showSongs()
 
     fireEvent.click(await screen.findByRole('button', { name: /Giuse Vũ Đình Khôi, Tenor/ }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Thay người' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Thay ca viên' }))
     expect(await screen.findByRole('combobox', { name: 'Thay Giuse Vũ Đình Khôi (Tenor) bằng' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.queryByRole('option', { name: 'Vinhsơn Nguyễn Văn Hưng' })).toBeNull()
@@ -215,8 +215,8 @@ describe('RosterPage', () => {
     await showSongs()
 
     fireEvent.click(await screen.findByRole('button', { name: /Giuse Vũ Đình Khôi, Tenor/ }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Ghi chú vai' }))
-    const input = await screen.findByRole('textbox', { name: 'Ghi chú vai' })
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Ghi chú vị trí' }))
+    const input = await screen.findByRole('textbox', { name: 'Ghi chú vị trí' })
     // FormDrawer initialFocusRef puts the keyboard in the note field.
     await waitFor(() => expect(input).toHaveFocus())
     fireEvent.change(input, { target: { value: 'Người dẫn truyện' } })
@@ -292,7 +292,7 @@ describe('RosterPage', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: 'Gợi ý lại' }))
 
     await waitFor(() => expect(suggest).toHaveBeenCalledWith('p1'))
-    expect(await screen.findByText('Đã gợi ý phân công theo quy tắc dự phòng của hệ thống.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã gợi ý phân công tự động.')).toBeInTheDocument()
   })
 
   it('finalizes with shortages; the backend announces, so no second notice call (O4, BE 5c02ca9)', async () => {
@@ -321,7 +321,7 @@ describe('RosterPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Chốt phân công/ }))
     fireEvent.click(within(await confirmDialog('Chốt phân công và gửi thông báo?')).getByRole('button', { name: 'Chốt và gửi thông báo' }))
 
-    expect(await screen.findByText(/Dòng cần sửa: Giuse Vũ Đình Khôi · Tenor/)).toBeInTheDocument()
+    expect(await screen.findByText(/Vị trí cần sửa: Giuse Vũ Đình Khôi · Nam cao/)).toBeInTheDocument()
   })
 
   it('closes changes when the Mass has begun but still finalizes for the rest of the day (BE e86d351)', async () => {
@@ -363,10 +363,10 @@ describe('RosterPage', () => {
     // Already told: not selected by default, and can be ticked to send again.
     fireEvent.click(screen.getByRole('button', { name: /Gửi thông báo phân công/ }))
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText('Đã được báo')).toBeInTheDocument()
+    expect(within(dialog).getByText('Đã được thông báo')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Gửi thông báo' })).toBeDisabled()
     fireEvent.click(within(dialog).getByRole('checkbox', { name: /Giuse Vũ Đình Khôi/ }))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 thành viên' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi cho 1 ca viên' }))
 
     await waitFor(() => expect(notify).toHaveBeenCalledWith('r1', ['m1']))
   })
@@ -375,15 +375,15 @@ describe('RosterPage', () => {
     vi.mocked(rosterApi.getPersonnelRequirements).mockResolvedValue([])
     renderRoster()
 
-    expect(await screen.findByText('Chưa khai báo yêu cầu vị trí')).toBeInTheDocument()
-    expect(screen.queryByText('Đủ người cho mọi vị trí đã khai')).toBeNull()
+    expect(await screen.findByText('Chưa thêm vị trí cần phân công')).toBeInTheDocument()
+    expect(screen.queryByText('Đủ người cho mọi vị trí cần phân công')).toBeNull()
   })
 
   it('says everyone is staffed only when positions are declared and none is short', async () => {
     withRoster(null, [], [organ])
     renderRoster()
 
-    expect(await screen.findByText('Đủ người cho mọi vị trí đã khai')).toBeInTheDocument()
+    expect(await screen.findByText('Đủ người cho mọi vị trí cần phân công')).toBeInTheDocument()
   })
 
   it('opens the add-member list inside its card, not loose in the page (G4-16)', async () => {
@@ -400,7 +400,7 @@ describe('RosterPage', () => {
     const getRoster = vi.spyOn(rosterApi, 'getRoster')
     renderPage(<RosterPage />, '/director/roster', '/director/roster?programId=gone')
 
-    expect(await screen.findByRole('heading', { name: 'Không tìm thấy chương trình phụng vụ' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Không tìm thấy lễ' })).toBeInTheDocument()
     expect(getRoster).not.toHaveBeenCalled()
   })
 })

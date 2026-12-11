@@ -12,9 +12,9 @@ import { LandingStory } from './LandingStory'
 import './landing-motion.css'
 
 const roles = [
-  { title: 'Cha xứ', where: 'Trên web', text: 'Lập chương trình phụng vụ, duyệt danh sách bài hát và theo dõi việc chuẩn bị cho các lễ quan trọng.' },
+  { title: 'Cha xứ', where: 'Trên web', text: 'Lên lịch phụng vụ, duyệt danh sách bài hát và theo dõi việc chuẩn bị cho các Thánh lễ quan trọng.' },
   { title: 'Ca trưởng', where: 'Trên web', text: 'Quản lý ca viên và kho bài hát, lập lịch tập, phân công, giao bài và điểm danh.' },
-  { title: 'Ca viên, nhạc công', where: 'Trên ứng dụng di động', text: 'Xác nhận tham gia, xem bài đã duyệt, nộp bản thu luyện tập và đọc nhận xét.' },
+  { title: 'Ca viên, nhạc công', where: 'Trên ứng dụng di động', text: 'Xác nhận tham gia, xem bài đã duyệt, gửi bản thu luyện tập và đọc nhận xét.' },
   { title: 'Quản trị viên', where: 'Trên web', text: 'Cấp tài khoản, cấu hình danh mục phụng vụ và xuất báo cáo.' },
 ]
 
@@ -103,7 +103,7 @@ export function LandingPage() {
         </div>
         <div className="landing-hero__stage">
           <Typography.Paragraph className="landing-hero__lead landing-hero__lead-reveal" style={{ margin: 0, color: media.textMuted, fontSize: 16, lineHeight: 1.6 }}>
-            Cha xứ duyệt bài hát, Ca trưởng lập lịch tập và phân công, ca viên luyện bài trên điện thoại. Harmonia giữ mọi
+            Cha xứ duyệt danh sách bài hát, Ca trưởng lập lịch tập và phân công, Ca viên luyện tập trên điện thoại. Harmonia kết nối mọi
             bước trên cùng một lịch phụng vụ.
           </Typography.Paragraph>
           <div className="landing-hero__window">
@@ -129,7 +129,7 @@ export function LandingPage() {
               Đăng ký tham gia ca đoàn
             </Button>
             <Button ghost icon={<Icon name="mail" />} href={`mailto:${contactEmail}`} style={{ height: 44, fontWeight: 500 }}>
-              Liên hệ quản trị viên
+              Liên hệ Quản trị viên
             </Button>
           </StaggerGroup>
         </div>
@@ -151,7 +151,7 @@ export function LandingPage() {
               Bốn Chúa Nhật chuẩn bị mừng Chúa Giáng Sinh
             </Typography.Text>
             <Typography.Text style={{ display: 'block', marginTop: spacing.md, fontSize: 12, fontWeight: 500, color: gold.ink }}>
-              Minh hoạ, không phải dữ liệu thật
+              Lịch minh hoạ cho quy trình chuẩn bị phụng vụ
             </Typography.Text>
           </ScrollReveal>
           <StaggerGroup as="ol" staggerMs={70} delayMs={60} style={{ display: 'contents', listStyle: 'none' }}>
@@ -234,7 +234,7 @@ export function LandingPage() {
               Cần tài khoản cho giáo xứ?
             </Typography.Title>
             <Typography.Paragraph className="landing-close__lead">
-              Quản trị viên Harmonia cấp tài khoản và vai trò cho từng người. Đã có tài khoản thì đăng nhập để tiếp tục.
+              Quản trị viên giáo xứ cấp tài khoản và phân vai trò cho từng thành viên phục vụ. Nếu đã có tài khoản, xin mời đăng nhập để tiếp tục.
             </Typography.Paragraph>
             <Button className="landing-hero-sign-in" href={paths.login} onClick={goToSignInFromClose} style={large}>
               Đăng nhập
@@ -252,7 +252,7 @@ export function LandingPage() {
             <BrandMark size={24} />
             <span style={{ minWidth: 0, textWrap: 'balance' }}>Harmonia · Hệ thống điều phối ca đoàn và quản lý âm nhạc phụng vụ</span>
           </span>
-          <span>Không gian phụng vụ: Giáo xứ Tân Định</span>
+          <span>Giáo xứ Tân Định</span>
         </footer>
       </section>
     </main>

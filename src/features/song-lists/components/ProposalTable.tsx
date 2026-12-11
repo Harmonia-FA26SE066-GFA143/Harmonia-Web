@@ -53,7 +53,7 @@ function NewSlot({ nextOrder, onCreated }: Readonly<{ nextOrder: number; onCreat
         size="small"
         value={name}
         maxLength={100}
-        placeholder="Phần mới, vd Ca nguyện Đức Mẹ"
+        placeholder="Phần mới, ví dụ: Ca nguyện Đức Mẹ"
         aria-label="Tên phần phụng vụ mới"
         onChange={(event) => setName(event.target.value)}
         // The select would otherwise take the keys (Enter picks the highlighted option).

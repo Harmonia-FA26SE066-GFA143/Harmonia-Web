@@ -298,19 +298,19 @@ describe('DirectorReportsPage', () => {
     renderPage(<DirectorReportsPage />, '/director/reports', '/director/reports?tab=assignmentCompletion&by=month&date=2026-10-15')
 
     expect(
-      await screen.findByRole('img', { name: 'Tuần 01/10 – 04/10/2026 · hoàn thành 50%: 1 đạt, 1 chưa nộp' }),
+      await screen.findByRole('img', { name: 'Tuần 01/10 – 04/10/2026 · hoàn thành 50%: 1 đạt yêu cầu, 1 chưa gửi' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('radio', { name: 'Điểm danh', checked: true })).toBeNull()
-    expect(await screen.findByText('2 chưa nộp')).toBeInTheDocument()
+    expect(await screen.findByText('2 chưa gửi')).toBeInTheDocument()
     // Anna has nothing missing or to redo, so she is not ranked; her recordings are counted in the reminder.
     expect(screen.getByText(/2 bản thu đang chờ nhận xét/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Chấm bài' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Nghe và nhận xét' })).toBeInTheDocument()
   })
 
   it.each([
     [[], 'Chưa có ca viên nào trong kỳ này.'],
     [[{ assignedCount: 0, passedCount: 0, needsRevisionCount: 0, awaitingReviewCount: 0, notSubmittedCount: 0 }], 'Chưa có bài tập nào đến hạn trong kỳ này.'],
-    [[{ assignedCount: 2, passedCount: 1, needsRevisionCount: 0, awaitingReviewCount: 1, notSubmittedCount: 0 }], 'Không ca viên nào chưa nộp hoặc cần chỉnh sửa. Còn 1 bản thu đang chờ nhận xét.'],
+    [[{ assignedCount: 2, passedCount: 1, needsRevisionCount: 0, awaitingReviewCount: 1, notSubmittedCount: 0 }], 'Không ca viên nào chưa gửi hoặc cần tập thêm. Còn 1 bản thu đang chờ nhận xét.'],
     [[{ assignedCount: 2, passedCount: 2, needsRevisionCount: 0, awaitingReviewCount: 0, notSubmittedCount: 0 }], 'Mọi bài tập đến hạn trong kỳ đều đã đạt.'],
   ])('says honestly why nobody needs attention for practice (%#)', async (rows, text) => {
     vi.spyOn(reportsApi, 'getReport').mockImplementation(async (kind: AdminReportKind) =>
@@ -324,7 +324,7 @@ describe('DirectorReportsPage', () => {
     expect(screen.queryByText(/đúng hạn/)).toBeNull()
     // The waiting recordings are told once, never in both the reminder line and the empty state.
     expect(screen.queryAllByText(/bản thu đang chờ nhận xét/).length).toBeLessThanOrEqual(1)
-    if (text.includes('đang chờ nhận xét')) expect(screen.getByRole('link', { name: 'Chấm bài' })).toBeInTheDocument()
+    if (text.includes('đang chờ nhận xét')) expect(screen.getByRole('link', { name: 'Nghe và nhận xét' })).toBeInTheDocument()
   })
 
   it('sums participation for its headlines and watch, with an honest scope note and no attendance chart', async () => {
@@ -345,15 +345,15 @@ describe('DirectorReportsPage', () => {
 
     const sent = (await screen.findByText('Lượt mời đã gửi')).closest('.ctb-figure') as HTMLElement
     expect(within(sent).getByText('8')).toBeInTheDocument()
-    expect(within(sent).getByText('trong 2/150 ca viên')).toBeInTheDocument()
+    expect(within(sent).getByText('tính trên 2/150 ca viên đang hiển thị')).toBeInTheDocument()
     const rate = screen.getByText('Tỉ lệ xác nhận').closest('.ctb-figure') as HTMLElement
     expect(within(rate).getByText('50%')).toBeInTheDocument()
     expect(screen.getByText('Phân bố phản hồi trong kỳ')).toBeInTheDocument()
     expect(screen.getByText('Cần quan tâm — phản hồi tham gia')).toBeInTheDocument()
     // Most pending (unanswered + unsure) first; the line names what is missing.
     expect(screen.getByText('2 chưa phản hồi')).toBeInTheDocument()
-    expect(screen.getByText('1 từ chối')).toBeInTheDocument()
-    expect(screen.getByText(/Xếp trong 2 ca viên đầu của 150 người trong kỳ\./)).toBeInTheDocument()
+    expect(screen.getByText('1 báo vắng')).toBeInTheDocument()
+    expect(screen.getByText(/Tính trên 2\/150 ca viên đầu tiên trong kỳ\./)).toBeInTheDocument()
     expect(getReport).toHaveBeenCalledWith('participation', expect.objectContaining({ fromDate: '2026-10-01' }), { pageNumber: 1, pageSize: 100 })
     expect(trend).not.toHaveBeenCalled()
     expect(screen.queryByText(/Theo tuần trong tháng/)).toBeNull()

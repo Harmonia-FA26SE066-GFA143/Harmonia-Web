@@ -28,7 +28,7 @@ export function ForgotPasswordForm({ onSubmit, submitting = false, failed = fals
             type="error"
             showIcon
             title="Không thể gửi yêu cầu"
-            description={rateLimited ? 'Bạn đã thử quá nhiều lần trong một phút. Vui lòng đợi một phút rồi thử lại.' : 'Đã xảy ra lỗi kết nối với máy chủ. Vui lòng thử lại sau giây lát.'}
+            description={rateLimited ? 'Hệ thống nhận được nhiều yêu cầu liên tiếp. Xin vui lòng đợi khoảng một phút rồi thử lại.' : 'Kết nối tạm thời bị gián đoạn. Xin vui lòng thử lại sau giây lát.'}
             action={
               <Button size="small" onClick={() => form.submit()}>
                 Thử lại

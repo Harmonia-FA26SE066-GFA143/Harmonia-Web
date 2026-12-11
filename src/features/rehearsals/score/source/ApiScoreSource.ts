@@ -6,7 +6,7 @@ import { abortedError, ScoreSourceError, untilAborted, type ScorePackage, type S
 const unavailableMessages: Record<string, string> = {
   MATERIAL_NOT_FOUND: 'Bản nhạc này không còn trong kho bài hát. Vui lòng chọn tài liệu khác.',
   MATERIAL_NOT_INTERACTIVE_SCORE: 'Tài liệu này không phải bản nhạc tương tác. Vui lòng chọn tài liệu khác.',
-  MATERIAL_PLAYBACK_UNAVAILABLE: 'Bản nhạc này chưa có bản phát. Vui lòng thay lại tệp trong kho bài hát.',
+  MATERIAL_PLAYBACK_UNAVAILABLE: 'Bản nhạc này chưa có âm thanh phát kèm. Vui lòng thay tệp bản nhạc trong kho bài hát.',
 }
 
 /** An expired link or a file of another revision: a new answer from the API can cure it, the same links cannot. */

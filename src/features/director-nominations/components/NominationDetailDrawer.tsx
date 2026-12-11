@@ -44,7 +44,7 @@ type Dialog = { kind: NoteAction } | { kind: 'appoint' } | { kind: 'training' } 
 const noteDialogs: Record<NoteAction, { title: string; label: string; ok: string; done: string; danger: boolean }> = {
   reject: { title: 'Từ chối đề cử', label: 'Lý do từ chối', ok: 'Từ chối đề cử', done: 'Đã từ chối đề cử. Người đề cử sẽ nhận được thông báo.', danger: true },
   cancel: { title: 'Hủy đề cử', label: 'Lý do hủy', ok: 'Hủy đề cử', done: 'Đã hủy đề cử. Người đề cử và ca viên sẽ nhận được thông báo.', danger: true },
-  waive: { title: 'Miễn đào tạo', label: 'Lý do miễn đào tạo', ok: 'Miễn đào tạo', done: 'Đã miễn đào tạo. Admin có thể bổ nhiệm.', danger: false },
+  waive: { title: 'Miễn tập huấn', label: 'Lý do miễn tập huấn', ok: 'Miễn tập huấn', done: 'Đã miễn tập huấn. Quản trị viên có thể bổ nhiệm.', danger: false },
 }
 
 function Section({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
@@ -66,11 +66,11 @@ function historyOf(item: NominationDetail) {
   } else if (item.reviewedAt) {
     entries.push({ key: 'approved', content: <><strong>{moment(item.reviewedAt)}</strong> · Cha xứ duyệt.</> })
   }
-  if (item.trainingWaiverReason) entries.push({ key: 'waived', content: <>Cha xứ miễn đào tạo. Lý do: {item.trainingWaiverReason}</> })
+  if (item.trainingWaiverReason) entries.push({ key: 'waived', content: <>Cha xứ miễn tập huấn. Lý do: {item.trainingWaiverReason}</> })
   if (item.status === 'Cancelled') {
     entries.push({ key: 'cancelled', content: item.reviewNote ? <>Cha xứ hủy đề cử. Lý do: {item.reviewNote}</> : <>Người đề cử đã rút đề cử.</> })
   }
-  if (item.appointedAt) entries.push({ key: 'appointed', content: <><strong>{moment(item.appointedAt)}</strong> · Admin bổ nhiệm làm Ca trưởng{item.appointedChoirName ? ` ca đoàn ${item.appointedChoirName}` : ''}.</> })
+  if (item.appointedAt) entries.push({ key: 'appointed', content: <><strong>{moment(item.appointedAt)}</strong> · Quản trị viên bổ nhiệm làm Ca trưởng{item.appointedChoirName ? ` ca đoàn ${item.appointedChoirName}` : ''}.</> })
   return entries
 }
 
@@ -124,9 +124,9 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
 
   const copy = (() => {
     switch (dialog.kind) {
-      case 'appoint': return { title: `Bổ nhiệm ${item.memberFullName}`, ok: 'Bổ nhiệm', done: `Đã bổ nhiệm ${item.memberFullName}. Hãy gán ca đoàn cho Ca trưởng mới ở trang Ca đoàn.`, danger: false }
-      case 'training': return { title: 'Cử đi học', ok: 'Cử đi học', done: 'Đã ghi khoá học. Ca viên và người đề cử sẽ nhận được thông báo.', danger: false }
-      case 'result': return { title: `Ghi kết quả: ${dialog.training.courseName}`, ok: 'Ghi kết quả', done: 'Đã ghi kết quả khoá học.', danger: false }
+      case 'appoint': return { title: `Bổ nhiệm ${item.memberFullName}`, ok: 'Bổ nhiệm', done: `Đã bổ nhiệm ${item.memberFullName} làm Ca trưởng. Vui lòng phân công ca đoàn phụ trách tại trang Ca đoàn.`, danger: false }
+      case 'training': return { title: 'Gửi đi tập huấn', ok: 'Gửi đi tập huấn', done: 'Đã ghi khoá tập huấn. Ca viên và người đề cử sẽ nhận được thông báo.', danger: false }
+      case 'result': return { title: `Ghi kết quả: ${dialog.training.courseName}`, ok: 'Ghi kết quả', done: 'Đã ghi kết quả khoá tập huấn.', danger: false }
       default: return noteDialogs[dialog.kind]
     }
   })()
@@ -176,14 +176,14 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
             <div className="hm-form-context">
               <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
                 {/* BE 116e177: appointing changes the role only; the Admin gives the choir afterwards on the choir. */}
-                Tài khoản sẽ đổi sang vai trò Ca trưởng và bị đăng xuất khỏi mọi thiết bị; người này rời các ca đoàn đang tham gia với tư cách ca viên. Bổ nhiệm không gán ca đoàn: sau đó, chọn Ca trưởng cho ca đoàn ở trang Ca đoàn.
+                Tài khoản sẽ chuyển sang vai trò Ca trưởng và tự động đăng xuất khỏi các thiết bị để cập nhật quyền; đồng thời rời ca đoàn đang sinh hoạt với tư cách Ca viên. Bước bổ nhiệm chưa phân công ca đoàn: sau đó, vui lòng chọn Ca trưởng phụ trách tại trang Ca đoàn.
               </Typography.Paragraph>
             </div>
           </>
         )}
         {dialog.kind === 'training' && (
           <>
-            <Form.Item name="courseName" label="Tên khoá học" rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập tên khoá học.' }, { max: 200, message: 'Vui lòng nhập tối đa 200 ký tự.' }]}><Input placeholder="Ví dụ: Khoá Ca trưởng Giáo phận 2026" /></Form.Item>
+            <Form.Item name="courseName" label="Tên khoá tập huấn" rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập tên khoá tập huấn.' }, { max: 200, message: 'Vui lòng nhập tối đa 200 ký tự.' }]}><Input placeholder="Ví dụ: Khoá Ca trưởng Giáo phận 2026" /></Form.Item>
             <Form.Item name="organizer" label="Đơn vị tổ chức" rules={[{ max: 200, message: 'Vui lòng nhập tối đa 200 ký tự.' }]}><Input placeholder="Ví dụ: Ban Thánh nhạc Giáo phận" /></Form.Item>
             <div className="hm-form-row-2">
               <Form.Item name="startDate" label="Ngày bắt đầu" rules={[{ required: true, message: 'Vui lòng chọn ngày bắt đầu.' }]}><DatePicker {...SELECT_POPUP_PROPS} format="DD/MM/YYYY" style={{ width: '100%' }} /></Form.Item>
@@ -233,13 +233,13 @@ function TrainingRow({ training, nominationId, canManage, onResult }: Readonly<{
 
   const confirmDelete = () =>
     modal.confirm({
-      title: `Xoá khoá học “${training.courseName}”?`,
-      content: 'Chỉ dùng khi nhập nhầm. Đề cử sẽ trở lại trạng thái trước khi cử đi học.',
-      okText: 'Xoá khoá học',
+      title: `Xoá khoá tập huấn “${training.courseName}”?`,
+      content: 'Chỉ dùng khi nhập nhầm. Đề cử sẽ trở lại trạng thái trước khi gửi đi tập huấn.',
+      okText: 'Xoá khoá tập huấn',
       okButtonProps: { danger: true },
       cancelText: CANCEL_LABEL,
       focusable: { autoFocusButton: 'cancel' },
-      onOk: () => remove.mutateAsync().then(() => message.success('Đã xoá khoá học.')).catch((error: Error) => message.error(nominationErrorMessage(error, 'Không thể xoá khoá học. Vui lòng thử lại.'))),
+      onOk: () => remove.mutateAsync().then(() => message.success('Đã xoá khoá tập huấn.')).catch((error: Error) => message.error(nominationErrorMessage(error, 'Không thể xoá khoá tập huấn. Vui lòng thử lại.'))),
     })
 
   return (
@@ -272,12 +272,12 @@ function TrainingRow({ training, nominationId, canManage, onResult }: Readonly<{
               }}
             />
             <Button size="small" icon={<Icon name="upload" />} loading={upload.isPending} onClick={() => fileInputRef.current?.click()}>
-              {training.certificateUrl ? 'Thay chứng chỉ' : 'Tải chứng chỉ'}
+              {training.certificateUrl ? 'Thay chứng chỉ' : 'Tải chứng chỉ lên'}
             </Button>
           </>
         )}
         {canManage && inProgress && <Button size="small" onClick={onResult}>Ghi kết quả</Button>}
-        {canManage && inProgress && <Button size="small" type="text" danger onClick={confirmDelete}>Xoá khoá học</Button>}
+        {canManage && inProgress && <Button size="small" type="text" danger onClick={confirmDelete}>Xoá khoá tập huấn</Button>}
       </Flex>
     </Flex>
   )
@@ -305,7 +305,7 @@ export function NominationDetailDrawer({
   const confirmApprove = (target: NominationDetail) =>
     modal.confirm({
       title: `Duyệt đề cử ${target.memberFullName}?`,
-      content: 'Người đề cử và ca viên sẽ nhận được thông báo. Bước tiếp theo là đào tạo hoặc miễn đào tạo.',
+      content: 'Người đề cử và ca viên sẽ nhận được thông báo. Bước tiếp theo là tập huấn hoặc miễn tập huấn.',
       okText: 'Duyệt đề cử',
       cancelText: CANCEL_LABEL,
       onOk: () => approve.mutateAsync(target.id).then(() => message.success('Đã duyệt đề cử.')).catch((error: Error) => message.error(nominationErrorMessage(error, 'Không thể duyệt đề cử. Vui lòng thử lại.'))),
@@ -314,7 +314,7 @@ export function NominationDetailDrawer({
   const confirmWithdraw = (target: NominationDetail) =>
     modal.confirm({
       title: `Rút đề cử ${target.memberFullName}?`,
-      content: 'Đề cử sẽ chuyển sang Đã hủy và không mở lại được.',
+      content: 'Đề cử sẽ chuyển sang trạng thái “Đã hủy” và không thể mở lại.',
       okText: 'Rút đề cử',
       okButtonProps: { danger: true },
       cancelText: CANCEL_LABEL,
@@ -338,8 +338,8 @@ export function NominationDetailDrawer({
             {actions.includes('withdraw') && <Button danger onClick={() => confirmWithdraw(item)}>Rút đề cử</Button>}
             {actions.includes('reject') && <Button danger onClick={() => setDialog({ kind: 'reject' })}>Từ chối</Button>}
             {actions.includes('cancel') && <Button danger onClick={() => setDialog({ kind: 'cancel' })}>Hủy đề cử</Button>}
-            {actions.includes('waive') && <Button onClick={() => setDialog({ kind: 'waive' })}>Miễn đào tạo</Button>}
-            {actions.includes('startTraining') && <Button onClick={() => setDialog({ kind: 'training' })}>Cử đi học</Button>}
+            {actions.includes('waive') && <Button onClick={() => setDialog({ kind: 'waive' })}>Miễn tập huấn</Button>}
+            {actions.includes('startTraining') && <Button onClick={() => setDialog({ kind: 'training' })}>Gửi đi tập huấn</Button>}
             {actions.includes('approve') && <Button type="primary" onClick={() => confirmApprove(item)}>Duyệt</Button>}
             {actions.includes('appoint') && <Button type="primary" onClick={() => setDialog({ kind: 'appoint' })}>Bổ nhiệm</Button>}
             {canRenominate && <Button type="primary" onClick={() => onRenominate?.(item)}>Đề cử lại</Button>}
@@ -363,17 +363,17 @@ export function NominationDetailDrawer({
             items={nominationSteps.map((step) => ({ title: step.title }))}
           />
           {ended && <Alert type="info" showIcon title={`Đề cử đã kết thúc ở trạng thái ${statusLabels[item.status]}.`} style={{ marginTop: spacing.md }} />}
-          <Section title="Thành tích của ca viên">
+          <Section title="Quá trình sinh hoạt & phục vụ">
             <NominationStatsList stats={item.stats} />
-            <Typography.Paragraph type="secondary" style={{ margin: `${spacing.xs}px 0 0` }}>Ngưỡng chỉ để tham khảo, không chặn đề cử.</Typography.Paragraph>
+            <Typography.Paragraph type="secondary" style={{ margin: `${spacing.xs}px 0 0` }}>Các mức tiêu chí chỉ để tham khảo, không chặn việc đề cử.</Typography.Paragraph>
           </Section>
           <Section title="Lịch sử quyết định">
             <Timeline items={historyOf(item).map(({ key: entryKey, content }) => ({ key: entryKey, content }))} />
           </Section>
-          <Section title="Khoá đào tạo">
-            {trainings.isPending && <SectionSkeleton rows={2} label="Đang tải khoá đào tạo" />}
-            {trainings.isError && <ErrorState headingLevel={3} title="Không thể tải khoá đào tạo" error={trainings.error} onRetry={() => trainings.refetch()} retrying={trainings.isFetching} />}
-            {trainings.data?.length === 0 && <Typography.Text type="secondary">Chưa có khoá đào tạo.</Typography.Text>}
+          <Section title="Khoá tập huấn">
+            {trainings.isPending && <SectionSkeleton rows={2} label="Đang tải khoá tập huấn" />}
+            {trainings.isError && <ErrorState headingLevel={3} title="Không thể tải khoá tập huấn" error={trainings.error} onRetry={() => trainings.refetch()} retrying={trainings.isFetching} />}
+            {trainings.data?.length === 0 && <Typography.Text type="secondary">Chưa có khoá tập huấn.</Typography.Text>}
             {trainings.data && trainings.data.length > 0 && (
               <Flex component="ul" vertical gap={spacing.sm} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {trainings.data.map((training) => (

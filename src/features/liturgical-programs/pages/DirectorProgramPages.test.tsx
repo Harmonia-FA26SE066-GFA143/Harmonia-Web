@@ -46,11 +46,11 @@ describe('DirectorProgramListPage', () => {
     renderPage(<DirectorProgramListPage />, '/director/programs')
 
     expect(await screen.findAllByText('Lễ Chúa Nhật XXVI')).not.toHaveLength(0)
-    expect(screen.queryByRole('button', { name: /Tạo chương trình/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Thêm lễ/ })).toBeNull()
     // The first program is previewed beside the list, with the songs chosen so far by liturgical part.
     const preview = await screen.findByRole('complementary', { name: 'Xem trước: Lễ Chúa Nhật XXVI' })
     expect(await within(preview).findByText('Con bước lên bàn thờ')).toBeInTheDocument()
-    fireEvent.click(within(preview).getByRole('button', { name: 'Mở chương trình' }))
+    fireEvent.click(within(preview).getByRole('button', { name: 'Xem lễ' }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/director/programs/p1')
   })
 
@@ -60,7 +60,7 @@ describe('DirectorProgramListPage', () => {
     renderPage(<DirectorProgramListPage />, '/director/programs')
 
     expect(await screen.findByText('Bạn chưa phụ trách ca đoàn nào')).toBeInTheDocument()
-    expect(screen.getByText(/Quản trị viên chọn ca trưởng cho ca đoàn ở trang Ca đoàn/)).toBeInTheDocument()
+    expect(screen.getByText(/Quản trị viên phân công Ca trưởng cho ca đoàn tại trang Ca đoàn/)).toBeInTheDocument()
   })
 
   it('offers the library, never a create action, when no program is published yet', async () => {
@@ -68,8 +68,8 @@ describe('DirectorProgramListPage', () => {
     vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([{ id: 'c1', name: 'Ca đoàn Cecilia', isActive: true, directorId: 'u1' }])
     renderPage(<DirectorProgramListPage />, '/director/programs')
 
-    expect(await screen.findByRole('heading', { name: 'Chưa có chương trình phụng vụ nào' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Tạo chương trình/ })).toBeNull()
+    expect(await screen.findByRole('heading', { name: 'Chưa có lễ nào' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Thêm lễ/ })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Mở kho bài hát' }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/director/library')
   })
@@ -79,7 +79,7 @@ describe('DirectorProgramListPage', () => {
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue(program)
     renderPage(<DirectorProgramListPage />, '/director/programs')
 
-    expect(await screen.findByText('1 chương trình')).toBeInTheDocument()
+    expect(await screen.findByText('1 lễ')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xoá bộ lọc' })).toBeDisabled()
     expect(screen.getByRole('columnheader', { name: 'Thao tác' })).toBeInTheDocument()
     // No season, no due date in the fixture: the table says so instead of a bare dash.
@@ -146,7 +146,7 @@ describe('DirectorProgramDetailPage', () => {
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue({ ...program, date: '2099-09-27', status: 'cancelled', cancelReason: 'Mưa bão' })
     renderDetail()
 
-    expect(await screen.findByText('Cha xứ đã hủy chương trình này')).toBeInTheDocument()
+    expect(await screen.findByText('Cha xứ đã hủy lễ này')).toBeInTheDocument()
     expect(screen.getByText('Lý do: Mưa bão')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xem danh sách đề xuất' })).toBeInTheDocument()
   })
@@ -215,14 +215,14 @@ describe('DirectorProgramDetailPage', () => {
     vi.spyOn(rosterApi, 'getShortages').mockResolvedValue([])
     renderDetail()
 
-    expect(await screen.findByText('2 đã xác nhận')).toBeInTheDocument()
+    expect(await screen.findByText('2 sẽ tham gia')).toBeInTheDocument()
     // Once in the independent overview, once in the preparation hub.
     expect(screen.getAllByText('2/3 buổi đã tập')).toHaveLength(2)
     expect(screen.getByText(/Đã hoàn tất/)).toHaveTextContent('3/6')
     // 3 of 6 attendances (2 held × 3 members), 3 of 6 practice submissions passed.
     expect(screen.getByText(/Tỷ lệ có mặt/)).toHaveTextContent('Tỷ lệ có mặt: 50% (3/6 lượt)')
-    expect(screen.getByText(/lượt nộp/)).toHaveTextContent('Đạt 3 / 6 lượt nộp')
-    expect(screen.getByText(/Còn thiếu nhân sự cho/)).toHaveTextContent('Còn thiếu nhân sự cho 1 vị trí')
+    expect(screen.getByText(/lượt gửi/)).toHaveTextContent('Đạt 3 / 6 lượt gửi')
+    expect(screen.getByText(/Còn thiếu người cho/)).toHaveTextContent('Còn thiếu người cho 1 vị trí')
     expect(status).toHaveBeenCalledWith('p1')
   })
 
@@ -264,12 +264,12 @@ describe('DirectorProgramDetailPage', () => {
 
     const order = await screen.findByRole('list', { name: 'Các bài hát theo thứ tự trong lễ' })
     expect(within(order).getByText('Ca nhập lễ')).toBeInTheDocument()
-    expect(await within(order).findByRole('group', { name: 'Tài liệu của Con Bước Lên Bàn Thờ' })).toHaveTextContent('Bản nhạcAudio mẫu')
+    expect(await within(order).findByRole('group', { name: 'Tài liệu của Con Bước Lên Bàn Thờ' })).toHaveTextContent('Bản nhạcÂm thanh mẫu')
     expect(await within(order).findByText('Chưa có tài liệu đính kèm')).toBeInTheDocument()
     expect(await within(order).findByText('Thiếu Xướng đáp ca (0/1)')).toBeInTheDocument()
     // The backend lists shortages only: a part it does not list is "not short", never claimed as fully staffed.
-    expect(within(order).getByText('Không thiếu nhân sự')).toBeInTheDocument()
-    expect(within(order).queryByText('Đủ nhân sự')).toBeNull()
+    expect(within(order).getByText('Không thiếu người')).toBeInTheDocument()
+    expect(within(order).queryByText('Đã đủ người')).toBeNull()
     expect(within(order).getByRole('link', { name: 'Phân công' })).toHaveAttribute('href', '/director/roster?programId=p1')
     expect(days).toHaveBeenCalledWith('2026-09-27', '2026-09-27')
     await waitFor(() => expect(container.querySelector('.ct-season-ribbon')).not.toBeNull())
@@ -283,7 +283,7 @@ describe('DirectorProgramDetailPage', () => {
     // Said once for the list, not repeated under every part.
     expect(await screen.findAllByText('Phân công phục vụ cho từng phần mở sau khi danh sách được duyệt.')).toHaveLength(1)
     expect(screen.queryByText('Chờ duyệt bài hát để phân công')).toBeNull()
-    expect(screen.queryByText('Không thiếu nhân sự')).toBeNull()
+    expect(screen.queryByText('Không thiếu người')).toBeNull()
     expect(container.querySelector('.ct-season-ribbon')).toBeNull()
   })
 
@@ -311,7 +311,7 @@ describe('DirectorProgramDetailPage', () => {
     renderDetail()
 
     const order = await screen.findByRole('list', { name: 'Các bài hát theo thứ tự trong lễ' })
-    expect(within(order).queryByText(/nhân sự|Thiếu /)).toBeNull()
+    expect(within(order).queryByText(/Không thiếu người|Thiếu /)).toBeNull()
   })
 
   it('shows no staffing mark on an approved list when the preparation status fails', async () => {
@@ -321,22 +321,22 @@ describe('DirectorProgramDetailPage', () => {
 
     expect(await screen.findByText('Không thể tải tình hình chuẩn bị.')).toBeInTheDocument()
     const order = screen.getByRole('list', { name: 'Các bài hát theo thứ tự trong lễ' })
-    expect(within(order).queryByText(/nhân sự|Thiếu /)).toBeNull()
+    expect(within(order).queryByText(/Không thiếu người|Thiếu /)).toBeNull()
   })
 
-  it('says "Không thiếu nhân sự" for an unlisted part only once a roster exists', async () => {
+  it('says "Không thiếu người" for an unlisted part only once a roster exists', async () => {
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue(approvedProgram)
     const status = vi.spyOn(eventsApi, 'getPreparationStatus').mockResolvedValue(prepStatus({}))
     const { unmount } = renderDetail()
 
     await waitFor(() => expect(status).toHaveBeenCalled())
     expect(await screen.findByText('Chưa có lịch')).toBeInTheDocument()
-    expect(screen.queryByText('Không thiếu nhân sự')).toBeNull()
+    expect(screen.queryByText('Không thiếu người')).toBeNull()
     unmount()
 
     status.mockResolvedValue(prepStatus({ rosterFinalized: false }))
     renderDetail()
-    expect(await screen.findByText('Không thiếu nhân sự')).toBeInTheDocument()
+    expect(await screen.findByText('Không thiếu người')).toBeInTheDocument()
   })
 
   it('explains an empty song list once, under the single song-list action', async () => {
@@ -351,7 +351,7 @@ describe('DirectorProgramDetailPage', () => {
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue(null)
     renderDetail()
 
-    expect(await screen.findByRole('heading', { name: 'Không tìm thấy chương trình phụng vụ' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Không tìm thấy lễ' })).toBeInTheDocument()
   })
 
   it.each([
@@ -402,7 +402,7 @@ describe('ChoirsPage', () => {
     fireEvent.click(await screen.findByTitle('Giuse Trần'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm' }))
 
-    expect(await within(dialog).findByText('Đã có ca đoàn trùng tên.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Đã có ca đoàn trùng tên. Vui lòng đặt tên khác.')).toBeInTheDocument()
     expect(save).toHaveBeenCalledWith({
       id: undefined,
       values: expect.objectContaining({ name: 'Ca đoàn Cecilia', isActive: true, directorId: 'u2' }),
@@ -452,9 +452,9 @@ describe('ChoirsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thêm 1 ca viên' }))
     await waitFor(() => expect(add).toHaveBeenCalledWith('c1', ['m2']))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Rút Maria Nguyễn Thu Hướng khỏi ca đoàn' }))
-    const confirm = (await screen.findAllByText('Rút Maria Nguyễn Thu Hướng khỏi Ca đoàn Cecilia?'))[0].closest('.ant-modal') as HTMLElement
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Rút khỏi ca đoàn' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Gỡ Maria Nguyễn Thu Hướng khỏi ca đoàn' }))
+    const confirm = (await screen.findAllByText('Gỡ Maria Nguyễn Thu Hướng khỏi Ca đoàn Cecilia?'))[0].closest('.ant-modal') as HTMLElement
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Gỡ khỏi ca đoàn' }))
     await waitFor(() => expect(remove).toHaveBeenCalledWith('c1', 'm1'))
   })
 
@@ -467,7 +467,7 @@ describe('ChoirsPage', () => {
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue({ ...program, date: '2099-01-01' })
     renderDetail()
 
-    expect(await screen.findByText('Ca đoàn Giuse phụ trách chương trình này')).toBeInTheDocument()
+    expect(await screen.findByText('Ca đoàn Giuse phụ trách lễ này')).toBeInTheDocument()
     expect(screen.getByText(/Ca đoàn Giuse · Phụ trách/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Chọn ca đoàn/ })).toBeNull()
     clearSession()

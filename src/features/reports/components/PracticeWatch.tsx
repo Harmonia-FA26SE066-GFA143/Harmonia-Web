@@ -7,10 +7,10 @@ import type { ReportFilters, ReportRow } from '../types'
 import { MemberWatch } from './AttendanceWatch'
 
 const practiceMarks = [
-  { key: 'passedCount', label: 'đạt', color: outcomeColors.good },
-  { key: 'needsRevisionCount', label: 'cần chỉnh sửa', color: outcomeColors.late },
+  { key: 'passedCount', label: 'đạt yêu cầu', color: outcomeColors.good },
+  { key: 'needsRevisionCount', label: 'cần tập thêm', color: outcomeColors.late },
   { key: 'awaitingReviewCount', label: 'chờ nhận xét', color: outcomeColors.excused },
-  { key: 'notSubmittedCount', label: 'chưa nộp', color: outcomeColors.missed },
+  { key: 'notSubmittedCount', label: 'chưa gửi', color: outcomeColors.missed },
 ] as const
 
 const sumOf = (rows: ReportRow[], key: string) => rows.reduce((sum, row) => sum + cellCount(row, key), 0)
@@ -26,8 +26,8 @@ function emptyText(rows: ReportRow[]) {
   // Said once here, with the way to them; the reminder line above the list is not shown when nobody is ranked.
   return awaiting > 0 ? (
     <>
-      <span>{`Không ca viên nào chưa nộp hoặc cần chỉnh sửa. Còn ${awaiting} bản thu đang chờ nhận xét.`}</span>{' '}
-      <Link to={paths.director.practice}>Chấm bài</Link>
+      <span>{`Không ca viên nào chưa gửi hoặc cần tập thêm. Còn ${awaiting} bản thu đang chờ nhận xét.`}</span>{' '}
+      <Link to={paths.director.practice}>Nghe và nhận xét</Link>
     </>
   ) : (
     'Mọi bài tập đến hạn trong kỳ đều đã đạt.'
@@ -41,7 +41,7 @@ function practiceLead(rows: ReportRow[]) {
   // Only above a ranked list; with nobody ranked the empty state says it (no repeat).
   return awaiting > 0 && rows.some(needsAttention) ? (
     <Typography.Paragraph style={{ margin: 0, padding: `${spacing.sm}px ${spacing.lg}px`, color: colors.textMuted }}>
-      {awaiting} bản thu đang chờ nhận xét · <Link to={paths.director.practice}>Chấm bài</Link>
+      {awaiting} bản thu đang chờ nhận xét · <Link to={paths.director.practice}>Nghe và nhận xét</Link>
     </Typography.Paragraph>
   ) : null
 }
@@ -56,7 +56,7 @@ export function PracticeWatch({ filters }: Readonly<{ filters: ReportFilters }>)
       kind="assignmentCompletion"
       filters={filters}
       title="Cần quan tâm"
-      subtitle="chưa nộp, cần sửa"
+      subtitle="chưa gửi, cần tập thêm"
       marks={practiceMarks}
       rank={(rows) =>
         rows
@@ -68,13 +68,13 @@ export function PracticeWatch({ filters }: Readonly<{ filters: ReportFilters }>)
           )
       }
       tail={(row) =>
-        cellCount(row, 'notSubmittedCount') ? `${cellCount(row, 'notSubmittedCount')} chưa nộp` : `${cellCount(row, 'needsRevisionCount')} cần sửa`
+        cellCount(row, 'notSubmittedCount') ? `${cellCount(row, 'notSubmittedCount')} chưa gửi` : `${cellCount(row, 'needsRevisionCount')} cần tập thêm`
       }
       empty={emptyText}
       lead={practiceLead}
-      legend="Thanh: đạt · cần chỉnh sửa · chờ nhận xét · chưa nộp, cùng màu với biểu đồ."
-      loadingLabel="Đang tải hoàn thành bài tập"
-      errorTitle="Không thể tải hoàn thành bài tập"
+      legend="Thanh: đạt yêu cầu · cần tập thêm · chờ nhận xét · chưa gửi, cùng màu với biểu đồ."
+      loadingLabel="Đang tải tiến độ bài tập"
+      errorTitle="Không thể tải tiến độ bài tập"
     />
   )
 }

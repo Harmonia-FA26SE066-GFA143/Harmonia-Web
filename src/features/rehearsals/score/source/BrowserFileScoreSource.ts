@@ -31,7 +31,7 @@ export class BrowserFileScoreSource implements ScorePackageSource {
     if (score.size > SCORE_MAX_BYTES)
       throw new ScoreSourceError('too-large', `Tệp bản nhạc lớn hơn ${SCORE_MAX_BYTES / MB} MB. Vui lòng chọn tệp nhỏ hơn.`)
     if (audio.size > AUDIO_MAX_BYTES)
-      throw new ScoreSourceError('too-large', `Tệp âm thanh lớn hơn ${AUDIO_MAX_BYTES / MB} MB. Vui lòng chọn tệp ngắn hơn.`)
+      throw new ScoreSourceError('too-large', `Tệp âm thanh lớn hơn ${AUDIO_MAX_BYTES / MB} MB. Vui lòng chọn tệp nhỏ hơn.`)
 
     if (signal?.aborted) throw abortedError()
     const fileName = score.name

@@ -151,7 +151,7 @@ function SlotsPanel() {
       nameMax={100}
       columns={[
         { key: 'order', title: 'Thứ tự mặc định', dataIndex: 'defaultOrder', width: 132, align: 'center' },
-        { key: 'requirements', title: 'Người cần mặc định', render: (_, slot: LiturgicalSlot) => <SlotRequirementsCell slot={slot} /> },
+        { key: 'requirements', title: 'Vị trí cần mặc định', render: (_, slot: LiturgicalSlot) => <SlotRequirementsCell slot={slot} /> },
       ]}
       fields={
         <Form.Item
@@ -245,8 +245,8 @@ const catalogGroups: { title: string; items: CatalogTabItem[] }[] = [
     items: [
       {
         key: 'eventCategories',
-        label: 'Danh mục sự kiện',
-        children: <BasicCatalogPanel catalog="eventCategories" noun="danh mục sự kiện" />,
+        label: 'Danh mục lễ',
+        children: <BasicCatalogPanel catalog="eventCategories" noun="danh mục lễ" />,
       },
       { key: 'songThemes', label: 'Chủ đề bài hát', children: <SongThemesPanel /> },
     ],
@@ -286,7 +286,7 @@ export function LiturgicalCategoriesPage() {
       <PageHeader
         title="Danh mục phụng vụ"
         breadcrumb={[{ title: 'Quản trị hệ thống' }, { title: 'Danh mục phụng vụ' }]}
-        description="Danh mục dùng khi lập chương trình phụng vụ và lịch lễ."
+        description="Danh mục dùng khi lập lễ và lịch lễ."
       />
       <div className="admin-catalogs">
         <div

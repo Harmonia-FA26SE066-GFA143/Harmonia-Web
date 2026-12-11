@@ -56,7 +56,7 @@ export function preparationItems({ date, time, songListStatus: songList, status,
     items.push(
       { label: 'Xác nhận tham gia', value: unknown, state: 'todo' },
       { label: 'Chốt phân công', value: unknown, state: 'todo' },
-      { label: 'Tập', value: unknown, state: 'todo' },
+      { label: 'Buổi tập', value: unknown, state: 'todo' },
     )
   } else {
     const { invited, confirmed, declined, unsure } = status.participation
@@ -66,24 +66,24 @@ export function preparationItems({ date, time, songListStatus: songList, status,
         ? { label: 'Xác nhận tham gia', value: 'Chưa mời', state: 'todo' }
         : {
             label: 'Xác nhận tham gia',
-            value: `${confirmed}/${invitedTotal} đã nhận lời`,
+            value: `${confirmed}/${invitedTotal} sẽ tham gia`,
             state: invited + unsure === 0 ? 'done' : 'progress',
           },
     )
     const shortages = status.rosterShortages?.length ?? 0
     items.push(
       status.rosterFinalized === undefined
-        ? { label: 'Chốt phân công', value: 'Chưa lập', state: 'todo' }
+        ? { label: 'Chốt phân công', value: 'Chưa phân công', state: 'todo' }
         : shortages > 0
           ? { label: 'Chốt phân công', value: `Thiếu ${shortages} vị trí`, state: director ? 'waiting' : 'progress' }
-          : { label: 'Chốt phân công', value: status.rosterFinalized ? 'Đã chốt' : 'Đang soạn', state: status.rosterFinalized ? 'done' : 'progress' },
+          : { label: 'Chốt phân công', value: status.rosterFinalized ? 'Đã chốt' : 'Đang phân công', state: status.rosterFinalized ? 'done' : 'progress' },
     )
-    const note = status.practiceExpected > 0 ? `Bài tập: ${status.practicePassed}/${status.practiceExpected} lượt đạt` : undefined
+    const note = status.practiceExpected > 0 ? `Bài tập: ${status.practicePassed}/${status.practiceExpected} đạt yêu cầu` : undefined
     items.push(
       status.rehearsalsTotal === 0
-        ? { label: 'Tập', value: 'Chưa có buổi tập', state: 'todo', note }
+        ? { label: 'Buổi tập', value: 'Chưa có buổi tập', state: 'todo', note }
         : {
-            label: 'Tập',
+            label: 'Buổi tập',
             value: `${status.rehearsalsHeld}/${status.rehearsalsTotal} buổi đã tập`,
             state: status.rehearsalsHeld >= status.rehearsalsTotal ? 'done' : 'progress',
             note,

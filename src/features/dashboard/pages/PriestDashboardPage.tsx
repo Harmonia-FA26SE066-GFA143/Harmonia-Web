@@ -27,13 +27,13 @@ function PendingSongList({
   const navigate = useNavigate()
   const event = useEvent(eventId)
   const { eventName } = useEventNames()
-  const label = event.data ? `${eventName(event.data)} · ${formatProgramDate(event.data.date)}` : 'Sự kiện phụng vụ'
+  const label = event.data ? `${eventName(event.data)} · ${formatProgramDate(event.data.date)}` : 'Lễ'
 
   return (
     <>
       {event.isPending ? (
         // Keeps the title's place so the row does not jump when the event name arrives.
-        <output aria-label="Đang tải tên sự kiện">
+        <output aria-label="Đang tải tên lễ">
           <Skeleton.Input active size="small" />
         </output>
       ) : (
@@ -93,7 +93,7 @@ export function PriestDashboardPage() {
 
   const createButton = (
     <Button type="primary" icon={<Icon name="add" />} onClick={() => navigate(paths.priest.programCreate)}>
-      Tạo chương trình
+      Thêm lễ
     </Button>
   )
 
@@ -108,29 +108,29 @@ export function PriestDashboardPage() {
           <TodaySeason />
           <Section
             id="upcoming-heading"
-            title="Sự kiện sắp tới"
+            title="Lễ sắp tới"
             extra={
               <Flex align="center" gap={12}>
                 {upcoming.data && upcoming.data.totalCount > 0 && (
                   <span className="week-list__meta">
-                    <CountUp value={upcoming.data.totalCount} suffix=" sự kiện" />
+                    <CountUp value={upcoming.data.totalCount} suffix=" lễ" />
                   </span>
                 )}
                 <Link to={paths.priest.programs} className="hm-sheet-section__link">
-                  Tất cả chương trình
+                  Tất cả lễ
                 </Link>
               </Flex>
             }
           >
-            {upcoming.isPending && <SectionSkeleton rows={upcomingLimit} label="Đang tải sự kiện sắp tới" />}
+            {upcoming.isPending && <SectionSkeleton rows={upcomingLimit} label="Đang tải lễ sắp tới" />}
             {upcoming.isError && (
-              <ErrorState headingLevel={3} title="Không thể tải sự kiện sắp tới" error={upcoming.error} hasData={upcoming.data !== undefined} onRetry={() => upcoming.refetch()} retrying={upcoming.isFetching} />
+              <ErrorState headingLevel={3} title="Không thể tải lễ sắp tới" error={upcoming.error} hasData={upcoming.data !== undefined} onRetry={() => upcoming.refetch()} retrying={upcoming.isFetching} />
             )}
             {upcoming.data !== undefined && upcoming.data.totalCount === 0 && (
               <EmptyState
                 headingLevel={3}
-                icon={<EmptyWeek />} title="Chưa có sự kiện sắp tới"
-                description="Tạo và công bố sự kiện phụng vụ để Ca trưởng bắt đầu chuẩn bị."
+                icon={<EmptyWeek />} title="Chưa có lễ sắp tới"
+                description="Tạo và công bố lễ để Ca trưởng bắt đầu chuẩn bị."
                 action={createButton}
               />
             )}
@@ -152,7 +152,7 @@ export function PriestDashboardPage() {
                         </span>
                         {event.isSongListOverdue && (
                           <span className="week-list__meta" style={{ color: sections.attention.ink, fontWeight: 500 }}>
-                            Quá hạn duyệt danh sách bài hát
+                            {event.songListStatus === 'submitted' ? 'Danh sách bài hát chờ duyệt đã quá hạn' : 'Chưa có danh sách bài hát được duyệt (đã quá hạn)'}
                           </span>
                         )}
                       </span>
@@ -201,7 +201,7 @@ export function PriestDashboardPage() {
               <EmptyState
                 headingLevel={3}
                 icon={<AllDone />} title="Không có danh sách bài hát nào chờ xem xét"
-                description="Bạn đã xử lý hết. Khi Ca trưởng gửi danh sách bài hát, danh sách sẽ xuất hiện tại đây."
+                description="Hiện không còn mục nào đang chờ Cha xứ xem xét. Khi Ca trưởng gửi danh sách bài hát, danh sách sẽ xuất hiện tại đây."
               />
             )}
             {lists.length > 0 && (

@@ -28,8 +28,8 @@ import { nameList, reviewDecisionLabels, versionChanges, type ReviewDecision, ty
 
 const reviewBreadcrumb = (programId: string) => [
   { title: 'Cha xứ' },
-  { title: <Link to={paths.priest.programs}>Chương trình phụng vụ</Link> },
-  { title: programId ? <Link to={generatePath(paths.priest.programDetail, { programId })}>Chi tiết chương trình</Link> : 'Chi tiết chương trình' },
+  { title: <Link to={paths.priest.programs}>Lịch lễ</Link> },
+  { title: programId ? <Link to={generatePath(paths.priest.programDetail, { programId })}>Chi tiết lễ</Link> : 'Chi tiết lễ' },
   { title: 'Duyệt danh sách bài hát' },
 ]
 
@@ -249,7 +249,7 @@ export function SongListReviewPage() {
   const toProgram = () => navigate(generatePath(paths.priest.programDetail, { programId }))
   const backButton = (
     <Button icon={<Icon name="arrow-left" />} onClick={toProgram}>
-      Về chương trình
+      Về chi tiết lễ
     </Button>
   )
 
@@ -308,12 +308,12 @@ export function SongListReviewPage() {
       {!failed && !event.data && (
         <EmptyState
           icon={<LostLeaf width={180} />}
-          title="Không tìm thấy chương trình phụng vụ"
-          description="Chương trình không tồn tại hoặc đường dẫn không đúng."
+          title="Không tìm thấy lễ"
+          description="Lễ không tồn tại hoặc đường dẫn không đúng."
         />
       )}
       {!failed && event.data && !list && (
-        <EmptyState title="Chưa có danh sách bài hát" description="Ca trưởng chưa gửi danh sách bài hát cho sự kiện này." />
+        <EmptyState title="Chưa có danh sách bài hát" description="Ca trưởng chưa gửi danh sách bài hát cho lễ này." />
       )}
       {!failed && event.data && list && (
         // The list on the reading surface, the decision beside it (artifact PriestSongListReview).
@@ -345,8 +345,12 @@ export function SongListReviewPage() {
                   <Alert
                     type="warning"
                     showIcon
-                    title={event.data.status === 'cancelled' ? 'Chương trình đã bị hủy' : 'Thánh lễ đã bắt đầu'}
-                    description="Danh sách bài hát không còn duyệt được."
+                    title={event.data.status === 'cancelled' ? 'Lễ đã bị hủy' : 'Thánh lễ đã bắt đầu'}
+                    description={
+                      event.data.status === 'cancelled'
+                        ? 'Lễ đã bị hủy nên không thể phê duyệt danh sách bài hát.'
+                        : 'Thánh lễ đã bắt đầu nên không thể phê duyệt danh sách bài hát.'
+                    }
                   />
                 ) : (
                   <ReviewForm saving={review.isPending} onSubmit={handleReview} />

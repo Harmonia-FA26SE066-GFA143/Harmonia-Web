@@ -61,7 +61,7 @@ describe('DirectorNotesPage', () => {
     vi.spyOn(api, 'listConversations').mockResolvedValue([])
     renderNotes()
 
-    expect(await screen.findByRole('heading', { name: 'Chưa có Cha xứ nào để nhắn' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Chưa có tài khoản Cha xứ để trao đổi' })).toBeInTheDocument()
   })
 
   it('lists everyone to write to, opens the latest conversation and marks it read', async () => {
@@ -162,7 +162,7 @@ describe('PriestNotesPage', () => {
     vi.spyOn(api, 'listThread').mockResolvedValue(threadPage([]))
     renderPage(<PriestNotesPage />, '/priest/notes')
 
-    expect(await screen.findByRole('button', { name: /Gửi ghi chú theo ngày\/sự kiện/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Gửi ghi chú theo ngày\/lễ/ })).toBeInTheDocument()
     expect(await screen.findByRole('log', { name: 'Tin nhắn với Cha Giuse' })).toBeInTheDocument()
   })
 })

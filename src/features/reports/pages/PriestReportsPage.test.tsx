@@ -82,7 +82,7 @@ describe('PriestReportsPage', () => {
     )
 
     // The event is part of the button name, as every row has one.
-    fireEvent.click(screen.getByRole('button', { name: 'Xem chương trình Lễ Chúa Nhật XXV' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xem lễ Lễ Chúa Nhật XXV' }))
     expect(await screen.findByTestId('location')).toHaveTextContent('/priest/programs/e1')
   })
 

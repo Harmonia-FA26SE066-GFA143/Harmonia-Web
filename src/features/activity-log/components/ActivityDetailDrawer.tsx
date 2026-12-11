@@ -96,7 +96,7 @@ export function ActivityDetailDrawer({ record, onClose }: Readonly<ActivityDetai
                 ),
               },
               { key: 'entity', label: 'Dữ liệu', children: entityLabel(record.entityType) },
-              ...(record.entityId ? [{ key: 'entityId', label: 'Mã bản ghi', children: <span>{record.entityId}</span> }] : []),
+              ...(record.entityId ? [{ key: 'entityId', label: 'Mã định danh', children: <span>{record.entityId}</span> }] : []),
               ...(record.ipAddress ? [{ key: 'ip', label: 'Địa chỉ IP', children: <span>{record.ipAddress}</span> }] : []),
             ]}
           />
@@ -104,9 +104,9 @@ export function ActivityDetailDrawer({ record, onClose }: Readonly<ActivityDetai
             <>
               {hasMixedChanges && (
                 <Flex align="center" justify="flex-end" gap={spacing.xs} style={{ marginTop: spacing.lg }}>
-                  <Switch size="small" checked={onlyChanged} onChange={setOnlyChanged} aria-label="Chỉ hiện trường thay đổi" />
+                  <Switch size="small" checked={onlyChanged} onChange={setOnlyChanged} aria-label="Chỉ hiện mục thay đổi" />
                   <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>
-                    Chỉ hiện trường thay đổi ({changedCount}/{changes.length})
+                    Chỉ hiện mục thay đổi ({changedCount}/{changes.length})
                   </Typography.Text>
                 </Flex>
               )}
@@ -128,7 +128,7 @@ export function ActivityDetailDrawer({ record, onClose }: Readonly<ActivityDetai
                   columns={[
                     {
                       key: 'field',
-                      title: 'Trường',
+                      title: 'Thông tin',
                       dataIndex: 'field',
                       render: (field: string, row: FieldChange) => (
                         <Typography.Text strong={row.changed}>{fieldLabel(record.entityType, field)}</Typography.Text>
@@ -148,11 +148,11 @@ export function ActivityDetailDrawer({ record, onClose }: Readonly<ActivityDetai
             </>
           ) : (
             <Typography.Paragraph style={{ margin: `${spacing.md}px 0 0`, ...muted }}>
-              Không có giá trị nào được ghi cho thao tác này.
+              Không có chi tiết thay đổi nào được ghi nhận cho thao tác này.
             </Typography.Paragraph>
           )}
           <Typography.Paragraph style={{ margin: `${spacing.md}px 0 0`, ...muted }}>
-            Bản ghi được hệ thống tự động lưu và không thể chỉnh sửa.
+            Hoạt động này được hệ thống tự động ghi nhận và không thể chỉnh sửa.
           </Typography.Paragraph>
         </>
       )}

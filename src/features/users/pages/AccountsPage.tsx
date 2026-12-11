@@ -56,7 +56,7 @@ export function AccountsPage() {
       onSuccess: () => {
         // The backend creates the account even when the email cannot be sent (UserService.CreateAsync), so name the way in.
         const joinNote = (values as CreateAccountValues).preferredChoirId ? ' Yêu cầu vào ca đoàn đã chọn đang chờ Ca trưởng duyệt.' : ''
-        const created = `Đã tạo tài khoản. Mật khẩu đầu tiên được gửi qua email; nếu không nhận được, người dùng chọn “Quên mật khẩu?” ở trang đăng nhập.${joinNote}`
+        const created = `Đã tạo tài khoản. Mật khẩu ban đầu đã được gửi qua email; nếu chưa nhận được, chủ tài khoản có thể chọn “Quên mật khẩu?” ở trang đăng nhập.${joinNote}`
         if (form.account) message.success('Đã lưu thay đổi.')
         else if ((values as CreateAccountValues).role !== 'director') message.success(created)
         else
@@ -91,8 +91,8 @@ export function AccountsPage() {
     modal.confirm({
       title: active ? `Kích hoạt lại tài khoản ${accountName(account)}?` : `Ngừng hoạt động tài khoản ${accountName(account)}?`,
       content: active
-        ? `${accountName(account)} sẽ đăng nhập lại được.${member ? ' Hồ sơ ca viên vẫn ngừng sinh hoạt cho tới khi ca trưởng bật lại.' : ''}`
-        : `${accountName(account)} sẽ bị đăng xuất ngay và không đăng nhập được cho tới khi được kích hoạt lại.${member ? ' Hồ sơ ca viên chuyển sang ngừng sinh hoạt và bị gỡ khỏi lời mời, phân công sắp tới; ca trưởng sẽ được báo.' : ''}`,
+        ? `${accountName(account)} sẽ đăng nhập lại được.${member ? ' Hồ sơ ca viên vẫn ở trạng thái ngừng sinh hoạt cho tới khi Ca trưởng kích hoạt lại.' : ''}`
+        : `${accountName(account)} sẽ bị đăng xuất ngay và không đăng nhập được cho tới khi được kích hoạt lại.${member ? ' Hồ sơ ca viên chuyển sang ngừng sinh hoạt và được gỡ khỏi xác nhận tham gia, phân công của các Thánh lễ sắp tới; Ca trưởng sẽ nhận được thông báo.' : ''}`,
       okText: active ? 'Kích hoạt' : 'Ngừng hoạt động',
       okButtonProps: { danger: !active },
       cancelText: CANCEL_LABEL,
@@ -117,7 +117,7 @@ export function AccountsPage() {
       {/* The backend refuses to deactivate the Admin's own account (USER_CANNOT_MODIFY_SELF); say so instead of a gap. */}
       {account.id === ownId && (
         <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize, textAlign: 'center' }}>
-          Không tự ngừng được
+          Không thể tự ngừng
         </Typography.Text>
       )}
       {account.id !== ownId && (
@@ -148,7 +148,7 @@ export function AccountsPage() {
       <PageHeader
         title="Tài khoản"
         breadcrumb={[{ title: 'Quản trị hệ thống' }, { title: 'Tài khoản' }]}
-        description={`${totalLine}Mật khẩu đầu tiên được gửi qua email khi tạo.`}
+        description={`${totalLine}Mật khẩu ban đầu được gửi qua email khi tạo tài khoản.`}
         // The empty state carries the only primary action (SYS-06).
         extra={accounts.data !== undefined && total === 0 && !filtered ? undefined : createButton}
       />

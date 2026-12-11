@@ -62,7 +62,7 @@ export function ProfileAvatar({ profile }: Readonly<{ profile: Profile }>) {
   const name = personName(profile.fullName, profile.saintName)
 
   return (
-    <aside aria-label="Hồ sơ nhận diện" className="hm-profile-id">
+    <aside aria-label="Ảnh đại diện và thông tin tài khoản" className="hm-profile-id">
       <Avatar size={96} src={profile.avatarUrl} icon={<Icon name="account" />} alt="" style={{ background: colors.primary, flexShrink: 0 }} />
       {name && <p className="hm-profile-id__name">{name}</p>}
       <p className="hm-profile-id__mail">{profile.email}</p>

@@ -20,7 +20,7 @@ function PreferredChoirField() {
     <Form.Item
       label="Ca đoàn mong muốn"
       name="preferredChoirId"
-      extra="Tạo sẵn yêu cầu vào ca đoàn này; Ca trưởng của ca đoàn duyệt như mọi yêu cầu khác. Để trống nếu chưa xếp."
+      extra="Tạo sẵn đơn xin gia nhập ca đoàn này để Ca trưởng xem xét và duyệt. Để trống nếu chưa xếp vào ca đoàn."
     >
       <Select
         {...SELECT_POPUP_PROPS}
@@ -109,7 +109,7 @@ export function AccountFormDrawer({ open, account, saving = false, emailError, o
         <Form.Item
           label="Email"
           name="email"
-          extra={account ? 'Dùng làm tên đăng nhập.' : 'Dùng làm tên đăng nhập. Mật khẩu đầu tiên được tạo tự động và sẽ được gửi tới email này; nếu người dùng không nhận được, họ dùng “Quên mật khẩu” ở trang đăng nhập.'}
+          extra={account ? 'Dùng làm tên đăng nhập.' : 'Dùng làm tên đăng nhập. Mật khẩu ban đầu được tạo tự động và gửi tới email này; nếu chưa nhận được, chủ tài khoản có thể chọn “Quên mật khẩu?” ở trang đăng nhập.'}
           validateStatus={emailError ? 'error' : undefined}
           help={emailError}
           rules={[

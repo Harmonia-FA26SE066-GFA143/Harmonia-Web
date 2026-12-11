@@ -9,7 +9,7 @@ const orNone = (value?: string) => value || <span className="ct-facts__none">Kh�
  */
 export function ProgramInfo({ program }: Readonly<{ program: LiturgicalProgram }>) {
   const facts = [
-    { label: 'Tên sự kiện', value: program.eventName, wide: true },
+    { label: 'Tên lễ', value: program.eventName, wide: true },
     { label: 'Ngày giờ cử hành', value: `${program.time} · ${formatProgramDate(program.date)}` },
     { label: 'Nơi cử hành', value: program.locationName },
     { label: 'Mùa phụng vụ', value: orNone(program.seasonName) },
@@ -19,7 +19,7 @@ export function ProgramInfo({ program }: Readonly<{ program: LiturgicalProgram }
   ]
   return (
     <div>
-      <h2 className="hm-rubric">Thông tin chương trình</h2>
+      <h2 className="hm-rubric">Thông tin lễ</h2>
       <dl className="ct-facts">
         {facts.map(({ label, value, wide }) => (
           <div key={label} className={wide ? 'is-wide' : undefined}>

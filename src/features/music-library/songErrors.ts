@@ -4,7 +4,7 @@ import { fileExtension, materialExtensions, materialKindLabels, maxMaterialBytes
 /** POST/PUT /api/songs answer 409 SONG_TITLE_DUPLICATE when an active song has the same title and composer. */
 export const isDuplicateTitle = (error: Error) => error instanceof ApiError && error.code === 'SONG_TITLE_DUPLICATE'
 
-export const duplicateTitleMessage = 'Kho đã có bài hát cùng tên và cùng nhạc sĩ. Đổi tên bài hoặc ghi rõ nhạc sĩ rồi lưu lại.'
+export const duplicateTitleMessage = 'Kho bài hát đã có bài trùng tên và nhạc sĩ. Vui lòng đổi tên bài hoặc ghi rõ nhạc sĩ rồi lưu lại.'
 
 /**
  * PUT /api/songs/{id}/classification: a newly chosen entry or skill was deactivated or deleted meanwhile
@@ -12,7 +12,7 @@ export const duplicateTitleMessage = 'Kho đã có bài hát cùng tên và cùn
  * wrong list cannot be chosen in the form; a skill moved to the other category meanwhile answers 400
  * SONG_SKILL_REQUIREMENT_CATEGORY_INVALID.
  */
-const staleChoiceMessage = 'Một số mục vừa chọn đã bị tắt hoặc không còn tồn tại. Vui lòng tải lại trang rồi chọn lại.'
+const staleChoiceMessage = 'Một số mục vừa chọn đã ngừng dùng hoặc không còn tồn tại. Vui lòng tải lại trang rồi chọn lại.'
 
 /** Checked before uploading, with the backend's rules, so a wrong file is refused without sending 20 MiB. */
 export function materialFileProblem(kind: MaterialKind, file: File): string | undefined {
@@ -32,8 +32,8 @@ export function materialFileProblem(kind: MaterialKind, file: File): string | un
 const midiMessages: Record<string, string> = {
   MIDI_INVALID_FILE: 'Tệp MIDI không hợp lệ. Vui lòng chọn tệp khác.',
   MIDI_FORMAT_UNSUPPORTED: 'Định dạng MIDI này chưa được hỗ trợ. Hãy xuất lại tệp ở định dạng MIDI 0 hoặc 1.',
-  MIDI_NO_PLAYABLE_NOTES: 'Tệp không có nốt nào để phát (chỉ có bộ gõ hoặc trống).',
-  MIDI_LIMIT_EXCEEDED: 'Tệp quá dài hoặc có quá nhiều nốt.',
+  MIDI_NO_PLAYABLE_NOTES: 'Tệp không có nốt nhạc có cao độ để phát (chỉ có bộ gõ hoặc trống). Vui lòng kiểm tra và chọn tệp khác.',
+  MIDI_LIMIT_EXCEEDED: 'Tệp quá dài hoặc có quá nhiều nốt. Vui lòng rút gọn bản nhạc hoặc chọn tệp khác.',
   MATERIAL_SCORE_INVALID: 'Tệp MusicXML bị hỏng hoặc không đọc được. Hãy xuất lại tệp .musicxml hoặc .mxl.',
   MATERIAL_SCORE_UNSUPPORTED: 'Bản nhạc MusicXML này chưa phát được (không có bè hoặc không có nốt có cao độ). Hãy xuất lại theo dạng từng bè.',
 }
@@ -43,8 +43,8 @@ export const timedLyricsErrorMessage = (error: Error) =>
   errorMessage(
     error,
     {
-      VALIDATION_FAILED: 'Có dòng chưa hợp lệ. Vui lòng kiểm tra các dòng lần lượt và không chồng nhau.',
-      TIMED_LYRICS_LINES_INVALID: 'Có dòng chưa hợp lệ. Vui lòng kiểm tra các dòng lần lượt và không chồng nhau.',
+      VALIDATION_FAILED: 'Có dòng lời chưa hợp lệ. Vui lòng kiểm tra thứ tự thời gian giữa các dòng và đảm bảo không chồng lấn nhau.',
+      TIMED_LYRICS_LINES_INVALID: 'Có dòng lời chưa hợp lệ. Vui lòng kiểm tra thứ tự thời gian giữa các dòng và đảm bảo không chồng lấn nhau.',
       TIMED_LYRICS_EXCEEDS_DURATION: 'Dòng cuối kết thúc sau khi âm thanh đã hết. Vui lòng sửa giây kết thúc.',
       TIMED_LYRICS_NOT_FOUND: 'Mốc thời gian đã được xoá trước đó. Vui lòng tải lại trang.',
       MATERIAL_NOT_LYRICS: 'Tài liệu lời đã chọn không còn thuộc bài hát này. Vui lòng chọn tài liệu khác.',
@@ -64,9 +64,9 @@ export const uploadErrorMessage = (error: Error): string =>
       MATERIAL_FILE_TOO_LARGE: 'Tệp vượt quá 20 MB. Vui lòng chọn tệp nhỏ hơn.',
       MATERIAL_FILE_REQUIRED: 'Tệp rỗng, vui lòng chọn tệp khác.',
       // The length of a recorded .mp3 / .m4a / .wav could not be read (MusicMaterialService.ReadAudioDuration).
-      MATERIAL_AUDIO_INVALID: 'Không đọc được tệp audio này, có thể tệp bị hỏng. Vui lòng xuất lại tệp hoặc chọn tệp khác.',
-      SKILL_INACTIVE: 'Kỹ năng đã chọn đã bị tắt hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
-      SKILL_NOT_FOUND: 'Kỹ năng đã chọn đã bị tắt hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
+      MATERIAL_AUDIO_INVALID: 'Không đọc được tệp âm thanh này, có thể tệp bị hỏng. Vui lòng xuất lại tệp hoặc chọn tệp khác.',
+      SKILL_INACTIVE: 'Kỹ năng đã chọn đã ngừng dùng hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
+      SKILL_NOT_FOUND: 'Kỹ năng đã chọn đã ngừng dùng hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
       EXTERNAL_STORAGE_FAILED: 'Không thể lưu tệp lúc này. Vui lòng thử lại sau.',
       MATERIAL_LYRICS_SOURCE_INVALID: 'Lời bài hát cần đúng một trong hai: tệp Word (.docx) hoặc lời gõ trực tiếp.',
     },
@@ -91,8 +91,8 @@ export const materialUpdateErrorMessage = (error: Error): string =>
     error,
     {
       MATERIAL_NOT_FOUND: 'Tài liệu không còn tồn tại. Vui lòng tải lại trang.',
-      SKILL_INACTIVE: 'Kỹ năng đã chọn đã bị tắt hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
-      SKILL_NOT_FOUND: 'Kỹ năng đã chọn đã bị tắt hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
+      SKILL_INACTIVE: 'Kỹ năng đã chọn đã ngừng dùng hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
+      SKILL_NOT_FOUND: 'Kỹ năng đã chọn đã ngừng dùng hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
       MATERIAL_LYRICS_SOURCE_INVALID: 'Lời bài hát gõ trực tiếp không được để trống.',
     },
     'Không thể lưu tài liệu. Vui lòng thử lại.',
@@ -106,7 +106,7 @@ export const extractLyricsErrorMessage = (error: Error): string =>
       MATERIAL_NOT_FOUND: 'Bản nhạc không còn tồn tại. Vui lòng tải lại trang.',
       MATERIAL_NOT_SHEET_MUSIC: 'Chỉ trích được lời từ bản nhạc dạng PDF hoặc ảnh.',
       EXTERNAL_AI_FAILED: 'Không đọc được lời từ bản nhạc lúc này. Vui lòng thử lại sau hoặc gõ lời trực tiếp.',
-      LYRICS_EXTRACTION_INTERRUPTED: 'Máy chủ khởi động lại khi đang trích lời. Vui lòng thử lại.',
+      LYRICS_EXTRACTION_INTERRUPTED: 'Quá trình trích lời bị gián đoạn. Vui lòng thử lại.',
       LYRICS_EXTRACTION_NOT_FOUND: 'Kết quả trích lời đã hết hạn. Vui lòng trích lại.',
     },
     'Không thể trích lời bài hát. Vui lòng thử lại.',

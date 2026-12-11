@@ -73,10 +73,10 @@ describe('LoginPage', () => {
   })
 
   it.each([
-    [new ApiError(401, { code: 'AUTH_INVALID_CREDENTIALS' }), 'Email hoặc mật khẩu không chính xác.'],
-    [new ApiError(403, { code: 'AUTH_ACCOUNT_INACTIVE' }), 'Tài khoản đã bị vô hiệu hoá'],
+    [new ApiError(401, { code: 'AUTH_INVALID_CREDENTIALS' }), 'Email hoặc mật khẩu chưa chính xác'],
+    [new ApiError(403, { code: 'AUTH_ACCOUNT_INACTIVE' }), 'Tài khoản hiện đang ngừng hoạt động'],
     // BE 14dabd3: more than 10 attempts a minute from one address.
-    [new ApiError(429, { code: 'RATE_LIMIT_EXCEEDED' }), 'Bạn đã thử đăng nhập quá nhiều lần'],
+    [new ApiError(429, { code: 'RATE_LIMIT_EXCEEDED' }), 'Tạm thời giới hạn đăng nhập'],
     [new ApiError(500, { code: 'INTERNAL_ERROR' }), 'Không thể đăng nhập lúc này'],
     [new TypeError('Failed to fetch'), 'Không thể đăng nhập lúc này'],
   ])('explains %s', async (error, text) => {
@@ -106,7 +106,7 @@ describe('LoginPage', () => {
     renderPage(<LoginPage />, '/login')
 
     submitCredentials()
-    const message = await screen.findByText('Email hoặc mật khẩu không chính xác.')
+    const message = await screen.findByText('Email hoặc mật khẩu chưa chính xác')
     expect(screen.queryByText('Đang xác thực tài khoản…')).toBeNull()
     await waitFor(() => expect(message.closest('[tabindex="-1"]')).toHaveFocus())
   })
@@ -142,7 +142,7 @@ describe('LoginPage', () => {
     await screen.findByRole('button', { name: 'Đăng nhập bằng Google' })
     google.signInAs('google-id-token')
 
-    expect(await screen.findByText('Tài khoản Google này chưa được cấp quyền vào Harmonia.')).toBeInTheDocument()
+    expect(await screen.findByText('Tài khoản Google này chưa được cấp quyền vào Harmonia')).toBeInTheDocument()
   })
 
   it('redraws the Google button once per width change, capped at 400 and left out under 200', async () => {

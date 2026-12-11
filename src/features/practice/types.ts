@@ -7,10 +7,10 @@ export type PracticeStatus = 'submitted' | 'passed' | 'needsRevision' | 'overdue
 export const practiceStatuses: PracticeStatus[] = ['submitted', 'needsRevision', 'passed', 'overdue']
 
 export const practiceStatusLabels: Record<PracticeStatus, string> = {
-  submitted: 'Chờ chấm',
-  passed: 'Đạt',
-  needsRevision: 'Cần chỉnh sửa',
-  overdue: 'Quá hạn',
+  submitted: 'Chờ nghe',
+  passed: 'Đạt yêu cầu',
+  needsRevision: 'Cần tập thêm',
+  overdue: 'Quá hạn gửi',
 }
 
 /** Manual review result (FE-43, LI-03, LI-05): never automatic. */
@@ -95,9 +95,9 @@ export type ParticipationStatus = 'invited' | 'confirmed' | 'declined' | 'unsure
 
 export const participationStatusLabels: Record<ParticipationStatus, string> = {
   invited: 'Chưa phản hồi',
-  confirmed: 'Xác nhận',
-  declined: 'Từ chối',
-  unsure: 'Chưa chắc chắn',
+  confirmed: 'Sẽ tham gia',
+  declined: 'Báo vắng',
+  unsure: 'Chưa chắc',
 }
 
 /** One active member's readiness for an event, as raw counts (`EventPreparationProgressDto`, FE-46). */

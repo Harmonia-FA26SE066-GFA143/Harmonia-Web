@@ -283,7 +283,7 @@ export function SongDetailPage() {
       { id: replacing.id, file, resetProgress, instrument },
       {
         onSuccess: () => {
-          message.success(resetProgress ? 'Đã thay file và xoá tiến độ học của ca viên.' : 'Đã thay file tài liệu.')
+          message.success(resetProgress ? 'Đã thay tệp và xoá tiến độ học của ca viên.' : 'Đã thay tệp tài liệu.')
           setReplacing(undefined)
         },
         // The same refusals as an upload (type, size, storage), plus a material deleted meanwhile.
@@ -397,7 +397,7 @@ export function SongDetailPage() {
           </div>
           <div className="ct-sheet-body">
             <Typography.Paragraph style={{ color: colors.textMuted }}>
-              Xem bản nhạc, đọc lời ca và nghe audio. Tài liệu được sắp theo từng nhóm bên dưới.
+              Xem bản nhạc, đọc lời bài hát và nghe âm thanh mẫu. Tài liệu được sắp theo từng nhóm bên dưới.
             </Typography.Paragraph>
             {materials.isPending && <SectionSkeleton rows={3} label="Đang tải tài liệu" />}
             {materials.isError && (

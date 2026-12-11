@@ -70,7 +70,7 @@ const columns: TableColumnsType<MemberProgress> = [
           {participationStatusLabels[status]}
         </StatusTag>
       ) : (
-        <Typography.Text style={muted}>Chưa gửi</Typography.Text>
+        <Typography.Text style={muted}>Chưa mời</Typography.Text>
       ),
   },
   {
@@ -184,7 +184,7 @@ export function ProgressTab() {
             id="progress-event"
             showSearch
             optionFilterProp="label"
-            placeholder="Chọn chương trình sắp tới"
+            placeholder="Chọn lễ sắp tới"
             loading={events.isPending}
             value={eventId}
             onChange={handleSelectEvent}
@@ -194,13 +194,13 @@ export function ProgressTab() {
         {eventId && progress.data !== undefined && rows.length > 0 && <ProgressChips rows={rows} />}
       </Flex>
       {events.isError && (
-        <ErrorState title="Không thể tải chương trình" error={events.error} hasData={events.data !== undefined} onRetry={() => events.refetch()} retrying={events.isFetching} />
+        <ErrorState title="Không thể tải danh sách lễ" error={events.error} hasData={events.data !== undefined} onRetry={() => events.refetch()} retrying={events.isFetching} />
       )}
       {events.data !== undefined && events.data.length === 0 && (
-        <EmptyState title="Không có chương trình sắp tới" description="Tiến độ chuẩn bị được xem theo chương trình đã công bố." />
+        <EmptyState title="Không có lễ sắp tới" description="Tiến độ chuẩn bị được xem theo lễ đã công bố." />
       )}
       {events.data !== undefined && events.data.length > 0 && !eventId && (
-        <EmptyState title="Chọn một chương trình" description="Chọn chương trình để xem tiến độ chuẩn bị của từng ca viên." />
+        <EmptyState title="Chọn một lễ" description="Chọn lễ để xem tiến độ chuẩn bị của từng ca viên." />
       )}
       {eventId && progress.isPending && <SectionSkeleton rows={6} label="Đang tải tiến độ" />}
       {progress.isError && (

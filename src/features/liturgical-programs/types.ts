@@ -7,8 +7,8 @@ export type SongListStatus = 'draft' | 'submitted' | 'approved' | 'rejected' | '
 
 export const songListStatusLabels: Record<SongListStatus, string> = {
   draft: 'Bản nháp',
-  submitted: 'Chờ xem xét',
-  approved: 'Đã phê duyệt',
+  submitted: 'Chờ duyệt',
+  approved: 'Đã duyệt',
   rejected: 'Bị từ chối',
   needsRevision: 'Yêu cầu chỉnh sửa',
 }
@@ -239,13 +239,13 @@ export function rescheduleConsequences(event: LiturgicalEvent, values: EventForm
   if (event.status !== 'published' || !moved) return []
   const lines: string[] = []
   const answered = status ? status.participation.confirmed + status.participation.declined + status.participation.unsure : 0
-  if (dateChanged && answered > 0) lines.push(`${answered} phản hồi tham gia sẽ trở về “Đã mời”: ca viên phải xác nhận lại.`)
+  if (dateChanged && answered > 0) lines.push(`${answered} phản hồi tham gia sẽ trở về “Chưa phản hồi” để ca viên xác nhận lại.`)
   if (dateChanged && status?.rosterFinalized) lines.push('Bảng phân công đã chốt sẽ mở lại thành bản nháp.')
   const upcoming = status ? status.rehearsalsTotal - status.rehearsalsHeld : 0
   const earlier = `${values.date}T${values.time.slice(0, 5)}` < `${event.date}T${event.time.slice(0, 5)}`
   if (earlier && upcoming > 0)
     lines.push(
-      `Có ${upcoming} buổi tập sắp tới. Nếu buổi nào kết thúc sau giờ lễ mới, thay đổi sẽ bị từ chối cho tới khi Ca trưởng dời buổi tập đó.`,
+      `Có ${upcoming} buổi tập sắp tới. Nếu có buổi kết thúc sau giờ lễ mới, chưa thể lưu giờ lễ mới cho tới khi Ca trưởng dời buổi tập đó.`,
     )
   lines.push('Ca trưởng và ca viên sẽ nhận thông báo đổi thời gian hoặc địa điểm.')
   return lines

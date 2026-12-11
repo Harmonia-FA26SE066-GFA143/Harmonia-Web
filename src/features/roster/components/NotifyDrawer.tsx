@@ -46,7 +46,7 @@ export function NotifyDrawer({ open, members, sending = false, onSend, onCancel 
     <FormDrawer
       open={open}
       title="Gửi thông báo phân công"
-      okText={selected.length ? `Gửi cho ${selected.length} thành viên` : 'Gửi thông báo'}
+      okText={selected.length ? `Gửi cho ${selected.length} ca viên` : 'Gửi thông báo'}
       cancelText={CANCEL_LABEL}
       size={component.drawer.sm}
       initialFocusRef={selectAllRef}
@@ -63,14 +63,14 @@ export function NotifyDrawer({ open, members, sending = false, onSend, onCancel 
     >
       <Flex vertical gap={spacing.sm}>
         <Typography.Paragraph style={{ color: colors.textMuted, margin: 0 }}>
-          Thành viên được chọn sẽ nhận thông báo về vị trí phục vụ của mình.
+            Ca viên được chọn sẽ nhận thông báo về vị trí phục vụ của mình.
         </Typography.Paragraph>
         {members.length >= 6 && (
           <Input
             allowClear
             prefix={<Icon name="search" />}
             value={search}
-            aria-label="Tìm thành viên nhận thông báo"
+          aria-label="Tìm ca viên nhận thông báo"
             placeholder="Tìm theo họ tên…"
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -84,7 +84,7 @@ export function NotifyDrawer({ open, members, sending = false, onSend, onCancel 
           Chọn tất cả ({selected.length}/{members.length})
         </Checkbox>
         {visible.length === 0 ? (
-          <Typography.Text style={{ color: colors.textMuted }}>Không có thành viên nào khớp từ khóa.</Typography.Text>
+          <Typography.Text style={{ color: colors.textMuted }}>Không có ca viên nào khớp từ khoá.</Typography.Text>
         ) : (
           <Checkbox.Group
             value={selected.filter((id) => visible.some((member) => member.memberId === id))}
@@ -96,7 +96,7 @@ export function NotifyDrawer({ open, members, sending = false, onSend, onCancel 
                 <Flex vertical gap={2}>
                   <Typography.Text strong>{member.fullName}</Typography.Text>
                   {member.positions && <Typography.Text style={{ color: colors.textMuted }}>{member.positions}</Typography.Text>}
-                  {member.notified && <Typography.Text style={{ color: colors.textMuted }}>Đã được báo</Typography.Text>}
+                  {member.notified && <Typography.Text style={{ color: colors.textMuted }}>Đã được thông báo</Typography.Text>}
                 </Flex>
               </Checkbox>
             ))}

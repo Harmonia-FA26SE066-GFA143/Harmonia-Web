@@ -8,9 +8,9 @@ import type { SongListStatus } from '@/features/liturgical-programs'
 export type ReviewDecision = 'approve' | 'requestRevision' | 'reject'
 
 export const reviewDecisionLabels: Record<ReviewDecision, string> = {
-  approve: 'Duyệt',
-  requestRevision: 'Yêu cầu sửa',
-  reject: 'Từ chối',
+  approve: 'Đã duyệt',
+  requestRevision: 'Đã yêu cầu chỉnh sửa',
+  reject: 'Đã từ chối',
 }
 
 /** Body of POST /api/song-lists/{id}/review: notes required unless approving, ≤ 1000. */

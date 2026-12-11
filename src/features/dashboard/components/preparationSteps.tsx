@@ -47,8 +47,8 @@ function participationSummary(counts?: PreparationStatus['participation']) {
   const total = counts.invited + counts.confirmed + counts.declined + counts.unsure
   if (total === 0) return ''
   return [
-    counts.declined > 0 && `${counts.declined} từ chối`,
-    counts.unsure > 0 && `${counts.unsure} chưa chắc chắn`,
+    counts.declined > 0 && `${counts.declined} báo vắng`,
+    counts.unsure > 0 && `${counts.unsure} chưa chắc`,
     counts.invited > 0 && `${counts.invited} chưa trả lời`,
   ]
     .filter(Boolean)
@@ -103,7 +103,7 @@ export function preparationSteps({ program, status, failed, reviewCount }: StepI
   const answered = participationSummary(status?.participation)
   const roster = item('Chốt phân công')
   const shortages = status?.rosterShortages ?? []
-  const rehearsals = item('Tập')
+  const rehearsals = item('Buổi tập')
   const practice = practiceStepState(status, unknown)
 
   return [
@@ -158,10 +158,10 @@ export function preparationSteps({ program, status, failed, reviewCount }: StepI
       icon: 'practice',
       state: practice.state,
       value: practice.value,
-      detail: status && status.practiceOverdue > 0 && `${status.practiceOverdue} lượt quá hạn nộp`,
+      detail: status && status.practiceOverdue > 0 && `${status.practiceOverdue} lượt quá hạn gửi`,
       to: `${paths.director.practice}${query}`,
       action: 'Mở tiến độ luyện tập',
-      links: reviewCount ? [{ to: paths.director.practice, text: `${reviewCount} bản thu chờ chấm` }] : undefined,
+      links: reviewCount ? [{ to: paths.director.practice, text: `${reviewCount} bản thu chờ nghe` }] : undefined,
     },
   ]
 }

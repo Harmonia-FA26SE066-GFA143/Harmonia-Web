@@ -207,7 +207,7 @@ describe('SkillCategoriesPage', () => {
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
 
-    expect(await screen.findByText('Máy chủ đang gặp sự cố. Vui lòng thử lại sau.')).toBeInTheDocument()
+    expect(await screen.findByText('Hệ thống đang tạm gián đoạn. Vui lòng thử lại sau ít phút.')).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: 'Tên kỹ năng' })).toHaveValue('Organ')
   })
 

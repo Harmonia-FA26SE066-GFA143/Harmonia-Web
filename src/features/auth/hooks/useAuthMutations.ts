@@ -40,7 +40,7 @@ export function useSignOut() {
       if (everywhere && !revoked) {
         message.warning({
           duration: 10,
-          content: 'Đã đăng xuất trên máy này, nhưng chưa đăng xuất được các thiết bị khác. Hãy đăng nhập lại và thử lại, hoặc đổi mật khẩu.',
+          content: 'Đã đăng xuất trên thiết bị này, nhưng chưa đăng xuất được khỏi các thiết bị khác. Vui lòng đăng nhập lại rồi thử lại, hoặc đổi mật khẩu.',
         })
       } else message.success(everywhere ? 'Đã đăng xuất khỏi mọi thiết bị.' : 'Đã đăng xuất.')
     },

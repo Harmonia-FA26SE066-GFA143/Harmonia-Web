@@ -36,7 +36,7 @@ export function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Quên mật khẩu?"
-      description="Nhập email đã đăng ký để nhận hướng dẫn đặt lại mật khẩu."
+      description="Xin vui lòng nhập địa chỉ email đã đăng ký để nhận liên kết đặt lại mật khẩu."
       footer={<Link to={paths.login}>Quay lại đăng nhập</Link>}
     >
       <ForgotPasswordForm

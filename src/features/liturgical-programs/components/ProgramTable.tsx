@@ -36,7 +36,7 @@ export function ProgramTable({ programs, selectedId, onSelect, onOpen, onPropose
   const columns: TableColumnsType<ProgramListItem> = [
     {
       key: 'name',
-      title: 'Chương trình',
+      title: 'Lễ',
       // Every column has a width and the layout is fixed, so the sum (892) is the table's floor: it fits the list card
       // beside the preview (916px at 1366, 974px at 1440/1920) and wider cards share the rest in proportion. Earlier
       // floors (`minWidth`) let tags and padding push the table to 1023px and cut the action column (G3-08).

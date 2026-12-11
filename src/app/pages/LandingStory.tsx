@@ -6,13 +6,13 @@ import { gold } from '@/styles/tokens'
 import './landing-motion.css'
 
 const chapters = [
-  { numeral: 'I', title: 'Chương trình hình thành', who: 'Ca trưởng', text: 'Ca trưởng chọn bài cho từng phần của Thánh lễ, ngay trên lịch phụng vụ của giáo xứ.' },
-  { numeral: 'II', title: 'Cha xứ duyệt', who: 'Cha xứ', text: 'Cha xứ duyệt danh sách, yêu cầu sửa hoặc từ chối kèm ghi chú. Ca trưởng đọc được ngay lý do.' },
+  { numeral: 'I', title: 'Lập danh sách bài hát', who: 'Ca trưởng', text: 'Ca trưởng chọn bài cho từng phần của Thánh lễ, ngay trên lịch phụng vụ của giáo xứ.' },
+  { numeral: 'II', title: 'Cha xứ duyệt danh sách bài hát', who: 'Cha xứ', text: 'Cha xứ xem và phê duyệt danh sách bài hát, hoặc gửi ghi chú góp ý để Ca trưởng điều chỉnh kịp thời.' },
   {
     numeral: 'III',
     title: 'Ca đoàn tập và phân công',
     who: 'Cả ca đoàn',
-    text: 'Ca viên trả lời trên điện thoại: có, không hay chưa chắc. Ca trưởng phân công đủ người cho từng bè, từng nhạc cụ, điểm danh buổi tập và nhận xét bản thu.',
+    text: 'Ca viên xác nhận tham gia trên điện thoại. Ca trưởng phân công đủ người cho từng bè và nhạc cụ, điểm danh buổi tập và nhận xét bản thu luyện tập.',
   },
   { numeral: 'IV', title: 'Sẵn sàng cử hành', who: 'Giáo xứ', text: 'Đến ngày lễ, mỗi phần việc đã có người lo, và ca đoàn phục vụ Thánh lễ.' },
 ]
@@ -69,7 +69,7 @@ export function LandingStory() {
             Từ danh sách bài hát đến ngày cử hành
           </Typography.Title>
           <Typography.Paragraph className="landing-story__lead">
-            Mỗi Chúa Nhật trên lịch là một chương trình. Mỗi phần việc có người lo, và ai cũng thấy phần nào còn thiếu.
+            Mỗi Chúa Nhật trên lịch là một Thánh lễ cần chuẩn bị. Mỗi phần việc có người lo, và ai cũng thấy phần nào còn thiếu.
           </Typography.Paragraph>
         </ScrollReveal>
         <div className="landing-story__chapters-wrap" style={{ '--story-progress': progress } as CSSProperties}>
@@ -100,7 +100,7 @@ export function LandingStory() {
         </div>
       </div>
 
-      <aside aria-label="Tờ chương trình minh hoạ" className="landing-sheet">
+      <aside aria-label="Danh sách bài hát minh hoạ" className="landing-sheet">
         <span aria-hidden className="landing-sheet__top-rule" />
         <span aria-hidden className={`landing-sheet__ribbon${shown(3)}`} style={{ background: gold.line }} />
         <div className="landing-sheet__head">
@@ -135,7 +135,7 @@ export function LandingStory() {
           <span aria-hidden className="landing-sheet__ready-dot" />
           Sẵn sàng cử hành
         </p>
-        <p className="landing-sheet__label">Minh hoạ, không phải dữ liệu thật</p>
+        <p className="landing-sheet__label">Ví dụ minh hoạ quy trình chuẩn bị Thánh lễ</p>
       </aside>
     </section>
   )

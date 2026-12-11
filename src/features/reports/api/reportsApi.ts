@@ -111,7 +111,7 @@ const toRow: Record<AdminReportKind, (dto: never) => ReportRow> = {
       ...rest,
       eventDate: day(eventDate),
       time: time.slice(0, 5),
-      title: title || 'Sự kiện phụng vụ',
+      title: title || 'Lễ',
       liturgicalSeasonName: liturgicalSeasonName ?? undefined,
     },
   }),

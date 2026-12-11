@@ -92,6 +92,6 @@ describe('SettingsPage', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Cho nộp bài tập trễ hạn' }))
     fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
-    expect(await screen.findByText(/^Đã lưu 1 trên 2 thiết lập, phần còn lại chưa lưu\./)).toBeInTheDocument()
+    expect(await screen.findByText(/^Đã lưu 1\/2 thiết lập, các mục còn lại chưa lưu được\./)).toBeInTheDocument()
   })
 })

@@ -41,8 +41,8 @@ export function ErrorState({
       ? 'Không có kết nối mạng. Vui lòng kiểm tra kết nối rồi thử lại.'
       : error && typeof error === 'object' && 'status' in error && typeof error.status === 'number' && error.status >= 500
         ? hasData
-          ? 'Máy chủ đang gặp sự cố. Dữ liệu hiện có vẫn được giữ; vui lòng thử lại sau.'
-          : 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.'
+          ? 'Hệ thống đang tạm gián đoạn. Thông tin đang hiển thị vẫn được giữ nguyên; vui lòng thử lại sau.'
+          : 'Hệ thống đang tạm gián đoạn. Vui lòng thử lại sau ít phút.'
         : 'Đã xảy ra sự cố khi tải dữ liệu. Vui lòng thử lại.')
   const actions =
     onRetry || extra ? (

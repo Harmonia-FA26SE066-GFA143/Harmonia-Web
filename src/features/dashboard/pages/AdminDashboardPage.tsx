@@ -33,7 +33,7 @@ export function AdminDashboardPage() {
       <PageHeader
         title="Tổng quan"
         breadcrumb={[{ title: 'Quản trị hệ thống' }, { title: 'Tổng quan' }]}
-        description="Hoạt động của hệ thống và việc đang chờ bạn."
+        description="Hoạt động của hệ thống và các yêu cầu đang chờ xử lý."
       />
       <StaggerGroup as="div" className="dash-admin-stack" staggerMs={55}>
         {/* The Admin keeps the liturgical calendar in sync; every overview opens on the same season. */}

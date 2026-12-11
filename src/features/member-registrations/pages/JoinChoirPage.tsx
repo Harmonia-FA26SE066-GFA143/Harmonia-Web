@@ -16,7 +16,7 @@ const failureMessage = (error: Error) =>
       RATE_LIMIT_EXCEEDED: 'Bạn đã gửi nhiều lần trong thời gian ngắn. Vui lòng thử lại sau 10 phút.',
       VALIDATION_FAILED: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại các ô rồi gửi lại.',
       // The chosen choir was switched off or removed meanwhile (MemberRegistrationService.cs:27-30).
-      CHOIR_NOT_FOUND: 'Ca đoàn bạn chọn không còn nhận thành viên. Vui lòng chọn ca đoàn khác hoặc để trống.',
+      CHOIR_NOT_FOUND: 'Ca đoàn bạn chọn không còn nhận yêu cầu tham gia. Vui lòng chọn ca đoàn khác hoặc để trống.',
     },
     'Không thể gửi yêu cầu. Vui lòng thử lại.',
   )
@@ -51,7 +51,7 @@ export function JoinChoirPage() {
       <AuthCard
         icon={<Icon name="check-circle" />}
         title="Đã nhận yêu cầu tham gia"
-        description="Đây là yêu cầu tham gia, chưa phải tài khoản đăng nhập. Quản trị viên sẽ xem xét. Nếu được chấp nhận, bạn sẽ nhận email có mật khẩu đầu tiên."
+        description="Cảm ơn bạn đã đăng ký tham gia phục vụ ca đoàn. Quản trị viên giáo xứ sẽ xem xét thông tin; khi yêu cầu được chấp nhận, mật khẩu đăng nhập ban đầu sẽ được gửi qua email của bạn."
       >
         <Button type="primary" block onClick={() => navigate(paths.home)}>Về trang chủ</Button>
       </AuthCard>
@@ -73,7 +73,7 @@ export function JoinChoirPage() {
       compact
       scene="apse"
       title="Đăng ký tham gia ca đoàn"
-      description="Gửi thông tin để Quản trị viên xem xét. Yêu cầu này chưa tạo tài khoản đăng nhập."
+      description="Điền thông tin để gửi đăng ký tới Quản trị viên giáo xứ. Tài khoản đăng nhập sẽ được gửi qua email sau khi yêu cầu được chấp nhận."
       footer={<Link to={paths.login}>Đã có tài khoản? Đăng nhập</Link>}
     >
       <Form<RegistrationValues>
@@ -106,12 +106,12 @@ export function JoinChoirPage() {
             <Form.Item
               name="email"
               label="Email"
-              extra="Nhận mật khẩu đầu khi được duyệt."
+              extra="Nhận mật khẩu ban đầu khi được duyệt."
               rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập email.' }, { type: 'email', message: 'Vui lòng nhập email dạng ten@giaoxu.org.' }, { max: 256, message: 'Vui lòng nhập tối đa 256 ký tự.' }]}
             >
               <Input type="email" autoComplete="email" placeholder="ten@giaoxu.org" />
             </Form.Item>
-            <Form.Item name="preferredChoirId" label="Ca đoàn mong muốn" extra="Để Quản trị viên xếp ca đoàn.">
+            <Form.Item name="preferredChoirId" label="Ca đoàn mong muốn" extra="Giúp Quản trị viên xếp vào ca đoàn phù hợp.">
               <Select
                 {...SELECT_POPUP_PROPS}
                 allowClear
@@ -124,7 +124,7 @@ export function JoinChoirPage() {
           <Form.Item
             name="email"
             label="Email"
-            extra="Mật khẩu đầu tiên sẽ gửi tới email này nếu yêu cầu được chấp nhận."
+            extra="Mật khẩu ban đầu sẽ được gửi tới email này nếu yêu cầu được chấp nhận."
             rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập email.' }, { type: 'email', message: 'Vui lòng nhập email dạng ten@giaoxu.org.' }, { max: 256, message: 'Vui lòng nhập tối đa 256 ký tự.' }]}
           >
             <Input type="email" autoComplete="email" placeholder="ten@giaoxu.org" />
@@ -138,7 +138,7 @@ export function JoinChoirPage() {
             type="error"
             showIcon
             title={failureMessage(submit.error)}
-            description={fieldsOf(submit.error).length > 0 ? `Ô cần xem lại: ${fieldsOf(submit.error).join(', ')}.` : undefined}
+            description={fieldsOf(submit.error).length > 0 ? `Mục cần kiểm tra lại: ${fieldsOf(submit.error).join(', ')}.` : undefined}
             style={{ marginBottom: spacing.md }}
           />
         )}

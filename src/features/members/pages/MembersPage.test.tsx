@@ -72,7 +72,7 @@ describe('MembersPage', () => {
     renderPage(<MembersPage />, '/m')
 
     const table = await screen.findByRole('table')
-    expect(within(table).getByRole('columnheader', { name: 'Bè & Kỹ năng' })).toBeInTheDocument()
+    expect(within(table).getByRole('columnheader', { name: 'Bè & kỹ năng' })).toBeInTheDocument()
     expect(within(table).getByRole('columnheader', { name: 'Thao tác' })).toBeInTheDocument()
     expect(within(table).getByText('Chưa cập nhật')).toBeInTheDocument()
     expect(within(table).getByText('Chưa phân bè')).toBeInTheDocument()
@@ -86,12 +86,12 @@ describe('MembersPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Xem hồ sơ Nguyễn Thị Lan' }))
     const view = within(await screen.findByRole('dialog', { name: 'Hồ sơ ca viên' }))
-    expect(view.getByText('Bè & Kỹ năng đã duyệt')).toBeInTheDocument()
+    expect(view.getByText('Bè & kỹ năng đã duyệt')).toBeInTheDocument()
     expect(view.queryByRole('button', { name: /thu hồi|revoke/i })).toBeNull()
 
     fireEvent.click(view.getByRole('button', { name: 'Chỉnh sửa hồ sơ' }))
     const form = within(await screen.findByRole('dialog', { name: 'Chỉnh sửa hồ sơ' }))
-    expect(form.getByText('Bè (từ kỹ năng đã duyệt)')).toBeInTheDocument()
+    expect(form.getByText('Bè (theo hồ sơ đã duyệt)')).toBeInTheDocument()
     expect(form.getByText(/Họ tên và email thuộc tài khoản/)).toBeInTheDocument()
     expect(form.queryByText(/không bắt buộc/)).toBeNull()
   })
@@ -149,10 +149,10 @@ describe('MembersPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /Chỉnh sửa hồ sơ Nguyễn Thị Lan/ }))
     const form = within(await screen.findByRole('dialog', { name: 'Chỉnh sửa hồ sơ' }))
-    expect(form.queryByText(/gỡ khỏi xác nhận tham gia và phân công/)).toBeNull()
+    expect(form.queryByText(/gỡ khỏi danh sách xác nhận tham gia và phân công/)).toBeNull()
     fireEvent.mouseDown(form.getByLabelText('Trạng thái'))
     fireEvent.click((await screen.findAllByTitle('Tạm nghỉ')).find((node) => node.classList.contains('ant-select-item-option')) as HTMLElement)
-    expect(await form.findByText(/gỡ khỏi xác nhận tham gia và phân công/)).toBeInTheDocument()
+    expect(await form.findByText(/gỡ khỏi danh sách xác nhận tham gia và phân công/)).toBeInTheDocument()
   })
 
   it('offers only the profile view for a profile kept after a role change (B46)', async () => {

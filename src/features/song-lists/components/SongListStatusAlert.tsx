@@ -19,7 +19,7 @@ export function SongListStatusAlert({ list }: Readonly<{ list: SongList }>) {
           type="info"
           showIcon
           title={`${version} đã gửi duyệt${at(list.submittedAt)}. Đang chờ Cha xứ xem xét.`}
-          description="Danh sách chỉ xem trong lúc chờ duyệt."
+          description="Danh sách tạm thời không thể chỉnh sửa trong lúc chờ Cha xứ duyệt."
         />
       )
     case 'needsRevision':
@@ -46,7 +46,7 @@ export function SongListStatusAlert({ list }: Readonly<{ list: SongList }>) {
           type="success"
           showIcon
           title={`${version} đã được phê duyệt${at(list.decidedAt)}.`}
-          description={[note, 'Danh sách đã khoá, chỉ xem.'].filter(Boolean).join(' ')}
+          description={[note, 'Danh sách đã khoá, không thể chỉnh sửa.'].filter(Boolean).join(' ')}
         />
       )
   }

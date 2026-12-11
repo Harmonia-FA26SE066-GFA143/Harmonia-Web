@@ -63,8 +63,8 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
       )}
       {submissions.data !== undefined && total === 0 && (
         <EmptyState
-          title={status === 'submitted' ? 'Không có bản thu nào chờ chấm' : 'Không có bản thu nào'}
-          description="Ca viên nộp bản thu trên ứng dụng di động; bản thu mới sẽ xuất hiện tại đây."
+          title={status === 'submitted' ? 'Không có bản thu nào chờ nghe' : 'Không có bản thu nào'}
+          description="Ca viên gửi bản thu trên ứng dụng di động; bản thu mới sẽ xuất hiện tại đây."
         />
       )}
       {submissions.data !== undefined && total > 0 && (

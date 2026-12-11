@@ -54,10 +54,10 @@ export function SessionSummary({
       {programUnknown && !program ? null : program ? (
         <>
           Tập cho {program.eventName} · {formatProgramDate(program.date)} ·{' '}
-          <Link to={generatePath(paths.director.programDetail, { programId: program.id })}>Xem chương trình</Link>
+          <Link to={generatePath(paths.director.programDetail, { programId: program.id })}>Xem lễ</Link>
         </>
       ) : (
-        'Không gắn chương trình'
+        'Không gắn lễ'
       )}
     </>
   )

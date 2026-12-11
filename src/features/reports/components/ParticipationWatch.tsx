@@ -9,10 +9,10 @@ import { MemberWatch } from './AttendanceWatch'
 
 // Words of `ParticipationStatus` as the practice progress tab names them.
 const answers = [
-  { key: 'confirmed', cell: 'confirmedCount', label: 'Xác nhận', color: outcomeColors.good },
-  { key: 'unsure', cell: 'unsureCount', label: 'Chưa chắc chắn', color: outcomeColors.late },
+  { key: 'confirmed', cell: 'confirmedCount', label: 'Sẽ tham gia', color: outcomeColors.good },
+  { key: 'unsure', cell: 'unsureCount', label: 'Chưa chắc', color: outcomeColors.late },
   { key: 'invited', cell: 'invitedCount', label: 'Chưa phản hồi', color: outcomeColors.excused },
-  { key: 'declined', cell: 'declinedCount', label: 'Từ chối', color: outcomeColors.missed },
+  { key: 'declined', cell: 'declinedCount', label: 'Báo vắng', color: outcomeColors.missed },
 ] as const
 
 const watchMarks = answers.map(({ cell, label, color }) => ({ key: cell, label: label.toLowerCase(), color }))
@@ -69,7 +69,7 @@ export function ParticipationWatch({ filters }: Readonly<{ filters: ReportFilter
         kind="participation"
         filters={filters}
         title="Cần quan tâm — phản hồi tham gia"
-        subtitle="chưa trả lời, từ chối"
+        subtitle="chưa phản hồi, chưa chắc, báo vắng"
         marks={watchMarks}
         rank={(rows) =>
           rows
@@ -84,14 +84,14 @@ export function ParticipationWatch({ filters }: Readonly<{ filters: ReportFilter
         tail={(row) => {
           if (cellCount(row, 'invitedCount') > 0) return `${cellCount(row, 'invitedCount')} chưa phản hồi`
           if (cellCount(row, 'unsureCount') > 0) return `${cellCount(row, 'unsureCount')} chưa chắc`
-          return `${cellCount(row, 'declinedCount')} từ chối`
+          return `${cellCount(row, 'declinedCount')} báo vắng`
         }}
         empty={(rows) => {
           if (rows.length === 0) return 'Chưa có ca viên nào trong kỳ này.'
           if (participationTotals(rows).sent === 0) return 'Chưa có lời mời tham gia nào trong kỳ này.'
           return 'Mọi lời mời trong kỳ đều đã được xác nhận.'
         }}
-        legend="Thanh: xác nhận · chưa chắc chắn · chưa phản hồi · từ chối."
+        legend="Thanh: sẽ tham gia · chưa chắc · chưa phản hồi · báo vắng."
         loadingLabel="Đang tải phản hồi tham gia"
         errorTitle="Không thể tải phản hồi tham gia"
       />

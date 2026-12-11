@@ -132,7 +132,7 @@ describe('ChangePasswordPage', () => {
     const change = vi.spyOn(authApi, 'changePassword').mockResolvedValue()
     renderPage(<ChangePasswordPage />, '/change-password')
 
-    expect(screen.getByText(/mật khẩu được gửi qua email/)).toBeInTheDocument()
+    expect(screen.getByText(/mật khẩu ban đầu nhận qua email/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument()
     submit('EmailPass12', 'Matkhau123')
 

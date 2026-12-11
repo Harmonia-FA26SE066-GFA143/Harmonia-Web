@@ -13,32 +13,32 @@ export interface ReportDefinition {
 export const reportDefinitions: Record<AdminReportKind, ReportDefinition> = {
   serviceHistory: {
     label: 'Lịch sử phục vụ',
-    description: 'Các sự kiện đã diễn ra và kết quả chuẩn bị của ca đoàn cho từng sự kiện.',
+    description: 'Các lễ đã diễn ra và kết quả chuẩn bị của ca đoàn cho từng lễ.',
     emptyTitle: 'Chưa có lịch sử phục vụ',
   },
   songUsage: {
     label: 'Sử dụng bài hát',
-    description: 'Số sự kiện đã diễn ra có bài hát trong danh sách đã duyệt.',
+    description: 'Số Thánh lễ đã diễn ra có bài hát nằm trong danh sách bài hát đã duyệt.',
     emptyTitle: 'Chưa có dữ liệu sử dụng bài hát',
   },
   userActivity: {
     label: 'Hoạt động người dùng',
-    description: 'Mỗi tài khoản: lần đăng nhập gần nhất và các thao tác nhạy cảm trong khoảng thời gian.',
+    description: 'Lần đăng nhập gần nhất và số lần đổi mật khẩu, cập nhật tài khoản của từng người dùng trong kỳ đang xem.',
     emptyTitle: 'Chưa có dữ liệu hoạt động',
   },
   rehearsalAttendance: {
     label: 'Điểm danh',
-    description: 'Kết quả điểm danh của mỗi ca viên đang sinh hoạt qua các buổi tập trong khoảng thời gian.',
+    description: 'Kết quả điểm danh của từng ca viên đang sinh hoạt qua các buổi tập trong kỳ đang xem.',
     emptyTitle: 'Chưa có dữ liệu điểm danh',
   },
   participation: {
     label: 'Xác nhận tham gia',
-    description: 'Câu trả lời của mỗi ca viên đang sinh hoạt cho các yêu cầu xác nhận tham gia.',
+    description: 'Phản hồi của từng ca viên đang sinh hoạt trước các lời mời phục vụ lễ.',
     emptyTitle: 'Chưa có dữ liệu xác nhận tham gia',
   },
   assignmentCompletion: {
     label: 'Hoàn thành bài tập',
-    description: 'Bài tập đến hạn trong khoảng thời gian của mỗi ca viên, theo lần nộp mới nhất.',
+    description: 'Kết quả bài tập đến hạn trong kỳ đang xem của từng ca viên, tính theo bản thu mới nhất.',
     emptyTitle: 'Chưa có dữ liệu bài tập',
   },
 }

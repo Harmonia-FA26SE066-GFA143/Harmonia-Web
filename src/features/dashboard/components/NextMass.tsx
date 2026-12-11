@@ -90,7 +90,7 @@ export function NextMassPanel({ program, reviewCount }: Readonly<{ program: Prog
       </div>
       <div className="next-mass__body">
         {/* The question the screen answers; "Chúa nhật" only when the Mass falls on a Sunday. */}
-        <h3 className="hm-rubric">{date.day() === 0 ? 'Chúa nhật này đã sẵn sàng chưa?' : 'Thánh lễ này đã sẵn sàng chưa?'}</h3>
+        <h3 className="hm-rubric">{date.day() === 0 ? 'Chúa Nhật này đã sẵn sàng chưa?' : 'Thánh lễ này đã sẵn sàng chưa?'}</h3>
         {prep.isError && (
           <ErrorState
             headingLevel={3}
@@ -119,7 +119,7 @@ export function NextMassPanel({ program, reviewCount }: Readonly<{ program: Prog
           )
         )}
         <Link to={generatePath(paths.director.programDetail, { programId: program.id })} className="next-mass__more">
-          Xem chương trình <Icon name="arrow-right" />
+          Xem lễ <Icon name="arrow-right" />
         </Link>
       </div>
     </section>

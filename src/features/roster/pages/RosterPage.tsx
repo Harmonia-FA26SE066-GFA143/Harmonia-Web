@@ -67,7 +67,7 @@ export function RosterPage() {
         style={{ width: 360, maxWidth: '100%' }}
       />
       <SongListStatusTag status={current.songListStatus} />
-      <Link to={generatePath(paths.director.programDetail, { programId: current.id })}>Xem chương trình</Link>
+      <Link to={generatePath(paths.director.programDetail, { programId: current.id })}>Xem lễ</Link>
     </>
   )
   const revise = songList.data?.status === 'needsRevision' || songList.data?.status === 'rejected'
@@ -96,7 +96,7 @@ export function RosterPage() {
       {programs.data !== undefined && !program && !searchParams.get('programId') && (
         <>
           <NoChoirNotice />
-          <EmptyState title="Chưa có chương trình phụng vụ" />
+          <EmptyState title="Chưa có lễ" />
         </>
       )}
       {program && !panelShown && (
@@ -104,7 +104,7 @@ export function RosterPage() {
           <div className="ctb-filters">{picker(program)}</div>
           <LeadChoirNotice eventId={program.id} />
           {/* The backend refuses every roster change once the day has passed (LITURGICAL_EVENT_ALREADY_PASSED). */}
-          {isPast && <Alert type="info" showIcon title="Chương trình đã qua: không thay đổi phân công được nữa." />}
+          {isPast && <Alert type="info" showIcon title="Lễ đã qua: không thay đổi phân công được nữa." />}
           {failed && (
             <ErrorState
               title="Không thể tải dữ liệu phân công"
@@ -152,7 +152,7 @@ export function RosterPage() {
             >
               <LeadChoirNotice eventId={program.id} />
               {/* LITURGICAL_EVENT_ALREADY_PASSED: changes close at the Mass, finalizing and notices at the end of its day. */}
-              {isPast && <Alert type="info" showIcon title="Chương trình đã qua: không thay đổi phân công được nữa." />}
+              {isPast && <Alert type="info" showIcon title="Lễ đã qua: không thay đổi phân công được nữa." />}
               {!isPast && started && (
                 <Alert
                   type="info"
@@ -168,7 +168,7 @@ export function RosterPage() {
                   title="Chưa gửi yêu cầu xác nhận tham gia"
                   description={
                     <>
-                      Chỉ phân công được ca viên trả lời Xác nhận hoặc Chưa chắc chắn.{' '}
+                      Chỉ phân công được ca viên trả lời Sẽ tham gia hoặc Chưa chắc.{' '}
                       <Link to={`${paths.director.participation}?programId=${program.id}`}>Gửi yêu cầu xác nhận</Link>
                     </>
                   }

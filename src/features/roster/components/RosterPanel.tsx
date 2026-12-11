@@ -55,7 +55,7 @@ const uniqueMembers = (lines: RosterAssignment[], songs: RosterSong[]) => {
   for (const line of lines) {
     const entry = byMember.get(line.memberId) ?? { memberId: line.memberId, fullName: line.memberName, places: [], notified: true }
     entry.notified &&= Boolean(line.notifiedAt)
-    const where = line.songListItemId ? titles.get(line.songListItemId) : 'cả buổi lễ'
+    const where = line.songListItemId ? titles.get(line.songListItemId) : 'cả Thánh lễ'
     entry.places.push(`${voicePartName(line.skillName)}${where ? ` · ${where}` : ''}`)
     byMember.set(line.memberId, entry)
   }
@@ -71,9 +71,9 @@ function formatFinalizeError(error: Error, lines: RosterAssignment[], songs: Ros
   if (!line) return { content: text, duration: undefined }
   const song = line.songListItemId ? songs.find((item) => item.id === line.songListItemId)?.title : undefined
   // A whole-service line has no song; a song line whose song is no longer listed names the member and skill only.
-  const place = line.songListItemId ? song : 'cả buổi lễ'
-  const where = [line.memberName, line.skillName, place].filter(Boolean).join(' · ')
-  return { content: `${text} Dòng cần sửa: ${where}.`, duration: 8 }
+  const place = line.songListItemId ? song : 'cả Thánh lễ'
+  const where = [line.memberName, voicePartName(line.skillName), place].filter(Boolean).join(' · ')
+  return { content: `${text} Vị trí cần sửa: ${where}.`, duration: 8 }
 }
 
 function resolveStaffingStatus(params: {
@@ -92,8 +92,8 @@ function resolveStaffingStatus(params: {
   }
   if (reqsPending) return { text: 'Đang kiểm tra yêu cầu…', style: { color: colors.textMuted } }
   if (reqsError) return { text: UNKNOWN_METRIC_LABEL, style: { color: colors.textMuted } }
-  if (declaredCount === 0 && linesLength === 0) return { text: 'Chưa khai báo yêu cầu vị trí', style: { color: colors.textMuted } }
-  return { text: 'Đủ người cho mọi vị trí đã khai' }
+  if (declaredCount === 0 && linesLength === 0) return { text: 'Chưa thêm vị trí cần phân công', style: { color: colors.textMuted } }
+  return { text: 'Đủ người cho mọi vị trí cần phân công' }
 }
 
 /**
@@ -126,8 +126,8 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
       return
     }
     modal.confirm({
-      title: 'Bỏ thay đổi yêu cầu nhân sự chưa lưu?',
-      content: 'Yêu cầu nhân sự bạn vừa chỉnh sửa sẽ mất nếu chuyển sang phần khác.',
+      title: 'Bỏ thay đổi số người cần chưa lưu?',
+      content: 'Số người cần bạn vừa chỉnh sửa sẽ mất nếu chuyển sang phần khác.',
       okText: 'Bỏ thay đổi',
       okButtonProps: { danger: true },
       cancelText: 'Ở lại',
@@ -181,7 +181,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const runSuggestion = () =>
     suggest.mutate(undefined, {
       onSuccess: ({ isAiGenerated }) =>
-        message.success(isAiGenerated ? 'Đã gợi ý phân công.' : 'Đã gợi ý phân công theo quy tắc dự phòng của hệ thống.'),
+        message.success(isAiGenerated ? 'Đã gợi ý phân công.' : 'Đã gợi ý phân công tự động.'),
       onError: failed('Không thể gợi ý phân công. Vui lòng thử lại.'),
     })
   const handleSuggest = () =>
@@ -225,7 +225,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     const short = shortages.data.filter((item) => item.songListItemId === null).length
     modal.confirm({
       title: 'Chốt nhạc công?',
-      content: `${short ? `Cả buổi lễ còn ${short} vai thiếu người. ` : ''}Sau khi chốt, bạn gửi được thông báo cho nhạc công ngay, trước khi danh sách bài được duyệt. Vai cả buổi lễ vẫn sửa được tới trước giờ lễ; gợi ý lại không đổi các vai đã chốt.`,
+      content: `${short ? `Cả Thánh lễ còn ${short} vị trí thiếu người. ` : ''}Sau khi chốt, bạn gửi được thông báo cho nhạc công ngay, trước khi danh sách bài được duyệt. Vị trí cho cả Thánh lễ vẫn sửa được tới trước giờ lễ; gợi ý lại không đổi các vị trí đã chốt.`,
       okText: 'Chốt nhạc công',
       cancelText: CANCEL_LABEL,
       onOk: () =>
@@ -241,7 +241,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     modal.confirm({
       title: 'Mở lại phân công?',
       content:
-        'Phân công trở về bản nháp để bạn sửa yêu cầu nhân sự và người phục vụ. Ca viên đã được báo sẽ nhận thông báo phân công đang được điều chỉnh; khi chốt lại, chỉ người mới được xếp nhận thông báo.',
+        'Phân công trở về bản nháp để bạn sửa số người cần và người phục vụ. Ca viên đã được thông báo sẽ nhận thông báo phân công đang được điều chỉnh; khi chốt lại, chỉ ca viên mới được xếp nhận thông báo.',
       okText: 'Mở lại',
       cancelText: CANCEL_LABEL,
       focusable: { autoFocusButton: 'cancel' },
@@ -259,7 +259,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
       { rosterId: current.id, memberIds },
       {
         onSuccess: () => {
-          message.success(`Đã gửi thông báo phân công cho ${memberIds.length} thành viên.`)
+          message.success(`Đã gửi thông báo phân công cho ${memberIds.length} ca viên.`)
           setNotifying(false)
         },
         onError: failed('Không thể gửi thông báo. Vui lòng thử lại.'),
@@ -334,8 +334,8 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   return (
     <>
     {/* Another program chosen above or another page: the unsaved staffing is asked about first (form-input audit B1). */}
-    <LeaveGuard when={cardDirty} title="Bỏ thay đổi yêu cầu nhân sự chưa lưu?" includeSearch>
-      Yêu cầu nhân sự bạn vừa chỉnh sửa sẽ mất nếu rời khỏi chương trình này.
+    <LeaveGuard when={cardDirty} title="Bỏ thay đổi số người cần chưa lưu?" includeSearch>
+      Số người cần bạn vừa chỉnh sửa sẽ mất nếu rời khỏi lễ này.
     </LeaveGuard>
     {head(actions, statusTag)}
     <Flex vertical gap={spacing.lg}>
@@ -386,7 +386,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
                 disabled={!canJump}
                 onClick={() => switchSong(shortage.songListItemId ?? undefined)}
               >
-                {shortage.songListItemId === null ? 'Cả buổi lễ' : (shortage.songTitle ?? targetSong?.title ?? 'Bài hát')} · {voicePartName(shortage.skillName)} (-{missing})
+                {shortage.songListItemId === null ? 'Cả Thánh lễ' : (shortage.songTitle ?? targetSong?.title ?? 'Bài hát')} · {voicePartName(shortage.skillName)} (-{missing})
               </Button>
             )
           })}
@@ -401,7 +401,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
           description={
             editLocked
               ? undefined
-              : 'Vẫn thêm, thay, gỡ người và sửa yêu cầu nhân sự được tới trước giờ lễ. Người được xếp sau khi chốt cần được gửi thông báo.'
+              : 'Vẫn thêm, thay, gỡ ca viên và sửa số người cần được tới trước giờ lễ. Ca viên được xếp sau khi chốt cần được gửi thông báo.'
           }
         />
       )}
@@ -409,7 +409,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         <Alert
           type="warning"
           showIcon
-          title={`${unnotified.length} người chưa được báo vị trí phục vụ.`}
+          title={`${unnotified.length} ca viên chưa được báo vị trí phục vụ.`}
           action={
             <Button size="small" onClick={() => setNotifying(true)}>
               Gửi thông báo
@@ -422,7 +422,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
           type="info"
           showIcon
           title={`Đã chốt nhạc công lúc ${formatDateTime(current.wholeServiceFinalizedAt)}.`}
-          description="Gửi thông báo được cho nhạc công ngay. Vai cả buổi lễ và phần theo bài vẫn sửa được tới trước giờ lễ."
+          description="Gửi thông báo được cho nhạc công ngay. Vị trí cho cả Thánh lễ và phần theo bài vẫn sửa được tới trước giờ lễ."
         />
       )}
       <AnimatedSwap swapKey={`${scope}:${pickedSong?.id ?? 'service'}`} direction="up">
