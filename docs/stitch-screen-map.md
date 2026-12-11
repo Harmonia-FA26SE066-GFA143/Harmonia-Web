@@ -62,6 +62,7 @@ Screen **Đăng ký** `04312fd5c7f945ba8f83dcf0f84c2051` nay ứng với `/join`
 | Danh sách ca viên | Ca trưởng | `/director/members` | `members` |
 | Ca đoàn | Admin | `/admin/choirs` | `choirs` |
 | Yêu cầu vào ca đoàn | Admin | `/admin/choir-join-requests` | `choirs` |
+| Sử dụng AI | Admin | `/admin/ai-usage` | `reports` |
 | Ca đoàn của tôi | Ca trưởng | `/director/choirs` | `choirs` |
 | Duyệt kỹ năng | Ca trưởng | `/director/skill-approval` | `skill-approval` |
 | Yêu cầu vào ca đoàn | Ca trưởng | `/director/choir-join-requests` | `choirs` |

@@ -1,6 +1,6 @@
 # Roles and Permissions
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked through 2026-11-10 at `main@d74096c`, and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions below stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked through 2026-11-10 at `main@d74096c`, and 2026-12-03 at `main@48b3a5d`, and 2026-12-11 at `main@3df4043`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions below stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 LI-02, FE-01–FE-54
 
@@ -48,3 +48,10 @@ Fine-grained resource permissions, delegated or temporary roles, and whether the
 
 - **Director succession:** the Parish Priest cancels a nomination that is `Approved`, `InTraining` or `Trained` (B74, `DirectorNominationService.cs:186-200`), so a member is never stuck; the eligibility answer says `hasOpenNomination` (B75, `DirectorNominationStatsDto.cs:50`).
 - **Full name** is required on `POST/PUT api/users` and `PUT api/auth/me` (B78).
+
+## Re-checked at BE `main@3df4043` (2026-12-11)
+
+- **Member list scope (`cdfd99d`, B83):** a Choir Director reads the members of their own choirs and members in no choir; `eventId` lists every serving choir; `choirId` narrows (`MemberProfileService.cs:96-105`).
+- **Director training (`20f6307`):** the certificate upload moved from the Parish Priest to the member in training (`DirectorNominationsController.cs`, `ChoirMember`); "Passed" needs the certificate (`DIRECTOR_TRAINING_CERTIFICATE_MISSING`); the Priests are notified of an upload. Web: no upload for the Priest, "Đạt" disabled until the certificate is there.
+- **AI usage (`50466dd`):** `GET api/reports/ai-usage` and `/ai-usage-logs` are Admin only (`ReportsController.cs:95-108`). Web: "Sử dụng AI" page.
+- **First-password email (B80, `7ee2b80`):** a failed send no longer passes silently; Admins get `FirstPasswordEmailFailed`.
