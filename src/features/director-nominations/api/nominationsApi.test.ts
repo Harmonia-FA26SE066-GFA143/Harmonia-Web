@@ -14,7 +14,6 @@ import {
   listTrainings,
   recordTrainingResult,
   rejectNomination,
-  uploadCertificate,
   waiveTraining,
   withdrawNomination,
 } from './nominationsApi'
@@ -178,13 +177,11 @@ describe('director nominations endpoints', () => {
 })
 
 describe('director trainings endpoints', () => {
-  it('lists, creates, records result, uploads certificate FormData, and deletes a training', async () => {
-    const file = new File(['pdf-bytes'], 'cert.pdf', { type: 'application/pdf' })
+  it('lists, creates, records result and deletes a training (the member uploads the certificate, BE 20f6307)', async () => {
     fetchMock
       .mockResolvedValueOnce(new Response(JSON.stringify([trainingDto]), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(trainingDto), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ ...trainingDto, result: 'Passed' }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ ...trainingDto, certificateFileName: 'cert.pdf' }), { status: 200 }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
 
     await expect(listTrainings('n1')).resolves.toEqual([trainingDto])
@@ -207,20 +204,17 @@ describe('director trainings endpoints', () => {
     expect(fetchMock.mock.calls[2][1]?.method).toBe('PUT')
     expect(JSON.parse(String(fetchMock.mock.calls[2][1]?.body))).toEqual({ result: 'Passed', note: 'Tốt' })
 
-    await expect(uploadCertificate('n1', 't1', file)).resolves.toMatchObject({ certificateFileName: 'cert.pdf' })
-    expect(fetchMock.mock.calls[3][0]).toMatch(/\/api\/director-nominations\/n1\/trainings\/t1\/certificate$/)
-    expect(fetchMock.mock.calls[3][1]?.method).toBe('PUT')
-    const form = fetchMock.mock.calls[3][1]?.body as FormData
-    expect(form).toBeInstanceOf(FormData)
-    expect(form.get('file')).toBe(file)
-
     await expect(deleteTraining('n1', 't1')).resolves.toBeUndefined()
-    expect(fetchMock.mock.calls[4][0]).toMatch(/\/api\/director-nominations\/n1\/trainings\/t1$/)
-    expect(fetchMock.mock.calls[4][1]?.method).toBe('DELETE')
+    expect(fetchMock.mock.calls[3][0]).toMatch(/\/api\/director-nominations\/n1\/trainings\/t1$/)
+    expect(fetchMock.mock.calls[3][1]?.method).toBe('DELETE')
   })
 })
 
 describe('nominationErrorMessage', () => {
+  it('explains a pass recorded before the certificate (BE 20f6307)', () => {
+    expect(nominationErrorMessage(new ApiError(409, { code: 'DIRECTOR_TRAINING_CERTIFICATE_MISSING' }), 'fallback')).toMatch(/chứng chỉ/)
+  })
+
   it('explains CHOIR_DIRECTOR_INVALID when appointing an inactive nominee account', () => {
     const error = new ApiError(400, { code: 'CHOIR_DIRECTOR_INVALID' })
     expect(nominationErrorMessage(error, 'fallback')).not.toBe('fallback')

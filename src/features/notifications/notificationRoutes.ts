@@ -34,6 +34,8 @@ const routes: Partial<Record<ApiRoleName, Record<string, Route>>> = {
   },
   Admin: {
     MemberRegistration: paths.admin.memberRegistrations,
+    // BE 7ee2b80: `FirstPasswordEmailFailed` names the account whose first-password email failed.
+    User: paths.admin.accounts,
     ChoirJoinRequest: paths.admin.joinRequests,
     DirectorNomination: (id) => nominationPath(paths.admin.nominations, id),
   },

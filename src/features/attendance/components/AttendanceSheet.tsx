@@ -50,16 +50,18 @@ const initial = nameInitial
 /** Marks each member's attendance; changes stay on the page until saved (leaving asks first). */
 export interface AttendanceSheetProps {
   rehearsalId: string
+  /** The rehearsal's program: a joint rehearsal lists members of every serving choir (BE cdfd99d scopes the list). */
+  eventId?: string
   records: AttendanceRecord[]
   /** Attendance has not opened yet (B49): the sheet is read, not marked. */
   readOnly?: boolean
 }
 
-export function AttendanceSheet({ rehearsalId, records, readOnly = false }: Readonly<AttendanceSheetProps>) {
+export function AttendanceSheet({ rehearsalId, eventId, records, readOnly = false }: Readonly<AttendanceSheetProps>) {
   const { message } = App.useApp()
   const save = useSaveAttendance(rehearsalId)
   // Voice parts come from approved skills across every page of members.
-  const members = useAllChoirMembers()
+  const members = useAllChoirMembers(true, eventId)
   const skillsOf = useMemo(() => new Map((members.data ?? []).map((member) => [member.id, member.skills])), [members.data])
   const [justSaved, markSaved] = useJustSaved()
   // Only what the user changed; the rest reads from `records`. The sheet is not remounted when the records reload

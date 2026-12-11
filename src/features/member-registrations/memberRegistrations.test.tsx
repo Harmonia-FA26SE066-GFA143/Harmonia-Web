@@ -62,6 +62,17 @@ describe('JoinChoirPage', () => {
     expect(screen.getByLabelText(/Họ tên/)).toHaveValue('An')
   })
 
+  it('points an email that already has an account to sign-in (BE 13ebe79)', async () => {
+    vi.spyOn(api, 'submitRegistration').mockRejectedValue(new ApiError(409, { code: 'USER_EMAIL_ALREADY_EXISTS' }))
+    renderPage(<JoinChoirPage />, '/join')
+    fill('Họ tên', 'An')
+    fill('Email', 'an@giaoxu.org')
+    fireEvent.click(screen.getByRole('radio', { name: 'Nữ' }))
+    send()
+
+    expect(await screen.findByText(/Email này đã có tài khoản/)).toBeInTheDocument()
+  })
+
   it('names the refused fields by their label on the form, not by the backend’s field names', async () => {
     vi.spyOn(api, 'submitRegistration').mockRejectedValue(
       new ApiError(400, { code: 'VALIDATION_FAILED', errors: { Email: ['x'], FullName: ['x'], Gender: ['x'] } }),
@@ -88,7 +99,7 @@ describe('MemberRegistrationsPage', () => {
 
   it('asks before accepting, then reports the account', async () => {
     vi.spyOn(api, 'listRegistrations').mockResolvedValue(page([row]))
-    const accept = vi.spyOn(api, 'acceptRegistration').mockResolvedValue(undefined)
+    const accept = vi.spyOn(api, 'acceptRegistration').mockResolvedValue({ emailSent: true })
     renderPage(<MemberRegistrationsPage />, '/admin/member-registrations')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Chấp nhận yêu cầu của An Nguyễn' }))

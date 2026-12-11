@@ -67,8 +67,8 @@ export function EventPreview({ event, onOpen, onReview }: Readonly<{ event: Litu
   const { name, eventName } = useEventNames()
   const hour = massTimeOf(event.time)
   const title = eventName(event)
-  const season = name('season', event.seasonId)
-  const type = name('massType', event.massTypeId) || name('ceremonyType', event.ceremonyTypeId)
+  const season = name('season', event)
+  const type = name('massType', event) || name('ceremonyType', event)
 
   return (
     <aside className="hm-preview hm-paper" aria-label={`Xem trước: ${title}`}>

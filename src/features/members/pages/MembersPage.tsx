@@ -44,6 +44,7 @@ function readState(params: URLSearchParams): { filters: MemberFilters; page: num
       search: params.get('q') ?? '',
       status: memberStatuses.includes(status as MemberStatus) ? (status as MemberStatus) : undefined,
       skillId: params.get('skill') ?? undefined,
+      choirId: params.get('choir') ?? undefined,
     },
     page: Math.max(1, Number(params.get('page')) || 1),
   }
@@ -54,6 +55,7 @@ function writeState(filters: MemberFilters, page: number) {
   if (filters.search) params.set('q', filters.search)
   if (filters.status) params.set('status', filters.status)
   if (filters.skillId) params.set('skill', filters.skillId)
+  if (filters.choirId) params.set('choir', filters.choirId)
   if (page > 1) params.set('page', String(page))
   return params
 }
@@ -175,7 +177,7 @@ export function MembersPage() {
         <>
         <MemberFilterBar value={filters} onChange={changeFilters} onReset={resetFilters} resultCount={members.data?.totalCount} error={members.isError} />
         <Card styles={{ body: { padding: 0 } }}>
-          <AnimatedSwap swapKey={`${page}:${filters.status ?? ''}:${filters.skillId ?? ''}:${search}`} direction="up">
+          <AnimatedSwap swapKey={`${page}:${filters.status ?? ''}:${filters.skillId ?? ''}:${filters.choirId ?? ''}:${search}`} direction="up">
             {total === 0 ? (
               <div style={{ padding: spacing.lg }}>
                 <NoFilterResults onClearFilters={resetFilters} />

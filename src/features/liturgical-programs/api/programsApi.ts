@@ -74,8 +74,11 @@ export async function listPrograms(filters: EventFilters, page: EventPage): Prom
   }
 }
 
-/** `LiturgicalEventDto` fields a cancelled program shows; it carries ids, not catalog names. */
+/** `LiturgicalEventDto` fields a cancelled program shows, with its catalog names (B81). */
 interface CancelledEventDto {
+  liturgicalSeasonName?: string | null
+  massTypeName?: string | null
+  ceremonyTypeName?: string | null
   id: string
   eventDate: string
   time: string
@@ -100,7 +103,12 @@ export async function getProgram(id: string): Promise<LiturgicalProgramDetail | 
   const event: ProgramFields | null =
     published ??
     (cancelled?.status === 'Cancelled'
-      ? { ...cancelled, liturgicalSeasonName: null, massTypeName: null, ceremonyTypeName: null }
+      ? {
+          ...cancelled,
+          liturgicalSeasonName: cancelled.liturgicalSeasonName ?? null,
+          massTypeName: cancelled.massTypeName ?? null,
+          ceremonyTypeName: cancelled.ceremonyTypeName ?? null,
+        }
       : null)
   if (!event) return null
   return {

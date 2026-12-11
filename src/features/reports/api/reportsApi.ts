@@ -209,3 +209,58 @@ export async function getActivityTrend({ groupBy, fromDate, toDate, choirId }: A
     completionRate: completionRate ?? undefined,
   }))
 }
+
+/** `AiFeature` of Harmonia-BE (d721092): which feature called the AI. */
+export type AiFeature = 'LyricsExtraction' | 'PracticeScoreComment'
+
+export interface AiUsageQuery {
+  fromDate: string
+  toDate: string
+  groupBy: TrendPeriod
+  feature?: AiFeature
+}
+
+interface AiUsageTotals {
+  callCount: number
+  failedCount: number
+  inputTokens: number
+  outputTokens: number
+  /** Estimated paid-tier price in USD. */
+  estimatedCostUsd: number
+}
+
+/** `AiUsageStatDto`: one period (Vietnam time), clipped to the range, split by model and by feature. */
+export interface AiUsageStat extends AiUsageTotals {
+  periodStart: string
+  periodEnd: string
+  byModel: (AiUsageTotals & { model: string })[]
+  byFeature: (AiUsageTotals & { feature: AiFeature })[]
+}
+
+/** `AiUsageLogDto`: one AI call, newest first. */
+export interface AiUsageLog {
+  id: string
+  feature: AiFeature
+  createdAt: string
+  model: string
+  inputTokens: number
+  outputTokens: number
+  /** Null when the model has no known price. */
+  estimatedCostUsd: number | null
+  isSuccess: boolean
+  errorCode: string | null
+  userFullName: string | null
+}
+
+/** Admin only (`GET /api/reports/ai-usage`): totals per week, month or year of at most 3 × 366 days. */
+export function getAiUsage({ fromDate, toDate, groupBy, feature }: AiUsageQuery): Promise<AiUsageStat[]> {
+  return apiRequest<AiUsageStat[]>(`/api/reports/ai-usage${toQuery({ fromDate, toDate, groupBy: apiPeriod[groupBy], feature })}`)
+}
+
+/** Admin only (`GET /api/reports/ai-usage-logs`): every AI call of the range, newest first. */
+export function listAiUsageLogs(
+  { fromDate, toDate, feature }: Omit<AiUsageQuery, 'groupBy'>,
+  page: ReportPage,
+): Promise<PagedList<AiUsageLog>> {
+  return apiRequest<PagedList<AiUsageLog>>(`/api/reports/ai-usage-logs${toQuery({ fromDate, toDate, feature, ...page })}`)
+}

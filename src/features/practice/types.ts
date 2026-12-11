@@ -24,6 +24,17 @@ export interface SubmissionScore {
   /** Share of the reference melody the recording reached; not part of `score`. */
   coveragePercent: number
   trackName: string
+  /** BE d721092: the worst stretches (≤ 5), in recording order; semitones for Flat/Sharp, % of tempo for Rushing/Dragging. */
+  issues?: ScoreIssue[]
+  /** BE d721092: 2–3 Vietnamese sentences the AI wrote from the numbers; null when the AI did not answer. */
+  aiComment?: string | null
+}
+
+export interface ScoreIssue {
+  startSeconds: number
+  endSeconds: number
+  kind: 'Flat' | 'Sharp' | 'Rushing' | 'Dragging'
+  amount: number
 }
 
 /** `AssignmentScope` of Harmonia-BE: the whole choir, members with given skills, or chosen members. */

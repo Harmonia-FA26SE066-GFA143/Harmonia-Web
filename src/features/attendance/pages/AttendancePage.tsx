@@ -196,6 +196,7 @@ export function AttendancePage() {
                 <AttendanceSheet
                   key={selected.id}
                   rehearsalId={selected.id}
+                  eventId={selected.eventId}
                   records={attendance.data}
                   readOnly={notOpen || locked}
                 />

@@ -8,6 +8,7 @@ import { renderPage } from '@/test/renderPage'
 import * as reportsApi from '../api/reportsApi'
 import type { AdminReportKind } from '../types'
 import { AdminReportsPage } from './AdminReportsPage'
+import { AiUsagePage } from './AiUsagePage'
 import { DirectorReportsPage } from './DirectorReportsPage'
 
 const empty = { items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 }
@@ -366,5 +367,54 @@ describe('DirectorReportsPage', () => {
 
     expect(await screen.findByText('Tỉ lệ có mặt')).toBeInTheDocument()
     expect(screen.getAllByText('Chưa có dữ liệu').length).toBeGreaterThan(0)
+  })
+})
+
+describe('AiUsagePage', () => {
+  it('shows the AI calls per period and one by one, narrowed by feature (BE 50466dd, d721092)', async () => {
+    const stats = vi.spyOn(reportsApi, 'getAiUsage').mockResolvedValue([
+      {
+        periodStart: '2026-12-01',
+        periodEnd: '2026-12-11',
+        callCount: 3,
+        failedCount: 1,
+        inputTokens: 1200,
+        outputTokens: 300,
+        estimatedCostUsd: 0.0123,
+        byModel: [],
+        byFeature: [{ feature: 'PracticeScoreComment', callCount: 3, failedCount: 1, inputTokens: 1200, outputTokens: 300, estimatedCostUsd: 0.0123 }],
+      },
+    ])
+    const logs = vi.spyOn(reportsApi, 'listAiUsageLogs').mockResolvedValue({
+      items: [
+        {
+          id: 'l1',
+          feature: 'LyricsExtraction',
+          createdAt: '2026-12-10T02:00:00Z',
+          model: 'gemini-2.5-flash',
+          inputTokens: 400,
+          outputTokens: 100,
+          estimatedCostUsd: null,
+          isSuccess: false,
+          errorCode: 'AI_QUOTA_EXCEEDED',
+          userFullName: 'Giuse An',
+        },
+      ],
+      pageNumber: 1,
+      pageSize: 20,
+      totalCount: 1,
+      totalPages: 1,
+    })
+    renderPage(<AiUsagePage />, '/admin/ai-usage')
+
+    expect(await screen.findByText('Nhận xét bản thu: 3')).toBeInTheDocument()
+    expect(screen.getAllByText('$0.0123').length).toBeGreaterThan(0)
+    expect(await screen.findByText('Hết lượt')).toBeInTheDocument()
+    expect(screen.getByText('Chưa có giá')).toBeInTheDocument()
+    expect(stats.mock.calls[0][0]).toMatchObject({ groupBy: 'month', feature: undefined })
+
+    fireEvent.mouseDown(screen.getByLabelText('Tính năng'))
+    fireEvent.click(await screen.findByTitle('Trích lời bài hát'))
+    await waitFor(() => expect(logs).toHaveBeenLastCalledWith(expect.objectContaining({ feature: 'LyricsExtraction' }), { pageNumber: 1, pageSize: 20 }))
   })
 })

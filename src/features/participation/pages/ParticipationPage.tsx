@@ -159,7 +159,8 @@ export function ParticipationPage() {
     setFilter('all')
     setSearch('')
   }
-  const members = useAllChoirMembers()
+  // By event: a Choir Director's own list holds their choirs only since BE cdfd99d; the event keeps every serving choir.
+  const members = useAllChoirMembers(true, program?.id)
   const skillsOf = useMemo(() => new Map((members.data ?? []).map((member) => [member.id, member.skills])), [members.data])
   const columns = useMemo(() => columnsFor(skillsOf), [skillsOf])
 

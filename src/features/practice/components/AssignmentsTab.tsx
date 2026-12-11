@@ -27,6 +27,8 @@ import { formatDateTime } from '@/lib/api/dates'
 import { formatEventOption } from '../practiceFormat'
 import type { PracticeAssignment } from '../types'
 import { SubmissionList } from './SubmissionList'
+import { PracticeFilterFields } from './PracticeFilterFields'
+import type { PracticeFilters } from '../api/practiceApi'
 
 const pageSize = 20
 const muted = { color: colors.textMuted, fontSize: typography.metadata.fontSize }
@@ -145,7 +147,9 @@ export function AssignmentsTab() {
           },
         ),
     })
-  const assignments = useAssignments(eventId, { pageNumber: page, pageSize }, songId)
+  const [more, setMore] = useState<PracticeFilters>({})
+  const keyword = useDebouncedValue(more.keyword ?? '')
+  const assignments = useAssignments(eventId, { pageNumber: page, pageSize }, { songId, choirId: more.choirId, skillId: more.skillId, keyword })
   const events = useUpcomingEvents()
   const eventsById = useMemo(() => new Map((events.data ?? []).map((event) => [event.id, event])), [events.data])
   const total = assignments.data?.totalCount ?? 0
@@ -243,17 +247,27 @@ export function AssignmentsTab() {
           />
         </Flex>
       </Flex>
+      <PracticeFilterFields
+        id="assignment-filter"
+        keywordLabel="Tiêu đề hoặc tên ca viên được giao"
+        value={more}
+        onChange={(next) => {
+          setMore(next)
+          setPage(1)
+        }}
+      />
       {assignments.isPending && <SectionSkeleton rows={6} label="Đang tải bài đã giao" />}
       {assignments.isError && (
         <ErrorState title="Không thể tải bài đã giao" error={assignments.error} hasData={assignments.data !== undefined} onRetry={() => assignments.refetch()} retrying={assignments.isFetching} />
       )}
       {assignments.data !== undefined && total === 0 &&
-        (eventId || songId ? (
+        (eventId || songId || keyword.trim() || more.choirId || more.skillId ? (
           <NoFilterResults
             onClearFilters={() => {
               const next = new URLSearchParams(params)
               for (const key of ['programId', 'eventId', 'songId']) next.delete(key)
               setEventId(undefined)
+              setMore({})
               setPage(1)
               setParams(next, { replace: true })
             }}

@@ -42,7 +42,7 @@ Stored in the business files (`roles-permissions.md`, `choir-skills.md`, `liturg
 - **Song classification and three-tier roster** (BE `d1ca63e`): the Web follows the BE, delivered in three PRs (Web #223 Admin and library, #225 song suggestions, #227 roster tiers). The BE answered the Web's questions on 2026-10-26 (extra people per song, replacing after early finalization, earlier data kept, theme tree rules, suggestion ranking).
 
 - **Suggestion ranking** (decided 2026-10-27): keep the BE's order, never-sung songs first at equal score (`SongSuggestionService.cs:53`). The Web shows how often and when each song was sung, so the director weighs a familiar song against a fresh one.
-- **Vocal parts at the whole-service level** (decided 2026-10-27): keep them. The BE pre-fills song requirements without the vocal parts but accepts any skill as a whole-service requirement; the Web offers the vocal parts there, which covers Report 1 FE-35 / FE-37 (singers per vocal part, warnings for missing vocal skills).
+- **Vocal parts at the whole-service level** (decided 2026-10-27): keep them. The BE pre-fills song requirements without the vocal parts but accepts any skill as a whole-service requirement; the Web offers the vocal parts there, which covers Report 1 FE-35 / FE-37 (singers per vocal part, warnings for missing vocal skills). Superseded by the owner decision of 2026-12-11 below once the BE does B84.
 - **Overlapping events** (decided 2026-10-27): the BE should refuse to assign a member to two events at overlapping times; requested as tbd-backlog B40.
 
 ## Owner decisions 2026-11-07
@@ -77,3 +77,10 @@ The owner's "Confirmed Business Decisions" of 2026-10-01 (kept locally, not publ
 ## Use of this register
 
 When implementation depends on something neither the BE nor an owner decision settles, record the dependency and ask the owner. Do not turn an interpretation into a requirement or fill gaps with general Catholic liturgical assumptions, UI conventions or guessed API behavior.
+
+## Owner decisions 2026-12-11
+
+- **Roster fill order:** instruments first, then the low voices Nam trầm and Nữ trầm (Bass, Alto) in one tier, then the high voices Nam cao and Nữ cao (Tenor, Soprano), and last Đơn ca, Đáp ca and Hỗ trợ điều phối. Requested as tbd-backlog B85.
+- **Voice parts per song:** a song's mandatory voice parts are staffed per song and finalized with the songs; whole-service finalization stays for the instruments only. A member who plays an instrument may also sing a voice part. Requested as B84.
+- **Rotation:** members rotate between the songs of one event and between events, voice parts included (B86; the per-skill rotation between events is done at BE `43899d5`).
+- **Approval screens:** the Choir Director's join requests are grouped by choir, with accept-all and decline-all per choir (B87, done at BE `822b0d7`); pending skills are grouped by member, with approve-all per member through `bulk-approve`.

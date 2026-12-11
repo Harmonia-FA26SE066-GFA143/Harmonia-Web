@@ -28,6 +28,12 @@ const messages: Record<string, string> = {
   // `/api/song-list-items/{id}/personnel-requirements` of a song the list no longer has.
   SONG_LIST_ITEM_NOT_FOUND: 'Bài này không còn trong danh sách bài hát. Vui lòng tải lại trang.',
   SKILL_INACTIVE: 'Kỹ năng đã chọn đã ngừng dùng.',
+  // BE 2aaf868 / 782ba4c: instruments only for the whole service.
+  PERSONNEL_REQUIREMENT_INSTRUMENT_WHOLE_SERVICE_ONLY: 'Nhạc cụ chỉ khai cho cả Thánh lễ, không khai theo từng bài.',
+  ROSTER_ASSIGNMENT_INSTRUMENT_WHOLE_SERVICE_ONLY: 'Nhạc cụ chỉ xếp người ở phần Cả Thánh lễ.',
+  // BE 136d692: a voice part with a gender takes members of that gender only.
+  MEMBER_SKILL_GENDER_MISMATCH: 'Bè này dành cho giới khác với ca viên đã chọn.',
+  MEMBER_SKILL_GENDER_REQUIRED: 'Ca viên chưa khai giới tính; bè này chỉ dành cho một giới.',
   SKILL_NOT_FOUND: 'Kỹ năng đã chọn không còn tồn tại.',
   LITURGICAL_EVENT_CANCELLED: 'Lễ đã bị hủy.',
   LITURGICAL_EVENT_ALREADY_PASSED: 'Lễ đã diễn ra, không thể thay đổi phân công.',

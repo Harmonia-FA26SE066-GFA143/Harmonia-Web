@@ -2,7 +2,7 @@
 
 Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì với BE, đọc trực tiếp sau khi `git pull` repo Harmonia-Web. Nội dung các file viết bằng tiếng Anh để giữ nguyên tên API, mã lỗi và trích dẫn code; file này là bản tóm tắt tiếng Việt.
 
-- Cập nhật lần cuối: 2026-12-07, đối chiếu với Harmonia-BE `main@5c02ca9` (BE không đổi từ lần trước; Web sửa cách kết thúc phiên khi token bị từ chối, kể cả kết nối thông báo trực tiếp, xem `api-conventions.md` mục Tokens; lần trước: Web đã nối mọi mục BE làm ở `e86d351` và `5c02ca9` và rà toàn bộ form nhập liệu ở PR #349). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
+- Cập nhật lần cuối: 2026-12-11, đối chiếu với Harmonia-BE `main@822b0d7` (Web đã theo mọi thay đổi của BE từ `5c02ca9` đến `822b0d7`, kể cả những thay đổi hành vi không ghi trong changelog). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
 - Cách đọc trích dẫn: `File.cs:12-20` là đường dẫn và số dòng trong code BE ở commit trên; `src/...` là code Web.
 - Web làm theo BE ở mọi chỗ BE đã quy định (trường, trạng thái, ai được làm gì, mã lỗi). Chỗ BE chưa có thì ghi là cần BE bổ sung, kèm quyết định tạm của owner.
 
@@ -25,14 +25,23 @@ Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì vớ
 
 ## Cần bàn với BE (các mục còn mở hoặc đang nối phía Web)
 
-Mở mới sau đợt rà form nhập liệu (2026-12-04, BE vẫn ở `5c02ca9`):
+Còn mở (đối chiếu `822b0d7`, 2026-12-11):
 
-- **B80** — Báo cho Quản trị viên khi email mật khẩu đầu tiên của tài khoản mới không gửi được. Hiện BE bỏ qua kết quả gửi email (`UserService.cs:100-104`), nên Web chỉ ghi "sẽ được gửi" và chỉ cách dùng "Quên mật khẩu". Đề xuất: thêm cờ `emailSent` trong kết quả tạo tài khoản.
-- **B81** — Trả tên mùa, loại Thánh lễ, loại nghi thức, loại sự kiện trong `LiturgicalEventDto` (hiện chỉ có id, `LiturgicalEventDto.cs:14-24`). Khi mục đã bị tắt, Cha xứ sửa sự kiện chỉ thấy "Mục đã ngừng dùng" vì chỉ Admin đọc được danh mục đã tắt (`LookupsController.cs:19`).
+- **B84** — Khi lưu danh sách bài, chép các bè hát bắt buộc (Nam trầm, Nữ trầm, Nam cao, Nữ cao) của bài sang số người cần **của từng bài**. Hiện BE cố ý bỏ nhóm Hát (`SongListRepository.cs:98-99`). Chốt phần cả buổi lễ vẫn chỉ gồm nhạc cụ; bè chốt cùng các bài.
+- **B85** — Gợi ý phân công điền theo thứ tự ưu tiên kỹ năng: nhạc cụ → bè trầm (Nam trầm, Nữ trầm) → bè cao (Nam cao, Nữ cao) → Đơn ca, Đáp ca, Hỗ trợ điều phối; trong cùng mức, chỗ ít người đủ điều kiện điền trước. Đề xuất một số ưu tiên trên kỹ năng do Quản trị viên đặt.
+- **B86** (phần còn lại, làm sau) — Ghép tối ưu có trọng số thay cho điền lần lượt từng chỗ, để không báo thiếu người khi thật ra đủ. Phần xoay vòng theo kỹ năng giữa các lễ đã xong ở `43899d5`.
+- **B82** — Bản ghi minh chứng kỹ năng tới đúng 100 MB như BE công bố phải lưu được, hoặc giới hạn công bố khớp với giới hạn kho lưu trữ. Trên Azure, tệp đúng 100 MB trả `500 INTERNAL_ERROR` (giới hạn vẫn ở `MemberSkillService.cs:28`, `MemberSkillsController.cs:22`).
 
-Đợt rà này không đổi hợp đồng API. Web đã nối thêm `preferredChoirId` khi Quản trị viên tạo tài khoản Ca viên, và xuất báo cáo theo đúng bộ lọc trang (tháng + mùa + ca đoàn, để trống được) như BE cho phép.
+Đã xong ở đợt này, Web đã nối:
 
-Các mục trước đó: B57, B72–B75, B77–B79 đã xong và Web đã nối; B76 BE quyết không làm; B52, B53 Web đã nối.
+- **B87** (`822b0d7`): `bulk-approve` và `bulk-reject` cho yêu cầu vào ca đoàn (tối đa 50, từ chối cần lý do từng dòng). Web gom màn yêu cầu theo ca đoàn, có "Nhận tất cả" và "Từ chối tất cả" cho từng ca đoàn; màn duyệt kỹ năng gom theo ca viên, có "Duyệt cả N kỹ năng".
+- **B86** phần xoay vòng (`43899d5`): gợi ý phân công chọn trước người lâu chưa phục vụ kỹ năng đó nhất. Hợp đồng không đổi, Web không phải sửa.
+- **B80** (`7ee2b80`): tạo tài khoản và duyệt đăng ký trả `isFirstPasswordEmailSent`, Quản trị viên nhận thông báo khi email mật khẩu lỗi. Web cảnh báo và chỉ cách dùng "Quên mật khẩu?".
+- **B81** (`afff993`): sự kiện trả tên mùa, loại lễ, loại nghi thức, danh mục, kể cả mục đã tắt. Web dùng khi danh mục không còn mục đó.
+- **B83** (`cdfd99d`): Ca trưởng chỉ thấy ca viên ca đoàn mình và ca viên chưa có ca đoàn; lọc theo `choirId`; theo `eventId` vẫn thấy mọi ca đoàn phục vụ. Web thêm ô lọc ca đoàn, và trang phân công, xác nhận tham gia, điểm danh buổi tập chung đọc ca viên theo lễ.
+- Thêm (changelog 10–11/12): gợi ý phân công bỏ AI; nhạc cụ chỉ khai và xếp cho cả Thánh lễ; bè có giới tính chỉ nhận ca viên đúng giới; ca viên tự nộp chứng chỉ tập huấn, Cha xứ chỉ ghi Đạt khi có chứng chỉ; lọc luyện tập theo ca đoàn, kỹ năng, tên; đánh giá tự động có đoạn lệch và nhận xét AI; trang "Sử dụng AI" cho Quản trị viên; mã `AI_QUOTA_EXCEEDED`; form đăng ký báo email đã có tài khoản.
+
+Các mục trước đó: B57, B72–B75, B77–B81, B83 đã xong và Web đã nối; B76 BE quyết không làm; B52, B53 Web đã nối.
 
 Các việc BE cần xem (không phải mục backlog, chi tiết ở cuối `tbd-backlog.md`):
 
@@ -43,7 +52,7 @@ Các việc BE cần xem (không phải mục backlog, chi tiết ở cuối `tb
 - Trên API đã deploy, ngày phụng vụ nào cũng còn `color = null`; cần Cha xứ đồng bộ lại năm 2026 thì Web mới hiện màu theo ngày.
 - Trích lời bằng AI: BE đã tăng thời gian chờ và ghi lỗi Gemini vào log (`e6cf8dd`); Web chưa thử lại trên API đã deploy.
 
-Owner đã chốt ngày 2026-10-27 (ghi ở `open-business-decisions.md`): giữ thứ tự gợi ý bài như BE; giữ cho khai bè S/A/T/B ở vai cả buổi lễ; đề nghị BE chặn phân công trùng giờ (B40, BE đã làm).
+Owner đã chốt ngày 2026-10-27 (ghi ở `open-business-decisions.md`): giữ thứ tự gợi ý bài như BE; giữ cho khai bè S/A/T/B ở vai cả buổi lễ (sẽ thay bằng quyết định 2026-12-11 khi BE làm B84); đề nghị BE chặn phân công trùng giờ (B40, BE đã làm). Owner chốt thêm ngày 2026-12-11: thứ tự điền nhạc cụ → bè trầm → bè cao → đơn ca/đáp ca/điều phối, bè hát theo từng bài, xoay vòng giữa các bài và các lễ (B84–B86).
 
 - Đã xong ở `e86d351` và `5c02ca9` (2026-12-03 đến 04), Web đã nối hết:
   - B72 buổi tập phải kết thúc trước giờ lễ (`REHEARSAL_AFTER_EVENT`, cả khi dời lễ sớm hơn); B73 sửa buổi tập không dời giờ bắt đầu về quá khứ; B74 hủy được đề cử đang/đã đào tạo; B75 `hasOpenNomination`; B77 bài quá hạn sửa được tiêu đề; B78 họ tên bắt buộc; B79 tên người đề xuất danh sách bài; B57 `details.assignmentId` khi chốt lỗi.

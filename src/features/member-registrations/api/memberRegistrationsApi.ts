@@ -57,8 +57,10 @@ export function listRegistrations(keyword: string, pageNumber: number, pageSize:
 }
 
 /** Creates the Choir Member account; the server emails the first password. */
-export async function acceptRegistration(id: string): Promise<void> {
-  await apiRequest<unknown>(`/api/member-registrations/${id}/accept`, { method: 'POST' })
+/** Creates the Choir Member account; `emailSent` is false when the first-password email failed (B80, `CreatedUserDto`). */
+export async function acceptRegistration(id: string): Promise<{ emailSent: boolean }> {
+  const created = await apiRequest<{ isFirstPasswordEmailSent?: boolean }>(`/api/member-registrations/${id}/accept`, { method: 'POST' })
+  return { emailSent: created?.isFirstPasswordEmailSent !== false }
 }
 
 /**

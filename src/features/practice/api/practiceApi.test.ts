@@ -89,11 +89,11 @@ describe('practiceApi', () => {
       memberIds: [],
     })
 
-    // B69: narrowed to one song.
+    // B69 and BE 3df4043: narrowed by song, choir, skill and a trimmed keyword.
     fetchMock.mockResolvedValueOnce(reply(200, { items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 }))
-    await listAssignments(undefined, { pageNumber: 1, pageSize: 20 }, 's1')
+    await listAssignments(undefined, { pageNumber: 1, pageSize: 20 }, { songId: 's1', choirId: 'c1', skillId: 'k1', keyword: ' Anna ' })
     const songUrl = new URL(String(fetchMock.mock.calls[1][0]), 'http://localhost')
-    expect(Object.fromEntries(songUrl.searchParams)).toEqual({ songId: 's1', pageNumber: '1', pageSize: '20' })
+    expect(Object.fromEntries(songUrl.searchParams)).toEqual({ songId: 's1', choirId: 'c1', skillId: 'k1', keyword: 'Anna', pageNumber: '1', pageSize: '20' })
   })
 
   it('lists submissions of one assignment with PascalCase status query and maps nested feedbacks', async () => {
@@ -135,6 +135,16 @@ describe('practiceApi', () => {
     expect(url.pathname).toBe('/api/practice-submissions')
     expect(Object.fromEntries(url.searchParams)).toEqual({ status: 'Passed', pageNumber: '1', pageSize: '20' })
     expect(result.items[0].status).toBe('passed')
+
+    // BE 3df4043: the review queue narrows by choir, skill and the submitter's name; a blank keyword is left out.
+    fetchMock.mockResolvedValueOnce(reply(200, { items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 }))
+    await listSubmissions(undefined, { pageNumber: 1, pageSize: 20 }, { choirId: 'c1', skillId: 'k1', keyword: '  ' })
+    expect(Object.fromEntries(new URL(String(fetchMock.mock.calls[1][0]), 'http://localhost').searchParams)).toEqual({
+      choirId: 'c1',
+      skillId: 'k1',
+      pageNumber: '1',
+      pageSize: '20',
+    })
   })
 
   it('gets a single submission with a fresh signed URL and maps status', async () => {

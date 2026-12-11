@@ -78,11 +78,15 @@ describe('memberRegistrationsApi', () => {
   })
 
   it('accepts a registration via POST /api/member-registrations/{id}/accept', async () => {
-    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'u1', email: 'an@giaoxu.org' }), { status: 200 }))
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'u1', email: 'an@giaoxu.org', isFirstPasswordEmailSent: true }), { status: 200 }))
 
-    await expect(acceptRegistration('r1')).resolves.toBeUndefined()
+    await expect(acceptRegistration('r1')).resolves.toEqual({ emailSent: true })
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/member-registrations\/r1\/accept$/)
     expect(fetchMock.mock.calls[0][1]?.method).toBe('POST')
+
+    // B80: the account is made even when the first-password email failed.
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'u2', isFirstPasswordEmailSent: false }), { status: 200 }))
+    await expect(acceptRegistration('r2')).resolves.toEqual({ emailSent: false })
   })
 
   it('deletes a registration with trimmed reason via DELETE /api/member-registrations/{id} (204)', async () => {

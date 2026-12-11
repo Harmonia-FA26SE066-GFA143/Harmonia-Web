@@ -1,6 +1,6 @@
 # Practice Assignments and Submissions
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31` , 2026-11-07 at `main@d550665` 2026-11-16 at `main@69c9d47` (creation only) and 2026-11-25 at `main@1040339` (edit, withdraw, cancel), and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31` , 2026-11-07 at `main@d550665` 2026-11-16 at `main@69c9d47` (creation only) and 2026-11-25 at `main@1040339` (edit, withdraw, cancel), and 2026-12-03 at `main@48b3a5d`, and 2026-12-11 at `main@3df4043`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 FE-08–FE-13, FE-41–FE-44, LI-03, LI-05
 
@@ -42,3 +42,8 @@ Whether a submission made before the deadline but not reviewed by then is Overdu
 ## Re-checked at BE `main@5c02ca9` (2026-12-04)
 
 - **Editing an assignment** (B77): `PRACTICE_DUE_DATE_IN_PAST` only when the due date changes, as a top-level 400 code (`PracticeAssignmentService.cs:162-166`); an overdue assignment can be retitled.
+
+## Re-checked at BE `main@3df4043` (2026-12-11)
+
+- **Filters (`3df4043`):** `choirId`, `skillId`, `keyword` on `GET api/practice-assignments` and `GET api/practice-submissions`, `keyword` on an assignment's submissions; another director's choir → 404 `CHOIR_NOT_FOUND`. Web: name, choir and skill filters on both lists.
+- **Scoring (`d721092`):** the answer adds `issues` (≤ 5 stretches; semitones for Flat/Sharp, % of tempo for Rushing/Dragging) and `aiComment`; an assignment received only through an instrument skill → 422 `PRACTICE_SCORING_NOT_SUPPORTED`. Web shows both and the message.

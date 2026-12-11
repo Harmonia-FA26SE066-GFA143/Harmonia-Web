@@ -26,10 +26,5 @@ export const createTraining = (id: string, values: { courseName: string; organiz
   post<Training>(`/${id}/trainings`, values)
 export const recordTrainingResult = (id: string, trainingId: string, values: { result: 'Passed' | 'Failed'; note?: string }) =>
   apiRequest<Training>(`${base}/${id}/trainings/${trainingId}/result`, { method: 'PUT', body: JSON.stringify(values) })
-export function uploadCertificate(id: string, trainingId: string, file: File) {
-  const form = new FormData()
-  form.append('file', file)
-  return apiRequest<Training>(`${base}/${id}/trainings/${trainingId}/certificate`, { method: 'PUT', body: form })
-}
 export const deleteTraining = (id: string, trainingId: string) =>
   apiRequest<void>(`${base}/${id}/trainings/${trainingId}`, { method: 'DELETE' })

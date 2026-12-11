@@ -6,6 +6,7 @@ import * as membersApi from '@/features/members/api/membersApi'
 import * as participationApi from '@/features/participation/api/participationApi'
 import * as songListsApi from '@/features/song-lists/api/songListsApi'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
+import { instrumentSkillCategoryId } from '@/features/system-categories'
 import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import { programPage } from '@/test/programs'
@@ -77,7 +78,8 @@ beforeEach(() => {
   ))
   vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([
     { id: 'k-tenor', name: 'Tenor' },
-    { id: 'k-organ', name: 'Organ' },
+    { id: 'k-bass', name: 'Bass' },
+    { id: 'k-organ', name: 'Organ', categoryId: instrumentSkillCategoryId },
   ])
   const asked = (memberId: string, fullName: string, response?: 'confirmed' | 'declined' | 'unsure') => ({
     id: `ep-${memberId}`,
@@ -130,7 +132,7 @@ describe('RosterPage', () => {
     )
   })
 
-  it('counts the whole-service people for a song and keeps a member to one tier per skill', async () => {
+  it('counts the whole-service people for a song and staffs instruments for the whole Mass only', async () => {
     const organist = {
       id: 'a2',
       memberId: 'm4',
@@ -152,9 +154,9 @@ describe('RosterPage', () => {
     expect(await screen.findByRole('button', { name: /Simon Phan Văn Đức · Đàn chính/ })).toBeInTheDocument()
     await showSongs()
     expect(await screen.findByText('Đủ (cả Thánh lễ)')).toBeInTheDocument()
-    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Organ' }))
-    const option = await screen.findByTitle('Simon Phan Văn Đức (đã giữ cả Thánh lễ)')
-    expect(option.closest('.ant-select-item-option')).toHaveClass('ant-select-item-option-disabled')
+    // BE 2aaf868: an organ row kept on a song from before takes no one there; organists serve the whole Mass.
+    expect(screen.queryByRole('combobox', { name: 'Thêm ca viên cho Organ' })).toBeNull()
+    expect(screen.getByText('Nhạc cụ xếp người ở phần Cả Thánh lễ.')).toBeInTheDocument()
   })
 
   it('finalizes the whole service early, keeps its lines editable and announces the members not told yet (BE e86d351)', async () => {
@@ -252,6 +254,8 @@ describe('RosterPage', () => {
     // Already on the position, or declined.
     expect(screen.queryByRole('option', { name: 'Giuse Vũ Đình Khôi' })).toBeNull()
     expect(screen.queryByRole('option', { name: /Vinhsơn Nguyễn Văn Hưng/ })).toBeNull()
+    // Members of every serving choir, by event (BE cdfd99d scopes a Choir Director's own list).
+    expect(membersApi.listAllChoirMembers).toHaveBeenCalledWith('p1')
     // Without the skill approved: offered, marked (BE 08e9a40 accepts it and warns with hasApprovedSkill).
     expect(screen.getByTitle('Simon Phan Văn Đức · chưa duyệt kỹ năng này')).toBeInTheDocument()
 
@@ -268,7 +272,10 @@ describe('RosterPage', () => {
     await showSongs()
 
     fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Kỹ năng cần thêm cho Con Bước Lên Bàn Thờ' }))
-    fireEvent.click(await screen.findByTitle('Organ'))
+    // BE 2aaf868: instruments are declared for the whole service only, never on a song.
+    expect(await screen.findByTitle('Bass')).toBeInTheDocument()
+    expect(screen.queryByTitle('Organ')).toBeNull()
+    fireEvent.click(screen.getByTitle('Bass'))
     fireEvent.click(screen.getByRole('button', { name: /Thêm yêu cầu/ }))
     // A new position takes members only once saved.
     expect(screen.getByText('Lưu yêu cầu trước khi phân công.')).toBeInTheDocument()
@@ -277,14 +284,34 @@ describe('RosterPage', () => {
     await waitFor(() =>
       expect(save).toHaveBeenCalledWith('i1', [
         { skillId: 'k-tenor', skillName: 'Tenor', requiredCount: 2 },
-        { skillId: 'k-organ', skillName: 'Organ', requiredCount: 1 },
+        { skillId: 'k-bass', skillName: 'Bass', requiredCount: 1 },
       ]),
     )
   })
 
+  it('keeps members of the other gender out of a voice part with a gender (BE 136d692)', async () => {
+    vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([{ id: 'k-tenor', name: 'Tenor', gender: 'Male' }])
+    vi.spyOn(membersApi, 'listAllChoirMembers').mockResolvedValue([
+      { id: 'm2', fullName: 'Giuse Nguyễn Hoàng Long', skills: ['Tenor'], gender: 'Male' },
+      { id: 'm5', fullName: 'Maria Lê Minh Tâm', skills: ['Tenor'], gender: 'Female' },
+      { id: 'm4', fullName: 'Simon Phan Văn Đức', skills: ['Tenor'] },
+    ])
+    vi.spyOn(participationApi, 'getParticipation').mockResolvedValue(
+      ['m2', 'm5', 'm4'].map((memberId) => ({ id: `ep-${memberId}`, memberId, fullName: memberId, requestedAt: '2026-09-27T02:30:00Z', response: 'confirmed' as const })),
+    )
+    withRoster(roster)
+    renderRoster()
+    await showSongs()
+
+    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' }))
+    expect(await screen.findByTitle('m5 (khác giới với bè)')).toBeInTheDocument()
+    expect(screen.getByTitle('m5 (khác giới với bè)').closest('.ant-select-item-option')).toHaveClass('ant-select-item-option-disabled')
+    expect(screen.getByTitle('m4 (chưa khai giới tính)')).toBeInTheDocument()
+  })
+
   it('asks before replacing earlier suggestions', async () => {
     withRoster({ ...roster, status: 'suggested', assignments: [{ ...roster.assignments[0], source: 'suggested' }] })
-    const suggest = vi.spyOn(rosterApi, 'suggestRoster').mockResolvedValue({ roster, isAiGenerated: false })
+    const suggest = vi.spyOn(rosterApi, 'suggestRoster').mockResolvedValue({ roster })
     renderRoster()
 
     fireEvent.click(await screen.findByRole('button', { name: /Gợi ý (phân công|lại)/ }))
@@ -292,7 +319,7 @@ describe('RosterPage', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: 'Gợi ý lại' }))
 
     await waitFor(() => expect(suggest).toHaveBeenCalledWith('p1'))
-    expect(await screen.findByText('Đã gợi ý phân công tự động.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã gợi ý phân công.')).toBeInTheDocument()
   })
 
   it('finalizes with shortages; the backend announces, so no second notice call (O4, BE 5c02ca9)', async () => {

@@ -15,6 +15,7 @@ import {
   reviewSubmission,
   scoreSubmission,
   type UpcomingEvent,
+  type PracticeFilters,
   type SubmissionPage,
 } from '../api/practiceApi'
 import type { AssignmentValues, PracticeStatus, ReviewResult } from '../types'
@@ -25,19 +26,25 @@ const practiceKey = ['practice'] as const
  * One page of submissions: the review queue across assignments, or those of `assignmentId`. The previous page stays
  * visible while the next one loads; reviews reload it with the rest of the practice data.
  */
-export function useSubmissions(status: PracticeStatus | undefined, page: SubmissionPage, assignmentId?: string) {
+export function useSubmissions(
+  status: PracticeStatus | undefined,
+  page: SubmissionPage,
+  assignmentId?: string,
+  filters: Omit<PracticeFilters, 'songId'> = {},
+) {
   return useQuery({
-    queryKey: [...practiceKey, 'submissions', assignmentId, status, page],
-    queryFn: () => (assignmentId ? listAssignmentSubmissions(assignmentId, status, page) : listSubmissions(status, page)),
+    queryKey: [...practiceKey, 'submissions', assignmentId, status, page, filters],
+    queryFn: () =>
+      assignmentId ? listAssignmentSubmissions(assignmentId, status, page, filters.keyword) : listSubmissions(status, page, filters),
     placeholderData: keepPreviousData,
   })
 }
 
 /** One page of the assignments given, all or those of one event and/or one song. */
-export function useAssignments(eventId: string | undefined, page: SubmissionPage, songId?: string) {
+export function useAssignments(eventId: string | undefined, page: SubmissionPage, filters: PracticeFilters = {}) {
   return useQuery({
-    queryKey: [...practiceKey, 'assignments', eventId, page, songId],
-    queryFn: () => listAssignments(eventId, page, songId),
+    queryKey: [...practiceKey, 'assignments', eventId, page, filters],
+    queryFn: () => listAssignments(eventId, page, filters),
     placeholderData: keepPreviousData,
   })
 }

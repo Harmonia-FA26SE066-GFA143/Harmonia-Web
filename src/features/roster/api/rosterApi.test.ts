@@ -159,7 +159,6 @@ describe('rosterApi', () => {
         rosterId: 'r1',
         eventId: 'ev-1',
         status: 'Suggested',
-        isAiGenerated: false,
         assignments: [
           {
             id: 'a1',
@@ -181,7 +180,6 @@ describe('rosterApi', () => {
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/service-rosters\/suggestions$/)
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'POST', body: JSON.stringify({ eventId: 'ev-1' }) })
     expect(result).toEqual({
-      isAiGenerated: false,
       roster: {
         id: 'r1',
         status: 'suggested',

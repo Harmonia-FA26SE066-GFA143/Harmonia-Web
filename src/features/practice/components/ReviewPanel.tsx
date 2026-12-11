@@ -8,7 +8,7 @@ import { useCommentSubmission, useReviewSubmission, useScoreSubmission, useSubmi
 import { practiceErrorMessage } from '../practiceErrors'
 import { formatDateTime } from '@/lib/api/dates'
 import { formatDuration } from '../practiceFormat'
-import { practiceStatusLabels, type ReviewResult } from '../types'
+import { practiceStatusLabels, type ReviewResult, type ScoreIssue } from '../types'
 
 export interface ReviewPanelProps {
   /** The submission shown; the panel says to pick one without it. */
@@ -33,6 +33,17 @@ const resultOptions = [
   { value: 'needsRevision', label: practiceStatusLabels.needsRevision },
 ]
 
+const issueKinds: Record<ScoreIssue['kind'], (amount: number) => string> = {
+  Flat: (amount) => `thấp ${amount.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} nửa cung`,
+  Sharp: (amount) => `cao ${amount.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} nửa cung`,
+  Rushing: (amount) => `nhanh ${Math.round(amount)}%`,
+  Dragging: (amount) => `chậm ${Math.round(amount)}%`,
+}
+
+/** "00:12–00:18: thấp 0,5 nửa cung" (BE gives semitones); an unknown kind keeps the times only. */
+const issueText = (issue: ScoreIssue) =>
+  `${formatDuration(Math.floor(issue.startSeconds))}–${formatDuration(Math.ceil(issue.endSeconds))}${issueKinds[issue.kind] ? `: ${issueKinds[issue.kind](issue.amount)}` : ''}`
+
 /**
  * Advisory score against the assignment's MIDI reference (BE 5dc9d03), asked for on demand since the server analyses
  * the audio each time; it is not stored and does not decide the result.
@@ -56,6 +67,14 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
           {` · cao độ ${result.pitchScore} · nhịp ${result.rhythmScore} · hát được ${result.coveragePercent}% giai điệu · bè ${result.trackName}`}
         </Typography.Text>
       )}
+      {result?.issues && result.issues.length > 0 && (
+        <ul aria-label="Đoạn lệch so với bản mẫu" style={{ margin: 0, paddingInlineStart: spacing.lg }}>
+          {result.issues.map((issue) => (
+            <li key={`${issue.startSeconds}-${issue.kind}`}>{issueText(issue)}</li>
+          ))}
+        </ul>
+      )}
+      {result?.aiComment && <Typography.Paragraph style={{ margin: 0, whiteSpace: 'pre-line' }}>Gợi ý: {result.aiComment}</Typography.Paragraph>}
       {score.isError && (
         <Typography.Text type="danger">{practiceErrorMessage(score.error, 'Không đánh giá tự động được. Vui lòng thử lại.')}</Typography.Text>
       )}

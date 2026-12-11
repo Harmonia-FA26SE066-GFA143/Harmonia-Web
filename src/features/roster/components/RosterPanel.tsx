@@ -1,3 +1,4 @@
+import type { Gender } from '@/shared/utils/personName'
 import { Alert, App, Button, Flex, Segmented, Select, Tooltip, Typography } from 'antd'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { formatDateTime } from '@/lib/api/dates'
@@ -30,7 +31,7 @@ export interface RosterPanelProps {
   /** Shown instead of the songs while the list is not approved. */
   songListNotice?: ReactNode
   eligible: EligibleMember[]
-  skills: { id: string; name: string }[]
+  skills: { id: string; name: string; categoryId?: string; gender?: Gender | null }[]
   /** The page head, given the roster actions and status tag. */
   head: (actions?: ReactNode, tags?: ReactNode) => ReactNode
   /** The Mass picker, first in the filter row. */
@@ -180,8 +181,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
 
   const runSuggestion = () =>
     suggest.mutate(undefined, {
-      onSuccess: ({ isAiGenerated }) =>
-        message.success(isAiGenerated ? 'Đã gợi ý phân công.' : 'Đã gợi ý phân công tự động.'),
+      onSuccess: () => message.success('Đã gợi ý phân công.'),
       onError: failed('Không thể gợi ý phân công. Vui lòng thử lại.'),
     })
   const handleSuggest = () =>

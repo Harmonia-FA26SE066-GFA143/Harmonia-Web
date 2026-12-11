@@ -58,7 +58,6 @@ export interface RosterSuggestionDto {
   rosterId: string
   eventId: string
   status: ApiRosterStatus
-  isAiGenerated: boolean
   assignments: RosterAssignmentDto[]
   shortages: RosterShortage[]
 }
@@ -143,15 +142,15 @@ export function getShortages(eventId: string): Promise<RosterShortage[]> {
 }
 
 /**
- * Fills the open positions (FE-36): earlier suggested lines are replaced, manual lines are kept. `isAiGenerated` is
- * false when the backend's rule-based fallback produced the whole suggestion.
+ * Fills the open positions (FE-36) by fixed rules (fewest recent services first, spread evenly; BE 5bfaa9b dropped the
+ * AI): earlier suggested lines are replaced, manual lines are kept.
  */
-export async function suggestRoster(eventId: string): Promise<{ roster: ServiceRoster; isAiGenerated: boolean }> {
+export async function suggestRoster(eventId: string): Promise<{ roster: ServiceRoster }> {
   const dto = await apiRequest<RosterSuggestionDto>('/api/service-rosters/suggestions', {
     method: 'POST',
     body: JSON.stringify({ eventId }),
   })
-  return { roster: toRoster(dto.rosterId, dto.status, dto.assignments), isAiGenerated: dto.isAiGenerated }
+  return { roster: toRoster(dto.rosterId, dto.status, dto.assignments) }
 }
 
 export interface NewAssignment {

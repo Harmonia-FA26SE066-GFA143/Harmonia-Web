@@ -18,6 +18,8 @@ export interface Account {
   isActive: boolean
   /** True until the user replaces the first password the backend emailed. */
   isPasswordChangeRequired: boolean
+  /** Only on the account just created (B80): false when the first-password email failed; the account still exists. */
+  isFirstPasswordEmailSent?: boolean
 }
 
 export const accountStatusLabels = { active: 'Đang hoạt động', inactive: 'Ngừng hoạt động' }

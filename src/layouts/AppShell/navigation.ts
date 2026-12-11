@@ -136,7 +136,10 @@ export const surfaces: Record<Surface, SurfaceConfig> = {
       },
       {
         label: 'Báo cáo',
-        items: [{ path: paths.admin.reports, label: 'Báo cáo', icon: 'report' }],
+        items: [
+          { path: paths.admin.reports, label: 'Báo cáo', icon: 'report' },
+          { path: paths.admin.aiUsage, label: 'Sử dụng AI', icon: 'liturgy-tip' },
+        ],
       },
     ],
   },

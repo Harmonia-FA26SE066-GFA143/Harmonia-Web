@@ -113,6 +113,8 @@ export interface LookupItem {
   id: string
   name: string
   categoryId?: string
+  /** Skills only: the gender the skill is for, null for everyone (`SkillDto.Gender`). */
+  gender?: Gender | null
   /** Liturgical slots only: place in the Mass. */
   defaultOrder?: number
   /** Song themes only: the theme above it, or null at the top. */

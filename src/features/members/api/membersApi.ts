@@ -41,6 +41,7 @@ const toChoirMember = (dto: MemberProfileSummaryDto): ChoirMember => ({
   fullName: dto.fullName,
   skills: skillNames(dto),
   roleName: dto.roleName,
+  gender: dto.gender ?? undefined,
 })
 
 // 100 is the backend maximum page size (MemberProfilesController). `eventId` keeps the current members of the choirs
@@ -72,6 +73,7 @@ export async function searchMembers(filters: MemberFilters, page: MemberPage): P
       keyword: filters.search.trim(),
       status: filters.status && apiStatus[filters.status],
       skillId: filters.skillId,
+      choirId: filters.choirId,
       ...page,
     })}`,
   )

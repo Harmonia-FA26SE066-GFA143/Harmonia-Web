@@ -15,6 +15,8 @@ export interface ChoirMember {
   roleName?: ApiRoleName
   /** Choirs the member belongs to now (MemberProfileSummaryDto.Choirs); one active choir at most since 2026-11-18. */
   choirs?: { id: string; name: string }[]
+  /** Absent when not declared; a voice part with a gender takes that gender only (BE 136d692). */
+  gender?: Gender
 }
 
 /** `MemberStatus` of Harmonia-BE. */
@@ -81,4 +83,6 @@ export interface MemberFilters {
   status?: MemberStatus
   /** Members with this skill approved. */
   skillId?: string
+  /** Members in this choir now (BE cdfd99d); a Choir Director may pick only their own choirs. */
+  choirId?: string
 }

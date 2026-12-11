@@ -65,6 +65,11 @@ export const adminRoutes: RouteObject[] = [
     async () => (await import('@/features/reports')).AdminReportsPage,
   ),
   pageRoute(
+    paths.admin.aiUsage,
+    { title: 'Sử dụng AI', breadcrumb: [area, 'Sử dụng AI'] },
+    async () => (await import('@/features/reports')).AiUsagePage,
+  ),
+  pageRoute(
     paths.admin.activityLog,
     { title: 'Lịch sử hoạt động', breadcrumb: [area, 'Lịch sử hoạt động'] },
     async () => (await import('@/features/activity-log')).ActivityLogPage,

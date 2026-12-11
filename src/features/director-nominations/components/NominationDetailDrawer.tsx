@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, App, Button, DatePicker, Flex, Input, Modal, Radio, Steps, Timeline, Typography } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
-import { useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { parseUtc } from '@/lib/api/dates'
 import { getSession } from '@/lib/auth/session'
-import { CANCEL_LABEL, CLOSE_LABEL, ErrorState, ExternalLink, Form, Icon, SectionSkeleton, SELECT_POPUP_PROPS, StatusTag, ViewDrawer, visuallyHidden, type StatusTagColor } from '@/shared/ui'
+import { CANCEL_LABEL, CLOSE_LABEL, ErrorState, ExternalLink, Form, SectionSkeleton, SELECT_POPUP_PROPS, StatusTag, ViewDrawer, type StatusTagColor } from '@/shared/ui'
 import { colors, component, radius, spacing, typography } from '@/styles/tokens'
 import {
   appointNomination,
@@ -16,7 +16,6 @@ import {
   listTrainings,
   recordTrainingResult,
   rejectNomination,
-  uploadCertificate,
   waiveTraining,
   withdrawNomination,
 } from '../api/nominationsApi'
@@ -35,8 +34,6 @@ import { NominationStatsList } from './NominationStatsList'
 const key = ['director-nominations'] as const
 const day = (value: string) => dayjs(value).format('DD/MM/YYYY')
 const moment = (value: string) => dayjs(parseUtc(value)).format('DD/MM/YYYY HH:mm')
-const certificateTypes = ['.pdf', '.jpg', '.png']
-const maxCertificateBytes = 20 * 1024 * 1024
 
 type NoteAction = 'reject' | 'cancel' | 'waive'
 type Dialog = { kind: NoteAction } | { kind: 'appoint' } | { kind: 'training' } | { kind: 'result'; training: Training }
@@ -201,8 +198,18 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
         {dialog.kind === 'result' && (
           <>
             <Form.Item name="result" label="Kết quả" rules={[{ required: true, message: 'Vui lòng chọn kết quả.' }]}>
-              <Radio.Group optionType="button" options={[{ value: 'Passed', label: 'Đạt' }, { value: 'Failed', label: 'Không đạt' }]} />
+              {/* BE 20f6307: "Đạt" needs the certificate the member uploads (DIRECTOR_TRAINING_CERTIFICATE_MISSING). */}
+              <Radio.Group
+                optionType="button"
+                options={[
+                  { value: 'Passed', label: 'Đạt', disabled: !dialog.training.certificateUrl },
+                  { value: 'Failed', label: 'Không đạt' },
+                ]}
+              />
             </Form.Item>
+            {!dialog.training.certificateUrl && (
+              <Alert type="info" showIcon title="Chưa có chứng chỉ" description="Ca viên nộp chứng chỉ trên ứng dụng khi học xong; có chứng chỉ mới ghi được Đạt." style={{ marginBottom: spacing.md }} />
+            )}
             <Form.Item name="note" label="Ghi chú" rules={[{ max: 500, message: 'Vui lòng nhập tối đa 500 ký tự.' }]}><Input.TextArea rows={3} showCount maxLength={500} /></Form.Item>
           </>
         )}
@@ -215,21 +222,9 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
 function TrainingRow({ training, nominationId, canManage, onResult }: Readonly<{ training: Training; nominationId: string; canManage: boolean; onResult: () => void }>) {
   const { message, modal } = App.useApp()
   const queryClient = useQueryClient()
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const refresh = () => queryClient.invalidateQueries({ queryKey: key })
-  const upload = useMutation({ mutationFn: (file: File) => uploadCertificate(nominationId, training.id, file), onSettled: refresh })
   const remove = useMutation({ mutationFn: () => deleteTraining(nominationId, training.id), onSettled: refresh })
   const inProgress = training.result === 'InProgress'
-
-  const pick = (file: File) => {
-    const name = file.name.toLowerCase()
-    if (!certificateTypes.some((type) => name.endsWith(type))) message.error('Chứng chỉ chỉ nhận tệp .pdf, .jpg, .png.')
-    else if (file.size > maxCertificateBytes) message.error('Tệp chứng chỉ vượt quá 20 MB. Vui lòng chọn tệp nhỏ hơn.')
-    else upload.mutate(file, {
-      onSuccess: () => message.success('Đã lưu chứng chỉ.'),
-      onError: (error) => message.error(nominationErrorMessage(error, 'Không thể lưu chứng chỉ. Vui lòng thử lại.')),
-    })
-  }
 
   const confirmDelete = () =>
     modal.confirm({
@@ -256,26 +251,8 @@ function TrainingRow({ training, nominationId, canManage, onResult }: Readonly<{
         {training.certificateUrl && (
           <ExternalLink href={training.certificateUrl}>Xem chứng chỉ {training.certificateFileName}</ExternalLink>
         )}
-        {canManage && (
-          <>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={certificateTypes.join(',')}
-              tabIndex={-1}
-              aria-hidden="true"
-              style={visuallyHidden}
-              onChange={(event) => {
-                const file = event.currentTarget.files?.[0]
-                event.currentTarget.value = ''
-                if (file) pick(file)
-              }}
-            />
-            <Button size="small" icon={<Icon name="upload" />} loading={upload.isPending} onClick={() => fileInputRef.current?.click()}>
-              {training.certificateUrl ? 'Thay chứng chỉ' : 'Tải chứng chỉ lên'}
-            </Button>
-          </>
-        )}
+        {/* BE 20f6307: only the member in training uploads the certificate, in the mobile app. */}
+        {!training.certificateUrl && inProgress && <Typography.Text type="secondary">Chờ ca viên nộp chứng chỉ trên ứng dụng.</Typography.Text>}
         {canManage && inProgress && <Button size="small" onClick={onResult}>Ghi kết quả</Button>}
         {canManage && inProgress && <Button size="small" type="text" danger onClick={confirmDelete}>Xoá khoá tập huấn</Button>}
       </Flex>

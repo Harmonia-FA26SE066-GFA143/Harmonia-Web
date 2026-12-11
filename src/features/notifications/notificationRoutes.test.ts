@@ -20,4 +20,8 @@ describe('notificationPath', () => {
     expect(notificationPath(nomination, 'ChoirDirector')).toBe('/director/director-nominations?nomination=nom-1')
     expect(notificationPath(nomination, 'Admin')).toBe('/admin/director-nominations?nomination=nom-1')
   })
+
+  it('opens the accounts page when a first-password email failed (BE 7ee2b80)', () => {
+    expect(notificationPath({ ...base, type: 'FirstPasswordEmailFailed', referenceType: 'User', referenceId: 'u1' }, 'Admin')).toBe('/admin/accounts')
+  })
 })

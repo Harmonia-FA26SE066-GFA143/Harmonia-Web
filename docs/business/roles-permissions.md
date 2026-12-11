@@ -1,6 +1,6 @@
 # Roles and Permissions
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked through 2026-11-10 at `main@d74096c`, and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions below stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked through 2026-11-10 at `main@d74096c`, and 2026-12-03 at `main@48b3a5d`, and 2026-12-11 at `main@3df4043`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions below stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 LI-02, FE-01–FE-54
 
@@ -41,10 +41,17 @@ Fine-grained resource permissions, delegated or temporary roles, and whether the
 
 ## Re-checked at BE `main@48b3a5d` (2026-12-03)
 
-- **Choir join requests:** `/api/choir-join-requests` (`ChoirJoinRequestsController.cs`). A member's request is answered by the choir's director or the Admin (reason required to reject); an invitation is answered by the member and withdrawn by its creator (`ChoirJoinRequestService.cs:224-231`). Web: "Yêu cầu vào ca đoàn" for the Choir Director (own choirs) and the Admin.
+- **Choir join requests:** `/api/choir-join-requests` (`ChoirJoinRequestsController.cs`). A member's request is answered by the choir's director or the Admin (reason required to reject); an invitation is answered by the member and withdrawn by its creator (`ChoirJoinRequestService.cs:224-231`). Web: "Yêu cầu vào ca đoàn" for the Choir Director (own choirs) and the Admin. Since `822b0d7` several requests are answered in one call, `POST …/bulk-approve` `{ ids }` and `…/bulk-reject` `{ items: [{ id, reason }] }` (1–50, Admin and Choir Director, `ChoirJoinRequestsController.cs:37-49`), each row like the single call, answer `{ succeeded, failed: [{ id, code }] }` (`ChoirJoinRequestService.cs:163-190`). Web: the screen is grouped by choir with "Nhận tất cả" and "Từ chối tất cả" per choir.
 - **Deactivated account (`48b3a5d`):** its access token is refused at once with 401 `AUTH_TOKEN_INVALID`; a Choir Member's profile turns Inactive and leaves upcoming invitations and rosters (`UserService.cs:227-237`). Web: the Admin's confirmation says so.
 
 ## Re-checked at BE `main@5c02ca9` (2026-12-04)
 
 - **Director succession:** the Parish Priest cancels a nomination that is `Approved`, `InTraining` or `Trained` (B74, `DirectorNominationService.cs:186-200`), so a member is never stuck; the eligibility answer says `hasOpenNomination` (B75, `DirectorNominationStatsDto.cs:50`).
 - **Full name** is required on `POST/PUT api/users` and `PUT api/auth/me` (B78).
+
+## Re-checked at BE `main@3df4043` (2026-12-11)
+
+- **Member list scope (`cdfd99d`, B83):** a Choir Director reads the members of their own choirs and members in no choir; `eventId` lists every serving choir; `choirId` narrows (`MemberProfileService.cs:96-105`).
+- **Director training (`20f6307`):** the certificate upload moved from the Parish Priest to the member in training (`DirectorNominationsController.cs`, `ChoirMember`); "Passed" needs the certificate (`DIRECTOR_TRAINING_CERTIFICATE_MISSING`); the Priests are notified of an upload. Web: no upload for the Priest, "Đạt" disabled until the certificate is there.
+- **AI usage (`50466dd`):** `GET api/reports/ai-usage` and `/ai-usage-logs` are Admin only (`ReportsController.cs:95-108`). Web: "Sử dụng AI" page.
+- **First-password email (B80, `7ee2b80`):** a failed send no longer passes silently; Admins get `FirstPasswordEmailFailed`.

@@ -11,6 +11,8 @@ const messages: Record<string, string> = {
   // Automatic scoring (BE 5dc9d03).
   PRACTICE_AUDIO_UNREADABLE: 'Không đánh giá tự động được: bản thu không đọc được hoặc có quá ít tiếng hát.',
   PRACTICE_REFERENCE_MISSING: 'Không đánh giá tự động được: bài tập chưa gắn bản mẫu MIDI.',
+  // BE d721092: a member who receives the assignment only through an instrument skill is not scored automatically.
+  PRACTICE_SCORING_NOT_SUPPORTED: 'Không đánh giá tự động bản thu nhạc cụ. Hãy nghe và nhận xét như bình thường.',
   EXTERNAL_STORAGE_FAILED: 'Không tải được tệp âm thanh hoặc bản mẫu để đánh giá tự động. Vui lòng thử lại.',
   PRACTICE_DUE_DATE_IN_PAST: 'Hạn gửi bản thu phải sau thời điểm hiện tại.',
   // BE 47a05a9: an assignment for an event is due before the Mass starts.
