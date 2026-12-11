@@ -100,6 +100,20 @@ describe('NominationsPage', () => {
     await waitFor(() => expect(appoint).toHaveBeenCalledWith('n1'))
   })
 
+  it('records "Đạt" only once the member has uploaded the certificate (BE 20f6307)', async () => {
+    withNomination(detail('InTraining'))
+    vi.spyOn(api, 'listTrainings').mockResolvedValue([
+      { id: 't1', courseName: 'Khoá Ca trưởng 2026', organizer: null, startDate: '2026-11-15', endDate: null, result: 'InProgress', resultNote: null, certificateFileName: null, certificateUrl: null },
+    ])
+    await open()
+
+    expect(await screen.findByText('Chờ ca viên nộp chứng chỉ trên ứng dụng.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Tải chứng chỉ lên/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Ghi kết quả' }))
+    expect(await screen.findByRole('radio', { name: 'Đạt' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: 'Không đạt' })).toBeEnabled()
+  })
+
   it('requires a reason to reject and shows it in the call', async () => {
     withNomination(detail('Pending'))
     const reject = vi.spyOn(api, 'rejectNomination').mockResolvedValue(detail('Rejected'))

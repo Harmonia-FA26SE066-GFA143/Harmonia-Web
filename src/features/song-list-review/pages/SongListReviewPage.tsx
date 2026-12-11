@@ -291,7 +291,7 @@ export function SongListReviewPage() {
           date={event.data.date}
           time={event.data.time}
           place={event.data.locationName}
-          seasonName={name('season', event.data.seasonId)}
+          seasonName={name('season', event.data)}
           breadcrumb={breadcrumb}
           actions={backButton}
         />

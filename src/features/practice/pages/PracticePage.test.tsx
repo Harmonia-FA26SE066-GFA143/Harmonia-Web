@@ -77,10 +77,10 @@ describe('PracticePage', () => {
     renderPractice()
 
     expect(await screen.findByText('Giuse Vũ Đình Khôi')).toBeInTheDocument()
-    expect(list).toHaveBeenCalledWith('submitted', { pageNumber: 1, pageSize: 20 })
+    expect(list).toHaveBeenCalledWith('submitted', { pageNumber: 1, pageSize: 20 }, { choirId: undefined, skillId: undefined, keyword: '' })
 
     fireEvent.click(screen.getByRole('radio', { name: 'Cần tập thêm' }))
-    await waitFor(() => expect(list).toHaveBeenCalledWith('needsRevision', { pageNumber: 1, pageSize: 20 }))
+    await waitFor(() => expect(list).toHaveBeenCalledWith('needsRevision', { pageNumber: 1, pageSize: 20 }, { choirId: undefined, skillId: undefined, keyword: '' }))
   })
 
   it('plays a recording in its row with a fresh signed URL', async () => {
@@ -135,7 +135,15 @@ describe('PracticePage', () => {
     vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
     const score = vi
       .spyOn(practiceApi, 'scoreSubmission')
-      .mockResolvedValue({ score: 82, pitchScore: 85, rhythmScore: 75, coveragePercent: 90, trackName: 'Tenor' })
+      .mockResolvedValue({
+        score: 82,
+        pitchScore: 85,
+        rhythmScore: 75,
+        coveragePercent: 90,
+        trackName: 'Tenor',
+        issues: [{ startSeconds: 12.4, endSeconds: 17.2, kind: 'Flat', amount: 0.5 }],
+        aiComment: 'Câu đầu hơi thấp, nên tập lại đoạn 0:12.',
+      })
     renderPractice()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
@@ -147,6 +155,9 @@ describe('PracticePage', () => {
     await waitFor(() => expect(score).toHaveBeenCalledWith('sub-1'))
     expect(await within(dialog).findByText('82/100')).toBeInTheDocument()
     expect(within(dialog).getByText(/cao độ 85 · nhịp 75 · hát được 90% giai điệu · bè Tenor/)).toBeInTheDocument()
+    // BE d721092: the worst stretches and the AI's advice.
+    expect(within(dialog).getByText('00:12–00:18: thấp 0,5 nửa cung')).toBeInTheDocument()
+    expect(within(dialog).getByText('Gợi ý: Câu đầu hơi thấp, nên tập lại đoạn 0:12.')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Đánh giá lại' })).toBeInTheDocument()
   })
 
@@ -487,7 +498,7 @@ describe('PracticePage', () => {
 
     fireEvent.click(await screen.findByRole('tab', { name: 'Bài tập đã giao' }))
     expect(await screen.findByText('Tập bè Tenor')).toBeInTheDocument()
-    expect(assignments).toHaveBeenCalledWith(undefined, { pageNumber: 1, pageSize: 20 }, undefined)
+    expect(assignments).toHaveBeenCalledWith(undefined, { pageNumber: 1, pageSize: 20 }, { songId: undefined, choirId: undefined, skillId: undefined, keyword: '' })
     expect(screen.getByText('1 kỹ năng')).toBeInTheDocument()
     expect(await screen.findByText(/Lễ Bổn mạng · 25\/10\/2026/)).toBeInTheDocument()
     expect(screen.getByText('Lễ đã qua')).toBeInTheDocument()
@@ -499,10 +510,10 @@ describe('PracticePage', () => {
     expect(within(drawer).getByRole('button', { name: 'Sửa' })).toBeInTheDocument()
     expect(within(drawer).getByRole('button', { name: 'Gỡ bài tập' })).toBeInTheDocument()
     expect(await screen.findByText('Giuse Vũ Đình Khôi')).toBeInTheDocument()
-    expect(submissions).toHaveBeenCalledWith('as-1', undefined, { pageNumber: 1, pageSize: 20 })
+    expect(submissions).toHaveBeenCalledWith('as-1', undefined, { pageNumber: 1, pageSize: 20 }, '')
     // The status filter comes before the status tags of the rows.
     fireEvent.click(within(drawer).getAllByText('Chờ nghe')[0])
-    await waitFor(() => expect(submissions).toHaveBeenCalledWith('as-1', 'submitted', { pageNumber: 1, pageSize: 20 }))
+    await waitFor(() => expect(submissions).toHaveBeenCalledWith('as-1', 'submitted', { pageNumber: 1, pageSize: 20 }, ''))
   })
 
   it('withdraws an assignment from its detail, and explains why one with submissions stays (B59)', async () => {

@@ -129,10 +129,10 @@ export function PriestProgramDetailPage() {
   // The backend refuses to publish a past event, or one without a season (LITURGICAL_EVENT_SEASON_REQUIRED).
   const canPublish = draft && upcoming
   const needsSeason = canPublish && !data.seasonId
-  const type = name('massType', data.massTypeId) || name('ceremonyType', data.ceremonyTypeId)
+  const type = name('massType', data) || name('ceremonyType', data)
   const details = [
     data.title && type,
-    name('category', data.categoryId),
+    name('category', data),
     data.specialRequirements && `Yêu cầu đặc biệt: ${data.specialRequirements}`,
     data.publishedAt && `Công bố lúc ${formatDateTime(data.publishedAt)}`,
   ]
@@ -282,7 +282,7 @@ export function PriestProgramDetailPage() {
         date={data.date}
         time={data.time}
         place={data.locationName}
-        seasonName={name('season', data.seasonId)}
+        seasonName={name('season', data)}
         status={<EventStatusTag status={data.status} />}
         details={details || undefined}
         breadcrumb={breadcrumb}

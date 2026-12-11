@@ -16,9 +16,8 @@ const messages: Record<string, string> = {
   DIRECTOR_TRAINING_NOT_FOUND: 'Khoá tập huấn không còn tồn tại. Vui lòng xem lại đề cử.',
   DIRECTOR_TRAINING_IN_PROGRESS: 'Đề cử đang có một khoá tập huấn chưa có kết quả. Vui lòng ghi kết quả trước.',
   DIRECTOR_TRAINING_ALREADY_RECORDED: 'Khoá tập huấn đã có kết quả nên không đổi hoặc xoá được.',
-  DIRECTOR_TRAINING_CERTIFICATE_REQUIRED: 'Vui lòng chọn tệp chứng chỉ.',
-  DIRECTOR_TRAINING_CERTIFICATE_TYPE_NOT_ALLOWED: 'Chứng chỉ chỉ nhận tệp .pdf, .jpg hoặc .png. Vui lòng chọn tệp đúng định dạng.',
-  DIRECTOR_TRAINING_CERTIFICATE_TOO_LARGE: 'Tệp chứng chỉ vượt quá 20 MB. Vui lòng chọn tệp nhỏ hơn.',
+  // BE 20f6307: "Đạt" needs the certificate the member uploads in the mobile app.
+  DIRECTOR_TRAINING_CERTIFICATE_MISSING: 'Ca viên chưa nộp chứng chỉ, chưa ghi Đạt được. Có thể ghi Không đạt hoặc chờ chứng chỉ.',
   EXTERNAL_STORAGE_FAILED: 'Không thể lưu tệp chứng chỉ lúc này. Vui lòng thử lại sau.',
 }
 

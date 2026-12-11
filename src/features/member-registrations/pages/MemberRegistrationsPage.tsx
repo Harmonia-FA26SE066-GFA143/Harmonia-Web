@@ -93,15 +93,18 @@ export function MemberRegistrationsPage() {
       onOk: () =>
         accept
           .mutateAsync(item.id)
-          .then(() => {
+          .then(({ emailSent }) => {
             leavePageIfEmptied()
             // The new member is in no choir yet, and only members of a choir are asked to serve: lead on to that step.
-            message.success({
-              duration: 8,
+            // B80: the account exists even when the first-password email failed; then the Admin tells the member.
+            message[emailSent ? 'success' : 'warning']({
+              duration: emailSent ? 8 : 12,
               content: (
                 <>
-                  Đã tạo tài khoản Ca viên cho {item.fullName}. Mật khẩu ban đầu đã được gửi qua email; nếu chưa nhận được, Ca viên có thể chọn “Quên mật khẩu?” tại trang
-                  đăng nhập. Hiện Ca viên chưa thuộc ca đoàn nào.{' '}
+                  {emailSent
+                    ? `Đã tạo tài khoản Ca viên cho ${item.fullName}. Mật khẩu ban đầu đã được gửi qua email; nếu chưa nhận được, Ca viên có thể chọn “Quên mật khẩu?” tại trang đăng nhập.`
+                    : `Đã tạo tài khoản Ca viên cho ${item.fullName}, nhưng email mật khẩu ban đầu chưa gửi được. Hãy báo ${item.email} chọn “Quên mật khẩu?” tại trang đăng nhập.`}{' '}
+                  Hiện Ca viên chưa thuộc ca đoàn nào.{' '}
                   <Button type="link" size="small" style={{ padding: 0 }} onClick={() => navigate(paths.admin.choirs)}>
                     Xếp vào ca đoàn
                   </Button>

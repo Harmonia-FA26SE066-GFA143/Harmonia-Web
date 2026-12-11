@@ -34,6 +34,11 @@ interface LiturgicalEventDto {
   title: string | null
   specialRequirements: string | null
   status: ApiEventStatus
+  /** B81: catalog names, also of entries switched off since. */
+  liturgicalSeasonName?: string | null
+  massTypeName?: string | null
+  ceremonyTypeName?: string | null
+  categoryName?: string | null
   publishedAt: string | null
   /** B65: set when cancelled; the reason is optional (≤ 500 characters). */
   cancelledAt?: string | null
@@ -56,6 +61,12 @@ const toEvent = (dto: LiturgicalEventDto): LiturgicalEvent => ({
   categoryId: dto.categoryId ?? undefined,
   specialRequirements: dto.specialRequirements ?? undefined,
   status: statusByApi[dto.status],
+  names: {
+    season: dto.liturgicalSeasonName ?? undefined,
+    massType: dto.massTypeName ?? undefined,
+    ceremonyType: dto.ceremonyTypeName ?? undefined,
+    category: dto.categoryName ?? undefined,
+  },
   publishedAt: dto.publishedAt ?? undefined,
   cancelledAt: dto.cancelledAt ?? undefined,
   cancelReason: dto.cancelReason ?? undefined,

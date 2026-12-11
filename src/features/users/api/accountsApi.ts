@@ -22,6 +22,8 @@ interface UserDto {
   roleName: ApiRoleName
   isActive: boolean
   isPasswordChangeRequired: boolean
+  /** `CreatedUserDto` of `POST /api/users` only (B80): false when the first-password email could not be sent. */
+  isFirstPasswordEmailSent?: boolean
 }
 
 const toAccount = ({ roleName, ...rest }: UserDto): Account => ({ ...rest, role: roleByApiName[roleName] })

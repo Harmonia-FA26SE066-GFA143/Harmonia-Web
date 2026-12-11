@@ -1,3 +1,4 @@
+import type { Gender } from '@/shared/utils/personName'
 /**
  * Service roster of a program (FE-35–FE-40) as Harmonia-BE models it (`ServiceRostersController`,
  * `SongListItemsController`, owner decision 2026-10-07: follow the BE). Three tiers since BE d1ca63e: choral singing
@@ -85,6 +86,8 @@ export interface EligibleMember {
   memberId: string
   fullName: string
   skills: string[]
+  /** From the member's profile; a voice part with a gender takes that gender only (MEMBER_SKILL_GENDER_*, BE 136d692). */
+  gender?: Gender
   /** Serves another event starting near this one; the backend refuses the line (ROSTER_MEMBER_TIME_CONFLICT). */
   hasTimeConflict?: boolean
 }

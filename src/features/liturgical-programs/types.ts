@@ -127,6 +127,8 @@ export interface LiturgicalEvent {
   massTypeId?: string
   ceremonyTypeId?: string
   categoryId?: string
+  /** B81: the catalog names the event carries, also for an entry switched off since (absent from the lookups). */
+  names?: { season?: string; massType?: string; ceremonyType?: string; category?: string }
   specialRequirements?: string
   status: EventStatus
   /** UTC timestamp; read with `parseUtc`. */

@@ -55,6 +55,17 @@ describe('SettingsPage', () => {
     expect(await screen.findByRole('heading', { name: 'Không thể tải cấu hình' })).toBeInTheDocument()
   })
 
+  it('hides the retired AI roster setting a database may still hold (BE 5bfaa9b)', async () => {
+    vi.spyOn(settingsApi, 'listSettings').mockResolvedValue([
+      ...settings,
+      { id: 's9', key: 'Roster.AiSuggestionEnabled', value: 'true', dataType: 'bool', displayName: 'Roster.AiSuggestionEnabled', group: '', order: 99, isPublic: false },
+    ])
+    renderPage(<SettingsPage />, '/admin/settings')
+
+    expect(await screen.findByText('Tên giáo xứ')).toBeInTheDocument()
+    expect(screen.queryByText('Roster.AiSuggestionEnabled')).toBeNull()
+  })
+
   it('saves only the settings that changed, as the text the backend stores', async () => {
     vi.spyOn(settingsApi, 'listSettings').mockResolvedValue(settings)
     const update = vi.spyOn(settingsApi, 'updateSetting').mockResolvedValue()

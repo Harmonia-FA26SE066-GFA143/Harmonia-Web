@@ -17,6 +17,8 @@ const failureMessage = (error: Error) =>
       VALIDATION_FAILED: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại các ô rồi gửi lại.',
       // The chosen choir was switched off or removed meanwhile (MemberRegistrationService.cs:27-30).
       CHOIR_NOT_FOUND: 'Ca đoàn bạn chọn không còn nhận yêu cầu tham gia. Vui lòng chọn ca đoàn khác hoặc để trống.',
+      // BE 13ebe79: 409 instead of a silent 204.
+      USER_EMAIL_ALREADY_EXISTS: 'Email này đã có tài khoản. Vui lòng đăng nhập, hoặc chọn “Quên mật khẩu?” nếu chưa nhớ mật khẩu.',
     },
     'Không thể gửi yêu cầu. Vui lòng thử lại.',
   )

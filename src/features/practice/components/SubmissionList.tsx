@@ -4,7 +4,10 @@ import { AnimatedSwap } from '@/shared/motion'
 import { EmptyState, ErrorState, SectionSkeleton } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
 import '../practice-motion.css'
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
+import type { PracticeFilters } from '../api/practiceApi'
 import { useSubmissions } from '../hooks/usePractice'
+import { PracticeFilterFields } from './PracticeFilterFields'
 import { practiceStatusLabels, practiceStatuses, type PracticeStatus } from '../types'
 import { ReviewPanel } from './ReviewPanel'
 import { SubmissionTable } from './SubmissionTable'
@@ -30,7 +33,14 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
     setOpen(next)
     setOpening((count) => count + 1)
   }
-  const submissions = useSubmissions(status === 'all' ? undefined : status, { pageNumber: page, pageSize }, assignmentId)
+  const [filters, setFilters] = useState<PracticeFilters>({})
+  const keyword = useDebouncedValue(filters.keyword ?? '')
+  const narrowed = Boolean(keyword.trim() || filters.choirId || filters.skillId)
+  const submissions = useSubmissions(status === 'all' ? undefined : status, { pageNumber: page, pageSize }, assignmentId, {
+    choirId: filters.choirId,
+    skillId: filters.skillId,
+    keyword,
+  })
   const total = submissions.data?.totalCount ?? 0
   const items = submissions.data?.items ?? []
   // The panel shows the picked submission, else the first of the queue.
@@ -57,14 +67,24 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
         ]}
         style={{ alignSelf: 'flex-start', maxWidth: '100%', overflowX: 'auto' }}
       />
+      <PracticeFilterFields
+        id={assignmentId ? `submissions-${assignmentId}` : 'submissions'}
+        keywordLabel="Tên ca viên nộp"
+        scoped={!assignmentId}
+        value={filters}
+        onChange={(next) => {
+          setFilters(next)
+          setPage(1)
+        }}
+      />
       {submissions.isPending && <SectionSkeleton rows={6} label="Đang tải bản thu" />}
       {submissions.isError && (
         <ErrorState title="Không thể tải bản thu" error={submissions.error} hasData={submissions.data !== undefined} onRetry={() => submissions.refetch()} retrying={submissions.isFetching} />
       )}
       {submissions.data !== undefined && total === 0 && (
         <EmptyState
-          title={status === 'submitted' ? 'Không có bản thu nào chờ nghe' : 'Không có bản thu nào'}
-          description="Ca viên gửi bản thu trên ứng dụng di động; bản thu mới sẽ xuất hiện tại đây."
+          title={narrowed ? 'Không có bản thu khớp bộ lọc' : status === 'submitted' ? 'Không có bản thu nào chờ nghe' : 'Không có bản thu nào'}
+          description={narrowed ? 'Đổi tên, ca đoàn hoặc kỹ năng để xem bản thu khác.' : 'Ca viên gửi bản thu trên ứng dụng di động; bản thu mới sẽ xuất hiện tại đây.'}
         />
       )}
       {submissions.data !== undefined && total > 0 && (

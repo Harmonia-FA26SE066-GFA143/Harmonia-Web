@@ -94,13 +94,19 @@ function SettingField({
  * (`SystemSettingKeys`) with their Vietnamese label, section, order and explanation; the Admin edits their values.
  * Saving sends only the settings that changed.
  */
+const retiredKeys = new Set(['Roster.AiSuggestionEnabled'])
+
 export function SettingsPage() {
   const { message } = App.useApp()
   const [form] = Form.useForm<Record<string, FieldValue>>()
   const settings = useSettings()
   const update = useUpdateSettings()
   const [justSaved, markSaved] = useJustSaved()
-  const all = useMemo(() => (settings.data ?? []).toSorted((a, b) => a.order - b.order), [settings.data])
+  // BE 5bfaa9b dropped the AI roster suggestion: an old `Roster.AiSuggestionEnabled` row may stay in the DB with no effect.
+  const all = useMemo(
+    () => (settings.data ?? []).filter(({ key }) => !retiredKeys.has(key)).toSorted((a, b) => a.order - b.order),
+    [settings.data],
+  )
   // One card per section, in the order of its first setting.
   const sections = useMemo(
     () =>

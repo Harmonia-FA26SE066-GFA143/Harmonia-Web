@@ -39,13 +39,21 @@ export function RosterPage() {
   const participation = useParticipation(programId || undefined)
   const skills = useLookup('skills')
   // Every page of active members: a parish with more than 100 must still find each one's skills (flow audit 4.1).
-  const members = useAllChoirMembers()
+  // By event: since BE cdfd99d a Choir Director's list holds their own choirs only, `eventId` keeps every serving choir.
+  const members = useAllChoirMembers(true, programId || undefined)
   // Members who answered Confirmed or Unsure can be assigned (ServiceRosterRepository); skills from their profiles.
   const eligible = useMemo(() => {
     const skillsOf = new Map((members.data ?? []).map((member) => [member.id, member.skills]))
+    const genderOf = new Map((members.data ?? []).map((member) => [member.id, member.gender]))
     return (participation.data ?? [])
       .filter((request) => request.response === 'confirmed' || request.response === 'unsure')
-      .map(({ memberId, fullName, hasTimeConflict }) => ({ memberId, fullName, hasTimeConflict, skills: skillsOf.get(memberId) ?? [] }))
+      .map(({ memberId, fullName, hasTimeConflict }) => ({
+        memberId,
+        fullName,
+        hasTimeConflict,
+        skills: skillsOf.get(memberId) ?? [],
+        gender: genderOf.get(memberId),
+      }))
   }, [participation.data, members.data])
 
   const loading = songList.isPending || participation.isPending || skills.isPending || members.isPending
@@ -126,7 +134,7 @@ export function RosterPage() {
               editsClosed={started}
               songs={approved ? (songList.data?.items ?? []).map(({ id, songTitle, slotName }) => ({ id, title: songTitle, liturgicalPart: slotName })) : []}
               eligible={eligible}
-              skills={(skills.data ?? []).map(({ id, name }) => ({ id, name }))}
+              skills={(skills.data ?? []).map(({ id, name, categoryId, gender }) => ({ id, name, categoryId, gender }))}
               songListNotice={
                 <EmptyState
                   icon={<MissingPosition />} title="Chưa có danh sách bài hát đã duyệt"

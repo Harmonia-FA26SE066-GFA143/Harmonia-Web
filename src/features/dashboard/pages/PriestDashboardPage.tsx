@@ -148,7 +148,7 @@ export function PriestDashboardPage() {
                       <span style={{ minWidth: 0 }}>
                         <span className="week-list__time">{title}</span>
                         <span className="week-list__meta">
-                          {[event.time, event.locationName, name('season', event.seasonId)].filter(Boolean).join(' · ')}
+                          {[event.time, event.locationName, name('season', event)].filter(Boolean).join(' · ')}
                         </span>
                         {event.isSongListOverdue && (
                           <span className="week-list__meta" style={{ color: sections.attention.ink, fontWeight: 500 }}>

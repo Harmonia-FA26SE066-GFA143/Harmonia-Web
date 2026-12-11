@@ -38,9 +38,9 @@ export function EventTable({ events, onOpen, pagination = false, loading, select
           <Typography.Text strong delete={event.status === 'cancelled'}>
             {eventName(event)}
           </Typography.Text>
-          {name('season', event.seasonId) && (
+          {name('season', event) && (
             <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
-              {name('season', event.seasonId)}
+              {name('season', event)}
             </Typography.Text>
           )}
         </Flex>

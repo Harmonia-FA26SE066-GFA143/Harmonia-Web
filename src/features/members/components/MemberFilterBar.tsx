@@ -1,4 +1,5 @@
 import { Flex, Input, Select } from 'antd'
+import { useChoirs } from '@/features/choirs'
 import { useCatalogOptions } from '@/features/system-categories'
 import { filterAllPlaceholder, FilterBar, Icon, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
@@ -19,6 +20,8 @@ const labelStyle = { fontSize: typography.metadata.fontSize, color: colors.textM
 
 export function MemberFilterBar({ value, onChange, onReset, resultCount, error }: Readonly<MemberFilterBarProps>) {
   const skills = useCatalogOptions('skills')
+  // The caller's choirs: a Choir Director's own (another → 404 CHOIR_NOT_FOUND), every choir for the Admin and Priest.
+  const choirs = useChoirs()
   return (
     <div style={{ marginBottom: spacing.lg }}>
       <FilterBar resultCount={resultCount} error={error} resultNoun="ca viên" hasActiveFilters={hasActiveMemberFilters(value)} onReset={onReset}>
@@ -64,6 +67,23 @@ export function MemberFilterBar({ value, onChange, onReset, resultCount, error }
             value={value.skillId}
             onChange={(skillId) => onChange({ ...value, skillId })}
             options={skills}
+          />
+        </Flex>
+        <Flex vertical gap={4} style={{ flex: '0 1 220px', minWidth: 170 }}>
+          <label htmlFor="member-filter-choir" style={labelStyle}>
+            Ca đoàn
+          </label>
+          <Select
+            {...SELECT_POPUP_PROPS}
+            id="member-filter-choir"
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            placeholder={filterAllPlaceholder('ca đoàn')}
+            value={value.choirId}
+            onChange={(choirId) => onChange({ ...value, choirId })}
+            loading={choirs.isPending}
+            options={(choirs.data ?? []).map((choir) => ({ value: choir.id, label: choir.name }))}
           />
         </Flex>
       </FilterBar>

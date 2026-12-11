@@ -48,7 +48,7 @@ describe('Admin navigation', () => {
       { label: 'Tổ chức', pages: ['Ca đoàn', 'Yêu cầu vào ca đoàn'] },
       { label: 'Danh mục', pages: ['Kỹ năng', 'Phụng vụ'] },
       { label: 'Hệ thống', pages: ['Cấu hình chung', 'Lịch sử hoạt động'] },
-      { label: 'Báo cáo', pages: ['Báo cáo'] },
+      { label: 'Báo cáo', pages: ['Báo cáo', 'Sử dụng AI'] },
     ])
   })
 })

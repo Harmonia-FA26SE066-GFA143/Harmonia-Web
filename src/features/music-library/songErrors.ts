@@ -106,6 +106,8 @@ export const extractLyricsErrorMessage = (error: Error): string =>
       MATERIAL_NOT_FOUND: 'Bản nhạc không còn tồn tại. Vui lòng tải lại trang.',
       MATERIAL_NOT_SHEET_MUSIC: 'Chỉ trích được lời từ bản nhạc dạng PDF hoặc ảnh.',
       EXTERNAL_AI_FAILED: 'Không đọc được lời từ bản nhạc lúc này. Vui lòng thử lại sau hoặc gõ lời trực tiếp.',
+      // BE 50466dd: 429, the free AI quota is used up (also a job's errorCode).
+      AI_QUOTA_EXCEEDED: 'Đã hết lượt dùng AI. Vui lòng thử lại sau hoặc gõ lời trực tiếp.',
       LYRICS_EXTRACTION_INTERRUPTED: 'Quá trình trích lời bị gián đoạn. Vui lòng thử lại.',
       LYRICS_EXTRACTION_NOT_FOUND: 'Kết quả trích lời đã hết hạn. Vui lòng trích lại.',
     },

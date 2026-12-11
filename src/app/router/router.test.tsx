@@ -64,7 +64,7 @@ describe('router', () => {
     // Director's members (FE-24), skill approval (FE-25) and choirs (D7), the Admin's choirs (D8), and the two sides of
     // the Parish Priest's notes (FE-23), the public request to join with its Admin list, and director nominations for
     // the three roles, plus the focused assignment-creation route and the choir join requests of the Director and Admin.
-    expect(pages).toHaveLength(48)
+    expect(pages).toHaveLength(49)
     expect(new Set(pages.map((page) => page.path)).size).toBe(pages.length)
   })
 

@@ -53,11 +53,15 @@ export function AccountsPage() {
     if (create.isPending || update.isPending) return
     setEmailError(undefined)
     const callbacks = {
-      onSuccess: () => {
-        // The backend creates the account even when the email cannot be sent (UserService.CreateAsync), so name the way in.
+      onSuccess: (saved: Account) => {
+        // The backend creates the account even when the email cannot be sent and now says so (B80, isFirstPasswordEmailSent).
         const joinNote = (values as CreateAccountValues).preferredChoirId ? ' Yêu cầu vào ca đoàn đã chọn đang chờ Ca trưởng duyệt.' : ''
-        const created = `Đã tạo tài khoản. Mật khẩu ban đầu đã được gửi qua email; nếu chưa nhận được, chủ tài khoản có thể chọn “Quên mật khẩu?” ở trang đăng nhập.${joinNote}`
+        const created =
+          saved.isFirstPasswordEmailSent === false
+            ? `Đã tạo tài khoản, nhưng email mật khẩu ban đầu chưa gửi được. Hãy báo chủ tài khoản chọn “Quên mật khẩu?” ở trang đăng nhập để nhận mật khẩu.${joinNote}`
+            : `Đã tạo tài khoản. Mật khẩu ban đầu đã được gửi qua email; nếu chưa nhận được, chủ tài khoản có thể chọn “Quên mật khẩu?” ở trang đăng nhập.${joinNote}`
         if (form.account) message.success('Đã lưu thay đổi.')
+        else if (saved.isFirstPasswordEmailSent === false) message.warning({ duration: 10, content: created })
         else if ((values as CreateAccountValues).role !== 'director') message.success(created)
         else
           // A new Choir Director directs no choir yet and sees no program until one is theirs.

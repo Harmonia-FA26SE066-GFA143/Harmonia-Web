@@ -160,4 +160,10 @@ describe('updateMember', () => {
       body: JSON.stringify({ ...values, status: 'Inactive' }),
     })
   })
+
+  it('narrows to one choir (BE cdfd99d)', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 }), { status: 200 }))
+    await searchMembers({ search: '', choirId: 'c1' }, { pageNumber: 1, pageSize: 20 })
+    expect(new URL(String(fetchMock.mock.calls[0][0]), 'http://localhost').searchParams.get('choirId')).toBe('c1')
+  })
 })

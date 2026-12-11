@@ -27,6 +27,7 @@ export const paths = {
     joinRequests: '/admin/choir-join-requests',
     settings: '/admin/settings',
     reports: '/admin/reports',
+    aiUsage: '/admin/ai-usage',
     activityLog: '/admin/activity-log',
   },
 

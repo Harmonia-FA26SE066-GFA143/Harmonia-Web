@@ -91,13 +91,28 @@ export interface SubmissionPage {
   pageSize: number
 }
 
-/** Assignments given, latest due date first; all of them, or those of one event and/or one song (FE-41, B69). */
+/**
+ * Optional narrowing of the Choir Director's practice lists (BE 3df4043): one of their choirs (another → 404
+ * CHOIR_NOT_FOUND), one skill, and a keyword (≤ 100 characters) on the title or the member's name.
+ */
+export interface PracticeFilters {
+  songId?: string
+  choirId?: string
+  skillId?: string
+  keyword?: string
+}
+
+const filterQuery = ({ songId, choirId, skillId, keyword }: PracticeFilters) => ({ songId, choirId, skillId, keyword: keyword?.trim() || undefined })
+
+/** Assignments given, latest due date first; all of them, or narrowed by event, song (B69), choir, skill or keyword. */
 export async function listAssignments(
   eventId: string | undefined,
   page: SubmissionPage,
-  songId?: string,
+  filters: PracticeFilters = {},
 ): Promise<PagedList<PracticeAssignment>> {
-  const result = await apiRequest<PagedList<PracticeAssignmentDto>>(`/api/practice-assignments${toQuery({ eventId, songId, ...page })}`)
+  const result = await apiRequest<PagedList<PracticeAssignmentDto>>(
+    `/api/practice-assignments${toQuery({ eventId, ...filterQuery(filters), ...page })}`,
+  )
   return {
     ...result,
     items: result.items.map((dto) => ({
@@ -115,17 +130,22 @@ export async function listAssignmentSubmissions(
   assignmentId: string,
   status: PracticeStatus | undefined,
   page: SubmissionPage,
+  keyword?: string,
 ): Promise<PagedList<PracticeSubmission>> {
   const result = await apiRequest<PagedList<PracticeSubmissionDetailDto>>(
-    `/api/practice-assignments/${assignmentId}/submissions${toQuery({ status: status && apiStatus[status], ...page })}`,
+    `/api/practice-assignments/${assignmentId}/submissions${toQuery({ status: status && apiStatus[status], keyword: keyword?.trim() || undefined, ...page })}`,
   )
   return { ...result, items: result.items.map(toSubmission) }
 }
 
 /** Review queue across every assignment, oldest first; each member's newest attempt only (FE-42). */
-export async function listSubmissions(status: PracticeStatus | undefined, page: SubmissionPage): Promise<PagedList<PracticeSubmission>> {
+export async function listSubmissions(
+  status: PracticeStatus | undefined,
+  page: SubmissionPage,
+  filters: Omit<PracticeFilters, 'songId'> = {},
+): Promise<PagedList<PracticeSubmission>> {
   const result = await apiRequest<PagedList<PracticeSubmissionDetailDto>>(
-    `/api/practice-submissions${toQuery({ status: status && apiStatus[status], ...page })}`,
+    `/api/practice-submissions${toQuery({ status: status && apiStatus[status], ...filterQuery(filters), ...page })}`,
   )
   return { ...result, items: result.items.map(toSubmission) }
 }

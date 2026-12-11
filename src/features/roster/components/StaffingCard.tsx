@@ -1,3 +1,4 @@
+import type { Gender } from '@/shared/utils/personName'
 import { App, Button, Card, Dropdown, Flex, Input, InputNumber, Select, Tag, Typography, type InputRef, type TableColumnsType } from 'antd'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
@@ -24,6 +25,7 @@ import {
   useSavePersonnelRequirements,
   useUpdateAssignmentNote,
 } from '../hooks/useRoster'
+import { instrumentSkillCategoryId } from '@/features/system-categories'
 import { rosterErrorMessage } from '../rosterErrors'
 import {
   maxRequiredCount,
@@ -56,7 +58,7 @@ export interface StaffingCardProps {
   /** Song cards: whole-service people per skill; a song needing no more than these is covered. */
   wholeServiceCounts?: Map<string, number>
   eligible: EligibleMember[]
-  skills: { id: string; name: string }[]
+  skills: { id: string; name: string; categoryId?: string; gender?: Gender | null }[]
   /** Changes are closed (the Mass has begun, or the program is past, cancelled or another choir's): read-only. */
   locked: boolean
   /** Reports whether requirement edits have unsaved changes. */
@@ -110,7 +112,11 @@ export function StaffingCard({
     onDirtyChange?.(dirty)
     return () => onDirtyChange?.(false)
   }, [dirty, onDirtyChange])
-  const freeSkills = skills.filter((skill) => !rows.some((row) => row.skillId === skill.id))
+  // BE 2aaf868 / 782ba4c: instruments are declared and staffed for the whole service only; a song refuses a new one
+  // (PERSONNEL_REQUIREMENT_INSTRUMENT_WHOLE_SERVICE_ONLY) and an instrument line on a song
+  // (ROSTER_ASSIGNMENT_INSTRUMENT_WHOLE_SERVICE_ONLY). Rows saved on a song before the rule stay and keep their count.
+  const isInstrument = (skillId: string) => skills.find((skill) => skill.id === skillId)?.categoryId === instrumentSkillCategoryId
+  const freeSkills = skills.filter((skill) => !rows.some((row) => row.skillId === skill.id) && !(song && isInstrument(skill.id)))
   const change = (next: PersonnelRequirement[]) => setDraft(next)
   const failed = (fallback: string) => (error: Error) => message.error(rosterErrorMessage(error, fallback))
 
@@ -124,8 +130,11 @@ export function StaffingCard({
       .toSorted((a, b) => Number(b.skills.includes(row.skillName)) - Number(a.skills.includes(row.skillName)))
       .map((member) => {
         const elsewhere = otherLines.some((line) => line.skillId === row.skillId && line.memberId === member.memberId)
+        const skillGender = skills.find((skill) => skill.id === row.skillId)?.gender
         let why: string | undefined
-        if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
+        if (skillGender && !member.gender) why = 'chưa khai giới tính'
+        else if (skillGender && member.gender !== skillGender) why = 'khác giới với bè'
+        else if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
         else if (elsewhere) why = song ? 'đã giữ cả Thánh lễ' : 'đang giữ ở bài hát, cần gỡ trước'
         const unskilled = member.skills.includes(row.skillName) ? '' : ' · chưa duyệt kỹ năng này'
         return { value: member.memberId, label: why ? `${member.fullName} (${why})` : `${member.fullName}${unskilled}`, disabled: Boolean(why) }
@@ -371,7 +380,10 @@ export function StaffingCard({
                 }}
               >
                 {gap && <Typography.Text style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{gap}</Typography.Text>}
-                {editable && isSaved && (
+                {editable && isSaved && song && isInstrument(row.skillId) && (
+                  <Typography.Text style={{ color: colors.textMuted }}>Nhạc cụ xếp người ở phần Cả Thánh lễ.</Typography.Text>
+                )}
+                {editable && isSaved && !(song && isInstrument(row.skillId)) && (
                   <Select
                     {...SELECT_POPUP_PROPS}
                     showSearch
