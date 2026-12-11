@@ -26,7 +26,7 @@ function FeedbackAlert({ feedback }: Readonly<{ feedback: LoginFeedback }>) {
         <Alert
           type="error"
           showIcon
-          title="Email hoặc mật khẩu không chính xác."
+          title="Email hoặc mật khẩu chưa chính xác"
           description="Vui lòng kiểm tra lại thông tin đăng nhập."
         />
       )
@@ -35,7 +35,7 @@ function FeedbackAlert({ feedback }: Readonly<{ feedback: LoginFeedback }>) {
         <Alert
           type="error"
           showIcon
-          title="Tài khoản đã bị vô hiệu hoá"
+          title="Tài khoản hiện đang ngừng hoạt động"
           description={
             <>
               Vui lòng liên hệ Quản trị viên giáo xứ để được hỗ trợ:{' '}
@@ -69,10 +69,10 @@ function FeedbackAlert({ feedback }: Readonly<{ feedback: LoginFeedback }>) {
         <Alert
           type="error"
           showIcon
-          title="Tài khoản Google này chưa được cấp quyền vào Harmonia."
+          title="Tài khoản Google này chưa được cấp quyền vào Harmonia"
           description={
             <>
-              Hãy đăng nhập bằng email Quản trị viên đã tạo cho bạn, hoặc liên hệ:{' '}
+              Xin vui lòng đăng nhập bằng email đã được Quản trị viên giáo xứ cấp, hoặc liên hệ để được hỗ trợ:{' '}
               <Typography.Link href={`mailto:${contactEmail}`}>{contactEmail}</Typography.Link>
             </>
           }
@@ -83,7 +83,7 @@ function FeedbackAlert({ feedback }: Readonly<{ feedback: LoginFeedback }>) {
         <Alert
           type="error"
           showIcon
-          title="Không xác thực được tài khoản Google."
+          title="Không xác thực được tài khoản Google"
           description="Vui lòng thử lại, hoặc đăng nhập bằng email và mật khẩu."
         />
       )
@@ -92,7 +92,7 @@ function FeedbackAlert({ feedback }: Readonly<{ feedback: LoginFeedback }>) {
         <Alert
           type="error"
           showIcon
-          title="Bạn đã thử đăng nhập quá nhiều lần"
+          title="Tạm thời giới hạn đăng nhập"
           description="Vui lòng đợi một phút rồi thử lại."
         />
       )
@@ -102,7 +102,7 @@ function FeedbackAlert({ feedback }: Readonly<{ feedback: LoginFeedback }>) {
           type="error"
           showIcon
           title="Không thể đăng nhập lúc này"
-          description="Đã xảy ra lỗi khi kết nối máy chủ. Vui lòng thử lại sau."
+          description="Kết nối tạm thời bị gián đoạn. Xin vui lòng thử lại sau giây lát."
         />
       )
   }

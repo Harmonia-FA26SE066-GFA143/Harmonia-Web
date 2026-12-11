@@ -15,7 +15,7 @@ const seconds = (value: number) => value.toLocaleString('vi-VN', { maximumFracti
 export function lineTextProblem(row: TimedLineRow): string | undefined {
   const text = row.text?.trim() ?? ''
   if (!text) return 'Vui lòng nhập lời của dòng này.'
-  if (text.length > MAX_TIMED_LINE_LENGTH) return `Vui lòng rút dòng này còn tối đa ${MAX_TIMED_LINE_LENGTH} ký tự.`
+  if (text.length > MAX_TIMED_LINE_LENGTH) return `Vui lòng rút ngắn dòng này còn tối đa ${MAX_TIMED_LINE_LENGTH} ký tự.`
   return undefined
 }
 
@@ -25,7 +25,7 @@ export function lineStartProblem(rows: TimedLineRow[], index: number): string | 
   if (start < 0) return 'Giây bắt đầu cần từ 0 trở lên.'
   const previousEnd = rows[index - 1]?.endSeconds
   if (previousEnd !== undefined && previousEnd !== null && start < previousEnd) {
-    return `Vui lòng bắt đầu từ ${seconds(previousEnd)} giây, lúc dòng trước kết thúc.`
+    return `Giây bắt đầu cần từ ${seconds(previousEnd)} giây trở đi (sau khi dòng trước kết thúc).`
   }
   return undefined
 }
@@ -34,7 +34,7 @@ export function lineEndProblem(rows: TimedLineRow[], index: number, audioSeconds
   const { startSeconds: start, endSeconds: end } = rows[index] ?? {}
   if (end === undefined || end === null) return 'Vui lòng nhập giây kết thúc.'
   if (start !== undefined && start !== null && end <= start) return 'Giây kết thúc cần lớn hơn giây bắt đầu.'
-  if (audioSeconds && end > audioSeconds) return `Âm thanh chỉ dài ${seconds(audioSeconds)} giây.`
+  if (audioSeconds && end > audioSeconds) return `Giây kết thúc không được vượt quá thời lượng âm thanh (${seconds(audioSeconds)} giây).`
   return undefined
 }
 

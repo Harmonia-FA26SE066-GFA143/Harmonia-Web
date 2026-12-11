@@ -70,14 +70,14 @@ export function PendingSkillTable({
       title: 'Minh chứng',
       render: (_, skill) => {
         const { evidence } = skill
-        if (!evidence) return <EmptyCell text="Không gửi" />
+        if (!evidence) return <EmptyCell text="Không đính kèm" />
         return evidence.kind === 'voice' ? (
           <audio
             controls
             preload="none"
             src={evidence.url}
             onPlay={(event) => pauseOthers(event.currentTarget)}
-            aria-label={`Nghe minh chứng ${skill.skillName} của ${skill.memberName}`}
+            aria-label={`Nghe minh chứng ${voicePartName(skill.skillName)} của ${skill.memberName}`}
             style={{ height: 36, width: 240 }}
           >
             <track kind="captions" />
@@ -89,9 +89,9 @@ export function PendingSkillTable({
               setClipFailed(false)
               setClip({ skill, evidence })
             }}
-            aria-label={`Xem clip ${skill.skillName} của ${skill.memberName}`}
+            aria-label={`Xem video minh chứng ${voicePartName(skill.skillName)} của ${skill.memberName}`}
           >
-            Xem clip
+            Xem video
           </Button>
         )
       },
@@ -118,7 +118,7 @@ export function PendingSkillTable({
             data-action="approve"
             disabled={busyId === skill.id}
             onClick={() => onApprove(skill)}
-            aria-label={`Duyệt ${skill.skillName} của ${skill.memberName}`}
+            aria-label={`Duyệt ${voicePartName(skill.skillName)} của ${skill.memberName}`}
           >
             Duyệt
           </Button>
@@ -126,7 +126,7 @@ export function PendingSkillTable({
             danger
             disabled={busyId === skill.id}
             onClick={() => onReject(skill)}
-            aria-label={`Từ chối ${skill.skillName} của ${skill.memberName}`}
+            aria-label={`Từ chối ${voicePartName(skill.skillName)} của ${skill.memberName}`}
           >
             Từ chối
           </Button>
@@ -147,7 +147,7 @@ export function PendingSkillTable({
             ? {
                 selectedRowKeys: selectedIds,
                 onChange: (keys) => onSelect(keys.map(String)),
-                getCheckboxProps: (skill) => ({ 'aria-label': `Chọn ${skill.skillName} của ${skill.memberName}` }),
+                getCheckboxProps: (skill) => ({ 'aria-label': `Chọn ${voicePartName(skill.skillName)} của ${skill.memberName}` }),
               }
             : undefined
         }
@@ -157,7 +157,7 @@ export function PendingSkillTable({
       {/* The signed link expires; the list is read again on focus, which renews it. */}
       <Modal
         open={Boolean(clip)}
-        title={clip ? `${clip.skill.skillName} · ${clip.skill.memberName}` : undefined}
+        title={clip ? `${voicePartName(clip.skill.skillName)} · ${clip.skill.memberName}` : undefined}
         footer={null}
         width={720}
         destroyOnHidden
@@ -172,7 +172,7 @@ export function PendingSkillTable({
               controls
               src={clip.evidence.url}
               onError={() => setClipFailed(true)}
-              aria-label={`Clip minh chứng: ${clip.evidence.fileName}`}
+              aria-label={`Video minh chứng: ${clip.evidence.fileName}`}
               style={{ width: '100%', borderRadius: 8 }}
             >
               <track kind="captions" />
@@ -181,8 +181,8 @@ export function PendingSkillTable({
               <Alert
                 type="warning"
                 showIcon
-                title="Không phát được clip minh chứng."
-                description="Liên kết tạm có thể đã hết hạn. Đóng hộp thoại và tải lại trang để lấy liên kết mới."
+                title="Không phát được video minh chứng."
+                description="Phiên xem minh chứng có thể đã hết hạn. Vui lòng đóng cửa sổ này và tải lại trang để mở lại."
               />
             )}
           </Flex>

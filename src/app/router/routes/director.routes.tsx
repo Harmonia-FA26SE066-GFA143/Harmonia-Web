@@ -104,12 +104,12 @@ export const directorRoutes: RouteObject[] = [
   ),
   pageRoute(
     paths.director.notes,
-    { title: 'Trao đổi với Cha xứ', breadcrumb: [area, 'Trao đổi'] },
+    { title: 'Trao đổi với Cha xứ', breadcrumb: [area, 'Trao đổi với Cha xứ'] },
     async () => (await import('@/features/notes')).DirectorNotesPage,
   ),
   pageRoute(
     paths.director.reports,
-    { title: 'Báo cáo ca đoàn', breadcrumb: [area, 'Báo cáo'] },
+    { title: 'Báo cáo ca đoàn', breadcrumb: [area, 'Báo cáo ca đoàn'] },
     async () => (await import('@/features/reports')).DirectorReportsPage,
   ),
 ]

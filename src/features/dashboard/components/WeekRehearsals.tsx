@@ -64,7 +64,7 @@ export function WeekRehearsals() {
                       {rehearsal.isJoint && 'Tập chung: '}
                       <RehearsalChoirs rehearsal={rehearsal} />
                     </span>
-                    <span className="week-list__meta">{[rehearsal.locationName, songs].filter(Boolean).join(' · ') || 'Chưa có bài tập'}</span>
+                    <span className="week-list__meta">{[rehearsal.locationName, songs].filter(Boolean).join(' · ') || 'Chưa chọn địa điểm và bài hát tập'}</span>
                   </span>
                   {isToday && (
                     <Button type="primary" size="small" href={room} onClick={(event) => { event.preventDefault(); navigate(room) }}>

@@ -47,10 +47,10 @@ describe('TimedLyricsView', () => {
     vi.spyOn(songsApi, 'getTimedLyrics').mockResolvedValue({ lyricsMaterialId: 'l', audioMaterialId: 'a1', audioRevision: 3, lines })
     const clock = fakeClock()
     show(clock)
-    await screen.findByLabelText('Lời theo mốc thời gian của âm thanh')
+    await screen.findByLabelText('Lời theo thời gian của âm thanh')
 
     clock.to(2)
-    const [current, next] = screen.getByLabelText('Lời theo mốc thời gian của âm thanh').querySelectorAll('p')
+    const [current, next] = screen.getByLabelText('Lời theo thời gian của âm thanh').querySelectorAll('p')
     expect(current).toHaveTextContent('Lạy Chúa')
     expect(next).toHaveTextContent('Xin thương con')
 

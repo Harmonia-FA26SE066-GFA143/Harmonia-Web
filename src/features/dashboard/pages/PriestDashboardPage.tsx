@@ -152,7 +152,7 @@ export function PriestDashboardPage() {
                         </span>
                         {event.isSongListOverdue && (
                           <span className="week-list__meta" style={{ color: sections.attention.ink, fontWeight: 500 }}>
-                            Quá hạn duyệt danh sách bài hát
+                            {event.songListStatus === 'submitted' ? 'Danh sách bài hát chờ duyệt đã quá hạn' : 'Chưa có danh sách bài hát được duyệt (đã quá hạn)'}
                           </span>
                         )}
                       </span>
@@ -201,7 +201,7 @@ export function PriestDashboardPage() {
               <EmptyState
                 headingLevel={3}
                 icon={<AllDone />} title="Không có danh sách bài hát nào chờ xem xét"
-                description="Bạn đã xử lý hết. Khi Ca trưởng gửi danh sách bài hát, danh sách sẽ xuất hiện tại đây."
+                description="Hiện không còn mục nào đang chờ Cha xứ xem xét. Khi Ca trưởng gửi danh sách bài hát, danh sách sẽ xuất hiện tại đây."
               />
             )}
             {lists.length > 0 && (

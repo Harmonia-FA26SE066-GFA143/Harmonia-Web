@@ -143,13 +143,13 @@ describe('AppShell', () => {
     setViewportWidth(1024)
     renderShellAt('/director/rehearsals')
     expect(await screen.findByRole('navigation', { name: 'Các trang của Hoạt động ca đoàn' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Mở menu điều hướng' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Mở danh mục điều hướng' })).toBeNull()
   })
 
   it('shows the compact drawer trigger instead of the running head at 768px', async () => {
     setViewportWidth(768)
     renderShellAt('/director/rehearsals')
-    expect(await screen.findByRole('button', { name: 'Mở menu điều hướng' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Mở danh mục điều hướng' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Các trang của Hoạt động ca đoàn' })).toBeNull()
   })
 
@@ -220,7 +220,7 @@ describe('AppShell', () => {
     renderShellAt('/admin')
 
     expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).toBeNull()
-    fireEvent.click(await screen.findByRole('button', { name: 'Mở menu điều hướng' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở danh mục điều hướng' }))
     const nav = await screen.findByRole('navigation', { name: 'Điều hướng chính' })
     expect(within(nav).getByText('Tài khoản')).toBeInTheDocument()
   })
@@ -229,7 +229,7 @@ describe('AppShell', () => {
     setViewportWidth(1280)
     renderShellAt('/admin')
 
-    fireEvent.click(await screen.findByRole('button', { name: /Menu người dùng/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Tài khoản:/ }))
     fireEvent.click(await screen.findByText('Đăng xuất'))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('Đăng xuất khỏi Harmonia?')).toBeInTheDocument()
@@ -250,7 +250,7 @@ describe('AppShell', () => {
     })
     renderShellAt('/profile')
 
-    const menu = await screen.findByRole('button', { name: /Menu người dùng/ })
+    const menu = await screen.findByRole('button', { name: /Tài khoản:/ })
     expect(await within(menu).findByText('Cecilia Trần Thu Hà')).toBeInTheDocument()
     expect(within(menu).getByText('Ca trưởng')).toBeInTheDocument()
   })
@@ -276,7 +276,7 @@ describe('AppShell', () => {
     const markRead = vi.spyOn(notificationsApi, 'markNotificationRead').mockResolvedValue()
     renderShellAt('/director')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Thông báo, 2 chưa đọc' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Thông báo, 2 tin chưa đọc' }))
     const item = await screen.findByText('Sự kiện mới được công bố')
     expect(screen.getByText('Mới')).toBeInTheDocument()
     fireEvent.click(item)
@@ -306,7 +306,7 @@ describe('AppShell', () => {
     const markRead = vi.spyOn(notificationsApi, 'markNotificationRead').mockResolvedValue()
     const router = renderShellAt('/director')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Thông báo, 1 chưa đọc' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Thông báo, 1 tin chưa đọc' }))
     // A subject of another role's workspace has no page here: the read notification stays plain text.
     expect((await screen.findByText('Có đăng ký gia nhập mới')).closest('button')).toBeNull()
     fireEvent.click(screen.getByText('Sự kiện mới được công bố'))
@@ -358,7 +358,7 @@ describe('AppShell', () => {
     })
     renderShellAt('/director')
 
-    const bell = await screen.findByRole('button', { name: 'Thông báo, 1 chưa đọc' })
+    const bell = await screen.findByRole('button', { name: 'Thông báo, 1 tin chưa đọc' })
     expect(bell).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(bell)
 
@@ -389,7 +389,7 @@ describe('AppShell', () => {
     vi.spyOn(notificationsApi, 'markNotificationRead').mockRejectedValue(new Error('x'))
     renderShellAt('/director')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Thông báo, 1 chưa đọc' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Thông báo, 1 tin chưa đọc' }))
     fireEvent.click(await screen.findByText('Sự kiện mới được công bố'))
 
     expect(await screen.findByText('Không thể đánh dấu đã đọc. Vui lòng thử lại.')).toBeInTheDocument()
@@ -408,7 +408,7 @@ describe('AppShell', () => {
     const markAll = vi.spyOn(notificationsApi, 'markAllNotificationsRead').mockResolvedValue()
     renderShellAt('/director')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Thông báo, 3 chưa đọc' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Thông báo, 3 tin chưa đọc' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Đánh dấu tất cả đã đọc' }))
 
     await waitFor(() => expect(markAll).toHaveBeenCalled())
@@ -449,7 +449,7 @@ describe('AppShell', () => {
 
     renderShellAt('/change-password')
 
-    const userMenu = await screen.findByRole('button', { name: /Menu người dùng/ })
+    const userMenu = await screen.findByRole('button', { name: /Tài khoản:/ })
     expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Thông báo/ })).toBeNull()
     expect(screen.queryByRole('combobox', { name: 'Ca đoàn đang làm việc' })).toBeNull()
@@ -477,9 +477,9 @@ describe('AppShell', () => {
 
     expect(await screen.findByText('Nội dung trang')).toBeInTheDocument()
     // No session left: no user menu with an unknown user and a sign-out that would call logout without a token.
-    expect(screen.queryByRole('button', { name: /Menu người dùng/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Tài khoản:/ })).toBeNull()
     fireEvent.scroll(window, { target: { scrollY: 120 } })
-    expect(screen.queryByRole('button', { name: /Menu người dùng/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Tài khoản:/ })).toBeNull()
 
     expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Thông báo/ })).toBeNull()
@@ -503,14 +503,14 @@ describe('AppShell', () => {
     })
 
     renderShellAt('/change-password', <TaskStarter />)
-    expect(await screen.findByRole('button', { name: /Menu người dùng/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Tài khoản:/ })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeInTheDocument()
     await waitFor(() => expect(profileSpy).toHaveBeenCalled())
     profileSpy.mockClear()
     // A running task, so TaskCenter has its button in the running head.
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu tác vụ' }))
     // The full running head is there first, so the absence checks below prove a transition.
-    expect(await screen.findByRole('button', { name: /Mở danh sách tác vụ/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Mở danh sách tiến trình/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Thông báo/ })).toBeInTheDocument()
     expect(document.querySelector('.hm-head-day')).not.toBeNull()
     expect(document.querySelector('.hm-sub')).not.toBeNull()
@@ -518,10 +518,10 @@ describe('AppShell', () => {
     // No rerender(), resize, scroll or navigation: the session store alone must update the shell.
     act(() => clearSession())
 
-    expect(screen.queryByRole('button', { name: /Menu người dùng/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Tài khoản:/ })).toBeNull()
     expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).toBeNull()
     expect(screen.queryByRole('navigation', { name: /^Các trang của / })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Mở danh sách tác vụ/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Mở danh sách tiến trình/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Thông báo/ })).toBeNull()
     expect(screen.queryByRole('combobox', { name: 'Ca đoàn đang làm việc' })).toBeNull()
     // The focused bar is the single 52px `.hm-top` row: no HeadDay, no sub-nav row of the 96px running head.

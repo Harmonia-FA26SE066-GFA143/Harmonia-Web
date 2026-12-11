@@ -78,20 +78,20 @@ describe('router', () => {
   it('wraps internal pages in the app shell', async () => {
     signInAs('Admin')
     renderAt('/admin/accounts')
-    expect(await screen.findByRole('button', { name: /Menu người dùng/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Tài khoản:/ })).toBeInTheDocument()
   })
 
   it('renders public pages without the app shell', async () => {
     renderAt('/login')
     expect(await screen.findByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Menu người dùng/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Tài khoản:/ })).toBeNull()
     await waitFor(() => expect(document.title).toBe('Đăng nhập · Harmonia'))
   })
 
   it('renders the not-found page outside shell for anonymous visitors', async () => {
     renderAt('/does-not-exist')
     expect(await screen.findByText('Lỗi 404')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Menu người dùng/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Tài khoản:/ })).toBeNull()
   })
 
   it('renders the not-found page inside AppShell when signed in and returns to the role workspace', async () => {
@@ -103,7 +103,7 @@ describe('router', () => {
       </AppProviders>,
     )
     expect(await screen.findByText('Lỗi 404')).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /Menu người dùng/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Tài khoản:/ })).toBeInTheDocument()
     expect(document.querySelectorAll('main')).toHaveLength(1)
 
     fireEvent.click(screen.getByRole('button', { name: 'Về trang chủ' }))
@@ -140,7 +140,7 @@ describe('router', () => {
     )
 
     expect(await screen.findByText('Đã xảy ra lỗi')).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /Menu người dùng/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Tài khoản:/ })).toBeInTheDocument()
     expect(document.querySelectorAll('main')).toHaveLength(1)
     vi.mocked(console.error).mockRestore()
   })
@@ -174,7 +174,7 @@ describe('route guard', () => {
     signInAs('ParishPriest', true)
     renderAt('/priest/programs')
     expect(await screen.findByRole('heading', { level: 1, name: 'Đổi mật khẩu' })).toBeInTheDocument()
-    expect(screen.getByText(/mật khẩu được gửi qua email/)).toBeInTheDocument()
+    expect(screen.getByText(/mật khẩu ban đầu nhận qua email/)).toBeInTheDocument()
   })
 
   it('sends a Choir Member to sign-in, since members use the mobile app', async () => {
@@ -192,7 +192,7 @@ describe('route guard', () => {
     renderAt(path)
     expect(await screen.findByText('Lỗi 403')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Về trang của tôi' })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /Menu người dùng/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Tài khoản:/ })).toBeInTheDocument()
     const nav = screen.queryByRole('navigation', { name: 'Điều hướng chính' })
     if (nav) {
       expect(within(nav).getByText(ownArea)).toBeInTheDocument()
@@ -205,7 +205,7 @@ describe('route guard', () => {
     renderAt('/change-password')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Đổi mật khẩu' })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /Menu người dùng/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Tài khoản:/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Quay lại hồ sơ cá nhân' })).toHaveAttribute('href', '/profile')
   })
 
@@ -216,7 +216,7 @@ describe('route guard', () => {
     renderAt('/change-password')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Menu người dùng/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Tài khoản:/ })).toBeNull()
     expect(profileSpy).not.toHaveBeenCalled()
     expect(notifSpy).not.toHaveBeenCalled()
   })
@@ -231,7 +231,7 @@ describe('route guard', () => {
     renderAt('/change-password')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Đổi mật khẩu' })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: /Menu người dùng/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Tài khoản:/ })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).toBeNull()
     expect(profileSpy).not.toHaveBeenCalled()
     expect(notifSpy).not.toHaveBeenCalled()
@@ -267,7 +267,7 @@ describe('route guard', () => {
     const signOutSpy = stubSignOut()
     renderAt('/change-password')
 
-    fireEvent.click(await screen.findByRole('button', { name: /Menu người dùng/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Tài khoản:/ }))
     fireEvent.click(await screen.findByRole('menuitem', { name: /Đăng xuất/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Đăng xuất khỏi Harmonia?' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Đăng xuất' }))

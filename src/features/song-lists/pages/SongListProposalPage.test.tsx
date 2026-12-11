@@ -130,11 +130,11 @@ describe('SongListProposalPage', () => {
     expect(await within(picker).findByRole('checkbox', { name: /Lễ Vật Tâm Tình/ })).toBeInTheDocument()
     expect(list).toHaveBeenLastCalledWith({ search: '' }, expect.anything())
 
-    fireEvent.click(await within(picker).findByRole('button', { name: /Áp dụng gợi ý mùa & loại lễ/ }))
+    fireEvent.click(await within(picker).findByRole('button', { name: /Áp dụng gợi ý theo mùa & loại lễ/ }))
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ seasonId: 'season-ot', massTypeId: 'mass-sunday' }), expect.anything()),
     )
-    expect(within(picker).getByText('Đang lọc theo mùa và loại của lễ này.')).toBeInTheDocument()
+    expect(within(picker).getByText('Đang lọc theo mùa phụng vụ và loại lễ của lễ này.')).toBeInTheDocument()
 
     // The picker keeps the compact filter panel; only the full library exposes its primary filters.
     expect(within(picker).queryByRole('combobox', { name: 'Mùa phụng vụ' })).not.toBeInTheDocument()
@@ -144,7 +144,7 @@ describe('SongListProposalPage', () => {
 
     fireEvent.click(within(picker).getByRole('button', { name: 'Xoá bộ lọc' }))
     await waitFor(() => expect(list).toHaveBeenLastCalledWith({ search: '' }, expect.anything()))
-    expect(await within(picker).findByRole('button', { name: /Áp dụng gợi ý mùa & loại lễ/ })).toBeInTheDocument()
+    expect(await within(picker).findByRole('button', { name: /Áp dụng gợi ý theo mùa & loại lễ/ })).toBeInTheDocument()
   })
 
   it('shows one quiet status before any proposal, and drawers named like their openers at the 720px tier (G3-06, SYS-07)', async () => {
@@ -309,7 +309,7 @@ describe('SongListProposalPage', () => {
     await addFromLibrary('Lễ Vật Tâm Tình')
     fireEvent.click(await screen.findByRole('button', { name: /Lưu nháp/ }))
 
-    expect(await screen.findByText('Chọn phần phụng vụ cho mọi bài hát trước khi lưu.')).toBeInTheDocument()
+    expect(await screen.findByText('Vui lòng chọn phần phụng vụ cho mọi bài hát trước khi lưu.')).toBeInTheDocument()
     expect(save).not.toHaveBeenCalled()
   })
 
@@ -397,7 +397,7 @@ describe('SongListProposalPage', () => {
     renderProposal()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Bỏ Con Bước Lên Bàn Thờ khỏi danh sách' }))
-    fireEvent.click(screen.getByRole('button', { name: /Về lễ/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Về chi tiết lễ/ }))
     expect(await screen.findByRole('dialog', { name: 'Rời khỏi trang đề xuất?' })).toBeInTheDocument()
   })
 

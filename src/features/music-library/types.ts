@@ -60,7 +60,7 @@ export type PlaybackInstrument = 'piano' | 'organ' | 'guitar' | 'stringEnsemble'
 
 export const playbackInstrumentLabels: Record<PlaybackInstrument, string> = {
   piano: 'Piano',
-  organ: 'Đàn organ',
+  organ: 'Organ',
   guitar: 'Guitar',
   stringEnsemble: 'Dàn dây',
 }

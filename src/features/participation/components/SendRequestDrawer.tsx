@@ -73,7 +73,7 @@ export function SendRequestDrawer({ open, programId, excludedMemberIds, sending 
         <ErrorState title="Không thể tải danh sách ca viên" error={invitable.error} hasData={false} onRetry={() => invitable.refetch()} retrying={invitable.isFetching} />
       )}
       {invitable.data && available.length === 0 && (
-        <EmptyState title="Mọi ca viên đã được gửi yêu cầu" description="Chỉ ca viên đang sinh hoạt của các ca đoàn phục vụ lễ được mời." />
+        <EmptyState title="Mọi ca viên đã được gửi yêu cầu" description="Tất cả ca viên đang sinh hoạt thuộc ca đoàn phục vụ lễ này đều đã được gửi yêu cầu." />
       )}
       {available.length > 0 && (
         <Flex vertical gap={spacing.sm}>

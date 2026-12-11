@@ -76,7 +76,7 @@ export function SubmissionTable({
         const open = submission.id === selectedId
         const reviewed = submission.feedbacks.length > 0
         // The open row says so in words, not only by its tint.
-        let label = reviewed ? 'Xem nhận xét' : 'Nghe & góp ý'
+        let label = reviewed ? 'Xem nhận xét' : 'Nghe và nhận xét'
         if (open) label = reviewed ? 'Đang xem' : 'Đang nghe'
         return (
           <Button
@@ -85,7 +85,7 @@ export function SubmissionTable({
             style={{ paddingInline: 12 }}
             onClick={() => onOpen(submission)}
             aria-current={open ? 'true' : undefined}
-            aria-label={`${reviewed ? 'Xem nhận xét' : 'Nghe & góp ý'} của ${submission.memberName}`}
+            aria-label={reviewed ? `Xem nhận xét bản thu của ${submission.memberName}` : `Nghe và nhận xét bản thu của ${submission.memberName}`}
           >
             {label}
           </Button>

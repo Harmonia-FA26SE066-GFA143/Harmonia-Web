@@ -151,7 +151,7 @@ function SlotsPanel() {
       nameMax={100}
       columns={[
         { key: 'order', title: 'Thứ tự mặc định', dataIndex: 'defaultOrder', width: 132, align: 'center' },
-        { key: 'requirements', title: 'Người cần mặc định', render: (_, slot: LiturgicalSlot) => <SlotRequirementsCell slot={slot} /> },
+        { key: 'requirements', title: 'Vị trí cần mặc định', render: (_, slot: LiturgicalSlot) => <SlotRequirementsCell slot={slot} /> },
       ]}
       fields={
         <Form.Item

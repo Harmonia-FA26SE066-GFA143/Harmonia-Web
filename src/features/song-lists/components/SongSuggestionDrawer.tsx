@@ -76,8 +76,8 @@ export function SongSuggestionDrawer({ programId, takenBySlot, onAdd, onCancel }
             style={{ maxWidth: 320 }}
           />
           <Typography.Text style={muted}>
-            Bài khớp phần phụng vụ, loại lễ và mùa của lễ lên trước; cùng mức thì bài để trống ít phân loại hơn, rồi bài
-            lâu chưa hát.
+            Ưu tiên bài hát khớp phần phụng vụ, loại lễ và mùa phụng vụ của lễ này; nếu cùng mức độ phù hợp sẽ ưu tiên bài cụ thể hơn và bài lâu ngày
+            chưa hát.
           </Typography.Text>
         </Flex>
         {suggestions.isPending && slotId && <SectionSkeleton rows={4} label="Đang tải gợi ý" />}
@@ -95,7 +95,7 @@ export function SongSuggestionDrawer({ programId, takenBySlot, onAdd, onCancel }
           <EmptyState
             headingLevel={3}
             title="Chưa có bài gợi ý cho phần này"
-            description="Gợi ý dựa trên phân loại của bài hát (mùa, loại lễ, phần phụng vụ). Phân loại thêm bài trong Kho bài hát, hoặc thêm bài từ kho."
+            description="Gợi ý dựa trên phân loại của bài hát (mùa phụng vụ, loại lễ, phần phụng vụ). Bạn có thể phân loại thêm trong Kho bài hát hoặc chọn trực tiếp từ kho."
           />
         )}
         {available.length > 0 && (

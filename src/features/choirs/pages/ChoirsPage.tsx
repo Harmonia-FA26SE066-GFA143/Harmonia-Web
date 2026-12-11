@@ -204,7 +204,7 @@ export function ChoirsPage({ role }: Readonly<{ role: 'admin' | 'director' }>) {
         breadcrumb={admin ? [{ title: 'Quản trị hệ thống' }, { title: 'Ca đoàn' }] : [{ title: 'Ca trưởng' }, { title: CHOIR_NAV_LABEL }]}
         description={
           admin
-            ? 'Ca đoàn của giáo xứ và ca trưởng phụ trách. Mỗi ca viên sinh hoạt trong một ca đoàn tại một thời điểm.'
+            ? 'Ca đoàn của giáo xứ và Ca trưởng phụ trách. Mỗi ca viên sinh hoạt trong một ca đoàn tại một thời điểm.'
             : 'Ca đoàn bạn phụ trách. Mỗi ca viên sinh hoạt trong một ca đoàn tại một thời điểm.'
         }
         // The Admin's empty state carries the only "Thêm ca đoàn" (SYS-06).
@@ -219,8 +219,8 @@ export function ChoirsPage({ role }: Readonly<{ role: 'admin' | 'director' }>) {
           title={admin ? 'Chưa có ca đoàn nào' : 'Bạn chưa phụ trách ca đoàn nào'}
           description={
             admin
-              ? 'Thêm ca đoàn đầu tiên rồi chọn ca trưởng phụ trách.'
-              : 'Quản trị viên chọn ca trưởng phụ trách cho từng ca đoàn. Liên hệ quản trị viên để được giao ca đoàn.'
+              ? 'Thêm ca đoàn đầu tiên rồi chọn Ca trưởng phụ trách.'
+              : 'Quản trị viên phân công Ca trưởng phụ trách cho từng ca đoàn. Vui lòng liên hệ Quản trị viên để được phân công ca đoàn.'
           }
           action={addButton || undefined}
         />

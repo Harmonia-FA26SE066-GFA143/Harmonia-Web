@@ -345,15 +345,15 @@ describe('DirectorReportsPage', () => {
 
     const sent = (await screen.findByText('Lượt mời đã gửi')).closest('.ctb-figure') as HTMLElement
     expect(within(sent).getByText('8')).toBeInTheDocument()
-    expect(within(sent).getByText('trong 2/150 ca viên')).toBeInTheDocument()
+    expect(within(sent).getByText('tính trên 2/150 ca viên đang hiển thị')).toBeInTheDocument()
     const rate = screen.getByText('Tỉ lệ xác nhận').closest('.ctb-figure') as HTMLElement
     expect(within(rate).getByText('50%')).toBeInTheDocument()
     expect(screen.getByText('Phân bố phản hồi trong kỳ')).toBeInTheDocument()
     expect(screen.getByText('Cần quan tâm — phản hồi tham gia')).toBeInTheDocument()
     // Most pending (unanswered + unsure) first; the line names what is missing.
     expect(screen.getByText('2 chưa phản hồi')).toBeInTheDocument()
-    expect(screen.getByText('1 từ chối')).toBeInTheDocument()
-    expect(screen.getByText(/Xếp trong 2 ca viên đầu của 150 người trong kỳ\./)).toBeInTheDocument()
+    expect(screen.getByText('1 báo vắng')).toBeInTheDocument()
+    expect(screen.getByText(/Tính trên 2\/150 ca viên đầu tiên trong kỳ\./)).toBeInTheDocument()
     expect(getReport).toHaveBeenCalledWith('participation', expect.objectContaining({ fromDate: '2026-10-01' }), { pageNumber: 1, pageSize: 100 })
     expect(trend).not.toHaveBeenCalled()
     expect(screen.queryByText(/Theo tuần trong tháng/)).toBeNull()

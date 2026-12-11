@@ -58,10 +58,10 @@ export function SubstituteDirectorModal({ eventId, choir, onClose }: Readonly<Su
       { choirId: choir.choirId, directorId, reason },
       {
         onSuccess: () => {
-          message.success(directorId ? 'Đã đặt ca trưởng thay thế.' : 'Đã gỡ ca trưởng thay thế.')
+          message.success(directorId ? 'Đã đặt Ca trưởng thay thế.' : 'Đã gỡ Ca trưởng thay thế.')
           onClose()
         },
-        onError: (error) => message.error(choirErrorMessage(error, 'Không thể lưu ca trưởng thay thế. Vui lòng thử lại.')),
+        onError: (error) => message.error(choirErrorMessage(error, 'Không thể lưu Ca trưởng thay thế. Vui lòng thử lại.')),
       },
     )
 
@@ -80,7 +80,7 @@ export function SubstituteDirectorModal({ eventId, choir, onClose }: Readonly<Su
           <div>
             {choir?.substituteDirectorId && (
               <Button danger disabled={save.isPending} onClick={() => submit(null)}>
-                Gỡ người thay
+                Gỡ Ca trưởng thay thế
               </Button>
             )}
           </div>
@@ -104,19 +104,19 @@ export function SubstituteDirectorModal({ eventId, choir, onClose }: Readonly<Su
         >
           <div className="hm-form-context">
             <Typography.Paragraph style={{ margin: 0, color: colors.textMuted }}>
-              Chỉ áp dụng cho lễ này. Người thay có quyền ca trưởng của ca đoàn ở lễ này
+              Chỉ áp dụng cho lễ này. Ca trưởng thay thế có quyền Ca trưởng của ca đoàn ở lễ này
               {choir.directorName ? `; ${choir.directorName} vẫn giữ quyền.` : '.'}
             </Typography.Paragraph>
           </div>
-          <Form.Item label="Ca trưởng thay thế" name="directorId" rules={[{ required: true, message: 'Chọn ca trưởng thay thế.' }]}>
+          <Form.Item label="Ca trưởng thay thế" name="directorId" rules={[{ required: true, message: 'Vui lòng chọn Ca trưởng thay thế.' }]}>
             <Select
               {...SELECT_POPUP_PROPS}
               showSearch
               optionFilterProp="label"
-              placeholder="Chọn ca trưởng"
+              placeholder="Chọn Ca trưởng"
               loading={parish.isPending}
               options={options}
-              notFoundContent={parish.isError ? 'Không thể tải danh sách ca trưởng.' : 'Không có ca trưởng nào khác.'}
+              notFoundContent={parish.isError ? 'Không thể tải danh sách Ca trưởng.' : 'Không có Ca trưởng nào khác.'}
             />
           </Form.Item>
           <Form.Item
@@ -125,7 +125,7 @@ export function SubstituteDirectorModal({ eventId, choir, onClose }: Readonly<Su
             rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập lý do.' }]}
             extra="Gửi kèm thông báo."
           >
-            <Input.TextArea rows={2} maxLength={500} showCount placeholder="Ví dụ: ca trưởng bận đột xuất" />
+            <Input.TextArea rows={2} maxLength={500} showCount placeholder="Ví dụ: Ca trưởng bận việc đột xuất" />
           </Form.Item>
         </Form>
       )}

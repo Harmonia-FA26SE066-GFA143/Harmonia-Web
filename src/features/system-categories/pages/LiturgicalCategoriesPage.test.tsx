@@ -161,7 +161,7 @@ describe('LiturgicalCategoriesPage', () => {
     renderPage(<LiturgicalCategoriesPage />, '/admin/liturgical-categories', '/admin/liturgical-categories?tab=liturgicalSlots')
 
     expect(await screen.findByText('Xướng đáp ca ×1')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Sửa người cần cho Đáp ca' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa vị trí cần cho Đáp ca' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: /Thêm kỹ năng/ }))
     fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Kỹ năng 2' }))
@@ -175,7 +175,7 @@ describe('LiturgicalCategoriesPage', () => {
         { skillId: 'k2', requiredCount: 2 },
       ]),
     )
-    expect(await screen.findByText('Đã lưu người cần cho Đáp ca.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã lưu vị trí cần cho Đáp ca.')).toBeInTheDocument()
   })
 
   it('places a song theme under another, never under one of its own sub-themes, and explains a refusal', async () => {
@@ -212,7 +212,7 @@ describe('LiturgicalCategoriesPage', () => {
     const again = await screen.findByRole('dialog')
     fireEvent.click(within(again).getByRole('switch', { name: 'Đang sử dụng' }))
     fireEvent.click(within(again).getByRole('button', { name: 'Lưu thay đổi' }))
-    expect(await screen.findByText('Chủ đề này còn chủ đề con đang dùng. Ngừng dùng các chủ đề con trước.')).toBeInTheDocument()
+    expect(await screen.findByText('Chủ đề này còn chủ đề con đang dùng. Vui lòng ngừng dùng các chủ đề con trước.')).toBeInTheDocument()
   })
 
   it('lists the fixed Mass times with their catalog names and switches one off', async () => {

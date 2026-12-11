@@ -22,7 +22,7 @@ import { canEditSongList, isSongListClosed, type LiturgicalProgramDetail, type S
 
 const breadcrumb = [
   { title: 'Ca trưởng' },
-  { title: <Link to={paths.director.programs}>Lễ</Link> },
+  { title: <Link to={paths.director.programs}>Lịch lễ</Link> },
   { title: 'Chi tiết lễ' },
 ]
 
@@ -189,7 +189,7 @@ function ProgramDetail({
           type="error"
           showIcon
           title="Cha xứ đã hủy lễ này"
-          description={data.cancelReason ? `Lý do: ${data.cancelReason}` : 'Lễ chỉ còn xem; không chuẩn bị thêm được.'}
+          description={data.cancelReason ? `Lý do: ${data.cancelReason}` : 'Lễ này hiện chỉ có thể xem, không thể tiếp tục các bước chuẩn bị.'}
         />
       )}
       {!cancelled && <LeadChoirNotice eventId={data.id} />}

@@ -6,7 +6,7 @@ import type { EventChoir } from './types'
  * notification), and then nobody can plan the event, so the picker says it.
  */
 export const choirOptionLabel = (choir: { name: string; directorId?: string }) =>
-  choir.directorId ? choir.name : `${choir.name} (chưa có ca trưởng)`
+  choir.directorId ? choir.name : `${choir.name} (chưa có Ca trưởng)`
 
 /**
  * Whether the signed-in Choir Director may plan the event (D8): no lead chosen yet, or they direct the lead choir or

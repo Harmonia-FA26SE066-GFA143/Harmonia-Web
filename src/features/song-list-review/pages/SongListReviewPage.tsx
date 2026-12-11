@@ -28,7 +28,7 @@ import { nameList, reviewDecisionLabels, versionChanges, type ReviewDecision, ty
 
 const reviewBreadcrumb = (programId: string) => [
   { title: 'Cha xứ' },
-  { title: <Link to={paths.priest.programs}>Lễ</Link> },
+  { title: <Link to={paths.priest.programs}>Lịch lễ</Link> },
   { title: programId ? <Link to={generatePath(paths.priest.programDetail, { programId })}>Chi tiết lễ</Link> : 'Chi tiết lễ' },
   { title: 'Duyệt danh sách bài hát' },
 ]
@@ -249,7 +249,7 @@ export function SongListReviewPage() {
   const toProgram = () => navigate(generatePath(paths.priest.programDetail, { programId }))
   const backButton = (
     <Button icon={<Icon name="arrow-left" />} onClick={toProgram}>
-      Về lễ
+      Về chi tiết lễ
     </Button>
   )
 
@@ -346,7 +346,11 @@ export function SongListReviewPage() {
                     type="warning"
                     showIcon
                     title={event.data.status === 'cancelled' ? 'Lễ đã bị hủy' : 'Thánh lễ đã bắt đầu'}
-                    description="Danh sách bài hát không còn duyệt được."
+                    description={
+                      event.data.status === 'cancelled'
+                        ? 'Lễ đã bị hủy nên không thể phê duyệt danh sách bài hát.'
+                        : 'Thánh lễ đã bắt đầu nên không thể phê duyệt danh sách bài hát.'
+                    }
                   />
                 ) : (
                   <ReviewForm saving={review.isPending} onSubmit={handleReview} />

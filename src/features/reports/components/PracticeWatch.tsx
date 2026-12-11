@@ -7,7 +7,7 @@ import type { ReportFilters, ReportRow } from '../types'
 import { MemberWatch } from './AttendanceWatch'
 
 const practiceMarks = [
-  { key: 'passedCount', label: 'đạt', color: outcomeColors.good },
+  { key: 'passedCount', label: 'đạt yêu cầu', color: outcomeColors.good },
   { key: 'needsRevisionCount', label: 'cần tập thêm', color: outcomeColors.late },
   { key: 'awaitingReviewCount', label: 'chờ nhận xét', color: outcomeColors.excused },
   { key: 'notSubmittedCount', label: 'chưa gửi', color: outcomeColors.missed },
@@ -68,13 +68,13 @@ export function PracticeWatch({ filters }: Readonly<{ filters: ReportFilters }>)
           )
       }
       tail={(row) =>
-        cellCount(row, 'notSubmittedCount') ? `${cellCount(row, 'notSubmittedCount')} chưa gửi` : `${cellCount(row, 'needsRevisionCount')} cần sửa`
+        cellCount(row, 'notSubmittedCount') ? `${cellCount(row, 'notSubmittedCount')} chưa gửi` : `${cellCount(row, 'needsRevisionCount')} cần tập thêm`
       }
       empty={emptyText}
       lead={practiceLead}
       legend="Thanh: đạt yêu cầu · cần tập thêm · chờ nhận xét · chưa gửi, cùng màu với biểu đồ."
-      loadingLabel="Đang tải hoàn thành bài tập"
-      errorTitle="Không thể tải hoàn thành bài tập"
+      loadingLabel="Đang tải tiến độ bài tập"
+      errorTitle="Không thể tải tiến độ bài tập"
     />
   )
 }

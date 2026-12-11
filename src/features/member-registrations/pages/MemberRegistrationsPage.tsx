@@ -39,7 +39,7 @@ const failure = (error: Error, fallback: string) =>
     error,
     {
       MEMBER_REGISTRATION_NOT_FOUND: 'Yêu cầu không còn trong danh sách. Có thể đã được xử lý.',
-      USER_EMAIL_ALREADY_EXISTS: 'Email này đã có tài khoản. Bạn có thể xoá yêu cầu này.',
+      USER_EMAIL_ALREADY_EXISTS: 'Email này đã được cấp tài khoản trong hệ thống. Bạn có thể từ chối yêu cầu trùng lặp này.',
     },
     fallback,
   )
@@ -100,8 +100,8 @@ export function MemberRegistrationsPage() {
               duration: 8,
               content: (
                 <>
-                  Đã tạo tài khoản Ca viên cho {item.fullName}. Mật khẩu đầu tiên được gửi qua email; nếu không nhận được, ca viên chọn “Quên mật khẩu?” ở trang
-                  đăng nhập. Ca viên chưa thuộc ca đoàn nào.{' '}
+                  Đã tạo tài khoản Ca viên cho {item.fullName}. Mật khẩu ban đầu đã được gửi qua email; nếu chưa nhận được, Ca viên có thể chọn “Quên mật khẩu?” tại trang
+                  đăng nhập. Hiện Ca viên chưa thuộc ca đoàn nào.{' '}
                   <Button type="link" size="small" style={{ padding: 0 }} onClick={() => navigate(paths.admin.choirs)}>
                     Xếp vào ca đoàn
                   </Button>
@@ -205,8 +205,8 @@ export function MemberRegistrationsPage() {
         title="Đăng ký gia nhập"
         description={
           registrations.data && !keyword
-            ? `${total} yêu cầu đang chờ xử lý, gửi từ trang chủ.`
-            : 'Yêu cầu tham gia ca đoàn gửi từ trang chủ đang chờ xử lý.'
+            ? `${total} yêu cầu đăng ký tham gia ca đoàn đang chờ xét duyệt.`
+            : 'Yêu cầu đăng ký tham gia ca đoàn đang chờ xét duyệt.'
         }
         breadcrumb={[{ title: 'Quản trị hệ thống' }, { title: 'Đăng ký gia nhập' }]}
       />
@@ -215,7 +215,7 @@ export function MemberRegistrationsPage() {
         <ErrorState title="Không thể tải danh sách yêu cầu" error={registrations.error} hasData={registrations.data !== undefined} onRetry={() => registrations.refetch()} retrying={registrations.isFetching} />
       )}
       {registrations.data !== undefined && total === 0 && !keyword && (
-        <EmptyState icon={<EmptyChoir />} title="Chưa có yêu cầu nào" description="Yêu cầu gửi từ trang chủ sẽ xuất hiện tại đây." />
+        <EmptyState icon={<EmptyChoir />} title="Chưa có yêu cầu nào" description="Các yêu cầu đăng ký tham gia ca đoàn sẽ xuất hiện tại đây." />
       )}
       {registrations.data !== undefined && (total > 0 || keyword) && (
         // The search stands above the table card, not inside it (as on Nominations).
@@ -294,7 +294,7 @@ export function MemberRegistrationsPage() {
             type="warning"
             showIcon
             style={{ marginTop: spacing.lg }}
-            title="Có thể trùng người đã đăng ký"
+            title="Có thể trùng với tài khoản hoặc yêu cầu đã có"
             description={
               <ul style={{ margin: 0, paddingInlineStart: spacing.lg }}>
                 {viewing.possibleDuplicates.map((d) => (

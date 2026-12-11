@@ -153,7 +153,7 @@ export function ProgramCalendarPage() {
           </button>
         ))}
         {items.length > cellLimit && (
-          <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textBody }}>+{items.length - cellLimit} khác</Typography.Text>
+          <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textBody }}>+{items.length - cellLimit} lễ khác</Typography.Text>
         )}
       </Flex>
     )
@@ -268,7 +268,7 @@ export function ProgramCalendarPage() {
                     <Icon name="close-circle" /> <s>{eventStatusLabels.cancelled}</s>
                   </li>
                   <li>
-                    <strong style={{ color: colors.textPrimary }}>Chữ đậm</strong>: ngày phụng vụ đồng bộ từ lịch trực tuyến
+                    <strong style={{ color: colors.textPrimary }}>Chữ đậm</strong>: tên ngày lễ theo lịch phụng vụ
                   </li>
                 </Flex>
               )}
@@ -321,7 +321,7 @@ export function ProgramCalendarPage() {
                 </div>
                 {/* A day already gone takes no new program: BE refuses it (LITURGICAL_EVENT_ALREADY_PASSED). */}
                 {selected.isBefore(today, 'day') ? (
-                  <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>Ngày đã qua, không tạo thêm lễ.</Typography.Text>
+                  <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>Ngày này đã qua nên không thể tạo thêm lễ mới.</Typography.Text>
                 ) : (
                   <div>
                     <Button icon={<Icon name="add" />} onClick={createForDate}>

@@ -30,7 +30,7 @@ export function ErrorPage({ inShell = false }: Readonly<{ inShell?: boolean }>) 
       }
       code="Lỗi hiển thị"
       title="Đã xảy ra lỗi"
-      description="Trang gặp lỗi khi hiển thị. Hãy tải lại trang; nếu vẫn lỗi, vui lòng báo cho quản trị viên."
+      description="Trang tạm thời gặp sự cố khi hiển thị. Xin vui lòng tải lại trang, hoặc liên hệ Quản trị viên giáo xứ nếu sự cố vẫn tiếp diễn."
       actions={
         <>
           <Button type="primary" onClick={() => window.location.reload()}>

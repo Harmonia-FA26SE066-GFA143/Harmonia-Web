@@ -37,7 +37,7 @@ export function UserMenu({
               { type: 'divider' as const },
               {
                 type: 'group' as const,
-                label: 'Chuyển không gian (chỉ môi trường phát triển)',
+                label: 'Xem theo vai trò (chỉ môi trường phát triển)',
                 children: (Object.keys(surfaces) as Surface[]).map((key) => ({
                   key: surfaces[key].basePath,
                   icon: <Icon name="workspace-switch" />,
@@ -62,7 +62,7 @@ export function UserMenu({
         <Button
           className="hm-chrome-btn"
           type="text"
-          aria-label={`Menu người dùng: ${name}, ${role}`}
+          aria-label={`Tài khoản: ${name}, ${role}`}
           style={{ height: 44, padding: '0 8px 0 4px' }}
         >
           <Flex align="center" gap={spacing.sm}>

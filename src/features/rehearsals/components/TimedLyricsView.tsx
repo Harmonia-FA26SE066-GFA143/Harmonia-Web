@@ -77,9 +77,9 @@ export function TimedLyricsView({
   if (!lines) return untimed
 
   return (
-    <section aria-label="Lời theo mốc thời gian của âm thanh" className="hm-timed-lyrics">
+    <section aria-label="Lời theo thời gian của âm thanh" className="hm-timed-lyrics">
       <Typography.Text type="secondary" style={{ fontSize: typography.metadata.fontSize, color: 'inherit', opacity: 0.72 }}>
-        Lời theo mốc thời gian
+        Lời theo thời gian
       </Typography.Text>
       <p
         ref={currentLineRef}

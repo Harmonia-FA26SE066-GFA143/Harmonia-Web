@@ -45,7 +45,7 @@ function Bubble({ note, mine, eventPathTemplate }: Readonly<{ note: DirectorNote
               marginBottom: 8,
             }}
           >
-            Ghi chú về {noteDate}
+            {noteDate ? `Ghi chú ngày ${noteDate}` : 'Ghi chú về '}
             {noteDate && eventLabel ? ' · ' : ''}
             {eventLabel && eventHref ? (
               <Link to={eventHref} style={{ color: 'inherit', textDecoration: 'underline' }}>

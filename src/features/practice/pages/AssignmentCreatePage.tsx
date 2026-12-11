@@ -20,7 +20,7 @@ export function AssignmentCreatePage() {
       <PageHeader
         title={CREATE_ASSIGNMENT_LABEL}
         breadcrumb={[{ title: 'Ca trưởng' }, { title: PRACTICE_AREA_LABEL }, { title: CREATE_ASSIGNMENT_LABEL }]}
-        description="Chọn ngữ cảnh, nội dung và người nhận; kiểm tra lại trước khi giao."
+        description="Chọn lễ, ca đoàn, nội dung luyện tập và ca viên nhận bài; kiểm tra lại trước khi giao."
         extra={
           <Button icon={<Icon name="arrow-left" />} onClick={leave}>
             Quay lại

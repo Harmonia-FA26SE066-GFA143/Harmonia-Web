@@ -8,7 +8,7 @@ const messages: Record<string, string> = {
   MEMBER_NOT_ACTIVE: 'Ca viên hoặc tài khoản của ca viên đang không hoạt động nên chưa đề cử được.',
   CHOIR_NOT_FOUND: 'Ca đoàn đã chọn không còn tồn tại. Vui lòng chọn ca đoàn khác.',
   CHOIR_INACTIVE: 'Ca đoàn đã chọn đang ngừng hoạt động. Vui lòng chọn ca đoàn khác.',
-  CHOIR_DIRECTOR_INVALID: 'Tài khoản ca viên này đang ngừng hoạt động hoặc không hợp lệ để làm ca trưởng.',
+  CHOIR_DIRECTOR_INVALID: 'Tài khoản của ca viên này đang ngừng hoạt động hoặc chưa đủ điều kiện làm Ca trưởng.',
   DIRECTOR_NOMINATION_NOT_FOUND: 'Đề cử không còn tồn tại hoặc bạn không có quyền xem.',
   DIRECTOR_NOMINATION_ALREADY_OPEN: 'Ca viên này đang có một đề cử chưa kết thúc.',
   DIRECTOR_NOMINATION_INVALID_STATUS: 'Đề cử vừa đổi trạng thái nên thao tác này không còn hợp lệ. Vui lòng xem lại đề cử.',
@@ -17,9 +17,9 @@ const messages: Record<string, string> = {
   DIRECTOR_TRAINING_IN_PROGRESS: 'Đề cử đang có một khoá tập huấn chưa có kết quả. Vui lòng ghi kết quả trước.',
   DIRECTOR_TRAINING_ALREADY_RECORDED: 'Khoá tập huấn đã có kết quả nên không đổi hoặc xoá được.',
   DIRECTOR_TRAINING_CERTIFICATE_REQUIRED: 'Vui lòng chọn tệp chứng chỉ.',
-  DIRECTOR_TRAINING_CERTIFICATE_TYPE_NOT_ALLOWED: 'Chứng chỉ chỉ nhận tệp .pdf, .jpg, .png.',
+  DIRECTOR_TRAINING_CERTIFICATE_TYPE_NOT_ALLOWED: 'Chứng chỉ chỉ nhận tệp .pdf, .jpg hoặc .png. Vui lòng chọn tệp đúng định dạng.',
   DIRECTOR_TRAINING_CERTIFICATE_TOO_LARGE: 'Tệp chứng chỉ vượt quá 20 MB. Vui lòng chọn tệp nhỏ hơn.',
-  EXTERNAL_STORAGE_FAILED: 'Kho tệp đang lỗi nên chưa lưu được. Vui lòng thử lại sau.',
+  EXTERNAL_STORAGE_FAILED: 'Không thể lưu tệp chứng chỉ lúc này. Vui lòng thử lại sau.',
 }
 
 export const nominationErrorMessage = (error: Error, fallback: string) => errorMessage(error, messages, fallback)

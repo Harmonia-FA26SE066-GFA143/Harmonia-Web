@@ -77,7 +77,7 @@ export function lyricsExtractionTask(songId: string, songTitle: string, material
     sourcePath: `${songPath}?tab=materials`,
     errorMessage: (error) =>
       error instanceof LyricsExtractionPending
-        ? 'Máy chủ vẫn đang trích lời. Vui lòng mở lại trang bài hát sau ít phút để nhận kết quả.'
+        ? 'Hệ thống vẫn đang trích lời bài hát. Vui lòng mở lại trang bài hát sau ít phút để nhận kết quả.'
         : extractLyricsErrorMessage(error),
     run: async (isCurrent) => {
       const text = await runLyricsExtraction(material.id, isCurrent, jobId)

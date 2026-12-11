@@ -70,9 +70,9 @@ export function ExportHistory({ seasons, choirs = [] }: Readonly<{ seasons: Filt
                   href={item.downloadUrl}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Tải file ${item.kind ? reportDefinitions[item.kind].label : 'báo cáo'} xuất lúc ${dayjs(parseUtc(item.exportedAt)).format('HH:mm DD/MM/YYYY')}`}
+                  aria-label={`Tải về ${item.kind ? reportDefinitions[item.kind].label : 'báo cáo'} xuất lúc ${dayjs(parseUtc(item.exportedAt)).format('HH:mm DD/MM/YYYY')}`}
                 >
-                  Tải file
+                  Tải về
                 </Typography.Link>
               ),
             },

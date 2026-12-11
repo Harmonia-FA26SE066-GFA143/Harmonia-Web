@@ -93,8 +93,8 @@ describe('CreateProgramPage', () => {
     expect(await screen.findByText('Vui lòng chọn ngày cử hành.')).toBeInTheDocument()
     expect(screen.getByText('Vui lòng chọn giờ.')).toBeInTheDocument()
     expect(screen.getByText('Vui lòng chọn nơi cử hành.')).toBeInTheDocument()
-    expect(screen.getByText('Chọn loại Thánh lễ hoặc loại nghi thức.')).toBeInTheDocument()
-    expect(screen.getByText('Chọn ít nhất một ca đoàn phục vụ.')).toBeInTheDocument()
+    expect(screen.getByText('Vui lòng chọn loại Thánh lễ hoặc loại nghi thức.')).toBeInTheDocument()
+    expect(screen.getByText('Vui lòng chọn ít nhất một ca đoàn phục vụ.')).toBeInTheDocument()
     expect(create).not.toHaveBeenCalled()
   }, FILL_FORM_TIMEOUT_MS)
 
@@ -191,7 +191,7 @@ describe('CreateProgramPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tạo và công bố' }))
 
     expect(
-      await screen.findByText('Không tìm được mùa phụng vụ theo lịch cho ngày này. Chọn mùa phụng vụ rồi bấm Tạo và công bố lại.'),
+      await screen.findByText('Không tìm được mùa phụng vụ theo lịch cho ngày này. Vui lòng chọn mùa phụng vụ rồi bấm “Tạo và công bố” lại.'),
     ).toBeInTheDocument()
   }, FILL_FORM_TIMEOUT_MS)
 
@@ -204,7 +204,7 @@ describe('CreateProgramPage', () => {
     await choose('Loại Thánh lễ', 'Thánh lễ Chúa Nhật')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu bản nháp' }))
 
-    expect(await screen.findByText('Đã có lễ khác cùng ngày, giờ và nơi cử hành.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã có lễ khác trùng ngày, giờ và nơi cử hành. Vui lòng chọn thời gian hoặc nơi cử hành khác.')).toBeInTheDocument()
     expect(screen.getByDisplayValue(dayjs(future).format('DD/MM/YYYY'))).toBeInTheDocument()
   }, FILL_FORM_TIMEOUT_MS)
 

@@ -32,12 +32,12 @@ describe('SkillApprovalPage', () => {
     const approve = vi.spyOn(api, 'approveSkill').mockResolvedValue()
     renderApproval()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Duyệt Tenor của Giuse Vũ Đình Khôi' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Duyệt Nam cao của Giuse Vũ Đình Khôi' }))
     expect(approve).not.toHaveBeenCalled()
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Duyệt' }))
 
     await waitFor(() => expect(approve.mock.calls[0]?.[0]).toBe('s1'))
-    expect(await screen.findByText('Đã duyệt Tenor của Giuse Vũ Đình Khôi.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã duyệt Nam cao của Giuse Vũ Đình Khôi.')).toBeInTheDocument()
   })
 
   it('approves the ticked declarations at once and says which could not be approved', async () => {
@@ -46,9 +46,9 @@ describe('SkillApprovalPage', () => {
     const approveMany = vi.spyOn(api, 'approveSkills').mockResolvedValue({ approved: 1, failed: [{ id: 's2', code: 'MEMBER_SKILL_ALREADY_REVIEWED' }] })
     renderApproval()
 
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'Chọn Tenor của Giuse Vũ Đình Khôi' }))
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Chọn Bass của Giuse Vũ Đình Khôi' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Duyệt 2 mục đã chọn' }))
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Chọn Nam cao của Giuse Vũ Đình Khôi' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Chọn Nam trầm của Giuse Vũ Đình Khôi' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Duyệt 2 kỹ năng đã chọn' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Duyệt 2 kỹ năng' }))
 
     await waitFor(() => expect(approveMany).toHaveBeenCalledWith(['s1', 's2']))
@@ -60,7 +60,7 @@ describe('SkillApprovalPage', () => {
     const reject = vi.spyOn(api, 'rejectSkill').mockResolvedValue()
     renderApproval()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Từ chối Tenor của Giuse Vũ Đình Khôi' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Từ chối Nam cao của Giuse Vũ Đình Khôi' }))
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Từ chối' }))
     expect(await within(dialog).findByText('Vui lòng nhập lý do từ chối.')).toBeInTheDocument()
@@ -76,7 +76,7 @@ describe('SkillApprovalPage', () => {
     vi.spyOn(api, 'approveSkill').mockRejectedValue(new ApiError(409, { code: 'MEMBER_SKILL_ALREADY_REVIEWED' }))
     renderApproval()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Duyệt Tenor của Giuse Vũ Đình Khôi' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Duyệt Nam cao của Giuse Vũ Đình Khôi' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Duyệt' }))
 
     expect(await screen.findByText(/đã được Ca trưởng khác xử lý/)).toBeInTheDocument()
@@ -89,9 +89,9 @@ describe('SkillApprovalPage', () => {
     const table = await screen.findByRole('table')
     expect(within(table).getByRole('columnheader', { name: 'Thao tác' })).toBeInTheDocument()
     expect(within(table).queryByRole('columnheader', { name: 'Trình độ' })).toBeNull()
-    expect(within(table).getByText('Không gửi')).toBeInTheDocument()
+    expect(within(table).getByText('Không đính kèm')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Từ chối Tenor của Giuse Vũ Đình Khôi' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Từ chối Nam cao của Giuse Vũ Đình Khôi' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByRole('button', { name: 'Hủy' })).toBeInTheDocument()
   })

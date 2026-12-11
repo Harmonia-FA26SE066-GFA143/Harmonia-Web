@@ -22,16 +22,16 @@ const messages: Record<string, string> = {
   LITURGICAL_SEASON_DATE_OVERLAP: 'Khoảng ngày này trùng với một mùa phụng vụ khác đang dùng.',
   // A seeded skill category, a skill someone is assigned to at an upcoming event, or a season whose new dates leave out an upcoming event (LookupService.cs:121, 151, 370).
   LOOKUP_IN_USE:
-    'Mục này đang được dùng ở lễ sắp tới nên chưa đổi hoặc ngừng dùng được: nhóm kỹ năng mặc định chỉ đổi được tên và mô tả; kỹ năng đang có người được phân công hoặc mùa phụng vụ đang có lễ nằm ngoài khoảng ngày mới thì cần cập nhật lễ trước.',
+    'Mục này đang được dùng ở lễ sắp tới nên chưa thể thay đổi hoặc ngừng dùng. Nhóm kỹ năng mặc định chỉ đổi được tên và mô tả; nếu kỹ năng đang có ca viên được phân công hoặc mùa phụng vụ có lễ nằm ngoài khoảng ngày mới, vui lòng cập nhật lễ trước.',
   LOOKUP_INACTIVE: 'Nhóm kỹ năng đã chọn đã ngừng dùng.',
   SKILL_IN_USE: 'Kỹ năng đang được bài hát dùng nên không chuyển được giữa nhóm Nhạc cụ và nhóm khác.',
   // Song themes (LookupService.SaveSongThemeAsync, BE d1ca63e).
   SONG_THEME_PARENT_INVALID:
-    'Không đặt được dưới chủ đề cha này: không chọn chính chủ đề này hay chủ đề con của nó, và chủ đề đang dùng không nằm dưới chủ đề đã ngừng dùng.',
-  SONG_THEME_HAS_ACTIVE_CHILDREN: 'Chủ đề này còn chủ đề con đang dùng. Ngừng dùng các chủ đề con trước.',
+    'Không đặt được dưới chủ đề cha này. Vui lòng không chọn chính chủ đề đang sửa hoặc chủ đề con của nó, và không đặt chủ đề đang dùng dưới chủ đề đã ngừng dùng.',
+  SONG_THEME_HAS_ACTIVE_CHILDREN: 'Chủ đề này còn chủ đề con đang dùng. Vui lòng ngừng dùng các chủ đề con trước.',
   // People a liturgical slot needs (LookupService.UpdateLiturgicalSlotRequirementsAsync).
   SKILL_INACTIVE: 'Kỹ năng đã chọn đã ngừng dùng. Vui lòng chọn kỹ năng khác.',
-  PERSONNEL_REQUIREMENT_DUPLICATE: 'Mỗi kỹ năng chỉ khai một lần.',
+  PERSONNEL_REQUIREMENT_DUPLICATE: 'Mỗi kỹ năng chỉ được thêm một lần.',
   // SaveLiturgicalSeasonRequestValidator: the end date is after the start date, not the same day.
   LITURGICAL_SEASON_DATE_INVALID: 'Ngày kết thúc mùa phụng vụ phải sau ngày bắt đầu.',
   PERSONNEL_REQUIRED_COUNT_INVALID: 'Số người cần từ 1 đến 50.',

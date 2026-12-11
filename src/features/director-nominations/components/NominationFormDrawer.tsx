@@ -98,7 +98,7 @@ export function NominationFormDrawer({
       { ...values, reason: values.reason.trim() },
       {
         onSuccess: () => {
-          message.success(isPriest ? 'Đã tạo đề cử. Bạn có thể duyệt ngay trong danh sách.' : 'Đã gửi đề cử. Cha xứ sẽ nhận được thông báo.')
+          message.success(isPriest ? 'Đã tạo đề cử. Cha xứ có thể duyệt ngay trong danh sách.' : 'Đã gửi đề cử. Cha xứ sẽ nhận được thông báo.')
           void queryClient.invalidateQueries({ queryKey: ['director-nominations'] })
           onClose()
         },
@@ -145,7 +145,7 @@ export function NominationFormDrawer({
             type="info"
             showIcon
             style={{ marginBottom: spacing.md }}
-            title={from.status === 'Rejected' ? 'Lần đề cử trước bị Cha xứ từ chối' : 'Lần đề cử trước đã bị hủy'}
+            title={from.status === 'Rejected' ? 'Lần đề cử trước chưa được Cha xứ chấp thuận' : 'Lần đề cử trước đã bị hủy'}
             description={`Lý do: ${from.reviewNote}. Hãy nêu điều đã thay đổi trong lý do đề cử lần này.`}
           />
         )}
@@ -155,7 +155,7 @@ export function NominationFormDrawer({
             showIcon
             style={{ marginBottom: spacing.md }}
             title={`${alreadyOpen.memberFullName} đang có một đề cử chưa kết thúc (${statusLabels[alreadyOpen.status]}).`}
-            description={`Do ${alreadyOpen.nominatedByFullName} tạo. Mỗi ca viên chỉ có một đề cử chưa kết thúc; xem đề cử đó trong danh sách.`}
+            description={`Đề cử này do ${alreadyOpen.nominatedByFullName} gửi. Mỗi ca viên chỉ có một đề cử đang mở; vui lòng xem đề cử đó trong danh sách.`}
           />
         )}
         {openElsewhere && (
@@ -164,19 +164,19 @@ export function NominationFormDrawer({
             showIcon
             style={{ marginBottom: spacing.md }}
             title="Ca viên này đang có một đề cử chưa kết thúc."
-            description="Đề cử đó do người khác tạo. Mỗi ca viên chỉ có một đề cử chưa kết thúc; Cha xứ xem và xử lý đề cử đó."
+            description="Đề cử này do người khác gửi. Mỗi ca viên chỉ có một đề cử đang mở và đang chờ Cha xứ xem xét."
           />
         )}
         {memberId && (
-          <section aria-label="Thành tích của ca viên" style={{ marginBottom: spacing.lg }}>
-            <Typography.Title level={3} style={{ fontSize: typography.cardHeading.fontSize, marginTop: 0 }}>Thành tích</Typography.Title>
+          <section aria-label="Quá trình sinh hoạt & phục vụ" style={{ marginBottom: spacing.lg }}>
+            <Typography.Title level={3} style={{ fontSize: typography.cardHeading.fontSize, marginTop: 0 }}>Quá trình sinh hoạt & phục vụ</Typography.Title>
             {eligibility.isPending && <Skeleton active paragraph={{ rows: 3 }} title={false} />}
-            {eligibility.isError && <Alert type="error" showIcon title={nominationErrorMessage(eligibility.error, 'Không tải được thành tích của ca viên.')} />}
+            {eligibility.isError && <Alert type="error" showIcon title={nominationErrorMessage(eligibility.error, 'Không tải được thông tin sinh hoạt của ca viên.')} />}
             {eligibility.data && (
               <>
                 <NominationStatsList stats={eligibility.data} />
                 {!eligibility.data.meetsAll && (
-                  <Alert type="warning" showIcon title="Ca viên chưa đạt đủ ngưỡng. Bạn vẫn có thể đề cử, Cha xứ sẽ cân nhắc." style={{ marginTop: spacing.sm }} />
+                  <Alert type="warning" showIcon title="Ca viên chưa đáp ứng đủ các tiêu chí tham khảo. Bạn vẫn có thể gửi đề cử để Cha xứ cân nhắc." style={{ marginTop: spacing.sm }} />
                 )}
               </>
             )}

@@ -87,7 +87,7 @@ describe('DirectorDashboardPage', () => {
     expect(tasks.getByText('Yêu cầu: Rước kiệu')).toBeInTheDocument()
     expect(tasks.getByText('Hạn gửi 20/10/2026')).toBeInTheDocument()
     expect(tasks.getByText(/Lễ cử hành 25\/10\/2026/)).toBeInTheDocument()
-    expect(await tasks.findByText('Duyệt 4 kỹ năng ca viên đã khai')).toBeInTheDocument()
+    expect(await tasks.findByText('Duyệt 4 bè và kỹ năng ca viên khai báo')).toBeInTheDocument()
     expect(tasks.getByRole('link', { name: 'Duyệt bè & kỹ năng' })).toHaveAttribute('href', '/director/skill-approval')
     expect(tasks.getByText('Nghe 7 bản thu bài tập')).toBeInTheDocument()
     expect(tasks.getByRole('link', { name: 'Nghe và nhận xét' })).toHaveAttribute('href', '/director/practice')
@@ -107,7 +107,7 @@ describe('DirectorDashboardPage', () => {
 
     const { next, steps } = await timeline()
     expect(next.getByRole('heading', { name: /đã sẵn sàng chưa\?/ })).toBeInTheDocument()
-    expect(await steps.findByText('5/9 đã nhận lời')).toBeInTheDocument()
+    expect(await steps.findByText('5/9 sẽ tham gia')).toBeInTheDocument()
 
     // 1. Song list sent back by the Priest, past its due date.
     expect(steps.getByRole('link', { name: 'Danh sách bài hát & Cha xứ duyệt' })).toHaveAttribute('href', '/director/programs/p1/song-list')
@@ -302,6 +302,6 @@ describe('DirectorDashboardPage', () => {
     expect(await screen.findByRole('heading', { name: 'Không thể tải lễ sắp tới' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Không thể tải Thánh lễ kế tiếp' })).toBeInTheDocument()
     // The skill and recording counts do not depend on the programs.
-    expect(await screen.findByText('Duyệt 4 kỹ năng ca viên đã khai')).toBeInTheDocument()
+    expect(await screen.findByText('Duyệt 4 bè và kỹ năng ca viên khai báo')).toBeInTheDocument()
   })
 })

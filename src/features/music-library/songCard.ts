@@ -10,4 +10,4 @@ export function usageText(song: Song) {
 }
 
 export const songMeta = (song: Song) =>
-  [song.composer ?? 'Chưa ghi tác giả', song.musicalKey, song.tempo].filter(Boolean).join(' · ')
+  [song.composer ?? 'Chưa ghi nhạc sĩ', song.musicalKey, song.tempo].filter(Boolean).join(' · ')

@@ -39,7 +39,7 @@ export function UnplacedMembersNotice({ choirs }: Readonly<{ choirs: Choir[] }>)
             {names}
             {more > 0 && ` và ${more} người khác`}.
           </Typography.Text>{' '}
-          Ca viên chưa có ca đoàn không được mời phục vụ và không nhận bài tập. Bấm “Ca viên” ở một ca đoàn rồi thêm họ vào.
+          Ca viên chưa thuộc ca đoàn sẽ chưa nhận được lời mời phục vụ và bài tập luyện tập. Hãy chọn “Ca viên” ở ca đoàn phù hợp để thêm ca viên vào.
         </>
       }
     />

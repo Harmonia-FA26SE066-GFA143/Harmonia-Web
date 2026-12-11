@@ -70,7 +70,7 @@ function historyOf(item: NominationDetail) {
   if (item.status === 'Cancelled') {
     entries.push({ key: 'cancelled', content: item.reviewNote ? <>Cha xứ hủy đề cử. Lý do: {item.reviewNote}</> : <>Người đề cử đã rút đề cử.</> })
   }
-  if (item.appointedAt) entries.push({ key: 'appointed', content: <><strong>{moment(item.appointedAt)}</strong> · Admin bổ nhiệm làm Ca trưởng{item.appointedChoirName ? ` ca đoàn ${item.appointedChoirName}` : ''}.</> })
+  if (item.appointedAt) entries.push({ key: 'appointed', content: <><strong>{moment(item.appointedAt)}</strong> · Quản trị viên bổ nhiệm làm Ca trưởng{item.appointedChoirName ? ` ca đoàn ${item.appointedChoirName}` : ''}.</> })
   return entries
 }
 
@@ -124,7 +124,7 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
 
   const copy = (() => {
     switch (dialog.kind) {
-      case 'appoint': return { title: `Bổ nhiệm ${item.memberFullName}`, ok: 'Bổ nhiệm', done: `Đã bổ nhiệm ${item.memberFullName}. Hãy gán ca đoàn cho Ca trưởng mới ở trang Ca đoàn.`, danger: false }
+      case 'appoint': return { title: `Bổ nhiệm ${item.memberFullName}`, ok: 'Bổ nhiệm', done: `Đã bổ nhiệm ${item.memberFullName} làm Ca trưởng. Vui lòng phân công ca đoàn phụ trách tại trang Ca đoàn.`, danger: false }
       case 'training': return { title: 'Gửi đi tập huấn', ok: 'Gửi đi tập huấn', done: 'Đã ghi khoá tập huấn. Ca viên và người đề cử sẽ nhận được thông báo.', danger: false }
       case 'result': return { title: `Ghi kết quả: ${dialog.training.courseName}`, ok: 'Ghi kết quả', done: 'Đã ghi kết quả khoá tập huấn.', danger: false }
       default: return noteDialogs[dialog.kind]
@@ -176,7 +176,7 @@ function DecisionDialog({ dialog, item, onClose }: Readonly<{ dialog: Dialog; it
             <div className="hm-form-context">
               <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
                 {/* BE 116e177: appointing changes the role only; the Admin gives the choir afterwards on the choir. */}
-                Tài khoản sẽ đổi sang vai trò Ca trưởng và bị đăng xuất khỏi mọi thiết bị; người này rời các ca đoàn đang tham gia với tư cách ca viên. Bổ nhiệm không gán ca đoàn: sau đó, chọn Ca trưởng cho ca đoàn ở trang Ca đoàn.
+                Tài khoản sẽ chuyển sang vai trò Ca trưởng và tự động đăng xuất khỏi các thiết bị để cập nhật quyền; đồng thời rời ca đoàn đang sinh hoạt với tư cách Ca viên. Bước bổ nhiệm chưa phân công ca đoàn: sau đó, vui lòng chọn Ca trưởng phụ trách tại trang Ca đoàn.
               </Typography.Paragraph>
             </div>
           </>
@@ -272,7 +272,7 @@ function TrainingRow({ training, nominationId, canManage, onResult }: Readonly<{
               }}
             />
             <Button size="small" icon={<Icon name="upload" />} loading={upload.isPending} onClick={() => fileInputRef.current?.click()}>
-              {training.certificateUrl ? 'Thay chứng chỉ' : 'Tải chứng chỉ'}
+              {training.certificateUrl ? 'Thay chứng chỉ' : 'Tải chứng chỉ lên'}
             </Button>
           </>
         )}
@@ -314,7 +314,7 @@ export function NominationDetailDrawer({
   const confirmWithdraw = (target: NominationDetail) =>
     modal.confirm({
       title: `Rút đề cử ${target.memberFullName}?`,
-      content: 'Đề cử sẽ chuyển sang Đã hủy và không mở lại được.',
+      content: 'Đề cử sẽ chuyển sang trạng thái “Đã hủy” và không thể mở lại.',
       okText: 'Rút đề cử',
       okButtonProps: { danger: true },
       cancelText: CANCEL_LABEL,
@@ -363,9 +363,9 @@ export function NominationDetailDrawer({
             items={nominationSteps.map((step) => ({ title: step.title }))}
           />
           {ended && <Alert type="info" showIcon title={`Đề cử đã kết thúc ở trạng thái ${statusLabels[item.status]}.`} style={{ marginTop: spacing.md }} />}
-          <Section title="Thành tích của ca viên">
+          <Section title="Quá trình sinh hoạt & phục vụ">
             <NominationStatsList stats={item.stats} />
-            <Typography.Paragraph type="secondary" style={{ margin: `${spacing.xs}px 0 0` }}>Ngưỡng chỉ để tham khảo, không chặn đề cử.</Typography.Paragraph>
+            <Typography.Paragraph type="secondary" style={{ margin: `${spacing.xs}px 0 0` }}>Các mức tiêu chí chỉ để tham khảo, không chặn việc đề cử.</Typography.Paragraph>
           </Section>
           <Section title="Lịch sử quyết định">
             <Timeline items={historyOf(item).map(({ key: entryKey, content }) => ({ key: entryKey, content }))} />

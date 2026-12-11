@@ -147,7 +147,7 @@ function UntranslatedCard({ onTranslate }: Readonly<{ onTranslate: (name: Liturg
       {missing.data && missing.data.length > 0 && (
         <Flex vertical>
           <Typography.Text style={{ ...muted, marginBottom: spacing.sm }}>
-            Các tên này đang hiện tiếng Anh trên lịch phụng vụ. Thứ trong tuần và Chúa nhật theo mùa đã được dịch tự động.
+            Các tên này đang hiện tiếng Anh trên lịch phụng vụ. Thứ trong tuần và Chúa Nhật theo mùa đã được dịch tự động.
           </Typography.Text>
           {missing.data.map((name) => (
             <Flex

@@ -277,7 +277,7 @@ describe('choirNotServingMessage (CHOIR_NOT_SERVING_EVENT, audit C-2)', () => {
 
   it('names the serving choirs when the chosen one is not among them', () => {
     expect(choirNotServingMessage('c9', serving)).toBe(
-      'Ca đoàn này không phục vụ lễ đã chọn. Chọn Ca đoàn Cecilia, Ca đoàn Giuse, hoặc bỏ lễ.',
+      'Ca đoàn này không phục vụ lễ đã chọn. Vui lòng chọn Ca đoàn Cecilia, Ca đoàn Giuse hoặc bỏ chọn lễ.',
     )
   })
 })

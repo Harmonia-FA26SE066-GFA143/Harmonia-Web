@@ -38,7 +38,7 @@ function NoteFields() {
 
   return (
     <>
-      <Form.Item label="Gửi đến" name="toUserIds" rules={[{ required: true, message: 'Chọn ít nhất một Ca trưởng.' }]}>
+      <Form.Item label="Gửi đến" name="toUserIds" rules={[{ required: true, message: 'Vui lòng chọn ít nhất một Ca trưởng.' }]}>
         <Select
           {...SELECT_POPUP_PROPS}
           autoFocus
@@ -66,7 +66,7 @@ function NoteFields() {
               validator: (_, value?: string) =>
                 value || getFieldValue('noteDate')
                   ? Promise.resolve()
-                  : Promise.reject(new Error('Chọn ngày hoặc lễ cho ghi chú.')),
+                  : Promise.reject(new Error('Vui lòng chọn ngày hoặc lễ cho ghi chú.')),
             }),
           ]}
         >

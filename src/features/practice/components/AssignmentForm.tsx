@@ -180,7 +180,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
       message.warning(
         values.scope === 'all'
           ? 'Ca đoàn này chưa có ca viên nào, nên chưa giao bài được.'
-          : 'Không ca viên nào của ca đoàn này có kỹ năng đã chọn. Chọn kỹ năng khác hoặc giao cho từng ca viên.',
+          : 'Chưa có ca viên nào trong ca đoàn có kỹ năng đã chọn. Vui lòng chọn kỹ năng khác hoặc giao cho từng ca viên.',
       )
       return
     }
@@ -227,7 +227,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
       <div className="hm-split hm-split--assign">
         <Card>
           <section className="hm-form-section">
-            <p className="hm-rubric">1. Ngữ cảnh</p>
+            <p className="hm-rubric">1. Lễ và ca đoàn</p>
             {/* The program comes first: it limits which choirs may take the assignment (form-input audit #6). */}
             <div className="hm-form-row-2">
             <Form.Item
@@ -277,7 +277,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               ]}
               extra={
                 choirs.isSuccess && activeChoirs.length === 0
-                  ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên chọn ca trưởng cho ca đoàn.'
+                  ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên phân công Ca trưởng cho ca đoàn.'
                   : 'Bài tập chỉ giao cho ca viên của ca đoàn này; nếu gắn lễ, ca đoàn phải phục vụ lễ đó.'
               }
             >
@@ -336,7 +336,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
             {songId && materials.isPending && <Typography.Paragraph style={muted}>Đang tải tài liệu của bài…</Typography.Paragraph>}
             {songId && materials.isError && <Typography.Paragraph type="danger">Không thể tải tài liệu của bài hát.</Typography.Paragraph>}
             {songId && materials.data?.length === 0 && (
-              <Typography.Paragraph style={muted}>Bài hát chưa có bản nhạc hay audio; tải lên trong Kho bài hát.</Typography.Paragraph>
+              <Typography.Paragraph style={muted}>Bài hát chưa có bản nhạc hay âm thanh mẫu; bạn có thể tải lên trong Kho bài hát.</Typography.Paragraph>
             )}
             {songId && !!materials.data?.length && (
               <Form.Item
@@ -357,12 +357,12 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               <Radio.Group optionType="button" buttonStyle="solid" options={scopeOptions} />
             </Form.Item>
             {scope === 'skillGroup' && (
-              <Form.Item label="Kỹ năng" name="skillIds" rules={[{ required: true, message: 'Chọn ít nhất một kỹ năng.' }]}>
+              <Form.Item label="Kỹ năng" name="skillIds" rules={[{ required: true, message: 'Vui lòng chọn ít nhất một kỹ năng.' }]}>
                 <Select {...SELECT_POPUP_PROPS} mode="multiple" showSearch optionFilterProp="label" placeholder="Chọn kỹ năng" options={skills} />
               </Form.Item>
             )}
             {scope === 'individual' && (
-              <Form.Item label="Ca viên" name="memberIds" rules={[{ required: true, message: 'Chọn ít nhất một ca viên.' }]}>
+              <Form.Item label="Ca viên" name="memberIds" rules={[{ required: true, message: 'Vui lòng chọn ít nhất một ca viên.' }]}>
                 <Select
                   {...SELECT_POPUP_PROPS}
                   mode="multiple"

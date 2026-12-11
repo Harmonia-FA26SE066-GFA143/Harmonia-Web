@@ -71,7 +71,7 @@ export function MaterialPicker({
                   href={material.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Mở ${material.title} (tab mới)`}
+                  aria-label={`Mở ${material.title} (thẻ mới)`}
                 >
                   Mở
                 </Button>

@@ -134,12 +134,12 @@ export function EventChoirsCard({ eventId, canEdit = false, locked = false, publ
                       <Typography.Text style={{ fontWeight: choir.isLead ? 600 : 500, color: choir.isLead ? sections.liturgy.ink : colors.textPrimary }}>
                         {choir.name}
                         {choir.isLead && ' · Phụ trách'}
-                        {choir.directorId ? choir.directorName && ` (${choir.directorName})` : ' (chưa có ca trưởng)'}
+                        {choir.directorId ? choir.directorName && ` (${choir.directorName})` : ' (chưa có Ca trưởng)'}
                       </Typography.Text>
                     </Flex>
                     {canEdit && !locked && (
                       <Button size="small" type="link" style={{ paddingInline: 0 }} onClick={() => setSubstituteFor(choir)} aria-label={`Ca trưởng thay thế cho ${choir.name}`}>
-                        {choir.substituteDirectorId ? 'Đổi ca trưởng thay thế' : 'Đặt ca trưởng thay thế'}
+                        {choir.substituteDirectorId ? 'Đổi Ca trưởng thay thế' : 'Đặt Ca trưởng thay thế'}
                       </Button>
                     )}
                   </Flex>
@@ -161,13 +161,13 @@ export function EventChoirsCard({ eventId, canEdit = false, locked = false, publ
             <Alert
               type="warning"
               showIcon
-              title="Ca đoàn phụ trách chưa có ca trưởng"
-              description="Chưa ai lập được danh sách bài, mời tham gia hay phân công cho lễ này. Cha xứ đặt ca trưởng thay thế, hoặc Quản trị viên chọn ca trưởng cho ca đoàn."
+              title="Ca đoàn phụ trách chưa có Ca trưởng"
+              description="Chưa ai lập được danh sách bài hát, xác nhận tham gia hay phân công cho lễ này. Cha xứ có thể đặt Ca trưởng thay thế, hoặc Quản trị viên chọn Ca trưởng cho ca đoàn."
             />
           )}
           {current.length > 0 && !currentLead && (
             <Typography.Text style={muted}>
-              Chưa chọn ca đoàn phụ trách: ca trưởng của mọi ca đoàn phục vụ đều lập được danh sách bài, mời tham gia và phân công.
+              Chưa chọn ca đoàn phụ trách: Ca trưởng của mọi ca đoàn phục vụ đều lập được danh sách bài hát, xác nhận tham gia và phân công.
             </Typography.Text>
           )}
         </Flex>
@@ -197,7 +197,7 @@ export function EventChoirsCard({ eventId, canEdit = false, locked = false, publ
                 label="Ca đoàn phụ trách"
                 required
                 validateStatus={needsLead ? 'warning' : undefined}
-                help="Ca trưởng của ca đoàn này lập danh sách bài, mời tham gia và phân công; các ca đoàn khác chỉ xem."
+                help="Ca trưởng của ca đoàn này lập danh sách bài hát, xác nhận tham gia và phân công; các ca đoàn khác chỉ xem."
                 style={{ marginBottom: spacing.sm }}
               >
                 <Select
@@ -218,7 +218,7 @@ export function EventChoirsCard({ eventId, canEdit = false, locked = false, publ
                 label="Lý do gỡ ca đoàn"
                 required={published}
                 validateStatus={needsReason ? 'warning' : undefined}
-                help="Gửi kèm thông báo. Ca viên không còn thuộc ca đoàn nào phục vụ sẽ mất lời mời và phân công của lễ."
+                help="Lý do sẽ được gửi kèm thông báo. Ca viên không còn thuộc ca đoàn phục vụ nào sẽ được gỡ khỏi danh sách xác nhận tham gia và phân công của lễ."
                 style={{ marginBottom: spacing.sm }}
               >
                 <Input.TextArea

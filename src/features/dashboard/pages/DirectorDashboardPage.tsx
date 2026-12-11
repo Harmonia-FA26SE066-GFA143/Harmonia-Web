@@ -212,7 +212,7 @@ export function DirectorDashboardPage() {
     tasks.push({
       key: 'skills',
       area: 'skill',
-      text: skills.isError ? <Typography.Text type="danger">Không thể tải số kỹ năng chờ duyệt.</Typography.Text> : `Duyệt ${skillCount} kỹ năng ca viên đã khai`,
+      text: skills.isError ? <Typography.Text type="danger">Không thể tải số kỹ năng chờ duyệt.</Typography.Text> : `Duyệt ${skillCount} bè và kỹ năng ca viên khai báo`,
       action: <Link to={paths.director.skillApproval} aria-label="Duyệt bè & kỹ năng" style={{ fontWeight: 500 }}>Duyệt <Icon name="arrow-right" /></Link>,
     })
   }
@@ -278,7 +278,7 @@ export function DirectorDashboardPage() {
             )}
             {programs.data !== undefined && later.length === 0 && (
               <Typography.Paragraph className="hm-sheet-section__empty">
-                {next ? 'Chưa có lễ nào sau Thánh lễ kế tiếp.' : 'Chưa có lễ sắp tới. Lễ Cha xứ công bố sẽ xuất hiện tại đây.'}
+                {next ? 'Chưa có lễ nào sau Thánh lễ kế tiếp.' : 'Chưa có lễ sắp tới. Các Thánh lễ do Cha xứ công bố sẽ xuất hiện tại đây.'}
               </Typography.Paragraph>
             )}
             {later.length > 0 && <UpcomingStrip programs={later.slice(0, programLimit)} />}

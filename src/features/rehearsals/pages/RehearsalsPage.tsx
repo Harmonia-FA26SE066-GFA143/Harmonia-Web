@@ -157,7 +157,7 @@ export function RehearsalsPage() {
                 ? { ...current, eventId: values.eventId, locationId: values.locationId, startAt: values.startAt, endAt: values.endAt, note: values.note }
                 : current,
             )
-            message.error(rehearsalErrorMessage(error.cause, 'Đã lưu thời gian và địa điểm, nhưng chưa lưu được danh sách bài. Bấm Lưu để thử lại.'))
+            message.error(rehearsalErrorMessage(error.cause, 'Đã lưu thời gian và địa điểm, nhưng chưa lưu được danh sách bài hát tập. Vui lòng bấm “Lưu thay đổi” để thử lại.'))
             return
           }
           message.error(rehearsalErrorMessage(error, 'Không thể lưu buổi tập. Vui lòng thử lại.'))
@@ -272,7 +272,7 @@ export function RehearsalsPage() {
           type="warning"
           showIcon
           title="Không thể tải danh sách lễ"
-          description="Bộ lọc và ô chọn lễ trong form cần danh sách này."
+          description="Bộ lọc và mục chọn lễ khi thêm hoặc sửa buổi tập cần danh sách này."
           action={
             <Button size="small" onClick={() => programs.refetch()} loading={programs.isFetching}>
               Thử lại

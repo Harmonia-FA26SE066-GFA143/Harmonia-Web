@@ -193,7 +193,7 @@ describe('PriestProgramListPage', () => {
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Công bố' }))
 
     expect((await screen.findAllByText('Đã công bố 1 trong số 2 lễ')).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Lễ sáng: Chọn ca đoàn phục vụ và ca đoàn phụ trách/)).toBeInTheDocument()
+    expect(screen.getByText(/Lễ sáng: Vui lòng chọn ca đoàn phục vụ và ca đoàn phụ trách/)).toBeInTheDocument()
     expect(publish.mock.calls.map(([id]) => id)).toEqual(['e2', 'e3'])
     expect(invite.mock.calls).toEqual([['e2']])
   })

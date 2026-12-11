@@ -192,10 +192,10 @@ describe('ParticipationPage', () => {
 
     const parts = await screen.findByRole('complementary', { name: 'Phản hồi theo bè' })
     // Soprano and "Giọng nữ cao" are one part; the organist is in none.
-    expect(await within(parts).findByText('1 xác nhận · 0 từ chối · 1 chưa')).toBeInTheDocument()
-    expect(within(parts).getByText('0 xác nhận · 1 từ chối · 0 chưa')).toBeInTheDocument()
+    expect(await within(parts).findByText('1 sẽ tham gia · 0 báo vắng · 1 còn chờ')).toBeInTheDocument()
+    expect(within(parts).getByText('0 sẽ tham gia · 1 báo vắng · 0 còn chờ')).toBeInTheDocument()
     expect(within(parts).getAllByText('Chưa mời ai')).toHaveLength(2)
-    expect(within(parts).getByText(/ít xác nhận nhất: 0 trên 1 người được mời/)).toHaveTextContent('Bè Nam trầm')
+    expect(within(parts).getByText(/có ít phản hồi tham gia nhất: 0\/1 ca viên được mời/)).toHaveTextContent('Bè Nam trầm')
     expect(within(parts).getByRole('link', { name: /Mở phân công/ })).toHaveAttribute('href', '/director/roster?programId=p2')
     // Each part pairs its glyph with the label (never colour alone).
     expect(within(parts).getByText('Nữ cao').parentElement?.querySelector('.hm-icon')).not.toBeNull()
@@ -309,7 +309,7 @@ describe('ParticipationPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận hộ' }))
-    expect(await screen.findByText('Chỉ ca trưởng của ca đoàn phụ trách lễ mới làm được việc này.')).toBeInTheDocument()
+    expect(await screen.findByText('Chỉ Ca trưởng của ca đoàn phụ trách lễ mới thực hiện được thao tác này.')).toBeInTheDocument()
 
     const retry = screen.getByRole('button', { name: /Xác nhận hộ ca viên chưa phản hồi/ })
     await waitFor(() => expect(retry).toBeEnabled())

@@ -67,7 +67,7 @@ describe('TaskCenter', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
     expect(run).toHaveBeenCalledTimes(1)
-    expect(await screen.findByRole('button', { name: '1 tác vụ đang chạy. Mở danh sách tác vụ' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: '1 tiến trình đang chạy. Mở danh sách tiến trình' })).toBeInTheDocument()
 
     await act(() => router.navigate('/b'))
     expect(screen.getByText('Trang /b')).toBeInTheDocument()
@@ -77,7 +77,7 @@ describe('TaskCenter', () => {
     expect(screen.getByText('Trang /b')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Mở bản nháp' }))
     await waitFor(() => expect(router.state.location.search).toBe('?draft=m1'))
-    expect(screen.getByRole('button', { name: 'Mở danh sách tác vụ' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mở danh sách tiến trình' })).toBeInTheDocument()
   })
 
   it('offers a retry when a task fails', async () => {
@@ -88,16 +88,16 @@ describe('TaskCenter', () => {
     expect(await screen.findByText('Không thể trích lời lúc này.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
     expect(run).toHaveBeenCalledTimes(2)
-    expect(await screen.findByRole('button', { name: '1 tác vụ đang chạy. Mở danh sách tác vụ' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: '1 tiến trình đang chạy. Mở danh sách tiến trình' })).toBeInTheDocument()
   })
 
   it('drops every task when the session ends, and ignores a run that finishes afterwards', async () => {
     renderCenter()
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
-    await screen.findByRole('button', { name: /tác vụ đang chạy/ })
+    await screen.findByRole('button', { name: /tiến trình đang chạy/ })
 
     act(() => clearSession())
-    expect(screen.queryByRole('button', { name: /tác vụ/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /tiến trình/ })).toBeNull()
     act(() => finish({ summary: 'Đã trích lời từ Bản nhạc SATB.' }))
     await act(async () => {})
     expect(screen.queryByText('Đã trích lời từ Bản nhạc SATB.')).toBeNull()

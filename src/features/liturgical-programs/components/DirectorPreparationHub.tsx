@@ -227,7 +227,7 @@ function ParticipationStep({ programId, prep, onNavigate }: Readonly<{ programId
           iconPlacement="end"
           onClick={() => onNavigate(`${paths.director.participation}?programId=${programId}`)}
         >
-          {totalInvited === 0 ? 'Gửi yêu cầu xác nhận' : 'Xem & gửi thêm ca viên'}
+          {totalInvited === 0 ? 'Gửi yêu cầu xác nhận' : 'Xem và mời thêm ca viên'}
         </Button>
       }
     >
@@ -399,13 +399,13 @@ function RosterStep({
           iconPlacement="end"
           onClick={() => onNavigate(`${paths.director.roster}?programId=${programId}`)}
         >
-          {songListApproved ? 'Lập & điều chỉnh phân công' : 'Xem trang phân công'}
+          {songListApproved ? 'Lập và điều chỉnh phân công' : 'Xem trang phân công'}
         </Button>
       }
     >
       {!songListApproved ? (
         <Typography.Text style={muted}>
-          Yêu cầu danh sách bài hát được Cha xứ phê duyệt trước khi thiết lập phân công.
+          Cần được Cha xứ phê duyệt danh sách bài hát trước khi lập phân công phục vụ.
         </Typography.Text>
       ) : (
         <Flex vertical gap={2}>

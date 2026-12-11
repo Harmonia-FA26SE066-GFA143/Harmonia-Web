@@ -89,7 +89,7 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
           <Form.Item
             label="Hạn gửi bản thu"
             name="dueDate"
-            extra="Người được giao và tài liệu giữ nguyên như lúc giao."
+            extra="Ca viên nhận bài và tài liệu gửi kèm vẫn giữ nguyên như lúc giao."
             style={{ marginBottom: spacing.xs }}
             rules={[
               { required: true, message: 'Vui lòng chọn hạn gửi bản thu.' },

@@ -67,7 +67,7 @@ function RequirementList({ name, label, addLabel, options }: Readonly<{
                 </Form.Item>
                 <Form.Item
                   name={[field.name, 'requiredCount']}
-                  rules={[{ required: true, message: 'Nhập số người.' }]}
+                  rules={[{ required: true, message: 'Vui lòng nhập số người.' }]}
                   style={{ margin: 0 }}
                 >
                   <InputNumber min={1} max={50} precision={0} addonAfter="người" aria-label={`Số người ${label.toLowerCase()} ${index + 1}`} style={{ width: 130 }} />

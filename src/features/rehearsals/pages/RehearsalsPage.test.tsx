@@ -134,7 +134,7 @@ describe('RehearsalsPage', () => {
     expect(within(detail).getByText('Bè nam vào chậm')).toBeInTheDocument()
     // The session has songs: they are changed through "Sửa" (only before it ends, REHEARSAL_ALREADY_PASSED); the
     // separate "Chọn bài tập" call to action is for an empty list only.
-    expect(within(detail).queryByRole('button', { name: /^Chọn bài tập cho buổi/ })).toBeNull()
+    expect(within(detail).queryByRole('button', { name: /^Chọn bài hát tập cho buổi/ })).toBeNull()
     expect(within(detail).queryAllByRole('button', { name: /^Sửa buổi tập/ })).toHaveLength(Date.parse(inWeek(2, 20)) > Date.now() ? 1 : 0)
     expect(within(detail).getByRole('link', { name: /Lễ Bổn mạng/ })).toBeInTheDocument()
     // States are words read from the times; the BE has none.
@@ -145,7 +145,7 @@ describe('RehearsalsPage', () => {
     fireEvent.click(early.closest('button')!)
     detail = screen.getByRole('region', { name: /^Chi tiết buổi tập/ })
     expect(within(detail).getByText('Không gắn lễ')).toBeInTheDocument()
-    expect(within(detail).getByText('Chưa chọn bài tập.')).toBeInTheDocument()
+    expect(within(detail).getByText('Chưa chọn bài hát tập.')).toBeInTheDocument()
     expect(screen.queryByText('Tuần này chưa có buổi tập nào.')).toBeNull()
   })
 
@@ -532,12 +532,13 @@ describe('RehearsalPracticeRoomPage', () => {
     try {
       renderPage(<RehearsalPracticeRoomPage />, '/director/rehearsals/:rehearsalId', '/director/rehearsals/r2')
 
-      fireEvent.click(await screen.findByRole('button', { name: 'Ghi âm' }))
-      fireEvent.click(await screen.findByRole('button', { name: /Thu âm$/ }))
-      fireEvent.click(await screen.findByRole('button', { name: /Dừng và lưu/ }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Thu âm' }))
+      const drawer = await screen.findByRole('dialog')
+      fireEvent.click(await within(drawer).findByRole('button', { name: /Thu âm$/ }))
+      fireEvent.click(await within(drawer).findByRole('button', { name: /Dừng và lưu/ }))
       expect(await screen.findByText(/Bản thu “Con Bước Lên Bàn Thờ” .* chưa lưu được\./)).toBeInTheDocument()
       // No second take over the one still waiting.
-      expect(screen.getByRole('button', { name: /Thu âm$/ })).toBeDisabled()
+      expect(within(drawer).getByRole('button', { name: /Thu âm$/ })).toBeDisabled()
 
       fireEvent.click(screen.getByRole('button', { name: 'Lưu lại' }))
       await waitFor(() => expect(create).toHaveBeenCalledTimes(2))
@@ -561,10 +562,11 @@ describe('RehearsalPracticeRoomPage', () => {
 
     expect(await screen.findByText('Cần tập: Điệp khúc 2')).toBeInTheDocument()
     // Only the takes of the selected song; jsdom has no microphone, so recording says why it is off.
-    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thu âm' }))
+    const drawer = await screen.findByRole('dialog')
     expect(await screen.findByLabelText('Nghe bản thu 1 của Con Bước Lên Bàn Thờ')).toBeInTheDocument()
     expect(screen.queryByLabelText(/bản thu 2/)).toBeNull()
-    expect(screen.getByRole('button', { name: /Thu âm$/ })).toBeDisabled()
+    expect(within(drawer).getByRole('button', { name: /Thu âm$/ })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Xoá bản thu 1 của Con Bước Lên Bàn Thờ' }))
     const confirm = (await screen.findAllByText('Xoá bản thu 1 của “Con Bước Lên Bàn Thờ”?'))[0].closest('.ant-modal') as HTMLElement
@@ -637,7 +639,7 @@ describe('RehearsalPracticeRoomPage', () => {
 
     renderRoom()
 
-    const documents = await screen.findByRole('button', { name: 'Tài liệu' })
+    const documents = await screen.findByRole('button', { name: 'Bản nhạc' })
     await waitFor(() => expect(documents).toBeEnabled())
     fireEvent.click(documents)
     expect(await findHeading('Bản nhạc')).toBeInTheDocument()

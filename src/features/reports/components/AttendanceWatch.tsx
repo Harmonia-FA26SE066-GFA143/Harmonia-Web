@@ -92,7 +92,7 @@ export function MemberWatch({ kind, filters, title, subtitle, marks, rank, tail,
           {ranked.length > shown && `Hiển thị ${shown}/${ranked.length} ca viên cần quan tâm. `}
           {rows.length > 0 && legend}
           {/* One page of the report is ranked here; say so when the period holds more members than it. */}
-          {report.data.totalCount > items.length && ` Xếp trong ${items.length} ca viên đầu của ${report.data.totalCount} người trong kỳ.`}
+          {report.data.totalCount > items.length && ` Tính trên ${items.length}/${report.data.totalCount} ca viên đầu tiên trong kỳ.`}
         </Typography.Paragraph>
       )}
     </Card>
@@ -103,7 +103,7 @@ const attendanceMarks = [
   { key: 'presentCount', label: 'có mặt', color: outcomeColors.good },
   { key: 'lateCount', label: 'đi trễ', color: outcomeColors.late },
   { key: 'excusedCount', label: 'vắng có phép', color: outcomeColors.excused },
-  { key: 'absentCount', label: 'vắng', color: outcomeColors.missed },
+  { key: 'absentCount', label: 'vắng không phép', color: outcomeColors.missed },
 ] as const
 
 /**
@@ -117,7 +117,7 @@ export function AttendanceWatch({ filters, style }: Readonly<{ filters: ReportFi
       filters={filters}
       style={style}
       title="Cần quan tâm"
-      subtitle="vắng nhiều nhất kỳ"
+      subtitle="vắng nhiều nhất trong kỳ"
       marks={attendanceMarks}
       rank={(rows) =>
         rows
@@ -126,8 +126,8 @@ export function AttendanceWatch({ filters, style }: Readonly<{ filters: ReportFi
       }
       tail={(row) => (cellCount(row, 'absentCount') ? `${cellCount(row, 'absentCount')} vắng` : `${cellCount(row, 'excusedCount')} có phép`)}
       empty={() => 'Không ca viên nào vắng trong kỳ này.'}
-      legend="Thanh: có mặt · đi trễ · có phép · vắng, cùng màu với biểu đồ."
-      loadingLabel="Đang tải ca viên vắng"
+      legend="Thanh: có mặt · đi trễ · vắng có phép · vắng không phép, cùng màu với biểu đồ."
+      loadingLabel="Đang tải thống kê điểm danh"
       errorTitle="Không thể tải điểm danh"
     />
   )

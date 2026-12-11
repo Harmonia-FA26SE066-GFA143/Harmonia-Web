@@ -66,11 +66,11 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
   const handleClose = () => {
     if (picked.length === 0 || add.isPending) return close()
     modal.confirm({
-      title: 'Bỏ các thông tin vừa nhập?',
+      title: 'Bỏ danh sách ca viên đã chọn?',
       content: `${picked.length} ca viên đã chọn sẽ không được ${invites ? 'mời' : 'thêm'}.`,
-      okText: 'Bỏ thông tin',
+      okText: 'Bỏ chọn',
       okButtonProps: { danger: true },
-      cancelText: 'Tiếp tục nhập',
+      cancelText: 'Tiếp tục chọn',
       focusable: { autoFocusButton: 'cancel' },
       onOk: close,
     })
@@ -82,7 +82,7 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
         message.success(
           // The backend skips anyone already invited to this choir and still answers success, so the count is not claimed.
           invites
-            ? `Đã gửi lời mời vào ${choirName}; ca viên đã được mời trước đó không nhận lại. Họ vào ca đoàn khi chấp nhận lời mời.`
+            ? `Đã gửi lời mời tham gia ${choirName} (ca viên đã được mời trước đó sẽ không nhận lại thông báo). Ca viên sẽ vào ca đoàn sau khi chấp nhận lời mời.`
             : `Đã thêm ${picked.length} ca viên vào ${choirName}.`,
         )
         closeAdding()
@@ -92,9 +92,9 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
 
   const handleRemove = (member: ChoirMembership) =>
     modal.confirm({
-      title: `Rút ${member.fullName} khỏi ${choirName}?`,
+      title: `Gỡ ${member.fullName} khỏi ${choirName}?`,
       content: 'Ca viên sẽ rời khỏi ca đoàn này; các phân công chưa chốt có thể cần điều chỉnh lại và bạn vẫn có thể mời lại sau.',
-      okText: 'Rút khỏi ca đoàn',
+      okText: 'Gỡ khỏi ca đoàn',
       okButtonProps: { danger: true },
       cancelText: CANCEL_LABEL,
       // Enter on a destructive dialog must not run it.
@@ -102,8 +102,8 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
       onOk: () =>
         remove
           .mutateAsync(member.memberId)
-          .then(() => message.success(`Đã rút ${member.fullName} khỏi ca đoàn.`))
-          .catch((error: Error) => message.error(choirErrorMessage(error, 'Không thể rút ca viên. Vui lòng thử lại.'))),
+          .then(() => message.success(`Đã gỡ ${member.fullName} khỏi ca đoàn.`))
+          .catch((error: Error) => message.error(choirErrorMessage(error, 'Không thể gỡ ca viên khỏi ca đoàn. Vui lòng thử lại.'))),
     })
 
   const addButton = (
@@ -133,8 +133,8 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
           <Typography.Text strong>{invites ? `Mời ca viên vào ${choirName}` : `Thêm ca viên vào ${choirName}`}</Typography.Text>
           <Typography.Text style={muted}>
             {invites
-              ? 'Chỉ ca viên đang sinh hoạt và chưa thuộc ca đoàn nào. Họ vào ca đoàn sau khi chấp nhận lời mời.'
-              : 'Chỉ ca viên đang sinh hoạt và chưa thuộc ca đoàn nào; ca viên của ca đoàn khác tự xin chuyển.'}
+              ? 'Chỉ hiển thị ca viên đang sinh hoạt và chưa thuộc ca đoàn nào. Ca viên sẽ vào ca đoàn sau khi chấp nhận lời mời.'
+              : 'Chỉ hiển thị ca viên đang sinh hoạt và chưa thuộc ca đoàn nào; ca viên đang ở ca đoàn khác cần tự gửi yêu cầu chuyển.'}
           </Typography.Text>
           <Select
             {...SELECT_POPUP_PROPS}
@@ -234,7 +234,7 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
                       danger
                       icon={<Icon name="delete" />}
                       onClick={() => handleRemove(member)}
-                      aria-label={`Rút ${member.fullName} khỏi ca đoàn`}
+                      aria-label={`Gỡ ${member.fullName} khỏi ca đoàn`}
                     />
                   ),
                 },

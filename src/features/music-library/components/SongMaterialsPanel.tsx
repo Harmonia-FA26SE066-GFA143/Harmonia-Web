@@ -59,7 +59,7 @@ function details(material: SongMaterial) {
   const playback = isMidiFile(material.fileName)
     ? 'MIDI, nghe trên ứng dụng di động'
     : isScoreFile(material.fileName)
-      ? 'MusicXML, máy chủ dựng sẵn bản phát'
+      ? 'MusicXML, tự động tạo sẵn bản phát'
       : undefined
   return [source, playback, formatSize(material.fileSizeBytes), `tải lên ${dayjs(parseUtc(material.createdAt)).format('DD/MM/YYYY')}`]
     .filter(Boolean)
@@ -199,8 +199,8 @@ function MaterialRow({
           {/* Icon-only actions: the tooltip shows on hover and keyboard focus what the aria-label says. */}
           {/* Typed lyrics have no file to replace; they are edited as text. */}
           {onReplace && material.lyricsText === null && (
-            <Tooltip title="Thay file" trigger={['hover', 'focus']}>
-              <Button type="text" icon={<Icon name="swap" />} onClick={() => onReplace(material)} aria-label={`Thay file ${material.title}`} />
+            <Tooltip title="Thay tệp" trigger={['hover', 'focus']}>
+              <Button type="text" icon={<Icon name="swap" />} onClick={() => onReplace(material)} aria-label={`Thay tệp ${material.title}`} />
             </Tooltip>
           )}
           {onEdit && (

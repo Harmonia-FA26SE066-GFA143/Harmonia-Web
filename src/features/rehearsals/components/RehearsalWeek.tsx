@@ -167,19 +167,19 @@ export function RehearsalDetail({ rehearsal, program, onOpenRoom, onTakeAttendan
       </div>
       <div>
         <Flex justify="space-between" align="center" gap={spacing.sm} className="ctb-detail__head">
-          <p className="hm-rubric">Bài tập · {rehearsal.songs.length}</p>
+          <p className="hm-rubric">Bài hát tập · {rehearsal.songs.length}</p>
           {/* Only the empty list gets its own call to action; "Sửa" below opens the same drawer (owner 2026-11-24: no
               duplicate buttons). The backend refuses to edit a session that has ended (REHEARSAL_ALREADY_PASSED). */}
           {isUpcoming(rehearsal) && rehearsal.songs.length === 0 && (
             <PlannerOnly rehearsal={rehearsal}>
-              <Button size="small" type="text" icon={<Icon name="add" />} onClick={() => onEdit(rehearsal)} aria-label={`Chọn bài tập cho buổi ${label}`}>
-                Chọn bài tập
+              <Button size="small" type="text" icon={<Icon name="add" />} onClick={() => onEdit(rehearsal)} aria-label={`Chọn bài hát tập cho buổi ${label}`}>
+                Chọn bài hát tập
               </Button>
             </PlannerOnly>
           )}
         </Flex>
         {rehearsal.songs.length === 0 ? (
-          <Typography.Text style={muted}>Chưa chọn bài tập.</Typography.Text>
+          <Typography.Text style={muted}>Chưa chọn bài hát tập.</Typography.Text>
         ) : (
           <ol className="ctb-songs">
             {rehearsal.songs.map((song, index) => (

@@ -191,7 +191,7 @@ describe('SongListReviewPage', () => {
     })
     renderReview()
 
-    expect(await screen.findByText('Đã duyệt')).toBeInTheDocument()
+    expect((await screen.findAllByText('Đã duyệt')).length).toBeGreaterThan(0)
     expect(screen.getByText('“Hợp chủ đề.”')).toBeInTheDocument()
     expect(screen.getByText('Lễ Vật Tâm Tình')).toBeInTheDocument()
     expect(await screen.findByText(/Đã hoàn tất/)).toHaveTextContent('2/6')
@@ -207,7 +207,7 @@ describe('SongListReviewPage', () => {
     })
     renderReview()
 
-    expect(await screen.findByText('Đã yêu cầu chỉnh sửa')).toBeInTheDocument()
+    expect((await screen.findAllByText('Đã yêu cầu chỉnh sửa')).length).toBeGreaterThan(0)
     expect(screen.getByText('“Đổi bài Ca dâng lễ.”')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Yêu cầu sửa' })).toBeNull()
   })
@@ -229,7 +229,7 @@ describe('SongListReviewPage', () => {
     const current = await screen.findByRole('region', { name: 'Phiên bản 2' })
     expect(within(current).getByText('Chưa có quyết định nào cho phiên bản này.')).toBeInTheDocument()
     const earlier = await screen.findByRole('region', { name: 'Phiên bản 1' })
-    expect(within(earlier).getByText('Yêu cầu sửa')).toBeInTheDocument()
+    expect(within(earlier).getByText('Đã yêu cầu chỉnh sửa')).toBeInTheDocument()
     expect(within(earlier).getByText('“Đổi bài Ca dâng lễ.”')).toBeInTheDocument()
     // The current version is listed once, above the history; every earlier one comes from a single call.
     expect(screen.getAllByRole('region', { name: 'Phiên bản 2' })).toHaveLength(1)

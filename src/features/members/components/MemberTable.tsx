@@ -69,7 +69,7 @@ export function MemberTable({ members, page, pageSize, total, loading, onPageCha
       ),
     },
     {
-      title: 'Bè & Kỹ năng',
+      title: 'Bè & kỹ năng',
       key: 'skills',
       // Only a current Choir Member has a voice part to miss; a retained profile says nothing when empty (B46).
       render: (_, member) => <VoicePartTags skills={member.skills} showUnassigned={member.role === 'member'} />,

@@ -171,7 +171,7 @@ export function AttendanceSheet({ rehearsalId, records, readOnly = false }: Read
               )}
             </Flex>
             {!record.isActive ? (
-              <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>Không còn sinh hoạt · chỉ xem</Typography.Text>
+              <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>Đã ngừng sinh hoạt · không chỉnh sửa</Typography.Text>
             ) : (
               !valueOf(record) && <Typography.Text style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>Chưa điểm danh</Typography.Text>
             )}
@@ -280,7 +280,7 @@ export function AttendanceSheet({ rehearsalId, records, readOnly = false }: Read
         />
         {!readOnly && hasSomeMarkedActive && unmarkedActive.length > 0 && (
           <Button icon={<Icon name="check" />} onClick={markUnmarkedPresent} disabled={save.isPending}>
-            Điền có mặt còn lại ({unmarkedActive.length})
+            Đánh dấu còn lại có mặt ({unmarkedActive.length})
           </Button>
         )}
         <Button icon={<Icon name="check" />} onClick={markAllPresent} disabled={readOnly || save.isPending}>

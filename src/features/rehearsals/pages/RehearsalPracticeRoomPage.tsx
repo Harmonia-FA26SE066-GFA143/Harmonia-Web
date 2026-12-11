@@ -224,7 +224,7 @@ export function RehearsalPracticeRoomPage() {
     if (selectedSongId && materials.isPending) {
       materialContent = (
         <div style={{ marginTop: spacing.lg }}>
-          <SectionSkeleton rows={6} label="Đang tải tài liệu tập" />
+          <SectionSkeleton rows={6} label="Đang tải tài liệu tập luyện" />
         </div>
       )
     } else if (selectedSongId && materials.isError) {
@@ -232,7 +232,7 @@ export function RehearsalPracticeRoomPage() {
         <div style={{ marginTop: spacing.lg }}>
           <ErrorState
             headingLevel={3}
-            title="Không thể tải tài liệu tập"
+            title="Không thể tải tài liệu tập luyện"
             error={materials.error}
             onRetry={() => materials.refetch()}
             retrying={materials.isFetching}
@@ -386,7 +386,7 @@ export function RehearsalPracticeRoomPage() {
                   onClick={() => setDocumentsOpen(true)}
                   disabled={!partScore}
                 >
-                  Tài liệu
+                  Bản nhạc
                 </Button>
                 {/* Every serving choir's director listens to the takes; RecordingPanel keeps recording and deleting
                     to the lead choir's director on a joint rehearsal (RehearsalRecordingService.cs:42, :89, :104-109). */}
@@ -401,7 +401,7 @@ export function RehearsalPracticeRoomPage() {
                   icon={<Icon name="audio" />}
                   onClick={() => setRecordingOpen(true)}
                 >
-                  Ghi âm
+                  Thu âm
                   {recordingState.recording && <span className="practice-room-recording-btn__dot" aria-hidden="true" />}
                 </Button>
               </Flex>
@@ -438,7 +438,7 @@ export function RehearsalPracticeRoomPage() {
           </section>
 
           <ViewDrawer
-            title="Tài liệu"
+            title="Bản nhạc"
             open={documentsOpen}
             onClose={() => setDocumentsOpen(false)}
             size={component.drawer.lg}
@@ -473,7 +473,7 @@ export function RehearsalPracticeRoomPage() {
           </ViewDrawer>
 
           <ViewDrawer
-            title="Ghi âm"
+            title="Thu âm"
             open={recordingOpen}
             onClose={closeRecordingDrawer}
             size={component.drawer.md}

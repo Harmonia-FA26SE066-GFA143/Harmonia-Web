@@ -21,7 +21,7 @@ import { saveFile } from '@/shared/utils/saveFile'
 import { reportFormatLabels, type ActivityTrendQuery, type ReportFilters, type ReportFormat } from '../types'
 
 const granularities: Granularity[] = ['week', 'month', 'year']
-const pickerFormats: Record<Granularity, string> = { week: '[Tuần của] DD/MM/YYYY', month: 'MM/YYYY', year: 'YYYY' }
+const pickerFormats: Record<Granularity, string> = { week: '[Tuần] DD/MM/YYYY', month: 'MM/YYYY', year: 'YYYY' }
 const formats = Object.keys(reportFormatLabels) as ReportFormat[]
 
 /**

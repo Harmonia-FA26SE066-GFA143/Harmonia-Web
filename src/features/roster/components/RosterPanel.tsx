@@ -72,8 +72,8 @@ function formatFinalizeError(error: Error, lines: RosterAssignment[], songs: Ros
   const song = line.songListItemId ? songs.find((item) => item.id === line.songListItemId)?.title : undefined
   // A whole-service line has no song; a song line whose song is no longer listed names the member and skill only.
   const place = line.songListItemId ? song : 'cả Thánh lễ'
-  const where = [line.memberName, line.skillName, place].filter(Boolean).join(' · ')
-  return { content: `${text} Dòng cần sửa: ${where}.`, duration: 8 }
+  const where = [line.memberName, voicePartName(line.skillName), place].filter(Boolean).join(' · ')
+  return { content: `${text} Vị trí cần sửa: ${where}.`, duration: 8 }
 }
 
 function resolveStaffingStatus(params: {
@@ -92,8 +92,8 @@ function resolveStaffingStatus(params: {
   }
   if (reqsPending) return { text: 'Đang kiểm tra yêu cầu…', style: { color: colors.textMuted } }
   if (reqsError) return { text: UNKNOWN_METRIC_LABEL, style: { color: colors.textMuted } }
-  if (declaredCount === 0 && linesLength === 0) return { text: 'Chưa khai báo yêu cầu vị trí', style: { color: colors.textMuted } }
-  return { text: 'Đủ người cho mọi vị trí đã khai' }
+  if (declaredCount === 0 && linesLength === 0) return { text: 'Chưa thêm vị trí cần phân công', style: { color: colors.textMuted } }
+  return { text: 'Đủ người cho mọi vị trí cần phân công' }
 }
 
 /**
@@ -181,7 +181,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const runSuggestion = () =>
     suggest.mutate(undefined, {
       onSuccess: ({ isAiGenerated }) =>
-        message.success(isAiGenerated ? 'Đã gợi ý phân công.' : 'Đã gợi ý phân công theo quy tắc dự phòng của hệ thống.'),
+        message.success(isAiGenerated ? 'Đã gợi ý phân công.' : 'Đã gợi ý phân công tự động.'),
       onError: failed('Không thể gợi ý phân công. Vui lòng thử lại.'),
     })
   const handleSuggest = () =>
@@ -401,7 +401,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
           description={
             editLocked
               ? undefined
-              : 'Vẫn thêm, thay, gỡ người và sửa số người cần được tới trước giờ lễ. Người được xếp sau khi chốt cần được gửi thông báo.'
+              : 'Vẫn thêm, thay, gỡ ca viên và sửa số người cần được tới trước giờ lễ. Ca viên được xếp sau khi chốt cần được gửi thông báo.'
           }
         />
       )}
@@ -409,7 +409,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         <Alert
           type="warning"
           showIcon
-          title={`${unnotified.length} người chưa được báo vị trí phục vụ.`}
+          title={`${unnotified.length} ca viên chưa được báo vị trí phục vụ.`}
           action={
             <Button size="small" onClick={() => setNotifying(true)}>
               Gửi thông báo

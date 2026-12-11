@@ -104,7 +104,7 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
           advanceTimer.current = setTimeout(onDone, 700)
         }
       },
-      onError: (error: Error) => message.error(practiceErrorMessage(error, 'Không thể lưu đánh giá. Vui lòng thử lại.')),
+      onError: (error: Error) => message.error(practiceErrorMessage(error, 'Không thể lưu nhận xét. Vui lòng thử lại.')),
     }
     // "Đạt" chosen after starting from a row would otherwise send the bare mark as the comment.
     const trimmed = commentWords(text) ? text?.trim() : undefined
@@ -123,14 +123,14 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
 
   if (!submissionId) {
     return (
-      <aside className="hm-review-panel" aria-label="Nghe & góp ý">
+      <aside className="hm-review-panel" aria-label="Nghe và nhận xét">
         <Typography.Text style={{ color: colors.textMuted }}>Chọn một bản thu trong danh sách để nghe và nhận xét.</Typography.Text>
       </aside>
     )
   }
 
   return (
-    <aside className="hm-review-panel" aria-label={data ? `Nghe & góp ý của ${data.memberName}` : 'Nghe & góp ý'}>
+    <aside className="hm-review-panel" aria-label={data ? `Nghe và nhận xét bản thu của ${data.memberName}` : 'Nghe và nhận xét'}>
       {submission.isPending && <SectionSkeleton rows={4} label="Đang tải bản thu" />}
       {submission.isError && (
         <ErrorState title="Không thể tải bản thu" error={submission.error} hasData={submission.data !== undefined} onRetry={() => submission.refetch()} retrying={submission.isFetching} />
@@ -165,7 +165,7 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
             <AutoScore submissionId={data.id} />
             {data.feedbacks.length > 0 && (
               <div>
-                <p className="hm-rubric">Đánh giá đã có</p>
+                <p className="hm-rubric">Nhận xét trước đó</p>
                 <ul className="hm-review-panel__feedbacks">
                   {data.feedbacks.map((feedback) => (
                     <li key={feedback.id}>

@@ -82,9 +82,9 @@ describe('rescheduleConsequences (audit A-4)', () => {
 
   it('names the reset answers, the reopened roster and the rehearsals an earlier Mass may now precede', () => {
     expect(rescheduleConsequences(published, values({ date: '2099-09-20' }), { ...preparation, rosterFinalized: true })).toEqual([
-      '6 phản hồi tham gia sẽ trở về “Đã mời”: ca viên phải xác nhận lại.',
+      '6 phản hồi tham gia sẽ trở về “Chưa phản hồi” để ca viên xác nhận lại.',
       'Bảng phân công đã chốt sẽ mở lại thành bản nháp.',
-      'Có 1 buổi tập sắp tới. Nếu buổi nào kết thúc sau giờ lễ mới, thay đổi sẽ bị từ chối cho tới khi Ca trưởng dời buổi tập đó.',
+      'Có 1 buổi tập sắp tới. Nếu có buổi kết thúc sau giờ lễ mới, chưa thể lưu giờ lễ mới cho tới khi Ca trưởng dời buổi tập đó.',
       'Ca trưởng và ca viên sẽ nhận thông báo đổi thời gian hoặc địa điểm.',
     ])
   })
@@ -180,7 +180,7 @@ describe('PriestProgramDetailPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Công bố' }))
     fireEvent.click(within(await confirmDialog('Công bố lễ?')).getByRole('button', { name: 'Công bố' }))
 
-    expect(await screen.findByText(/Đã công bố lễ, nhưng chưa mời được ai/)).toBeInTheDocument()
+    expect(await screen.findByText(/Đã công bố lễ, nhưng chưa gửi được yêu cầu xác nhận tham gia vì ca đoàn phục vụ chưa có ca viên/)).toBeInTheDocument()
     expect(screen.queryByText('Đã công bố lễ và mời ca viên xác nhận tham gia.')).toBeNull()
   })
 
@@ -208,7 +208,7 @@ describe('PriestProgramDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Công bố' }))
     fireEvent.click(within(await confirmDialog('Công bố lễ?')).getByRole('button', { name: 'Công bố' }))
 
-    expect(await screen.findByText('Lễ cần có mùa phụng vụ: chọn mùa trong Sửa lễ rồi thử lại.')).toBeInTheDocument()
+    expect(await screen.findByText('Lễ cần có mùa phụng vụ. Vui lòng chọn mùa trong mục Sửa lễ rồi thử lại.')).toBeInTheDocument()
   })
 
   it('explains why a past draft cannot be published and offers to correct its date', async () => {
@@ -218,9 +218,9 @@ describe('PriestProgramDetailPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Lễ Chúa Nhật XXVI' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Công bố' })).toBeDisabled()
     expect(screen.getByText('Lễ đã qua')).toBeInTheDocument()
-    expect(screen.getByText(/không thể công bố vì ngày tổ chức là 05\/01\/2020/)).toBeInTheDocument()
+    expect(screen.getByText(/không thể công bố vì ngày cử hành \(05\/01\/2020\) đã qua/)).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sửa ngày tổ chức' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa ngày cử hành' }))
     expect(await screen.findByRole('dialog', { name: 'Sửa lễ' })).toBeInTheDocument()
   })
 
@@ -275,8 +275,8 @@ describe('PriestProgramDetailPage', () => {
     ])
     renderDetail()
 
-    expect(await screen.findByText('Ca đoàn phụ trách chưa có ca trưởng')).toBeInTheDocument()
-    expect(screen.getByText(/Ca đoàn Cecilia · Phụ trách \(chưa có ca trưởng\)/)).toBeInTheDocument()
+    expect(await screen.findByText('Ca đoàn phụ trách chưa có Ca trưởng')).toBeInTheDocument()
+    expect(screen.getByText(/Ca đoàn Cecilia · Phụ trách \(chưa có Ca trưởng\)/)).toBeInTheDocument()
     expect(screen.getByText(/Ca đoàn Giuse \(Chị Maria\)/)).toBeInTheDocument()
   })
 
@@ -374,7 +374,7 @@ describe('PriestProgramDetailPage', () => {
     // Reopened: back to the choir's own state, nothing typed before.
     dialog = await open('Ca đoàn Cecilia')
     expect(within(dialog).getByRole('textbox', { name: 'Lý do' })).toHaveValue('')
-    expect(picked(dialog)).toBe('Chọn ca trưởng')
+    expect(picked(dialog)).toBe('Chọn Ca trưởng')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy' }))
     await closed('Ca đoàn Cecilia')
 
@@ -384,7 +384,7 @@ describe('PriestProgramDetailPage', () => {
     expect(picked(dialog)).toBe('Anh Phêrô')
     // And the clear button still works from there.
     const substitute = vi.spyOn(choirsApi, 'setSubstituteDirector').mockResolvedValue([])
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Gỡ người thay' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gỡ Ca trưởng thay thế' }))
     await waitFor(() => expect(substitute).toHaveBeenCalledWith('e1', 'c2', { directorId: null, reason: undefined }))
   })
 
@@ -420,7 +420,7 @@ describe('PriestProgramDetailPage', () => {
     expect(eventsApi.getPreparationStatus).toHaveBeenCalledWith('e1')
     expect(screen.getByRole('button', { name: 'Xem danh sách' })).toBeInTheDocument()
     expect(screen.getByText('Đang phân công · 4 lượt phân công')).toBeInTheDocument()
-    expect(screen.getByText('Thiếu Nam cao cho Con Bước Lên Bàn Thờ: 1/2 người')).toBeInTheDocument()
+    expect(screen.getByText('Thiếu Nam cao cho Con Bước Lên Bàn Thờ: 1/2 ca viên')).toBeInTheDocument()
     expect(screen.getByText((_, element) => element?.textContent === '2/3 buổi đã diễn ra')).toBeInTheDocument()
     // G3-07: the aside is narrow, so the preparation items stack in one column.
     expect(screen.getByRole('list', { name: 'Tình trạng các mục chuẩn bị' }).style.gridTemplateColumns).toBe('repeat(1, minmax(0, 1fr))')

@@ -72,7 +72,7 @@ export function ProfileDetails({ profile, editing, saving = false, onEdit, onCan
           className="hm-profile-form"
         >
           <LeaveGuard when={changed} title="Rời khỏi trang hồ sơ?">
-            Các thay đổi thông tin cá nhân chưa lưu sẽ mất.
+            Các thay đổi thông tin cá nhân chưa lưu sẽ không được giữ lại.
           </LeaveGuard>
           <div className="hm-profile-form__inner">
             <div className="hm-profile-form__grid">
@@ -92,7 +92,7 @@ export function ProfileDetails({ profile, editing, saving = false, onEdit, onCan
               </Form.Item>
             </div>
             <div className="hm-profile-form__foot">
-              <Typography.Paragraph className="hm-profile-form__note">Email và vai trò không chỉnh sửa tại đây.</Typography.Paragraph>
+              <Typography.Paragraph className="hm-profile-form__note">Email và vai trò do Quản trị viên giáo xứ quản lý nên không thay đổi tại đây.</Typography.Paragraph>
               <Flex justify="flex-end" gap={spacing.sm}>
                 <Button onClick={onCancel} disabled={saving}>
                   {CANCEL_LABEL}

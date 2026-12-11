@@ -182,7 +182,7 @@ describe('RosterPage', () => {
     renderRoster()
 
     expect(await screen.findByText(/Đã chốt nhạc công lúc/)).toBeInTheDocument()
-    expect(screen.getByText('1 người chưa được báo vị trí phục vụ.')).toBeInTheDocument()
+    expect(screen.getByText('1 ca viên chưa được báo vị trí phục vụ.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Simon Phan Văn Đức, Organ/ }))
     expect(await screen.findByRole('menuitem', { name: 'Gỡ khỏi vị trí' })).toBeInTheDocument()
 
@@ -199,7 +199,7 @@ describe('RosterPage', () => {
     await showSongs()
 
     fireEvent.click(await screen.findByRole('button', { name: /Giuse Vũ Đình Khôi, Tenor/ }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Thay người' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Thay ca viên' }))
     expect(await screen.findByRole('combobox', { name: 'Thay Giuse Vũ Đình Khôi (Tenor) bằng' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.queryByRole('option', { name: 'Vinhsơn Nguyễn Văn Hưng' })).toBeNull()
@@ -215,8 +215,8 @@ describe('RosterPage', () => {
     await showSongs()
 
     fireEvent.click(await screen.findByRole('button', { name: /Giuse Vũ Đình Khôi, Tenor/ }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Ghi chú vai' }))
-    const input = await screen.findByRole('textbox', { name: 'Ghi chú vai' })
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Ghi chú vị trí' }))
+    const input = await screen.findByRole('textbox', { name: 'Ghi chú vị trí' })
     // FormDrawer initialFocusRef puts the keyboard in the note field.
     await waitFor(() => expect(input).toHaveFocus())
     fireEvent.change(input, { target: { value: 'Người dẫn truyện' } })
@@ -292,7 +292,7 @@ describe('RosterPage', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: 'Gợi ý lại' }))
 
     await waitFor(() => expect(suggest).toHaveBeenCalledWith('p1'))
-    expect(await screen.findByText('Đã gợi ý phân công theo quy tắc dự phòng của hệ thống.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã gợi ý phân công tự động.')).toBeInTheDocument()
   })
 
   it('finalizes with shortages; the backend announces, so no second notice call (O4, BE 5c02ca9)', async () => {
@@ -321,7 +321,7 @@ describe('RosterPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Chốt phân công/ }))
     fireEvent.click(within(await confirmDialog('Chốt phân công và gửi thông báo?')).getByRole('button', { name: 'Chốt và gửi thông báo' }))
 
-    expect(await screen.findByText(/Dòng cần sửa: Giuse Vũ Đình Khôi · Tenor/)).toBeInTheDocument()
+    expect(await screen.findByText(/Vị trí cần sửa: Giuse Vũ Đình Khôi · Nam cao/)).toBeInTheDocument()
   })
 
   it('closes changes when the Mass has begun but still finalizes for the rest of the day (BE e86d351)', async () => {
@@ -375,15 +375,15 @@ describe('RosterPage', () => {
     vi.mocked(rosterApi.getPersonnelRequirements).mockResolvedValue([])
     renderRoster()
 
-    expect(await screen.findByText('Chưa khai báo yêu cầu vị trí')).toBeInTheDocument()
-    expect(screen.queryByText('Đủ người cho mọi vị trí đã khai')).toBeNull()
+    expect(await screen.findByText('Chưa thêm vị trí cần phân công')).toBeInTheDocument()
+    expect(screen.queryByText('Đủ người cho mọi vị trí cần phân công')).toBeNull()
   })
 
   it('says everyone is staffed only when positions are declared and none is short', async () => {
     withRoster(null, [], [organ])
     renderRoster()
 
-    expect(await screen.findByText('Đủ người cho mọi vị trí đã khai')).toBeInTheDocument()
+    expect(await screen.findByText('Đủ người cho mọi vị trí cần phân công')).toBeInTheDocument()
   })
 
   it('opens the add-member list inside its card, not loose in the page (G4-16)', async () => {

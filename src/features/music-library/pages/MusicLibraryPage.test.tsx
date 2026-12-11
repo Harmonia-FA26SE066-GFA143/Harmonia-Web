@@ -217,12 +217,12 @@ describe('MusicLibraryPage', () => {
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Tên bài hát' }), { target: { value: 'Xin Vâng' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu bài hát' }))
 
-    expect(await within(dialog).findByText(/^Kho đã có bài hát cùng tên và cùng nhạc sĩ./)).toBeInTheDocument()
+    expect(await within(dialog).findByText(/^Kho bài hát đã có bài trùng tên và nhạc sĩ\./)).toBeInTheDocument()
     expect(within(dialog).getByRole('textbox', { name: 'Tên bài hát' })).toHaveValue('Xin Vâng')
 
     // Audit E-7: once the title or composer changes, the refusal no longer describes the form.
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Nhạc sĩ' }), { target: { value: 'Hải Linh' } })
-    await waitFor(() => expect(within(dialog).queryByText(/^Kho đã có bài hát cùng tên và cùng nhạc sĩ./)).toBeNull())
+    await waitFor(() => expect(within(dialog).queryByText(/^Kho bài hát đã có bài trùng tên và nhạc sĩ\./)).toBeNull())
   })
 
   it('asks before discarding typed input on Hủy, and keeps it on Tiếp tục nhập (audit F-4)', async () => {

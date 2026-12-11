@@ -132,7 +132,7 @@ describe('AttendancePage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Đánh dấu tất cả có mặt/ }))
     // Saving the inactive member would refuse the whole sheet (MEMBER_NOT_ACTIVE).
     expect(screen.getByText('2 thay đổi chưa lưu')).toBeInTheDocument()
-    expect(screen.getByText('Không còn sinh hoạt · chỉ xem')).toBeInTheDocument()
+    expect(screen.getByText('Đã ngừng sinh hoạt · không chỉnh sửa')).toBeInTheDocument()
     expect(within(screen.getByRole('radiogroup', { name: 'Điểm danh Phêrô Lê Văn Nam' })).getByRole('radio', { name: 'Có mặt' })).toBeDisabled()
     // Glossary terms: "Đi trễ" in the counts and the mark's title; a member without a voice-part skill is "Chưa phân bè".
     expect(within(screen.getByLabelText(/^Điểm danh: /)).getByText('Đi trễ')).toBeInTheDocument()

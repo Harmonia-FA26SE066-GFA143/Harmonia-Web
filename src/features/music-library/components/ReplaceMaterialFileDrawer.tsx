@@ -46,8 +46,8 @@ export function ReplaceMaterialFileDrawer({ material, saving = false, onSubmit, 
   return (
     <FormDrawer
       open={Boolean(material)}
-      title={material ? `Thay file: ${material.title}` : 'Thay file'}
-      okText="Thay file"
+      title={material ? `Thay tệp: ${material.title}` : 'Thay tệp'}
+      okText="Thay tệp"
       cancelText="Hủy"
       okButtonProps={{ loading: saving }}
       cancelButtonProps={{ disabled: saving }}
@@ -68,7 +68,7 @@ export function ReplaceMaterialFileDrawer({ material, saving = false, onSubmit, 
         <Flex vertical gap={spacing.md}>
           <div className="hm-form-context" style={{ marginBottom: 0 }}>
             <Typography.Text style={{ color: colors.textMuted }}>
-              {materialKindLabels[material.kind]} · file hiện tại: {material.fileName ?? 'không có'}. Tên, loại, bè và các bài tập đang gắn tài liệu giữ nguyên.
+              {materialKindLabels[material.kind]} · tệp hiện tại: {material.fileName ?? 'không có'}. Tên, loại, bè và các bài tập đang gắn tài liệu vẫn được giữ nguyên.
             </Typography.Text>
           </div>
           {/* A hidden native input and one Button, never a Button nested in <Upload> (WCAG 4.1.2, audit #12). */}
@@ -88,11 +88,11 @@ export function ReplaceMaterialFileDrawer({ material, saving = false, onSubmit, 
             }}
           />
           <Button icon={<Icon name="upload" />} onClick={() => fileInputRef.current?.click()} style={{ alignSelf: 'flex-start' }}>
-            {file ? 'Chọn file khác' : 'Chọn file mới'}
+            {file ? 'Chọn tệp khác' : 'Chọn tệp mới'}
           </Button>
-          {file && !problem && <Typography.Text>File mới: {file.name}</Typography.Text>}
+          {file && !problem && <Typography.Text>Tệp mới: {file.name}</Typography.Text>}
           {problem && <Alert type="error" showIcon title={problem} />}
-          {missing && <Alert type="error" showIcon title="Vui lòng chọn file mới." />}
+          {missing && <Alert type="error" showIcon title="Vui lòng chọn tệp mới." />}
           {playback && !problem && (
             <Flex vertical gap={spacing.xs}>
               <Typography.Text id="replace-instrument">Nhạc cụ phát trong phòng tập và ứng dụng di động</Typography.Text>

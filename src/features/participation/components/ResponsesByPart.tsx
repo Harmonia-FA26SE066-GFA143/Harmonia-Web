@@ -59,7 +59,7 @@ export function ResponsesByPart({ requests, skillsOf, programId }: Readonly<{ re
         </Flex>
       )}
       {counted.length === 0 ? (
-        <Typography.Text style={muted}>Chưa có ca viên nào được mời đã được phân bè.</Typography.Text>
+        <Typography.Text style={muted}>Chưa có ca viên được phân bè trong danh sách đã mời.</Typography.Text>
       ) : (
         <ul className="hm-part-bars">
           {parts.map((part, index) => (
@@ -69,7 +69,7 @@ export function ResponsesByPart({ requests, skillsOf, programId }: Readonly<{ re
                   <VoicePartIcon name={part.label} /> <b>{voicePartName(part.label)}</b>
                 </span>
                 <span style={muted}>
-                  {part.total === 0 ? 'Chưa mời ai' : `${part.confirmed} xác nhận · ${part.declined} từ chối · ${part.open} chưa`}
+                  {part.total === 0 ? 'Chưa mời ai' : `${part.confirmed} sẽ tham gia · ${part.declined} báo vắng · ${part.open} còn chờ`}
                 </span>
               </div>
               <div className="hm-part-bars__track mg-fill" aria-hidden style={{ '--i': index, width: `${(part.total / largest) * 100}%` } as CSSProperties}>
@@ -84,7 +84,7 @@ export function ResponsesByPart({ requests, skillsOf, programId }: Readonly<{ re
       {weakest && (
         <div className="hm-reading-note">
           <Typography.Text>
-            Bè <b>{voicePartName(weakest.label)}</b> ít xác nhận nhất: {weakest.confirmed} trên {weakest.total} người được mời.
+            Bè <b>{voicePartName(weakest.label)}</b> có ít phản hồi tham gia nhất: {weakest.confirmed}/{weakest.total} ca viên được mời.
           </Typography.Text>
           <Link to={`${paths.director.roster}?programId=${programId}`}>
             Mở phân công <Icon name="arrow-right" />

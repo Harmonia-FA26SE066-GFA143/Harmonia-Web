@@ -88,9 +88,9 @@ export function PracticePage() {
           <Typography.Text>
             Đang chuẩn bị luyện tập cho lễ:{' '}
             <strong>{activeEvent.title || PROGRAM_NOUN}</strong> · {formatProgramDate(activeEvent.eventDate)} ({activeEvent.locationName})
-            {tab === 'review' && ' — Hàng chờ nghe hiển thị bản thu của mọi bài tập.'}
+            {tab === 'review' && ' — Mục Chờ nghe hiển thị bản thu của mọi bài tập.'}
           </Typography.Text>
-          <Button type="link" size="small" onClick={clearEventContext} style={{ padding: 0 }} aria-label="Xem tất cả lễ (bỏ lọc ngữ cảnh)">
+          <Button type="link" size="small" onClick={clearEventContext} style={{ padding: 0 }} aria-label="Xem tất cả các lễ">
             Xem tất cả lễ
           </Button>
         </Flex>

@@ -42,7 +42,7 @@ export function ResetPasswordPage() {
       <AuthCard
         icon={<Icon name="check-circle" />}
         title="Đã đặt lại mật khẩu"
-        description="Hãy đăng nhập bằng mật khẩu mới. Các phiên đăng nhập trước đó trên mọi thiết bị đã kết thúc."
+        description="Xin vui lòng đăng nhập bằng mật khẩu mới. Các phiên đăng nhập trước đó trên mọi thiết bị đã được kết thúc."
       >
         <Button type="primary" block onClick={() => navigate(paths.login)}>
           Đăng nhập
@@ -54,7 +54,7 @@ export function ResetPasswordPage() {
   return (
     <AuthCard
       title="Đặt lại mật khẩu"
-      description="Nhập mật khẩu mới cho tài khoản Harmonia của bạn."
+      description="Xin vui lòng nhập mật khẩu mới cho tài khoản Harmonia."
       footer={<Link to={paths.login}>Quay lại đăng nhập</Link>}
     >
       <ResetPasswordForm

@@ -101,8 +101,8 @@ describe('PracticePage', () => {
     const review = vi.spyOn(practiceApi, 'reviewSubmission').mockResolvedValue()
     renderPractice()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' }))
-    const panel = await screen.findByRole('complementary', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    const panel = await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })
     fireEvent.click(await within(panel).findByRole('button', { name: 'Đạt yêu cầu' }))
     await waitFor(() => expect(review).toHaveBeenCalledWith('sub-1', { result: 'passed' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Đã nhận xét: Đạt yêu cầu')
@@ -115,8 +115,8 @@ describe('PracticePage', () => {
     const review = vi.spyOn(practiceApi, 'reviewSubmission').mockResolvedValue()
     renderPractice()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' }))
-    const dialog = await screen.findByRole('complementary', { name: /^Nghe & góp ý của / })
+    fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    const dialog = await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / })
     expect(await within(dialog).findByLabelText('Bản thu của Giuse Vũ Đình Khôi')).toBeInTheDocument()
     // "Cần chỉnh sửa" without a comment is refused in place.
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cần tập thêm' }))
@@ -138,8 +138,8 @@ describe('PracticePage', () => {
       .mockResolvedValue({ score: 82, pitchScore: 85, rhythmScore: 75, coveragePercent: 90, trackName: 'Tenor' })
     renderPractice()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' }))
-    const dialog = await screen.findByRole('complementary', { name: /^Nghe & góp ý của / })
+    fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    const dialog = await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / })
     // Nothing is scored until asked: the server analyses the audio each time.
     expect(score).not.toHaveBeenCalled()
     fireEvent.click(await within(dialog).findByRole('button', { name: 'Đánh giá tự động' }))
@@ -160,8 +160,8 @@ describe('PracticePage', () => {
       .mockResolvedValueOnce({ score: 64, pitchScore: 60, rhythmScore: 73, coveragePercent: 70, trackName: 'Bass' })
     renderPractice()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' }))
-    const dialog = await screen.findByRole('complementary', { name: /^Nghe & góp ý của / })
+    fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    const dialog = await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / })
     const scoreButton = await within(dialog).findByRole('button', { name: 'Đánh giá tự động' })
 
     fireEvent.click(scoreButton)
@@ -194,12 +194,12 @@ describe('PracticePage', () => {
     })
     renderPractice()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' }))
-    let dialog = await screen.findByRole('complementary', { name: /^Nghe & góp ý của / })
+    fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    let dialog = await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / })
     fireEvent.click(await within(dialog).findByRole('button', { name: 'Đánh giá tự động' }))
     expect(await within(dialog).findByText('82/100')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Nghe & góp ý của Anna Đặng Thị Mai' }))
-    dialog = await screen.findByRole('complementary', { name: /^Nghe & góp ý của / })
+    fireEvent.click(screen.getByRole('button', { name: 'Nghe và nhận xét bản thu của Anna Đặng Thị Mai' }))
+    dialog = await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / })
     expect(await within(dialog).findByLabelText('Bản thu của Anna Đặng Thị Mai')).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Đánh giá tự động' })).toBeInTheDocument()
     expect(within(dialog).queryByText(/\/100$/)).toBeNull()
@@ -212,12 +212,12 @@ describe('PracticePage', () => {
     const review = vi.spyOn(practiceApi, 'reviewSubmission').mockResolvedValue()
     renderPractice()
 
-    const panel = await screen.findByRole('complementary', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' })
+    const panel = await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })
     fireEvent.click(await within(panel).findByRole('button', { name: 'Đạt yêu cầu' }))
     await waitFor(() => expect(review).toHaveBeenCalledWith('sub-1', { result: 'passed', comment: undefined }))
     // The decision shows in place, then the next one is picked.
     expect(await screen.findByRole('status')).toHaveTextContent('Đã nhận xét: Đạt yêu cầu')
-    expect(await screen.findByRole('complementary', { name: 'Nghe & góp ý của Anna Đặng Thị Mai' }, { timeout: 3000 })).toBeInTheDocument()
+    expect(await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Anna Đặng Thị Mai' }, { timeout: 3000 })).toBeInTheDocument()
   })
 
   it('names the open row "Đang nghe" in words and does not switch rows when its player is used', async () => {
@@ -227,16 +227,16 @@ describe('PracticePage', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
     renderPractice()
 
-    await screen.findByRole('complementary', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' })
-    const open = screen.getByRole('button', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' })
+    await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })
+    const open = screen.getByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })
     expect(open).toHaveTextContent('Đang nghe')
     expect(open).toHaveAttribute('aria-current', 'true')
-    expect(screen.getByRole('button', { name: 'Nghe & góp ý của Anna Đặng Thị Mai' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('button', { name: 'Nghe và nhận xét bản thu của Anna Đặng Thị Mai' })).not.toHaveAttribute('aria-current')
 
     fireEvent.click(screen.getByRole('button', { name: 'Nghe bản thu của Anna Đặng Thị Mai' }))
-    expect(screen.getByRole('complementary', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' })).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })).toBeInTheDocument()
     // The decision buttons sit in the panel's fixed footer, outside the scrolling body.
-    const panel = screen.getByRole('complementary', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' })
+    const panel = screen.getByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })
     expect(within(panel).getByRole('button', { name: 'Đạt yêu cầu' }).closest('.hm-review-panel__foot')).not.toBeNull()
   })
 
@@ -261,8 +261,8 @@ describe('PracticePage', () => {
     const review = vi.spyOn(practiceApi, 'reviewSubmission').mockResolvedValue()
     renderPractice()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Nghe & góp ý của Giuse Vũ Đình Khôi' }))
-    const dialog = await screen.findByRole('complementary', { name: /^Nghe & góp ý của / })
+    fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    const dialog = await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / })
     // What the row fills in when the recording was paused at 0:12.
     fireEvent.change(await within(dialog).findByRole('textbox', { name: 'Nhận xét' }), { target: { value: '[0:12] ' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Đạt yêu cầu' }))
@@ -282,8 +282,8 @@ describe('PracticePage', () => {
     const comment = vi.spyOn(practiceApi, 'commentSubmission').mockResolvedValue()
     renderPractice()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Xem nhận xét của Giuse Vũ Đình Khôi' }))
-    const dialog = await screen.findByRole('complementary', { name: /^Nghe & góp ý của / })
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    const dialog = await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / })
     expect(await within(dialog).findByText('Lên cao hơn ở điệp khúc.')).toBeInTheDocument()
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Nhận xét' }), { target: { value: 'Nghe thêm bản mẫu.' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi nhận xét' }))
@@ -317,7 +317,7 @@ describe('PracticePage', () => {
 
     expect(await screen.findByText('Vui lòng chọn ca đoàn.')).toBeInTheDocument()
     expect(await screen.findByText('Vui lòng chọn hạn gửi bản thu.')).toBeInTheDocument()
-    expect(await screen.findByText('Chọn ít nhất một kỹ năng.')).toBeInTheDocument()
+    expect(await screen.findByText('Vui lòng chọn ít nhất một kỹ năng.')).toBeInTheDocument()
     expect(create).not.toHaveBeenCalled()
   })
 
@@ -397,7 +397,7 @@ describe('PracticePage', () => {
       const download = await screen.findByRole('link', { name: `Tải xuống ${title}` })
       expect(download).not.toHaveAttribute('target')
     }
-    expect(screen.getByRole('link', { name: 'Mở Bản nhạc (tab mới)' })).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('link', { name: 'Mở Bản nhạc (thẻ mới)' })).toHaveAttribute('target', '_blank')
   })
 
   it('searches the song library on the server, so a song beyond the first page can be given', async () => {
@@ -464,7 +464,7 @@ describe('PracticePage', () => {
     expect(chips).toHaveTextContent('Quá hạn: 1 ca viên')
     // The program context is a liturgy banner, not an info alert, and clears the context in place.
     const banner = screen.getByRole('region', { name: 'Lễ đang chọn' })
-    expect(within(banner).getByRole('button', { name: /Xem tất cả lễ/ })).toBeInTheDocument()
+    expect(within(banner).getByRole('button', { name: 'Xem tất cả các lễ' })).toBeInTheDocument()
   })
 
   it('lists the assignments given and opens the submissions of one', async () => {

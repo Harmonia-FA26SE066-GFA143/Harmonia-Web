@@ -50,7 +50,7 @@ export function ChangePasswordPage() {
             Đã đổi mật khẩu
           </Typography.Title>
           <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-            Hãy đăng nhập bằng mật khẩu mới. Các phiên đăng nhập trước đó trên mọi thiết bị đã kết thúc.
+            Xin vui lòng đăng nhập lại bằng mật khẩu mới. Các phiên đăng nhập trước đó trên mọi thiết bị đã được kết thúc để bảo mật tài khoản.
           </Typography.Paragraph>
           <Button type="primary" block onClick={() => navigate(paths.login)}>
             Đăng nhập
@@ -97,7 +97,7 @@ export function ChangePasswordPage() {
           <Alert
             type="info"
             showIcon
-            title="Tài khoản của bạn đang dùng mật khẩu được gửi qua email. Hãy đặt mật khẩu mới trước khi tiếp tục."
+            title="Tài khoản đang sử dụng mật khẩu ban đầu nhận qua email. Xin vui lòng đặt mật khẩu mới trước khi tiếp tục."
           />
           {formNode}
           <Flex justify="center">

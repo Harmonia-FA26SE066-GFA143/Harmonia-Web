@@ -3,16 +3,16 @@ import { errorMessage } from '@/lib/api/errors'
 /** Refusals of POST /api/event-participations (Harmonia-BE EventParticipationService.SendRequestsAsync). */
 const messages: Record<string, string> = {
   // D8: only the director of the lead choir plans a program served by several choirs.
-  CHOIR_NOT_LEAD: 'Chỉ ca trưởng của ca đoàn phụ trách lễ mới làm được việc này.',
+  CHOIR_NOT_LEAD: 'Chỉ Ca trưởng của ca đoàn phụ trách lễ mới thực hiện được thao tác này.',
   EVENT_PARTICIPATION_ALREADY_REQUESTED: 'Có ca viên đã được gửi yêu cầu cho lễ này. Danh sách đã được tải lại.',
-  MEMBER_NOT_FOUND: 'Có ca viên không còn tồn tại hoặc không còn thuộc ca đoàn phục vụ lễ. Mở lại danh sách rồi gửi lại.',
+  MEMBER_NOT_FOUND: 'Có ca viên không còn trong danh sách hoặc không còn thuộc ca đoàn phục vụ lễ. Vui lòng mở lại danh sách rồi gửi lại.',
   MEMBER_NOT_ACTIVE: 'Có ca viên không còn sinh hoạt. Vui lòng tải lại trang.',
   LITURGICAL_EVENT_NOT_FOUND: 'Lễ không còn tồn tại.',
   LITURGICAL_EVENT_CANCELLED: 'Lễ đã bị hủy.',
   LITURGICAL_EVENT_NOT_PUBLISHED: 'Lễ chưa được công bố.',
   LITURGICAL_EVENT_ALREADY_PASSED: 'Lễ đã bắt đầu, không gửi yêu cầu được nữa.',
   // 69c9d47: everyone still to answer was reminded within Participation.ReminderCooldownHours.
-  EVENT_PARTICIPATION_REMINDER_TOO_SOON: 'Các ca viên chưa phản hồi vừa được nhắc gần đây. Hãy nhắc lại sau.',
+  EVENT_PARTICIPATION_REMINDER_TOO_SOON: 'Các ca viên chưa phản hồi vừa được nhắc gần đây. Vui lòng nhắc lại sau.',
 }
 
 export function participationErrorMessage(error: Error, fallback: string): string {

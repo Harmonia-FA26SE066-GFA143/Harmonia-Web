@@ -30,7 +30,7 @@ export function LiturgicalDayInfo({ date, days }: Readonly<{ date: string; days:
   }
   const day = days.data.get(date)
   if (!day) {
-    return <Typography.Text style={muted}>Chưa có ngày phụng vụ cho ngày này. Đồng bộ lịch phụng vụ của năm để hiển thị.</Typography.Text>
+    return <Typography.Text style={muted}>Chưa có thông tin phụng vụ cho ngày này. Vui lòng đồng bộ lịch phụng vụ của năm để hiển thị.</Typography.Text>
   }
 
   const { celebrationName, rank, seasonKey, color, seasonName } = day
@@ -68,7 +68,7 @@ export function SyncCalendarButton({ year }: Readonly<{ year: number }>) {
       navigate(generatePath(paths.priest.programDetail, { programId: eventId }))
     }
     const dialog = modal.info({
-      title: `${events.length} lễ sắp tới đổi ngày lễ`,
+      title: `${events.length} lễ sắp tới có thay đổi tên ngày phụng vụ`,
       content: (
         <ul style={{ paddingInlineStart: spacing.md, margin: 0 }}>
           {events.map((event) => (
@@ -89,7 +89,7 @@ export function SyncCalendarButton({ year }: Readonly<{ year: number }>) {
   const confirm = () =>
     modal.confirm({
       title: `Đồng bộ lịch phụng vụ năm ${year}?`,
-      content: `Harmonia lấy lịch phụng vụ năm ${year} từ nguồn lịch trực tuyến và ghi đè các ngày phụng vụ đã có của năm này.`,
+      content: `Hệ thống sẽ tải lịch phụng vụ năm ${year} và cập nhật lại thông tin các ngày phụng vụ của năm này.`,
       okText: 'Đồng bộ',
       cancelText: CANCEL_LABEL,
       onOk: () =>

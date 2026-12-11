@@ -1312,7 +1312,7 @@ describe('ScorePracticeSection with an interactive score', () => {
     const view = (item: SongMaterial) => <ScorePracticeSection title="Bài" fallback={<p>Nội dung cũ</p>} material={item} />
     const { rerender } = render(view(material('s1')))
 
-    expect(await screen.findByText(/chưa có bản phát/)).toBeInTheDocument()
+    expect(await screen.findByText(/chưa có âm thanh phát kèm/)).toBeInTheDocument()
     expect(screen.getByText('Nội dung cũ')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Mở bản nhạc từ máy' })).toBeNull()
     expect(getScore).toHaveBeenLastCalledWith('s1')

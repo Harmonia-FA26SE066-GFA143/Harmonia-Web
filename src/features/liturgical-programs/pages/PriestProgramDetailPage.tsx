@@ -27,7 +27,7 @@ import { rescheduleConsequences, type EventFormValues, type LiturgicalEvent } fr
 const editFormId = 'priest-edit-event-form'
 const breadcrumb = [
   { title: 'Cha xứ' },
-  { title: <Link to={paths.priest.programs}>Lễ</Link> },
+  { title: <Link to={paths.priest.programs}>Lịch lễ</Link> },
   { title: 'Chi tiết lễ' },
 ]
 
@@ -45,7 +45,7 @@ function PriestProgramSongs({ eventId }: Readonly<{ eventId: string }>) {
         <header className="hm-sheet-section__head">
           <Flex align="center" gap={spacing.sm} wrap>
             <h2 id="songs-heading" className="hm-rubric">
-              Lễ
+              Danh sách bài hát
             </h2>
             {program.data && <SongListStatusTag status={program.data.songListStatus} />}
           </Flex>
@@ -210,7 +210,7 @@ export function PriestProgramDetailPage() {
   const invitedMessage = (invited: InviteOutcome, sent: string) => {
     if (invited === 'failed') return inviteFailed()
     if (invited === 'sent') return message.success(sent)
-    return message.warning({ duration: 8, content: 'Đã công bố lễ, nhưng chưa mời được ai: các ca đoàn phục vụ chưa có ca viên nào để mời. Quản trị viên thêm ca viên vào ca đoàn ở trang Ca đoàn.' })
+    return message.warning({ duration: 8, content: 'Đã công bố lễ, nhưng chưa gửi được yêu cầu xác nhận tham gia vì ca đoàn phục vụ chưa có ca viên. Quản trị viên thêm ca viên vào ca đoàn ở trang Ca đoàn.' })
   }
 
   const confirmPublish = () =>
@@ -331,10 +331,10 @@ export function PriestProgramDetailPage() {
             type="warning"
             showIcon
             title="Lễ đã qua"
-            description={`Bản nháp này không thể công bố vì ngày tổ chức là ${formatProgramDate(data.date)}. Nếu ngày chưa đúng, hãy cập nhật lại.`}
+            description={`Bản nháp này không thể công bố vì ngày cử hành (${formatProgramDate(data.date)}) đã qua. Nếu ngày chưa đúng, vui lòng cập nhật lại.`}
             action={
               <Button size="small" onClick={() => setEditing(true)}>
-                Sửa ngày tổ chức
+                Sửa ngày cử hành
               </Button>
             }
           />

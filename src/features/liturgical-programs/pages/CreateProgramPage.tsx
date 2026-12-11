@@ -47,8 +47,8 @@ export function CreateProgramPage() {
         const created = values.isPublished ? 'Đã tạo và công bố lễ' : 'Đã tạo bản nháp lễ'
         message.success(filled ? `${created}, mùa phụng vụ được điền là ${filled.label}.` : `${created}.`)
         // Published at once: the members were invited like a publish from the detail page, which offers to resend.
-        if (invited === 'failed') message.warning('Chưa gửi được lời mời cho ca viên. Xem lễ để gửi lại.')
-        if (invited === 'nobody') message.warning({ duration: 8, content: 'Chưa mời được ai: các ca đoàn phục vụ chưa có ca viên nào để mời. Quản trị viên thêm ca viên vào ca đoàn ở trang Ca đoàn.' })
+        if (invited === 'failed') message.warning('Đã công bố lễ, nhưng chưa gửi được yêu cầu xác nhận tham gia cho ca viên.')
+        if (invited === 'nobody') message.warning({ duration: 8, content: 'Đã công bố lễ, nhưng chưa gửi được yêu cầu xác nhận tham gia vì ca đoàn phục vụ chưa có ca viên. Quản trị viên thêm ca viên vào ca đoàn ở trang Ca đoàn.' })
         saved.current = true
         navigate(generatePath(paths.priest.programDetail, { programId: event.id }))
       },
@@ -57,7 +57,7 @@ export function CreateProgramPage() {
       onError: (error) =>
         message.error(
           errorCodes(error).includes('LITURGICAL_EVENT_SEASON_REQUIRED')
-            ? 'Không tìm được mùa phụng vụ theo lịch cho ngày này. Chọn mùa phụng vụ rồi bấm Tạo và công bố lại.'
+            ? 'Không tìm được mùa phụng vụ theo lịch cho ngày này. Vui lòng chọn mùa phụng vụ rồi bấm “Tạo và công bố” lại.'
             : eventErrorMessage(error, 'Không thể lưu lễ. Vui lòng thử lại.'),
         ),
       onSettled: () => setSubmitMode(null),
@@ -70,7 +70,7 @@ export function CreateProgramPage() {
         title="Thêm lễ"
         breadcrumb={[
           { title: 'Cha xứ' },
-          { title: <Link to={paths.priest.programs}>Lễ</Link> },
+          { title: <Link to={paths.priest.programs}>Lịch lễ</Link> },
           { title: 'Thêm lễ' },
         ]}
         description="Lưu bản nháp để công bố sau, hoặc tạo và công bố ngay."

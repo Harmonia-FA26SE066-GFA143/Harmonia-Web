@@ -70,7 +70,7 @@ const columns: TableColumnsType<MemberProgress> = [
           {participationStatusLabels[status]}
         </StatusTag>
       ) : (
-        <Typography.Text style={muted}>Chưa gửi</Typography.Text>
+        <Typography.Text style={muted}>Chưa mời</Typography.Text>
       ),
   },
   {
@@ -194,7 +194,7 @@ export function ProgressTab() {
         {eventId && progress.data !== undefined && rows.length > 0 && <ProgressChips rows={rows} />}
       </Flex>
       {events.isError && (
-        <ErrorState title="Không thể tải lễ" error={events.error} hasData={events.data !== undefined} onRetry={() => events.refetch()} retrying={events.isFetching} />
+        <ErrorState title="Không thể tải danh sách lễ" error={events.error} hasData={events.data !== undefined} onRetry={() => events.refetch()} retrying={events.isFetching} />
       )}
       {events.data !== undefined && events.data.length === 0 && (
         <EmptyState title="Không có lễ sắp tới" description="Tiến độ chuẩn bị được xem theo lễ đã công bố." />

@@ -164,7 +164,7 @@ function ChoirField({
       ]}
       extra={
         noChoir
-          ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên chọn ca trưởng cho ca đoàn.'
+          ? 'Bạn chưa phụ trách ca đoàn nào đang hoạt động. Quản trị viên phân công Ca trưởng cho ca đoàn.'
           : 'Danh sách điểm danh và thông báo chỉ gồm ca viên của ca đoàn này.'
       }
     >
@@ -224,7 +224,7 @@ function JointOption({ eventId }: Readonly<{ eventId: string }>) {
   const choirs = useEventChoirs(eventId)
   if (choirs.data && !isPlanningDirector(choirs.data)) return null
   return (
-    <Form.Item name="isJoint" valuePropName="checked" preserve={false} extra="Mọi ca đoàn phục vụ lễ cùng tập; chỉ ca trưởng ca đoàn phụ trách lên lịch được.">
+    <Form.Item name="isJoint" valuePropName="checked" preserve={false} extra="Mọi ca đoàn phục vụ lễ cùng tập; chỉ Ca trưởng của ca đoàn phụ trách mới lên lịch được.">
       <Checkbox>Buổi tập chung các ca đoàn phục vụ lễ</Checkbox>
     </Form.Item>
   )

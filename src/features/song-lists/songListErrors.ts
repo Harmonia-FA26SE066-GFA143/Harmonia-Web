@@ -3,8 +3,8 @@ import { errorMessage } from '@/lib/api/errors'
 /** Refusals of saving and submitting a song list (Harmonia-BE SongListService, Create/UpdateSongListItemsRequestValidator). */
 const messages: Record<string, string> = {
   // D8: only the director of the lead choir plans a program served by several choirs.
-  CHOIR_NOT_LEAD: 'Chỉ ca trưởng của ca đoàn phụ trách lễ mới làm được việc này.',
-  SONG_LIST_EMPTY: 'Thêm ít nhất một bài hát.',
+  CHOIR_NOT_LEAD: 'Chỉ Ca trưởng của ca đoàn phụ trách lễ mới thực hiện được thao tác này.',
+  SONG_LIST_EMPTY: 'Vui lòng thêm ít nhất một bài hát vào danh sách.',
   SONG_LIST_SLOT_DUPLICATE: 'Một bài hát chỉ được chọn một lần trong cùng một phần phụng vụ.',
   SONG_LIST_NOT_EDITABLE: 'Danh sách không còn là bản nháp. Thông tin đã được tải lại.',
   SONG_LIST_NOT_LATEST_VERSION: 'Danh sách đã có phiên bản mới hơn. Thông tin đã được tải lại.',
@@ -17,9 +17,9 @@ const messages: Record<string, string> = {
   SLOT_NOT_FOUND: 'Có phần phụng vụ đã chọn không còn tồn tại.',
   LOOKUP_INACTIVE: 'Có phần phụng vụ đã chọn đã ngừng dùng.',
   LITURGICAL_EVENT_NOT_FOUND: 'Lễ không còn tồn tại.',
-  LITURGICAL_EVENT_CANCELLED: 'Lễ đã bị hủy, danh sách bài hát chỉ còn xem.',
+  LITURGICAL_EVENT_CANCELLED: 'Lễ đã bị hủy, danh sách bài hát chỉ có thể xem, không thể chỉnh sửa.',
   // BE 61b3aa6: closed once the Mass has begun.
-  LITURGICAL_EVENT_ALREADY_PASSED: 'Thánh lễ đã bắt đầu, danh sách bài hát chỉ còn xem.',
+  LITURGICAL_EVENT_ALREADY_PASSED: 'Thánh lễ đã bắt đầu, danh sách bài hát chỉ có thể xem, không thể chỉnh sửa.',
   LITURGICAL_EVENT_NOT_PUBLISHED: 'Lễ chưa được công bố.',
 }
 

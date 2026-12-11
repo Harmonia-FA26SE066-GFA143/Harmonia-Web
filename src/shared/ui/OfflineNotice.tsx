@@ -26,8 +26,8 @@ export function OfflineNotice() {
       showIcon
       icon={<Icon name="offline" />}
       role="status"
-      title="Bạn đang ngoại tuyến"
-      description="Một số dữ liệu có thể chưa tải được. Ứng dụng sẽ thử lại khi kết nối mạng trở lại."
+      title="Đang mất kết nối mạng"
+      description="Một số nội dung có thể chưa hiển thị đầy đủ. Trang sẽ tự động cập nhật ngay khi có kết nối mạng trở lại."
       style={{ marginBottom: 16 }}
     />
   )

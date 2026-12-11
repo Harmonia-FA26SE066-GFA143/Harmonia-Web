@@ -293,7 +293,7 @@ export function ParticipationPage() {
                     : isPast
                       ? 'Lễ đã qua nên không gửi được yêu cầu xác nhận.'
                       : eventChoirs.data && !isLead
-                        ? 'Chỉ ca trưởng của ca đoàn phụ trách lễ gửi được yêu cầu xác nhận.'
+                        ? 'Chỉ Ca trưởng của ca đoàn phụ trách lễ mới gửi được yêu cầu xác nhận.'
                         : 'Chọn ca viên để gửi yêu cầu xác nhận tham gia phục vụ lễ này.'
               }
               action={canWrite ? sendButton : undefined}
@@ -339,7 +339,7 @@ export function ParticipationPage() {
                     </Button>
                     {counts.none > 0 && canWrite && (
                       <Button icon={<Icon name="notification" />} onClick={handleRemind} loading={remind.isPending}>
-                        Nhắc người chưa phản hồi
+                        Nhắc ca viên chưa phản hồi
                       </Button>
                     )}
                     {counts.none > 0 && canConfirmAll && (

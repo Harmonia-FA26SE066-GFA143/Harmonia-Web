@@ -263,7 +263,7 @@ describe('SongDetailPage', () => {
       const dialog = await openEditor()
       fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu phân loại' }))
 
-      expect(await screen.findByText(/đã bị tắt hoặc không còn tồn tại/)).toBeInTheDocument()
+      expect(await screen.findByText(/đã ngừng dùng hoặc không còn tồn tại/)).toBeInTheDocument()
       expect(within(dialog).getByRole('button', { name: 'Lưu phân loại' })).toBeInTheDocument()
     })
   })
@@ -470,12 +470,12 @@ describe('SongDetailPage', () => {
     const replace = vi.spyOn(songsApi, 'replaceMaterialFile').mockResolvedValue(score)
     renderDetail('materials')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Thay file Bản tương tác' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Thay tệp Bản tương tác' }))
     const dialog = await screen.findByRole('dialog')
     const file = new File(['<score-partwise/>'], 'moi.musicxml')
     fireEvent.change(dialog.querySelector('input[type="file"]') as HTMLInputElement, { target: { files: [file] } })
     expect(await within(dialog).findByText('Nhạc cụ phát trong phòng tập và ứng dụng di động')).toBeInTheDocument()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Thay file' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thay tệp' }))
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('m4', file, false, 'piano'))
   })
@@ -488,7 +488,7 @@ describe('SongDetailPage', () => {
     const replace = vi.spyOn(songsApi, 'replaceMaterialFile').mockResolvedValue(midi)
     renderDetail('materials')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Thay file Nốt tập' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Thay tệp Nốt tập' }))
     const dialog = await screen.findByRole('dialog')
     const input = dialog.querySelector('input[type="file"]') as HTMLInputElement
     fireEvent.change(input, { target: { files: [new File(['m'], 'moi.mid')] } })
@@ -497,7 +497,7 @@ describe('SongDetailPage', () => {
     // The upload field is remounted after each pick.
     fireEvent.change(dialog.querySelector('input[type="file"]') as HTMLInputElement, { target: { files: [mp3] } })
     await waitFor(() => expect(within(dialog).queryByText('Nhạc cụ phát trong phòng tập và ứng dụng di động')).toBeNull())
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Thay file' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thay tệp' }))
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('m5', mp3, false, undefined))
   })
@@ -522,16 +522,16 @@ describe('SongDetailPage', () => {
     const replace = vi.spyOn(songsApi, 'replaceMaterialFile').mockResolvedValue(materials[1])
     renderDetail('materials')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Thay file Audio mẫu bè Tenor' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Thay tệp Audio mẫu bè Tenor' }))
     const dialog = await screen.findByRole('dialog')
     const file = new File(['x'], 'audio-moi.mp3', { type: 'audio/mpeg' })
     fireEvent.change(dialog.querySelector('input[type="file"]') as HTMLInputElement, { target: { files: [file] } })
-    expect(await within(dialog).findByText('File mới: audio-moi.mp3')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Tệp mới: audio-moi.mp3')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('checkbox'))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Thay file' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thay tệp' }))
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('m2', file, true, undefined))
-    expect(await screen.findByText('Đã thay file và xoá tiến độ học của ca viên.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã thay tệp và xoá tiến độ học của ca viên.')).toBeInTheDocument()
   })
 
   it('edits the title of a material and makes it for the whole choir', async () => {

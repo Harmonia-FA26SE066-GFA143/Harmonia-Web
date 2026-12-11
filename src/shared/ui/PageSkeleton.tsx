@@ -19,7 +19,7 @@ export interface SectionSkeletonProps {
 /**
  * Loading placeholder matching card-grid geometry (G3-02, R2.5). Zero `opacity: 0` traps.
  */
-export function CardGridSkeleton({ cards = 6, label = 'Đang tải danh sách thẻ', delay = 0 }: Readonly<{ cards?: number; label?: string; delay?: number }>) {
+export function CardGridSkeleton({ cards = 6, label = 'Đang tải danh sách', delay = 0 }: Readonly<{ cards?: number; label?: string; delay?: number }>) {
   return (
     <output
       aria-busy="true"

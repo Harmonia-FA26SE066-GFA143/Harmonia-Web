@@ -15,7 +15,7 @@ const attendanceSeries: BarSeries<'presentCount' | 'lateCount' | 'excusedCount' 
   { key: 'presentCount', label: 'Có mặt', color: outcomeColors.good },
   { key: 'lateCount', label: 'Đi trễ', color: outcomeColors.late },
   { key: 'excusedCount', label: 'Vắng có phép', color: outcomeColors.excused },
-  { key: 'absentCount', label: 'Vắng', color: outcomeColors.missed },
+  { key: 'absentCount', label: 'Vắng không phép', color: outcomeColors.missed },
 ]
 
 const practiceSeries: BarSeries<'passedCount' | 'needsRevisionCount' | 'awaitingReviewCount' | 'notSubmittedCount'>[] = [

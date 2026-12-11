@@ -126,7 +126,7 @@ export function StaffingCard({
         const elsewhere = otherLines.some((line) => line.skillId === row.skillId && line.memberId === member.memberId)
         let why: string | undefined
         if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
-        else if (elsewhere) why = song ? 'đã giữ cả Thánh lễ' : 'đang giữ ở bài, gỡ trước'
+        else if (elsewhere) why = song ? 'đã giữ cả Thánh lễ' : 'đang giữ ở bài hát, cần gỡ trước'
         const unskilled = member.skills.includes(row.skillName) ? '' : ' · chưa duyệt kỹ năng này'
         return { value: member.memberId, label: why ? `${member.fullName} (${why})` : `${member.fullName}${unskilled}`, disabled: Boolean(why) }
       })
@@ -145,7 +145,7 @@ export function StaffingCard({
     modal.confirm({
       title: `Gỡ ${line.memberName} khỏi ${line.skillName}?`,
       // BE e86d351: a member already told about the line is told it changed ("Thay đổi phân công phục vụ").
-      content: `${line.memberName} sẽ không còn phục vụ ${line.skillName} cho ${place}.${line.notifiedAt ? ' Người này đã được báo vị trí, nên sẽ nhận thông báo thay đổi.' : ''}`,
+      content: `${line.memberName} sẽ không còn phục vụ ${line.skillName} cho ${place}.${line.notifiedAt ? ' Ca viên này đã được báo vị trí, nên sẽ nhận thông báo thay đổi.' : ''}`,
       okText: 'Gỡ khỏi vị trí',
       okButtonProps: { danger: true },
       cancelText: CANCEL_LABEL,
@@ -281,8 +281,8 @@ export function StaffingCard({
                     getPopupContainer={SELECT_POPUP_PROPS.getPopupContainer}
                     menu={{
                       items: [
-                        { key: 'replace', label: 'Thay người' },
-                        { key: 'note', label: line.note ? 'Sửa ghi chú vị trí' : 'Ghi chú vai' },
+                        { key: 'replace', label: 'Thay ca viên' },
+                        { key: 'note', label: line.note ? 'Sửa ghi chú vị trí' : 'Ghi chú vị trí' },
                         { key: 'remove', label: 'Gỡ khỏi vị trí', danger: true },
                       ],
                       onClick: ({ key }) => {
@@ -340,7 +340,7 @@ export function StaffingCard({
                       loading={replace.isPending}
                       disabled={replace.isPending}
                       popupMatchSelectWidth={260}
-                      notFoundContent="Không có ca viên đã nhận lời (Sẽ tham gia hoặc Chưa chắc) có kỹ năng này"
+                      notFoundContent="Chưa có ca viên phù hợp đã phản hồi Sẽ tham gia hoặc Chưa chắc"
                       options={candidates(line)}
                       onChange={(memberId: string) => handleReplace(line, memberId)}
                       onKeyDown={(event) => {
@@ -431,7 +431,7 @@ export function StaffingCard({
         <Flex vertical>
           <CardTitle>{song ? song.title : 'Cả Thánh lễ'}</CardTitle>
           <Typography.Text style={{ ...muted, fontWeight: 400 }}>
-            {song ? song.liturgicalPart : 'Nhạc công, bắt nhịp… phục vụ suốt Thánh lễ: một người giữ cho mọi bài, khai được trước khi danh sách bài được duyệt.'}
+            {song ? song.liturgicalPart : 'Nhạc công, bắt nhịp… phục vụ suốt Thánh lễ: một người giữ cho mọi bài, thêm được trước khi danh sách bài hát được duyệt.'}
           </Typography.Text>
         </Flex>
       }
@@ -483,7 +483,7 @@ export function StaffingCard({
               ))}
             </div>
           ) : (
-            <Typography.Text style={muted}>{song ? 'Chưa khai số người cần.' : 'Chưa khai vị trí nào cho cả Thánh lễ.'}</Typography.Text>
+            <Typography.Text style={muted}>{song ? 'Chưa thêm số người cần.' : 'Chưa thêm vị trí nào cho cả Thánh lễ.'}</Typography.Text>
           )}
           {editable && (
             <Flex wrap gap={spacing.sm}>
@@ -508,7 +508,7 @@ export function StaffingCard({
                   setNewSkillId(undefined)
                 }}
               >
-                {song ? 'Thêm yêu cầu' : 'Thêm vai'}
+                {song ? 'Thêm yêu cầu' : 'Thêm vị trí'}
               </Button>
             </Flex>
           )}
@@ -516,7 +516,7 @@ export function StaffingCard({
       )}
       <FormDrawer
         open={Boolean(noting)}
-        title="Ghi chú vai"
+        title="Ghi chú vị trí"
         okText="Lưu ghi chú"
         size={component.drawer.sm}
         initialFocusRef={noteInputRef}
@@ -534,13 +534,13 @@ export function StaffingCard({
                 {noting.memberName} · {voicePartName(noting.skillName)} · {place}
               </Typography.Text>
             </div>
-            <Form.Item label="Ghi chú vai" extra="Để trống để xoá ghi chú. Ca viên thấy ghi chú này trong thông báo phân công." style={{ marginBottom: 0 }}>
+            <Form.Item label="Ghi chú vị trí" extra="Để trống để xoá ghi chú. Ca viên thấy ghi chú này trong thông báo phân công." style={{ marginBottom: 0 }}>
               <Input
                 ref={noteInputRef}
                 value={note}
                 maxLength={200}
                 showCount
-                aria-label="Ghi chú vai"
+                aria-label="Ghi chú vị trí"
                 placeholder="Ví dụ: Người dẫn truyện, Bè 1"
                 onChange={(event) => setNote(event.target.value)}
               />

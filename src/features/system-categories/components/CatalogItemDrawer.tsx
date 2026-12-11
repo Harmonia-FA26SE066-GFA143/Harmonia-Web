@@ -23,6 +23,8 @@ export interface CatalogItemDrawerProps<T extends CatalogEntry, V> {
   onCancel: () => void
 }
 
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
+
 /** Add/edit form of a catalog entry: name, the catalog's own fields, and whether the entry is in use. */
 export function CatalogItemDrawer<T extends CatalogEntry, V extends { name: string }>({
   open,
@@ -65,7 +67,7 @@ export function CatalogItemDrawer<T extends CatalogEntry, V extends { name: stri
         validateStatus={nameError ? 'error' : undefined}
         help={nameError}
         rules={[
-          { required: true, whitespace: true, message: `Vui lòng nhập ${nameLabel.toLowerCase()}.` },
+          { required: true, whitespace: true, message: `Vui lòng nhập ${lowerFirst(nameLabel)}.` },
           { max: nameMax, message: `${nameLabel} tối đa ${nameMax} ký tự.` },
           // LOOKUP_NAME_DUPLICATE (LookupService.cs:95) compares the whole catalog; case is ignored here as the
           // database collation usually does.
@@ -73,7 +75,7 @@ export function CatalogItemDrawer<T extends CatalogEntry, V extends { name: stri
             validator: (_, value?: string) => {
               const name = value?.trim().toLocaleLowerCase('vi')
               return name && takenNames.some((taken) => taken.trim().toLocaleLowerCase('vi') === name)
-                ? Promise.reject(new Error(`Đã có ${nameLabel.replace(/^Tên /, '').toLowerCase()} cùng tên trong danh mục.`))
+                ? Promise.reject(new Error(`Đã có ${lowerFirst(nameLabel.replace(/^Tên /, ''))} cùng tên trong danh mục.`))
                 : Promise.resolve()
             },
           },

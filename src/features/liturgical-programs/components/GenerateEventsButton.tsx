@@ -86,7 +86,7 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
     >
       <Flex vertical gap={spacing.md}>
         <Typography.Paragraph style={{ margin: 0 }}>
-          Mỗi giờ lễ đang dùng sẽ tạo một lễ nháp cho các ngày phù hợp trong khoảng đã chọn. Bỏ qua giờ lễ đã có lễ.
+          Mỗi khung giờ lễ cố định đang hoạt động sẽ tạo một lễ nháp cho các ngày phù hợp trong khoảng đã chọn (bỏ qua khung giờ đã có lễ).
           Mùa phụng vụ lấy theo ngày; lễ chưa có mùa cần chọn mùa trước khi công bố. Ca viên chưa nhận được thông báo.
         </Typography.Paragraph>
         <Flex vertical gap={spacing.xs}>
@@ -164,7 +164,7 @@ function GenerateEventsDrawer({ onClose }: Readonly<{ onClose: () => void }>) {
             />
           )}
           <Typography.Text style={{ color: colors.textMuted, fontSize: typography.label.fontSize }}>
-            Gán cho mọi lễ mới tạo. Lễ chưa có ca đoàn phụ trách thì chưa công bố được.
+            Áp dụng cho tất cả lễ nháp mới tạo. Lễ cần có ca đoàn phụ trách trước khi công bố.
           </Typography.Text>
         </Flex>
         {schedules.isPending && <Typography.Text style={{ color: colors.textMuted }}>Đang tải giờ lễ cố định…</Typography.Text>}

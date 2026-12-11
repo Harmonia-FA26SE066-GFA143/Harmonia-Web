@@ -45,7 +45,7 @@ export function ReviewForm({ saving = false, onSubmit }: Readonly<ReviewFormProp
       <div className="priest-sheet__body">
       <Form form={form} layout="vertical" onValuesChange={() => form.setFields([{ name: 'notes', errors: [] }])}>
         <LeaveGuard when={Boolean(notes?.trim()) && !saving} title="Rời khỏi trang duyệt?">
-          Nhận xét gửi Ca trưởng chưa gửi sẽ mất.
+          Nội dung nhận xét dành cho Ca trưởng chưa được gửi và sẽ không được lưu nếu rời khỏi trang.
         </LeaveGuard>
         <Form.Item
           label="Nhận xét gửi Ca trưởng"

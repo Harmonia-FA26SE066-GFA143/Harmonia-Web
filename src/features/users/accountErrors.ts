@@ -6,7 +6,7 @@ const messages: Record<string, string> = {
   USER_CANNOT_MODIFY_SELF: 'Bạn không thể đổi vai trò hoặc ngừng hoạt động tài khoản của chính mình.',
   USER_LAST_ADMIN: 'Hệ thống cần ít nhất một Quản trị viên đang hoạt động.',
   // UserService.DeactivateAsync / ChangeRoleAsync: a Choir Director who still directs a choir keeps the account as it is.
-  USER_STILL_DIRECTING: 'Ca trưởng này còn phụ trách ca đoàn. Hãy giao ca đoàn cho ca trưởng khác ở trang Ca đoàn trước.',
+  USER_STILL_DIRECTING: 'Ca trưởng này còn phụ trách ca đoàn. Vui lòng giao ca đoàn cho Ca trưởng khác ở trang Ca đoàn trước.',
   USER_ALREADY_ACTIVE: 'Tài khoản đã đang hoạt động.',
   USER_ALREADY_INACTIVE: 'Tài khoản đã ngừng hoạt động.',
   // UserService.CreateAsync with a wished choir (UserService.cs:62-68): the choir chosen is gone or switched off.

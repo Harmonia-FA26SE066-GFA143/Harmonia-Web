@@ -91,7 +91,7 @@ export function RolesPage() {
               <EmptyState
                 headingLevel={3}
                 title="Chưa có tài khoản nào"
-                description="Tạo tài khoản ở trang Tài khoản trước."
+                description="Vui lòng tạo tài khoản ở trang Tài khoản trước."
                 action={<Button onClick={() => navigate(paths.admin.accounts)}>Đến trang Tài khoản</Button>}
               />
             ) : total === 0 ? (

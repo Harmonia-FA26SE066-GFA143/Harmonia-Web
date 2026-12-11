@@ -69,7 +69,7 @@ export function ParticipationWatch({ filters }: Readonly<{ filters: ReportFilter
         kind="participation"
         filters={filters}
         title="Cần quan tâm — phản hồi tham gia"
-        subtitle="chưa trả lời, từ chối"
+        subtitle="chưa phản hồi, chưa chắc, báo vắng"
         marks={watchMarks}
         rank={(rows) =>
           rows
@@ -84,7 +84,7 @@ export function ParticipationWatch({ filters }: Readonly<{ filters: ReportFilter
         tail={(row) => {
           if (cellCount(row, 'invitedCount') > 0) return `${cellCount(row, 'invitedCount')} chưa phản hồi`
           if (cellCount(row, 'unsureCount') > 0) return `${cellCount(row, 'unsureCount')} chưa chắc`
-          return `${cellCount(row, 'declinedCount')} từ chối`
+          return `${cellCount(row, 'declinedCount')} báo vắng`
         }}
         empty={(rows) => {
           if (rows.length === 0) return 'Chưa có ca viên nào trong kỳ này.'

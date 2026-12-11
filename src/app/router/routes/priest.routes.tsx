@@ -53,7 +53,7 @@ export const priestRoutes: RouteObject[] = [
   ),
   pageRoute(
     paths.priest.notes,
-    { title: 'Trao đổi với Ca trưởng', breadcrumb: [area, 'Trao đổi'] },
+    { title: 'Trao đổi với Ca trưởng', breadcrumb: [area, 'Trao đổi với Ca trưởng'] },
     async () => (await import('@/features/notes')).PriestNotesPage,
   ),
 ]

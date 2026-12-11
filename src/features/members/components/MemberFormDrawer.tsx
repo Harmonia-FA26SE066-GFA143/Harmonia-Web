@@ -65,7 +65,7 @@ export function MemberFormDrawer({ member, saving = false, onSubmit, onCancel }:
       )}
     >
       {member && (
-        <section aria-label="Thông tin chỉ xem" className="hm-form-context">
+        <section aria-label="Thông tin tài khoản ca viên" className="hm-form-context">
           <dl className="hm-facts">
             <dt>Họ tên</dt>
             <dd>{personName(member.fullName, member.saintName)}</dd>
@@ -77,8 +77,7 @@ export function MemberFormDrawer({ member, saving = false, onSubmit, onCancel }:
             </dd>
           </dl>
           <Typography.Paragraph style={{ margin: `${spacing.sm}px 0 0`, color: colors.textMuted }}>
-            Họ tên và email thuộc tài khoản (do Ca viên hoặc Quản trị viên cập nhật). Bè được xác định tự động từ kỹ năng
-            đã duyệt.
+            Họ tên và email thuộc tài khoản (do Ca viên hoặc Quản trị viên cập nhật). Bè hiển thị theo hồ sơ bè đã được Ca trưởng duyệt.
           </Typography.Paragraph>
         </section>
       )}
@@ -127,7 +126,7 @@ export function MemberFormDrawer({ member, saving = false, onSubmit, onCancel }:
             <Alert
               type="warning"
               showIcon
-              title="Ca viên sẽ được gỡ khỏi xác nhận tham gia và phân công của các lễ sắp tới. Phân công đã chốt sẽ mở lại để xếp người thay, Ca trưởng phụ trách lễ nhận thông báo."
+              title="Ca viên sẽ được gỡ khỏi danh sách xác nhận tham gia và phân công của các Thánh lễ sắp tới. Phân công đã chốt sẽ được mở lại để sắp xếp người thay thế, và Ca trưởng phụ trách sẽ nhận được thông báo."
             />
           ) : null
         }

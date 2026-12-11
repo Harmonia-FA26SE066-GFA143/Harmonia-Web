@@ -35,7 +35,7 @@ export const actionLabel = (action: string) => actionLabels[action] ?? action
 export const entityLabel = (entityType: string) => entityTypeLabels[entityType] ?? entityType
 
 export const actorName = ({ user }: ActivityRecord) =>
-  user ? user.fullName || user.email || 'Người dùng' : 'Không đăng nhập'
+  user ? user.fullName || user.email || 'Người dùng' : 'Chưa đăng nhập'
 
 /** The list state kept in the URL: `?entityType=&action=&period=&fromDate=&toDate=&userId=&userName=&page=`; unknown values are ignored. */
 export function readActivityState(params: URLSearchParams): { filters: ActivityFilters; page: number } {

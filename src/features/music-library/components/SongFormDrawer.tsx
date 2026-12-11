@@ -112,7 +112,7 @@ export function SongFormDrawer({ open, song, saving = false, titleError, onEdite
       {!song && (
         // Audit E-8: a song with no classification is never suggested for a Mass (SongSuggestionService).
         <p className="hm-form-context">
-          Sau khi lưu, trang bài hát mở ra để thêm phân loại (mùa, loại lễ, phần phụng vụ) và tài liệu (bản nhạc, audio, lời).
+          Sau khi lưu, trang chi tiết bài hát sẽ mở ra để thêm phân loại (mùa phụng vụ, loại Thánh lễ, phần phụng vụ) và tài liệu (bản nhạc, âm thanh mẫu, lời bài hát).
           Bài chưa phân loại sẽ không được gợi ý khi lập danh sách bài hát.
         </p>
       )}
@@ -139,7 +139,7 @@ export function SongFormDrawer({ open, song, saving = false, titleError, onEdite
       </div>
       <div className="hm-form-row-2">
         <Form.Item
-          label="Giọng (tone)"
+          label="Giọng"
           name="musicalKey"
           // CreateSongRequestValidator.cs:14 keeps 10 characters: "Si giáng trưởng" would not fit, "Bb" does.
           extra="Viết gọn, tối đa 10 ký tự: Rê trưởng, Bb, F#m."

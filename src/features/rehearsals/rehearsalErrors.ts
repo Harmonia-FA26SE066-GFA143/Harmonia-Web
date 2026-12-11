@@ -23,12 +23,12 @@ const messages: Record<string, string> = {
   SONG_INACTIVE: 'Có bài hát đã chọn đã bị xoá khỏi kho.',
   // Joint rehearsals (BE 69c9d47): only the lead choir's director plans, changes or records one
   // (CheckCanManageRehearsalAsync), and its program stays. One sentence for scheduling and for the practice room.
-  CHOIR_NOT_LEAD: 'Với buổi tập chung, chỉ ca trưởng của ca đoàn phụ trách lễ mới làm được việc này.',
+  CHOIR_NOT_LEAD: 'Với buổi tập chung, chỉ Ca trưởng của ca đoàn phụ trách lễ mới thực hiện được thao tác này.',
   REHEARSAL_JOINT_EVENT_LOCKED: 'Buổi tập chung gắn với lễ đã chọn, không đổi sang lễ khác được.',
   // Practice-room takes (BE 90af733, B43).
   REHEARSAL_RECORDING_NOT_FOUND: 'Bản thu không còn tồn tại. Danh sách đã được tải lại.',
   REHEARSAL_RECORDING_REQUIRED: 'Bản thu rỗng. Vui lòng thu lại.',
-  REHEARSAL_RECORDING_TYPE_NOT_ALLOWED: 'Trình duyệt này ghi âm theo định dạng máy chủ chưa nhận. Hãy thử Chrome, Edge hoặc Firefox.',
+  REHEARSAL_RECORDING_TYPE_NOT_ALLOWED: 'Định dạng thu âm của trình duyệt này chưa được hỗ trợ. Vui lòng thử lại trên Chrome, Edge hoặc Firefox.',
   REHEARSAL_RECORDING_TOO_LARGE: 'Bản thu vượt quá 20 MB. Hãy thu đoạn ngắn hơn.',
 }
 

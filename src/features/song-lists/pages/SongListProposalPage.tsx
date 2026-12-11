@@ -19,7 +19,7 @@ import { duplicateSlotRows, type SongList } from '../types'
 
 const breadcrumbFor = (programId: string) => [
   { title: 'Ca trưởng' },
-  { title: <Link to={paths.director.programs}>Lễ</Link> },
+  { title: <Link to={paths.director.programs}>Lịch lễ</Link> },
   { title: <Link to={generatePath(paths.director.programDetail, { programId })}>Chi tiết lễ</Link> },
   { title: 'Đề xuất danh sách bài hát' },
 ]
@@ -88,7 +88,7 @@ function ProposalEditor({
 
   const handleRequestSubmit = () => {
     if (missingSlotCount > 0) {
-      message.warning('Chọn phần phụng vụ cho mọi bài hát trước khi lưu.')
+      message.warning('Vui lòng chọn phần phụng vụ cho mọi bài hát trước khi gửi duyệt.')
       return
     }
     if (repeatedProblem) {
@@ -101,7 +101,7 @@ function ProposalEditor({
   const handleSave = (submit: boolean) => {
     if (items.some((item) => !item.slotId)) {
       setConfirming(false)
-      message.warning('Chọn phần phụng vụ cho mọi bài hát trước khi lưu.')
+      message.warning('Vui lòng chọn phần phụng vụ cho mọi bài hát trước khi lưu.')
       return
     }
     if (repeatedProblem) {
@@ -187,7 +187,7 @@ function ProposalEditor({
               type="warning"
               showIcon
               title={program.status === 'cancelled' ? 'Lễ đã bị hủy' : 'Thánh lễ đã bắt đầu'}
-              description="Danh sách bài hát chỉ còn xem, không lưu hay gửi duyệt được nữa."
+              description="Danh sách bài hát chỉ có thể xem, không thể chỉnh sửa hay gửi duyệt được nữa."
             />
           )}
           {list && <SongListStatusAlert list={list} />}
@@ -290,7 +290,7 @@ function ProposalEditor({
       >
         <Typography.Paragraph style={{ margin: 0 }}>
           {items.length} bài hát cho “{program.eventName}” ({formatProgramDate(program.date)}) sẽ được gửi Cha xứ xem xét.
-          Trong lúc chờ duyệt, danh sách chỉ xem.
+          Trong lúc chờ duyệt, danh sách tạm thời không thể chỉnh sửa.
         </Typography.Paragraph>
       </Modal>
       <Modal
@@ -317,7 +317,7 @@ export function SongListProposalPage() {
   const saved = useJustSaved()
   const backButton = (
     <Button icon={<Icon name="arrow-left" />} onClick={() => navigate(generatePath(paths.director.programDetail, { programId }))}>
-      Về lễ
+      Về chi tiết lễ
     </Button>
   )
 

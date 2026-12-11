@@ -79,7 +79,7 @@ export function BackgroundTaskProvider({ children }: Readonly<{ children: ReactN
         patch = { status: 'succeeded', result: await spec.run(isCurrent) }
       } catch (error) {
         // A message that cannot be worded still ends the task, so it never stays "running".
-        let text = 'Tác vụ không thành công. Vui lòng thử lại.'
+        let text = 'Chưa thể hoàn tất yêu cầu. Vui lòng thử lại.'
         try {
           text = spec.errorMessage(error instanceof Error ? error : new Error(String(error)))
         } catch {

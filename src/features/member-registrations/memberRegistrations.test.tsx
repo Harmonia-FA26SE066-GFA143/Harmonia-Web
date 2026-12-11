@@ -31,7 +31,7 @@ describe('JoinChoirPage', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Nữ' }))
     send()
 
-    expect(await screen.findByText(/chưa phải tài khoản đăng nhập/)).toBeInTheDocument()
+    expect(await screen.findByText(/khi yêu cầu được chấp nhận, mật khẩu đăng nhập ban đầu sẽ được gửi qua email của bạn/)).toBeInTheDocument()
     expect(submit.mock.calls[0][0]).toEqual({ gender: 'Female', fullName: 'An Nguyễn', saintName: 'Giuse', email: 'an@giaoxu.org', phone: undefined, note: undefined })
   })
 
@@ -72,7 +72,7 @@ describe('JoinChoirPage', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Nữ' }))
     send()
 
-    expect(await screen.findByText('Ô cần xem lại: Email, Họ tên, Giới tính.')).toBeInTheDocument()
+    expect(await screen.findByText('Mục cần kiểm tra lại: Email, Họ tên, Giới tính.')).toBeInTheDocument()
   })
 })
 
@@ -106,7 +106,7 @@ describe('MemberRegistrationsPage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Chấp nhận yêu cầu của An Nguyễn' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Tạo tài khoản' }))
-    expect(await screen.findByText(/Email này đã có tài khoản/)).toBeInTheDocument()
+    expect(await screen.findByText(/Email này đã được cấp tài khoản trong hệ thống/)).toBeInTheDocument()
   })
 
   it('turns a request down only with a reason, which is sent with it', async () => {

@@ -1,6 +1,6 @@
 import { Input, Modal, Typography } from 'antd'
 import type { PendingSkill } from '../types'
-import { CANCEL_LABEL, Form } from '@/shared/ui'
+import { CANCEL_LABEL, Form, voicePartName } from '@/shared/ui'
 
 export interface RejectSkillModalProps {
   /** The declaration being rejected, or the approved skill being revoked; the modal is closed without one. */
@@ -44,8 +44,8 @@ export function RejectSkillModal({ skill, revoke = false, saving = false, onSubm
       {skill && (
         <Typography.Paragraph>
           {revoke ? `${skill.memberName} đang có kỹ năng ` : `${skill.memberName} khai báo kỹ năng `}
-          <Typography.Text strong>{skill.skillName}</Typography.Text>. Ca viên sẽ nhận được lý do bạn nhập.
-          {revoke && ' Kỹ năng thôi được dùng để phân công từ nay.'}
+          <Typography.Text strong>{voicePartName(skill.skillName)}</Typography.Text>. Ca viên sẽ nhận được lý do bạn nhập.
+          {revoke && ' Từ nay, kỹ năng này sẽ không còn được dùng để phân công phục vụ.'}
         </Typography.Paragraph>
       )}
       <Form.Item

@@ -15,7 +15,7 @@ export interface NoFilterResultsProps {
 /** Data exists but the current search/filter matches nothing (distinct from EmptyState). */
 export function NoFilterResults({
   title = 'Không tìm thấy kết quả phù hợp',
-  description = 'Không có dữ liệu nào khớp với từ khoá hoặc bộ lọc hiện tại. Hãy thử thay đổi hoặc xoá bộ lọc.',
+  description = 'Chưa có mục nào khớp với từ khoá hoặc điều kiện lọc đang chọn. Vui lòng đổi từ khoá hoặc xoá bộ lọc.',
   onClearFilters,
   extra,
 }: Readonly<NoFilterResultsProps>) {

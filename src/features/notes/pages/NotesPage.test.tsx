@@ -61,7 +61,7 @@ describe('DirectorNotesPage', () => {
     vi.spyOn(api, 'listConversations').mockResolvedValue([])
     renderNotes()
 
-    expect(await screen.findByRole('heading', { name: 'Chưa có Cha xứ nào để nhắn' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Chưa có tài khoản Cha xứ để trao đổi' })).toBeInTheDocument()
   })
 
   it('lists everyone to write to, opens the latest conversation and marks it read', async () => {

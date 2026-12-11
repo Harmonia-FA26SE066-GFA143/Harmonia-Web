@@ -72,19 +72,19 @@ export function TaskCenter() {
         <Button
           className="hm-chrome-btn"
           type="text"
-          aria-label={running ? `${running} tác vụ đang chạy. Mở danh sách tác vụ` : 'Mở danh sách tác vụ'}
+          aria-label={running ? `${running} tiến trình đang chạy. Mở danh sách tiến trình` : 'Mở danh sách tiến trình'}
           onClick={() => setOpen(true)}
           icon={running ? <NeumeSpinner size={16} /> : <Icon name="tasks" />}
         >
           {running > 0 && <span aria-hidden>{running}</span>}
         </Button>
       )}
-      <ViewDrawer title="Tác vụ" open={open} onClose={() => setOpen(false)} size={component.drawer.sm}>
+      <ViewDrawer title="Tiến trình" open={open} onClose={() => setOpen(false)} size={component.drawer.sm}>
         <Typography.Paragraph type="secondary" style={{ marginTop: 0 }}>
-          Tác vụ vẫn chạy khi bạn chuyển trang. Tải lại hoặc đóng tab sẽ dừng tác vụ đang chạy.
+          Tiến trình vẫn tiếp tục khi bạn chuyển sang trang khác. Tải lại trang hoặc đóng thẻ trình duyệt sẽ dừng công việc đang xử lý.
         </Typography.Paragraph>
         {tasks.length === 0 ? (
-          <Typography.Text type="secondary">Không còn tác vụ nào trong phiên này.</Typography.Text>
+          <Typography.Text type="secondary">Không còn tiến trình nào trong phiên này.</Typography.Text>
         ) : (
           <Flex component="ul" vertical gap={spacing.sm} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {tasks.map((task) => (

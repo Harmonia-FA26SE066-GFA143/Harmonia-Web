@@ -103,7 +103,7 @@ export function preparationSteps({ program, status, failed, reviewCount }: StepI
   const answered = participationSummary(status?.participation)
   const roster = item('Chốt phân công')
   const shortages = status?.rosterShortages ?? []
-  const rehearsals = item('Tập')
+  const rehearsals = item('Buổi tập')
   const practice = practiceStepState(status, unknown)
 
   return [

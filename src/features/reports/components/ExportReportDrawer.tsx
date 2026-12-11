@@ -97,8 +97,8 @@ export function ExportReportDrawer({
           {scopeText(scope, seasons, choirs)}
         </Typography.Paragraph>
         <Typography.Paragraph style={{ margin: 0, color: colors.textMuted }}>
-          File gồm mọi dòng của báo cáo theo bộ lọc đang dùng trên trang và được lưu vào lịch sử xuất. Muốn đổi phạm vi, đóng
-          bảng này và đổi bộ lọc trên trang.
+          Tệp xuất ra gồm toàn bộ dữ liệu theo bộ lọc đang chọn trên trang và được lưu vào lịch sử xuất báo cáo. Để đổi phạm vi, vui lòng đóng
+          ngăn này và đổi bộ lọc trên trang.
           {filters.choirId && ' Điểm danh, xác nhận tham gia và bài tập chỉ gồm ca viên của ca đoàn đang lọc.'}
         </Typography.Paragraph>
       </section>

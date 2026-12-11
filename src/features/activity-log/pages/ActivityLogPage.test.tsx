@@ -48,7 +48,7 @@ describe('ActivityLogPage', () => {
     const list = vi.spyOn(activityLogApi, 'listActivityLog').mockResolvedValue(page(records))
     renderLog()
 
-    expect(await screen.findByText('Không đăng nhập')).toBeInTheDocument()
+    expect(await screen.findByText('Chưa đăng nhập')).toBeInTheDocument()
     expect(screen.getByText('Đổi mật khẩu')).toBeInTheDocument()
     expect(list).toHaveBeenCalledWith(
       { entityType: undefined, action: undefined, fromDate: undefined, userId: undefined },
@@ -104,7 +104,7 @@ describe('ActivityLogPage', () => {
     expect(within(dialog).getByText('Bản nhạc tương tác')).toBeInTheDocument()
     expect(within(dialog).getByText('Phiên bản bản nhạc')).toBeInTheDocument()
     expect(within(dialog).getByText('Mã băm bản nhạc (SHA-256)')).toBeInTheDocument()
-    expect(within(dialog).getByText('Mã băm audio phát (SHA-256)')).toBeInTheDocument()
+    expect(within(dialog).getByText('Mã băm âm thanh phát (SHA-256)')).toBeInTheDocument()
     expect(within(dialog).queryByText('ScoreSha256')).toBeNull()
   })
 
@@ -186,10 +186,10 @@ describe('ActivityLogPage', () => {
     )
     renderPage(<ActivityLogPage />, '/admin/activity-log', '/admin/activity-log?entityType=DirectorNomination')
 
-    expect(await screen.findAllByText('Đề cử ca trưởng')).not.toHaveLength(0)
-    fireEvent.click(await screen.findByRole('button', { name: /Xem chi tiết: Cập nhật Đề cử ca trưởng/ }))
+    expect(await screen.findAllByText('Đề cử Ca trưởng')).not.toHaveLength(0)
+    fireEvent.click(await screen.findByRole('button', { name: /Xem chi tiết: Cập nhật Đề cử Ca trưởng/ }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('Đang tập huấn')).toBeInTheDocument()
-    expect(within(dialog).getByText('Ghi chú xem xét')).toBeInTheDocument()
+    expect(within(dialog).getByText('Ghi chú duyệt')).toBeInTheDocument()
   })
 })

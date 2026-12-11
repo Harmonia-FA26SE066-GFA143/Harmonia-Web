@@ -81,7 +81,7 @@ export function AttendancePage() {
 
   const scheduleButton = (
     <Button icon={<Icon name="calendar" />} onClick={() => navigate(paths.director.rehearsals)}>
-      Đến lịch tập
+      Đến Lịch tập
     </Button>
   )
 
@@ -116,7 +116,7 @@ export function AttendancePage() {
               size="small"
               onClick={() => navigate(`${paths.director.rehearsals}?programId=${programId}`)}
             >
-              Đến lịch tập
+              Đến Lịch tập
             </Button>
           }
         />
@@ -155,7 +155,7 @@ export function AttendancePage() {
               {attendance.isPending && <SectionSkeleton rows={8} label="Đang tải danh sách điểm danh" />}
               {/* The session is listed for every director of a serving choir; its sheet is the lead director's. */}
               {attendance.isError && attendance.error instanceof ApiError && attendance.error.code === 'CHOIR_NOT_LEAD' && (
-                <Alert type="info" showIcon title="Buổi tập chung do ca trưởng của ca đoàn phụ trách lễ điểm danh" description="Chọn một buổi tập khác của ca đoàn bạn ở ô phía trên." />
+                <Alert type="info" showIcon title="Buổi tập chung do Ca trưởng của ca đoàn phụ trách lễ điểm danh" description="Chọn một buổi tập khác của ca đoàn bạn ở ô phía trên." />
               )}
               {attendance.isError && !(attendance.error instanceof ApiError && attendance.error.code === 'CHOIR_NOT_LEAD') && (
                 <ErrorState

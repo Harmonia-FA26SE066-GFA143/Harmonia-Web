@@ -454,7 +454,7 @@ describe('RehearsalPracticeRoomPage page states', () => {
   it('while the materials load, shows a section skeleton', async () => {
     vi.mocked(songsApi.listMaterials).mockReturnValue(never())
     renderPlainRoom()
-    expect(await screen.findByRole('status', { name: 'Đang tải tài liệu tập' })).toBeInTheDocument()
+    expect(await screen.findByRole('status', { name: 'Đang tải tài liệu tập luyện' })).toBeInTheDocument()
   })
 
   it('a song with no audio or MIDI says so and links to its song page', async () => {
@@ -515,16 +515,16 @@ describe('RehearsalPracticeRoomPage console', () => {
   it('"Tài liệu" is off while the song has no score', async () => {
     renderPlainRoom()
     await findFallback(SONG_A)
-    expect(screen.getByRole('button', { name: 'Tài liệu' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Bản nhạc' })).toBeDisabled()
   })
 
   it('"Tài liệu" opens a drawer of the same name with the song', async () => {
     vi.mocked(songsApi.listMaterials).mockResolvedValue([material('all', 'sampleAudio', 'all.wav'), material('pdf', 'sheetMusic', 'score.pdf')])
     renderPlainRoom()
     await findFallback(SONG_A)
-    fireEvent.click(screen.getByRole('button', { name: 'Tài liệu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Bản nhạc' }))
     const drawer = await screen.findByRole('dialog')
-    expect(within(drawer).getByText('Tài liệu')).toBeInTheDocument()
+    expect(within(drawer).getByText('Bản nhạc')).toBeInTheDocument()
     expect(await within(drawer).findByText(`Trình xem bản nhạc ${SONG_A}`)).toBeInTheDocument()
   })
 
@@ -533,9 +533,9 @@ describe('RehearsalPracticeRoomPage console', () => {
     vi.mocked(rehearsalsApi.listRecordings).mockReturnValue(new Promise((resolve) => (answer = resolve)))
     renderPlainRoom()
     await findFallback(SONG_A)
-    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thu âm' }))
     const drawer = await screen.findByRole('dialog')
-    expect(within(drawer).getByText('Ghi âm')).toBeInTheDocument()
+    expect(within(drawer).getByText('Thu âm', { selector: '.ant-drawer-title' })).toBeInTheDocument()
     expect(within(drawer).getByText(SONG_A)).toBeInTheDocument()
     expect(await within(drawer).findByRole('status', { name: 'Đang tải bản thu' })).toBeInTheDocument()
     expect(within(drawer).queryByText('Chưa có bản thu nào cho bài hát này')).toBeNull()
@@ -636,7 +636,7 @@ describe('RehearsalPracticeRoomPage joint rehearsal', () => {
     expect(screen.getByRole('button', { name: 'Hiện lời' })).toBeInTheDocument()
     expect(screen.getByText('Buổi tập chung')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thu âm' }))
     const drawer = await screen.findByRole('dialog')
     expect(await within(drawer).findByLabelText(`Nghe bản thu 1 của ${SONG_A}`)).toBeInTheDocument()
     expect(within(drawer).queryByRole('button', { name: 'Thu âm' })).toBeNull()
@@ -652,7 +652,7 @@ describe('RehearsalPracticeRoomPage joint rehearsal', () => {
     await act(async () => {})
     expect(screen.getByRole('button', { name: 'Điểm danh' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ghi âm' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thu âm' }))
     const drawer = await screen.findByRole('dialog')
     expect(await within(drawer).findByRole('button', { name: `Xoá bản thu 1 của ${SONG_A}` })).toBeInTheDocument()
     expect(within(drawer).getByRole('button', { name: 'Thu âm' })).toBeInTheDocument()

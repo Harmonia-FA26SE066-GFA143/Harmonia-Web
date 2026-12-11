@@ -49,8 +49,8 @@ export function PriestProgramListPage() {
           title: `Đã công bố ${published} trong số ${selected.length} lễ`,
           content: (
             <>
-              {notInvited > 0 && `${notInvited} lễ chưa gửi được lời mời cho ca viên; ca trưởng có thể gửi ở trang Xác nhận tham gia.`}
-              {nobody > 0 && ` ${nobody} lễ chưa mời được ai vì các ca đoàn phục vụ chưa có ca viên.`}
+              {notInvited > 0 && `${notInvited} lễ chưa gửi được lời mời cho ca viên; Ca trưởng có thể gửi ở trang Xác nhận tham gia.`}
+              {nobody > 0 && ` ${nobody} lễ chưa gửi được yêu cầu xác nhận tham gia vì các ca đoàn phục vụ chưa có ca viên.`}
               {refused.length > 0 && (
                 <ul style={{ paddingInlineStart: spacing.lg }}>
                   {refused.map(({ event, error }) => (

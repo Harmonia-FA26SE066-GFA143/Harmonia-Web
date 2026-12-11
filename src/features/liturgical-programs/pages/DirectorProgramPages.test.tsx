@@ -60,7 +60,7 @@ describe('DirectorProgramListPage', () => {
     renderPage(<DirectorProgramListPage />, '/director/programs')
 
     expect(await screen.findByText('Bạn chưa phụ trách ca đoàn nào')).toBeInTheDocument()
-    expect(screen.getByText(/Quản trị viên chọn ca trưởng cho ca đoàn ở trang Ca đoàn/)).toBeInTheDocument()
+    expect(screen.getByText(/Quản trị viên phân công Ca trưởng cho ca đoàn tại trang Ca đoàn/)).toBeInTheDocument()
   })
 
   it('offers the library, never a create action, when no program is published yet', async () => {
@@ -402,7 +402,7 @@ describe('ChoirsPage', () => {
     fireEvent.click(await screen.findByTitle('Giuse Trần'))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm' }))
 
-    expect(await within(dialog).findByText('Đã có ca đoàn trùng tên.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Đã có ca đoàn trùng tên. Vui lòng đặt tên khác.')).toBeInTheDocument()
     expect(save).toHaveBeenCalledWith({
       id: undefined,
       values: expect.objectContaining({ name: 'Ca đoàn Cecilia', isActive: true, directorId: 'u2' }),
@@ -452,9 +452,9 @@ describe('ChoirsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thêm 1 ca viên' }))
     await waitFor(() => expect(add).toHaveBeenCalledWith('c1', ['m2']))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Rút Maria Nguyễn Thu Hướng khỏi ca đoàn' }))
-    const confirm = (await screen.findAllByText('Rút Maria Nguyễn Thu Hướng khỏi Ca đoàn Cecilia?'))[0].closest('.ant-modal') as HTMLElement
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Rút khỏi ca đoàn' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Gỡ Maria Nguyễn Thu Hướng khỏi ca đoàn' }))
+    const confirm = (await screen.findAllByText('Gỡ Maria Nguyễn Thu Hướng khỏi Ca đoàn Cecilia?'))[0].closest('.ant-modal') as HTMLElement
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Gỡ khỏi ca đoàn' }))
     await waitFor(() => expect(remove).toHaveBeenCalledWith('c1', 'm1'))
   })
 

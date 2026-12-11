@@ -118,7 +118,7 @@ export function UploadMaterialDrawer({ pending, material, saving = false, onSubm
         <div className="hm-form-context">
           <Typography.Paragraph type="secondary" ellipsis={{ tooltip: fileName }} style={{ margin: 0 }}>
             Tệp: {fileName}
-            {editing && ` (${materialKindLabels[editing.kind]}; muốn đổi tệp thì dùng nút Thay file)`}
+            {editing && ` (${materialKindLabels[editing.kind]}; nếu cần đổi tệp, vui lòng dùng nút Thay tệp)`}
           </Typography.Paragraph>
         </div>
       )}
@@ -151,7 +151,7 @@ export function UploadMaterialDrawer({ pending, material, saving = false, onSubm
         </Form.Item>
       )}
       {playback && (
-        <Form.Item label="Nhạc cụ phát" name="instrument" extra="Máy chủ dựng bản phát bằng nhạc cụ này cho phòng tập và ứng dụng di động.">
+        <Form.Item label="Nhạc cụ phát" name="instrument" extra="Tự động tạo bản phát với âm sắc nhạc cụ này cho phòng luyện tập và ứng dụng di động.">
           <Select {...SELECT_POPUP_PROPS} options={instrumentOptions} />
         </Form.Item>
       )}

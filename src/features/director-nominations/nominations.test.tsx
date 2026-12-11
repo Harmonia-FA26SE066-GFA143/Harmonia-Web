@@ -165,7 +165,7 @@ describe('NominationsPage', () => {
     fireEvent.mouseDown(drawer.getByLabelText(/Ca viên/))
     const offered = await screen.findByTitle('An Nguyễn')
     fireEvent.click(offered)
-    expect(await drawer.findByText(/Ca viên chưa đạt đủ ngưỡng/)).toBeInTheDocument()
+    expect(await drawer.findByText(/Ca viên chưa đáp ứng đủ các tiêu chí tham khảo/)).toBeInTheDocument()
 
     fireEvent.change(drawer.getByLabelText(/Lý do đề cử/), { target: { value: 'Bắt nhịp tốt' } })
     fireEvent.click(drawer.getByRole('button', { name: 'Gửi đề cử' }))
@@ -243,7 +243,7 @@ describe('NominationsPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Đề cử lại' }))
 
-    expect(await screen.findByText('Lần đề cử trước bị Cha xứ từ chối')).toBeInTheDocument()
+    expect(await screen.findByText('Lần đề cử trước chưa được Cha xứ chấp thuận')).toBeInTheDocument()
     expect(screen.getByText(/^Lý do: Chưa đủ chuyên cần\./)).toBeInTheDocument()
     await waitFor(() => expect(api.getEligibility).toHaveBeenCalledWith('m1'))
   }, 30_000)
