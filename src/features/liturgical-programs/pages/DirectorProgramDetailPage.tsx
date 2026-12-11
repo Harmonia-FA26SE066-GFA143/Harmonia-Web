@@ -66,7 +66,7 @@ function DirectorSteps({ program }: Readonly<{ program: LiturgicalProgramDetail 
  * Staffing of one part, from the shortages of `GET /api/liturgical-events/{id}/preparation-status`, matched by
  * song-list item (`RosterShortageDto.SongListItemId`; a whole-service role has neither id nor title, RosterService.cs:321-324).
  * Only once the list is approved, since the roster opens then; nothing while the status loads or if it failed.
- * The backend lists shortages only, so an unlisted part reads "Đã đủ người", never "full": the part may need
+ * The backend lists shortages only, so an unlisted part reads "Không thiếu người", never "Đã đủ người": the part may need
  * nobody at all (RosterService.cs:332-337).
  */
 function StaffingMark({ program, item }: Readonly<{ program: LiturgicalProgramDetail; item: ProgramItem }>) {
@@ -78,7 +78,7 @@ function StaffingMark({ program, item }: Readonly<{ program: LiturgicalProgramDe
     if (prep.data.rosterFinalized === undefined) return null
     return (
       <Flex wrap gap={spacing.xs}>
-        <StatusTag style={{ marginInlineEnd: 0 }}>Đã đủ người</StatusTag>
+        <StatusTag style={{ marginInlineEnd: 0 }}>Không thiếu người</StatusTag>
       </Flex>
     )
   }

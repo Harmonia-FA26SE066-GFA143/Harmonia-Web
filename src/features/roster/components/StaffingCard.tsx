@@ -379,7 +379,7 @@ export function StaffingCard({
                     value={null}
                     aria-label={song ? `Thêm ca viên cho ${row.skillName}` : `Thêm ca viên cho ${row.skillName} (cả Thánh lễ)`}
                     placeholder={options.some((option) => !option.disabled) ? 'Chọn ca viên' : 'Không còn ca viên phù hợp'}
-                    notFoundContent="Không có ca viên đã nhận lời (Sẽ tham gia hoặc Chưa chắc) có kỹ năng này"
+                    notFoundContent="Chưa có ca viên phù hợp đã phản hồi Sẽ tham gia hoặc Chưa chắc"
                     options={options}
                     onChange={(memberId: string) =>
                       !add.isPending &&

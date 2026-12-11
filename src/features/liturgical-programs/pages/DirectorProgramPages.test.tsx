@@ -268,8 +268,8 @@ describe('DirectorProgramDetailPage', () => {
     expect(await within(order).findByText('Chưa có tài liệu đính kèm')).toBeInTheDocument()
     expect(await within(order).findByText('Thiếu Xướng đáp ca (0/1)')).toBeInTheDocument()
     // The backend lists shortages only: a part it does not list is "not short", never claimed as fully staffed.
-    expect(within(order).getByText('Đã đủ người')).toBeInTheDocument()
-    expect(within(order).queryByText('Đủ người')).toBeNull()
+    expect(within(order).getByText('Không thiếu người')).toBeInTheDocument()
+    expect(within(order).queryByText('Đã đủ người')).toBeNull()
     expect(within(order).getByRole('link', { name: 'Phân công' })).toHaveAttribute('href', '/director/roster?programId=p1')
     expect(days).toHaveBeenCalledWith('2026-09-27', '2026-09-27')
     await waitFor(() => expect(container.querySelector('.ct-season-ribbon')).not.toBeNull())
@@ -283,7 +283,7 @@ describe('DirectorProgramDetailPage', () => {
     // Said once for the list, not repeated under every part.
     expect(await screen.findAllByText('Phân công phục vụ cho từng phần mở sau khi danh sách được duyệt.')).toHaveLength(1)
     expect(screen.queryByText('Chờ duyệt bài hát để phân công')).toBeNull()
-    expect(screen.queryByText('Đã đủ người')).toBeNull()
+    expect(screen.queryByText('Không thiếu người')).toBeNull()
     expect(container.querySelector('.ct-season-ribbon')).toBeNull()
   })
 
@@ -311,7 +311,7 @@ describe('DirectorProgramDetailPage', () => {
     renderDetail()
 
     const order = await screen.findByRole('list', { name: 'Các bài hát theo thứ tự trong lễ' })
-    expect(within(order).queryByText(/Đã đủ người|Thiếu /)).toBeNull()
+    expect(within(order).queryByText(/Không thiếu người|Thiếu /)).toBeNull()
   })
 
   it('shows no staffing mark on an approved list when the preparation status fails', async () => {
@@ -321,22 +321,22 @@ describe('DirectorProgramDetailPage', () => {
 
     expect(await screen.findByText('Không thể tải tình hình chuẩn bị.')).toBeInTheDocument()
     const order = screen.getByRole('list', { name: 'Các bài hát theo thứ tự trong lễ' })
-    expect(within(order).queryByText(/Đã đủ người|Thiếu /)).toBeNull()
+    expect(within(order).queryByText(/Không thiếu người|Thiếu /)).toBeNull()
   })
 
-  it('says "Đã đủ người" for an unlisted part only once a roster exists', async () => {
+  it('says "Không thiếu người" for an unlisted part only once a roster exists', async () => {
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue(approvedProgram)
     const status = vi.spyOn(eventsApi, 'getPreparationStatus').mockResolvedValue(prepStatus({}))
     const { unmount } = renderDetail()
 
     await waitFor(() => expect(status).toHaveBeenCalled())
     expect(await screen.findByText('Chưa có lịch')).toBeInTheDocument()
-    expect(screen.queryByText('Đã đủ người')).toBeNull()
+    expect(screen.queryByText('Không thiếu người')).toBeNull()
     unmount()
 
     status.mockResolvedValue(prepStatus({ rosterFinalized: false }))
     renderDetail()
-    expect(await screen.findByText('Đã đủ người')).toBeInTheDocument()
+    expect(await screen.findByText('Không thiếu người')).toBeInTheDocument()
   })
 
   it('explains an empty song list once, under the single song-list action', async () => {

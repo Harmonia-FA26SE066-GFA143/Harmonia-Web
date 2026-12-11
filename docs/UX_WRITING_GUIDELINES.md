@@ -45,7 +45,7 @@ Business meaning follows this order: owner instruction, the verified backend con
 | Participation request / response | Xác nhận tham gia; yêu cầu xác nhận tham gia | Request, participation request | Use “phục vụ” only when the sentence needs to explain the liturgical context. |
 | Participation answer | Sẽ tham gia / Báo vắng / Chưa chắc / Chưa phản hồi | Xác nhận, Từ chối, Không tham gia, Chưa chắc chắn | Owner 2026-12-10. “Báo vắng” keeps the answer before the Mass apart from attendance (Vắng có phép / Vắng không phép). |
 | `ServiceRoster` | Phân công | Roster, staffing | Use “phân công phục vụ” when the target is not obvious. |
-| Personnel requirement | Số người cần; per song: Người cần cho bài này; done: Đã đủ người | Yêu cầu nhân sự, nhân sự, vai | Owner 2026-12-10. The whole-Mass scope is always “Cả Thánh lễ”, never “cả buổi lễ”. |
+| Personnel requirement | Số người cần; per song: Người cần cho bài này; no shortage: Không thiếu người | Yêu cầu nhân sự, nhân sự, vai; “Đã đủ người” on a part, since the BE reports shortages only and a part may need nobody | Owner 2026-12-10. The whole-Mass scope is always “Cả Thánh lễ”, never “cả buổi lễ”. |
 | Practice assignment | Bài tập; Giao bài tập / Gỡ bài tập | Assignment, task, thu hồi bài tập | Owner 2026-12-10 kept “Bài tập”. |
 | Practice review | Chờ nghe; Nghe và nhận xét (row button: Nghe & góp ý); Đạt yêu cầu; Cần tập thêm; Quá hạn gửi | Chấm, chấm bài, chờ chấm, Đạt, Cần chỉnh sửa | Owner 2026-12-10. Automatic pitch scoring is “Đánh giá tự động”. Backend states unchanged. |
 | Practice submission | Bản thu; gửi bản thu; Hạn gửi bản thu (narrow column: Hạn gửi) | Submission, attempt, nộp, nộp bài, hạn nộp | “Lần gửi” only when distinguishing attempts. |
