@@ -1,6 +1,6 @@
 # Service Roster
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-27 at `main@d1ca63e`, 2026-10-31 at `main@d394db4` , 2026-11-01 at `main@90af733` 2026-11-16 at `main@69c9d47` and 2026-11-25 at `main@1040339` (member drop-out), and 2026-12-03 at `main@48b3a5d`, and 2026-12-11 at `main@3df4043`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-27 at `main@d1ca63e`, 2026-10-31 at `main@d394db4` , 2026-11-01 at `main@90af733` 2026-11-16 at `main@69c9d47` and 2026-11-25 at `main@1040339` (member drop-out), and 2026-12-03 at `main@48b3a5d`, and 2026-12-11 at `main@3df4043` and `main@822b0d7`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 §2, FE-35–FE-40
 
@@ -67,3 +67,8 @@ Decided 2026-10-27 (`open-business-decisions.md`): vocal-part counts and warning
 - **Instruments for the whole service only (`2aaf868`, `782ba4c`):** a song refuses a new instrument requirement (`PERSONNEL_REQUIREMENT_INSTRUMENT_WHOLE_SERVICE_ONLY`, `SongPersonnelRequirementService.cs:57-59`) and an instrument line (`ROSTER_ASSIGNMENT_INSTRUMENT_WHOLE_SERVICE_ONLY`, `RosterService.cs:415-416`); saving a song list adds the songs' mandatory instruments to the whole-service requirements. Web: no instrument in a song's skill list; an old instrument row on a song takes no one.
 - **Gender (`136d692`):** a voice part with a gender takes members of that gender only (`MEMBER_SKILL_GENDER_MISMATCH` / `_REQUIRED`, `RosterService.cs:577-581`). Web: such members are listed disabled, with the reason.
 - Members of every serving choir are read by `eventId` (`cdfd99d` scopes a Choir Director's own list).
+
+## Re-checked at BE `main@822b0d7` (2026-12-11)
+
+- **Rotation per skill (`43899d5`):** a suggestion ranks the candidates of each slot by the last event where they held that skill inside `Roster.RecentServiceDays` (default 60), never-served first, then by how often they served it (`RosterService.cs:769, 801`; `ServiceRosterRepository.GetRecentSkillServicesAsync`, `:39`); inside one suggestion the member with the fewest lines still comes first (`RosterService.cs:822`). Request, answer and error codes unchanged; no Web change. Superseded: "fewest recent services first" in the `3df4043` section above.
+- **Owner decisions 2026-12-11 (BE not yet):** a song's mandatory voice parts become per-song requirements and are finalized with the songs, while whole-service finalization keeps the instruments only (tbd-backlog B84); fill order instruments → Bass and Alto → Tenor and Soprano → solo, psalm and conducting support (B85); rotation between songs and between events, voice parts included (B86). These replace the 2026-10-27 decision to staff vocal parts at the whole-service level once B84 is done.

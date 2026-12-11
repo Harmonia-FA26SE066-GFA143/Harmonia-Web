@@ -26,5 +26,5 @@ Report 1 names Soprano, Alto, Tenor, Bass, Guitar, Organ, Solo Singing, and Psal
 
 ## Re-checked at BE `main@48b3a5d` (2026-12-03)
 
-- **Bulk approve:** `POST /api/member-skills/bulk-approve` `{ ids }` reviews each row on its own and answers `{ approved, failed: [{ id, code }] }` (`MemberSkillService.cs:88-107`). Web: tick rows on "Duyệt kỹ năng", then "Duyệt N mục đã chọn".
+- **Bulk approve:** `POST /api/member-skills/bulk-approve` `{ ids }` reviews each row on its own and answers `{ approved, failed: [{ id, code }] }` (`MemberSkillService.cs:88-107`). Web: "Duyệt kỹ năng" groups the pending skills by member (owner request 2026-12-11); a member with two or more has "Duyệt cả N kỹ năng", which sends that member's ids (a page holds 50, the request limit, `ApproveMemberSkillsRequestValidator.cs:11`).
 - **Assign:** `POST /api/member-skills/assign` `{ memberId, skillId }` saves an Approved skill the Choir Director heard and notifies the member (`MemberSkillService.cs:55-85`; refusals `MEMBER_NOT_ACTIVE`, `SKILL_INACTIVE`, `MEMBER_SKILL_GENDER_*`, `MEMBER_SKILL_ALREADY_DECLARED`). Web: "Ghi nhận kỹ năng" in the member profile, Choir Director only.
