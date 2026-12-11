@@ -216,7 +216,7 @@ describe('JoinRequestsPage', () => {
     renderPage(<DirectorJoinRequestsPage />, '/director/choir-join-requests')
 
     expect(await screen.findByText('Đang ở Ca đoàn Têrêsa')).toBeInTheDocument()
-    expect(list).toHaveBeenCalledWith({ status: 'Pending', isInvitation: false }, { pageNumber: 1, pageSize: 20 })
+    expect(list).toHaveBeenCalledWith({ status: 'Pending', isInvitation: false }, { pageNumber: 1, pageSize: 100 })
 
     fireEvent.click(screen.getByRole('button', { name: 'Nhận Anna Lê' }))
     const confirm = (await screen.findAllByText('Nhận Anna Lê vào Ca đoàn Cecilia?'))[0].closest('.ant-modal') as HTMLElement
@@ -242,10 +242,52 @@ describe('JoinRequestsPage', () => {
 
     expect(await screen.findByText('Không có yêu cầu nào')).toBeInTheDocument()
     fireEvent.click(screen.getByText('Lời mời đã gửi'))
-    await waitFor(() => expect(list).toHaveBeenCalledWith({ status: 'Pending', isInvitation: true }, { pageNumber: 1, pageSize: 20 }))
+    await waitFor(() => expect(list).toHaveBeenCalledWith({ status: 'Pending', isInvitation: true }, { pageNumber: 1, pageSize: 100 }))
     fireEvent.click(await screen.findByRole('button', { name: 'Rút lời mời Anna Lê' }))
     const confirm = (await screen.findAllByText('Rút lời mời Anna Lê?'))[0].closest('.ant-modal') as HTMLElement
     fireEvent.click(within(confirm).getByRole('button', { name: 'Rút lời mời' }))
     await waitFor(() => expect(cancel).toHaveBeenCalledWith('j2', expect.anything()))
+  })
+
+  it('groups the requests by choir, each answered in its own table', async () => {
+    const items = [request(), request({ id: 'j3', memberFullName: 'Giuse Khôi', choirId: 'c2', choirName: 'Ca đoàn Thánh Tâm' }), request({ id: 'j4', memberFullName: 'Maria Lan' })]
+    vi.spyOn(joinRequestsApi, 'listJoinRequests').mockResolvedValue(pageOf(items))
+    renderPage(<DirectorJoinRequestsPage />, '/director/choir-join-requests')
+
+    const cecilia = await screen.findByRole('region', { name: 'Ca đoàn Cecilia' })
+    expect(within(cecilia).getByText('2 yêu cầu')).toBeInTheDocument()
+    expect(within(cecilia).getByRole('button', { name: 'Nhận Anna Lê' })).toBeInTheDocument()
+    expect(within(cecilia).getByRole('button', { name: 'Nhận Maria Lan' })).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Ca đoàn Thánh Tâm' })).getByRole('button', { name: 'Nhận Giuse Khôi' })).toBeInTheDocument()
+  })
+
+  it('takes in all of one choir’s waiting requests at once and says which failed', async () => {
+    const items = [request(), request({ id: 'j4', memberFullName: 'Maria Lan' }), request({ id: 'j3', memberFullName: 'Giuse Khôi', choirId: 'c2', choirName: 'Ca đoàn Thánh Tâm' })]
+    vi.spyOn(joinRequestsApi, 'listJoinRequests').mockResolvedValue(pageOf(items))
+    const approveAll = vi.spyOn(joinRequestsApi, 'approveJoinRequests').mockResolvedValue({ succeeded: 1, failed: [{ id: 'j4', code: 'CHOIR_JOIN_REQUEST_ALREADY_MEMBER' }] })
+    renderPage(<DirectorJoinRequestsPage />, '/director/choir-join-requests')
+
+    // A choir with a single request keeps only the row buttons.
+    expect(within(await screen.findByRole('region', { name: 'Ca đoàn Thánh Tâm' })).queryByRole('button', { name: /tất cả/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Nhận tất cả 2 yêu cầu vào Ca đoàn Cecilia' }))
+    const confirm = (await screen.findAllByText('Nhận cả 2 ca viên vào Ca đoàn Cecilia?'))[0].closest('.ant-modal') as HTMLElement
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Nhận 2 ca viên' }))
+
+    await waitFor(() => expect(approveAll).toHaveBeenCalledWith(['j1', 'j4'], expect.anything()))
+    expect(await screen.findByText(/Đã nhận 1 yêu cầu vào Ca đoàn Cecilia; 1 yêu cầu không xử lý được\. 1 yêu cầu: Ca viên đã ở trong ca đoàn này\./)).toBeInTheDocument()
+  })
+
+  it('refuses all of one choir’s waiting requests with one reason', async () => {
+    vi.spyOn(joinRequestsApi, 'listJoinRequests').mockResolvedValue(pageOf([request(), request({ id: 'j4', memberFullName: 'Maria Lan' })]))
+    const rejectAll = vi.spyOn(joinRequestsApi, 'rejectJoinRequests').mockResolvedValue({ succeeded: 2, failed: [] })
+    renderPage(<DirectorJoinRequestsPage />, '/director/choir-join-requests')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Từ chối tất cả 2 yêu cầu vào Ca đoàn Cecilia' }))
+    const modal = (await screen.findAllByText('Từ chối cả 2 yêu cầu vào Ca đoàn Cecilia?'))[0].closest('.ant-modal') as HTMLElement
+    fireEvent.change(within(modal).getByLabelText('Lý do từ chối'), { target: { value: ' Ca đoàn đã đủ người ' } })
+    fireEvent.click(within(modal).getByRole('button', { name: 'Từ chối 2 yêu cầu' }))
+
+    await waitFor(() => expect(rejectAll).toHaveBeenCalledWith(['j1', 'j4'], 'Ca đoàn đã đủ người'))
+    expect(await screen.findByText('Đã từ chối 2 yêu cầu vào Ca đoàn Cecilia.')).toBeInTheDocument()
   })
 })

@@ -13,6 +13,7 @@ export interface PendingSkillPage {
 
 interface MemberSkillDetailDto {
   id: string
+  memberId: string
   memberFullName: string
   skillName: string
   categoryName: string
@@ -20,8 +21,9 @@ interface MemberSkillDetailDto {
   evidence: { type: 'Voice' | 'Clip'; fileName: string; url: string } | null
 }
 
-const toPendingSkill = ({ id, memberFullName, skillName, categoryName, declaredAt, evidence }: MemberSkillDetailDto): PendingSkill => ({
+const toPendingSkill = ({ id, memberId, memberFullName, skillName, categoryName, declaredAt, evidence }: MemberSkillDetailDto): PendingSkill => ({
   id,
+  memberId,
   memberName: memberFullName,
   skillName,
   categoryName,

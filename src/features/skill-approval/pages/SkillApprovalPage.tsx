@@ -1,8 +1,7 @@
-import { App, Button, Flex } from 'antd'
+import { App } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { pageFrom, useUrlParams } from '@/shared/hooks/useUrlParams'
 import { AnimatedSwap } from '@/shared/motion'
-import { spacing } from '@/styles/tokens'
 import { AllDone, CANCEL_LABEL, EmptyState, ErrorState, PageHeader, SectionSkeleton, voicePartName } from '@/shared/ui'
 import { PendingSkillTable } from '../components/PendingSkillTable'
 import { RejectSkillModal } from '../components/RejectSkillModal'
@@ -10,7 +9,9 @@ import { useApproveSkill, useApproveSkills, usePendingSkills, useRejectSkill } f
 import { isStaleReview, reviewErrorMessage } from '../skillReviewErrors'
 import type { PendingSkill } from '../types'
 
-const pageSize = 20
+// The most bulk-approve takes (ApproveMemberSkillsRequestValidator.cs:11), so a member's group on screen is approved
+// in one call, and fewer members straddle two pages.
+const pageSize = 50
 
 /** The next declaration to decide, or the results area when none is left. */
 function focusNextDeclaration(results: HTMLElement | null) {
@@ -20,9 +21,9 @@ function focusNextDeclaration(results: HTMLElement | null) {
 }
 
 /**
- * Choir Director: skills members declared in the mobile app, waiting for review (FE-25, `/api/member-skills`).
- * Each one is approved or rejected with a reason; the backend notifies the member. Decided declarations leave the
- * list: the backend offers no history to the Choir Director.
+ * Choir Director: skills members declared in the mobile app, waiting for review (FE-25, `/api/member-skills`),
+ * grouped by member profile. Each one is approved or rejected with a reason, or all of a member's at once; the
+ * backend notifies the member. Decided declarations leave the list: the backend offers no history to the Director.
  */
 export function SkillApprovalPage() {
   const { message, modal } = App.useApp()
@@ -32,12 +33,7 @@ export function SkillApprovalPage() {
   const pending = usePendingSkills({ pageNumber: page, pageSize })
   const approve = useApproveSkill()
   const approveMany = useApproveSkills()
-  const [selected, setSelected] = useState<string[]>([])
-  // Only the rows on screen are approved, so a selection does not follow to another page.
-  const setPage = (next: number) => {
-    setSelected([])
-    setQuery({ page: String(next) })
-  }
+  const setPage = (next: number) => setQuery({ page: String(next) })
   const reject = useRejectSkill()
   const [rejecting, setRejecting] = useState<PendingSkill>()
   const results = useRef<HTMLElement>(null)
@@ -81,28 +77,30 @@ export function SkillApprovalPage() {
     })
   }
 
-  // Each row is reviewed on its own (ApproveMemberSkillsResponse): some may pass while others fail.
-  const handleApproveSelected = () => {
-    const ids = selected.filter((id) => pending.data?.items.some((skill) => skill.id === id))
-    if (ids.length === 0) return
+  // All of one member's declarations on this page; each is reviewed on its own (ApproveMemberSkillsResponse), so
+  // some may pass while others fail.
+  const handleApproveMember = (group: PendingSkill[]) => {
+    const [{ memberName }] = group
     modal.confirm({
-      title: `Duyệt ${ids.length} kỹ năng đã chọn?`,
-      content: 'Các ca viên sẽ được ghi nhận kỹ năng để dùng trong phân công và nhận thông báo. Nếu cần, bạn vẫn thu hồi được trong hồ sơ ca viên.',
-      okText: `Duyệt ${ids.length} kỹ năng`,
+      title: `Duyệt cả ${group.length} kỹ năng của ${memberName}?`,
+      content: `${group.map((skill) => voicePartName(skill.skillName)).join(', ')} sẽ được ghi nhận để dùng trong phân công; ca viên nhận được thông báo. Nếu cần, bạn vẫn thu hồi được trong hồ sơ ca viên.`,
+      okText: `Duyệt ${group.length} kỹ năng`,
       cancelText: CANCEL_LABEL,
+      afterClose: focusAfterDialog,
       onOk: () =>
         approveMany
-          .mutateAsync(ids)
+          .mutateAsync(group.map((skill) => skill.id))
           .then(({ approved, failed }) => {
-            setSelected([])
-            setPage(1)
-            if (failed.length === 0) message.success(`Đã duyệt ${approved} kỹ năng.`)
+            decided.current = true
+            setDecisions((count) => count + 1)
+            if (page > 1 && pending.data?.items.length === group.length) setPage(page - 1)
+            if (failed.length === 0) message.success(`Đã duyệt ${approved} kỹ năng của ${memberName}.`)
             else
               message.warning(
-                `Đã duyệt ${approved} kỹ năng; ${failed.length} khai báo không duyệt được (đã được xử lý trước, hoặc ca viên không còn sinh hoạt). Danh sách đã được tải lại.`,
+                `Đã duyệt ${approved} kỹ năng của ${memberName}; ${failed.length} khai báo không duyệt được (đã được xử lý trước, hoặc ca viên không còn sinh hoạt). Danh sách đã được tải lại.`,
               )
           })
-          .catch((error: Error) => message.error(reviewErrorMessage(error, 'Không thể duyệt các kỹ năng đã chọn. Vui lòng thử lại.'))),
+          .catch((error: Error) => message.error(reviewErrorMessage(error, `Không thể duyệt các kỹ năng của ${memberName}. Vui lòng thử lại.`))),
     })
   }
 
@@ -131,7 +129,7 @@ export function SkillApprovalPage() {
     <>
       <PageHeader
         title="Duyệt bè & kỹ năng"
-        description="Ca viên khai báo kỹ năng trên ứng dụng; duyệt hoặc từ chối kèm lý do. Ca viên sẽ nhận được thông báo."
+        description="Ca viên khai báo kỹ năng trên ứng dụng; kỹ năng chờ duyệt được gom theo từng ca viên. Duyệt từng kỹ năng, hoặc cả các kỹ năng của một ca viên; từ chối thì kèm lý do. Ca viên sẽ nhận được thông báo."
         breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Duyệt bè & kỹ năng' }]}
       />
 
@@ -156,29 +154,21 @@ export function SkillApprovalPage() {
             <p className="ct-waiting hm-attention-once" aria-live="polite">
               <b>{total}</b> kỹ năng chờ duyệt
             </p>
-            <Flex align="center" gap={spacing.sm} wrap style={{ marginBottom: spacing.md }}>
-              <Button type="primary" disabled={selected.length === 0} loading={approveMany.isPending} onClick={handleApproveSelected}>
-                {selected.length > 0 ? `Duyệt ${selected.length} kỹ năng đã chọn` : 'Duyệt các kỹ năng đã chọn'}
-              </Button>
-              {selected.length > 0 && <Button onClick={() => setSelected([])}>Bỏ chọn</Button>}
-            </Flex>
-            <div className="hm-sheet-section">
-              <AnimatedSwap swapKey={page} direction="up">
-                <PendingSkillTable
-                  skills={pending.data.items}
-                  page={page}
-                  pageSize={pageSize}
-                  total={total}
-                  loading={pending.isPlaceholderData}
-                  busyId={approve.isPending ? approve.variables : undefined}
-                  onPageChange={setPage}
-                  onApprove={handleApprove}
-                  onReject={setRejecting}
-                  selectedIds={selected}
-                  onSelect={setSelected}
-                />
-              </AnimatedSwap>
-            </div>
+            <AnimatedSwap swapKey={page} direction="up">
+              <PendingSkillTable
+                skills={pending.data.items}
+                page={page}
+                pageSize={pageSize}
+                total={total}
+                loading={pending.isPlaceholderData}
+                busyId={approve.isPending ? approve.variables : undefined}
+                onPageChange={setPage}
+                onApprove={handleApprove}
+                onReject={setRejecting}
+                busyMemberId={approveMany.isPending ? pending.data.items.find((skill) => skill.id === approveMany.variables?.[0])?.memberId : undefined}
+                onApproveMember={handleApproveMember}
+              />
+            </AnimatedSwap>
           </>
         )}
       </section>

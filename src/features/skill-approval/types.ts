@@ -4,6 +4,8 @@
  */
 export interface PendingSkill {
   id: string
+  /** Groups one member's declarations (`MemberSkillDetailDto.MemberId`). */
+  memberId: string
   memberName: string
   skillName: string
   categoryName: string
