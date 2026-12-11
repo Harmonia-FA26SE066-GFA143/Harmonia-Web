@@ -155,7 +155,8 @@ describe('AppShell', () => {
 
   it('marks an area with something waiting, and shows today’s season and the next Mass in the ivory band', async () => {
     setViewportWidth(1440)
-    const today = dayjs().format('YYYY-MM-DD')
+    // The app reads today on the Vietnam clock; CI runs in UTC, a day behind from 00:00 to 07:00 Vietnam time.
+    const today = dates.vietnamToday()
     vi.spyOn(skillsApi, 'listPendingSkills').mockResolvedValue({ items: [], pageNumber: 1, pageSize: 1, totalCount: 2, totalPages: 2 })
     vi.spyOn(daysApi, 'listLiturgicalDays').mockResolvedValue([{ date: today, celebrationName: 'Thứ Năm', seasonKey: 'OrdinaryTime', seasonName: 'Mùa Thường Niên' }])
     vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(

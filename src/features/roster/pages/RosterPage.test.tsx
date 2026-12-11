@@ -8,6 +8,7 @@ import * as songListsApi from '@/features/song-lists/api/songListsApi'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import { instrumentSkillCategoryId } from '@/features/system-categories'
 import { ApiError } from '@/lib/api/errors'
+import { vietnamToday } from '@/lib/api/dates'
 import { renderPage } from '@/test/renderPage'
 import { programPage } from '@/test/programs'
 import * as rosterApi from '../api/rosterApi'
@@ -353,7 +354,7 @@ describe('RosterPage', () => {
 
   it('closes changes when the Mass has begun but still finalizes for the rest of the day (BE e86d351)', async () => {
     vi.mocked(programsApi.listPrograms).mockResolvedValue(programPage(
-      { id: 'p1', eventName: 'Thánh lễ Hôn Phối', date: dayjs().format('YYYY-MM-DD'), time: '00:00', songListStatus: 'approved' },
+      { id: 'p1', eventName: 'Thánh lễ Hôn Phối', date: vietnamToday(), time: '00:00', songListStatus: 'approved' },
     ))
     withRoster(roster)
     renderRoster()
