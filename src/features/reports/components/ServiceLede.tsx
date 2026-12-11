@@ -1,10 +1,10 @@
 import { Flex, Typography } from 'antd'
-import type { CSSProperties } from 'react'
+import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CountUp } from '@/shared/motion'
 import { ErrorState, SectionSkeleton } from '@/shared/ui'
 import { colors, sections, spacing, typography } from '@/styles/tokens'
-import '../reports-motion.css'
 import { useReport } from '../hooks/useReports'
+import { ChartTooltipBox } from './ChartTooltip'
 import type { ReportFilters } from '../types'
 
 const firstPage = { pageNumber: 1, pageSize: 100 }
@@ -12,7 +12,7 @@ const shownSongs = 6
 
 /**
  * The opening of the Parish Priest's reports for the chosen month or season: the services held, in a figure and two
- * sentences (`GET /api/reports/service-history`), and the songs sung most (`GET /api/reports/song-usage`) as bars.
+ * sentences (`GET /api/reports/service-history`), and the songs sung most (`GET /api/reports/song-usage`) as a bar chart.
  */
 export function ServiceLede({ filters, scope }: Readonly<{ filters: ReportFilters; scope: string }>) {
   const services = useReport('serviceHistory', filters, firstPage)
@@ -31,7 +31,6 @@ export function ServiceLede({ filters, scope }: Readonly<{ filters: ReportFilter
     .map((row) => ({ id: row.id, title: String(row.cells.title), composer: row.cells.composer, times: Number(row.cells.timesUsed ?? 0) }))
     .toSorted((a, b) => b.times - a.times)
   const top = used.slice(0, shownSongs)
-  const most = Math.max(1, ...top.map((song) => song.times))
 
   return (
     <div className="priest-lede">
@@ -71,19 +70,31 @@ export function ServiceLede({ filters, scope }: Readonly<{ filters: ReportFilter
         {top.length === 0 ? (
           <Typography.Text style={{ color: colors.textMuted }}>Chưa có bài hát nào được dùng trong khoảng này.</Typography.Text>
         ) : (
-          <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: spacing.sm }}>
-            {top.map((song, index) => (
-              <li key={`${song.id || song.title}-${index}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 220px) minmax(0, 1fr) 48px', gap: spacing.md, alignItems: 'center' }}>
-                <Typography.Text ellipsis={{ tooltip: song.composer ? `${song.title} · ${song.composer}` : song.title }} style={{ color: colors.textPrimary, fontWeight: 500 }}>
-                  {song.title}
-                </Typography.Text>
-                <span aria-hidden style={{ height: 10, borderRadius: 5, background: colors.softSurface, overflow: 'hidden' }}>
-                  <span className="mg-fill hm-lede-bar-fill" style={{ display: 'block', height: '100%', width: `${(song.times / most) * 100}%`, background: sections.liturgy.cloth, borderRadius: 5, '--i': index } as CSSProperties} />
-                </span>
-                <Typography.Text style={{ textAlign: 'end', color: colors.textMuted }}>{song.times} lần</Typography.Text>
-              </li>
-            ))}
-          </ol>
+          <figure style={{ margin: 0 }}>
+            <div aria-hidden style={{ height: top.length * 40 + 8 }}>
+              <ResponsiveContainer>
+                <BarChart data={top} layout="vertical" margin={{ top: 0, right: 56, bottom: 0, left: 0 }} barCategoryGap={10}>
+                  <XAxis type="number" hide domain={[0, 'dataMax']} />
+                  <YAxis type="category" dataKey="title" width={220} tickLine={false} axisLine={false} tick={{ fontSize: 14, fill: colors.textPrimary }} tickFormatter={(title: string) => (title.length > 30 ? `${title.slice(0, 29)}…` : title)} />
+                  <Tooltip
+                    cursor={{ fill: colors.softSurface }}
+                    content={({ active, payload }) => {
+                      const song = active ? (payload?.[0]?.payload as (typeof top)[number] | undefined) : undefined
+                      return song ? <ChartTooltipBox title={song.composer ? `${song.title} · ${song.composer}` : song.title} rows={[{ label: 'Số lần hát', value: String(song.times), color: sections.liturgy.cloth }]} /> : null
+                    }}
+                  />
+                  <Bar dataKey="times" fill={sections.liturgy.cloth} radius={[0, 4, 4, 0]} maxBarSize={14}>
+                    <LabelList dataKey="times" position="right" formatter={(value) => `${value} lần`} style={{ fontSize: 13, fill: colors.textMuted }} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <ol className="hm-visually-hidden">
+              {top.map((song, index) => (
+                <li key={`${song.id || song.title}-${index}`}>{`${song.title}: ${song.times} lần`}</li>
+              ))}
+            </ol>
+          </figure>
         )}
         </div>
       </section>

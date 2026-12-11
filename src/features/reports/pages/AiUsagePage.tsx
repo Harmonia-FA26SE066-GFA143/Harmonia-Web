@@ -4,9 +4,12 @@ import dayjs, { type Dayjs } from 'dayjs'
 import { useState } from 'react'
 import { formatDateTime } from '@/lib/api/dates'
 import { CardTitle, EmptyCell, ErrorState, FilterBar, PageHeader, SectionSkeleton, SELECT_POPUP_PROPS, StatusTag } from '@/shared/ui'
-import { colors, spacing, typography } from '@/styles/tokens'
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { colors, outcomeColors, spacing, typography } from '@/styles/tokens'
 import { getAiUsage, listAiUsageLogs, type AiFeature, type AiUsageLog, type AiUsageStat } from '../api/reportsApi'
 import type { TrendPeriod } from '../types'
+import { ChartTooltipBox } from '../components/ChartTooltip'
+import { axisTick, gapStroke, gridStroke } from '../components/chartSeries'
 
 const pageSize = 20
 const day = (value: string) => dayjs(value).format('DD/MM/YYYY')
@@ -113,6 +116,38 @@ export function AiUsagePage() {
           {stats.isPending && <SectionSkeleton rows={4} label="Đang tải thống kê sử dụng AI" />}
           {stats.isError && (
             <ErrorState headingLevel={3} title="Không thể tải thống kê sử dụng AI" error={stats.error} hasData={stats.data !== undefined} onRetry={() => stats.refetch()} retrying={stats.isFetching} />
+          )}
+          {stats.data !== undefined && stats.data.length > 0 && (
+            <figure style={{ margin: 0, padding: `${spacing.lg}px ${spacing.lg}px 0` }}>
+              <div aria-hidden style={{ height: 220 }}>
+                <ResponsiveContainer>
+                  <BarChart data={stats.data.map((row) => ({ ...row, okCount: row.callCount - row.failedCount }))} margin={{ top: 8, right: 8, bottom: 0, left: -16 }} barCategoryGap="24%">
+                    <CartesianGrid vertical={false} stroke={gridStroke} />
+                    <XAxis dataKey="periodStart" tickLine={false} axisLine={{ stroke: gridStroke }} tick={axisTick} tickFormatter={(value: string) => dayjs(value).format(groupBy === 'year' ? 'YYYY' : groupBy === 'month' ? 'MM/YYYY' : 'DD/MM')} />
+                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={axisTick} />
+                    <Tooltip
+                      cursor={{ fill: colors.softSurface }}
+                      content={({ active, payload }) => {
+                        const row = active ? (payload?.[0]?.payload as AiUsageStat | undefined) : undefined
+                        return row ? (
+                          <ChartTooltipBox
+                            title={`${day(row.periodStart)} – ${day(row.periodEnd)}`}
+                            rows={[
+                              { label: 'Thành công', value: number(row.callCount - row.failedCount), color: outcomeColors.good },
+                              { label: 'Lỗi', value: number(row.failedCount), color: outcomeColors.missed },
+                            ]}
+                          />
+                        ) : null
+                      }}
+                    />
+                    <Legend itemSorter={null} iconType="square" iconSize={10} wrapperStyle={{ fontSize: 13 }} formatter={(value) => <span style={{ color: colors.textPrimary }}>{value}</span>} />
+                    <Bar dataKey="okCount" name="Thành công" stackId="calls" fill={outcomeColors.good} stroke={gapStroke} maxBarSize={44} />
+                    <Bar dataKey="failedCount" name="Lỗi" stackId="calls" fill={outcomeColors.missed} stroke={gapStroke} maxBarSize={44} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <figcaption style={muted}>Số lần gọi AI theo kỳ; số liệu chi tiết ở bảng dưới.</figcaption>
+            </figure>
           )}
           {stats.data !== undefined && (
             <Table<AiUsageStat>

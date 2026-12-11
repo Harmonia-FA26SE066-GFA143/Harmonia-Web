@@ -165,7 +165,7 @@ export function DirectorReportsPage() {
           <Flex vertical gap={spacing.lg}>
             <ReportHeadlines kind={tab} query={{ groupBy: granularity, fromDate: period.from, toDate: period.to, choirId }} />
             {/* The middle band follows the report tab; the chart is locked to it (no toggle on this page). */}
-            <div className="ctb-report-split">
+            <div className={tab === 'participation' ? undefined : 'ctb-report-split'}>
               {tab === 'participation' ? (
                 <ParticipationWatch filters={filters} />
               ) : (
