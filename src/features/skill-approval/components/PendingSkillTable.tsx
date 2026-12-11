@@ -1,4 +1,4 @@
-import { Alert, Button, Flex, Modal, Table, Typography, type TableColumnsType } from 'antd'
+import { Alert, Button, Flex, Modal, Pagination, Table, Typography, type TableColumnsType } from 'antd'
 import { useRef, useState } from 'react'
 import { formatDateTime } from '@/lib/api/dates'
 import { ACTIONS_COLUMN_TITLE, EmptyCell, hasVoicePart, Icon, VoicePartIcon, voicePartName } from '@/shared/ui'
@@ -14,15 +14,23 @@ export interface PendingSkillTableProps {
   loading?: boolean
   /** Id of the declaration being decided; its buttons are disabled meanwhile. */
   busyId?: string
+  /** Member whose declarations are being approved together; their buttons are disabled meanwhile. */
+  busyMemberId?: string
   onPageChange: (page: number) => void
   onApprove: (skill: PendingSkill) => void
   onReject: (skill: PendingSkill) => void
-  /** Ids ticked for a bulk approval (B: POST /api/member-skills/bulk-approve). */
-  selectedIds?: string[]
-  onSelect?: (ids: string[]) => void
+  /** Approves every declaration of one member on this page (POST /api/member-skills/bulk-approve). */
+  onApproveMember: (skills: PendingSkill[]) => void
 }
 
 const muted = { color: colors.textMuted }
+
+/** One group per member profile, in the order of their oldest declaration (the backend lists oldest first). */
+function byMember(skills: PendingSkill[]) {
+  const groups = new Map<string, PendingSkill[]>()
+  for (const skill of skills) groups.set(skill.memberId, [...(groups.get(skill.memberId) ?? []), skill])
+  return [...groups.values()]
+}
 
 export function PendingSkillTable({
   skills,
@@ -31,11 +39,11 @@ export function PendingSkillTable({
   total,
   loading,
   busyId,
+  busyMemberId,
   onPageChange,
   onApprove,
   onReject,
-  selectedIds,
-  onSelect,
+  onApproveMember,
 }: Readonly<PendingSkillTableProps>) {
   const [clip, setClip] = useState<{ skill: PendingSkill; evidence: SkillEvidence }>()
   const [clipFailed, setClipFailed] = useState(false)
@@ -45,16 +53,12 @@ export function PendingSkillTable({
       if (node !== current && !node.paused) node.pause()
     })
   }
+  const busy = (skill: PendingSkill) => busyId === skill.id || busyMemberId === skill.memberId
   const columns: TableColumnsType<PendingSkill> = [
-    {
-      key: 'member',
-      title: 'Ca viên',
-      dataIndex: 'memberName',
-      render: (memberName: string) => <Typography.Text strong>{memberName}</Typography.Text>,
-    },
     {
       key: 'skill',
       title: 'Kỹ năng',
+      width: 240,
       render: (_, skill) => (
         <Flex vertical gap={2}>
           <Typography.Text>
@@ -99,12 +103,9 @@ export function PendingSkillTable({
     {
       key: 'declaredAt',
       title: 'Ngày khai báo',
+      width: 180,
       dataIndex: 'declaredAt',
-      render: (declaredAt: string) => (
-        <Typography.Text>
-          {formatDateTime(declaredAt)}
-        </Typography.Text>
-      ),
+      render: (declaredAt: string) => <Typography.Text>{formatDateTime(declaredAt)}</Typography.Text>,
     },
     {
       key: 'actions',
@@ -116,7 +117,7 @@ export function PendingSkillTable({
           <Button
             type="primary"
             data-action="approve"
-            disabled={busyId === skill.id}
+            disabled={busy(skill)}
             onClick={() => onApprove(skill)}
             aria-label={`Duyệt ${voicePartName(skill.skillName)} của ${skill.memberName}`}
           >
@@ -124,7 +125,7 @@ export function PendingSkillTable({
           </Button>
           <Button
             danger
-            disabled={busyId === skill.id}
+            disabled={busy(skill)}
             onClick={() => onReject(skill)}
             aria-label={`Từ chối ${voicePartName(skill.skillName)} của ${skill.memberName}`}
           >
@@ -136,24 +137,35 @@ export function PendingSkillTable({
   ]
 
   return (
-    <div ref={containerRef}>
-      <Table<PendingSkill>
-        rowKey="id"
-        columns={columns}
-        dataSource={skills}
-        loading={loading}
-        rowSelection={
-          onSelect
-            ? {
-                selectedRowKeys: selectedIds,
-                onChange: (keys) => onSelect(keys.map(String)),
-                getCheckboxProps: (skill) => ({ 'aria-label': `Chọn ${voicePartName(skill.skillName)} của ${skill.memberName}` }),
-              }
-            : undefined
-        }
-        pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: onPageChange }}
-        scroll={{ x: 'max-content' }}
-      />
+    <Flex vertical gap={spacing.md} ref={containerRef}>
+      {byMember(skills).map((group) => {
+        const [{ memberId, memberName }] = group
+        return (
+          <section key={memberId} aria-labelledby={`pending-skills-${memberId}`} className="hm-sheet-section">
+            <header className="hm-sheet-section__head">
+              <h2 id={`pending-skills-${memberId}`} className="hm-rubric">
+                {memberName}
+              </h2>
+              <Flex align="center" gap={spacing.sm}>
+                <Typography.Text style={muted}>{group.length} kỹ năng chờ duyệt</Typography.Text>
+                {group.length > 1 && (
+                  <Button
+                    loading={busyMemberId === memberId}
+                    disabled={busyMemberId !== undefined && busyMemberId !== memberId}
+                    onClick={() => onApproveMember(group)}
+                    aria-label={`Duyệt cả ${group.length} kỹ năng của ${memberName}`}
+                  >
+                    Duyệt cả {group.length} kỹ năng
+                  </Button>
+                )}
+              </Flex>
+            </header>
+            <Table<PendingSkill> rowKey="id" columns={columns} dataSource={group} loading={loading} pagination={false} scroll={{ x: 'max-content' }} />
+          </section>
+        )
+      })}
+      {/* ponytail: a member's declarations can straddle two pages (oldest first); 50 per page keeps that rare. */}
+      <Pagination align="end" current={page} pageSize={pageSize} total={total} hideOnSinglePage showSizeChanger={false} onChange={onPageChange} />
       {/* The signed link expires; the list is read again on focus, which renews it. */}
       <Modal
         open={Boolean(clip)}
@@ -188,6 +200,6 @@ export function PendingSkillTable({
           </Flex>
         )}
       </Modal>
-    </div>
+    </Flex>
   )
 }

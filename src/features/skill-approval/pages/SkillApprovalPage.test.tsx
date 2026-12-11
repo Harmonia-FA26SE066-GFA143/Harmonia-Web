@@ -8,6 +8,7 @@ import { SkillApprovalPage } from './SkillApprovalPage'
 
 const tenor: PendingSkill = {
   id: 's1',
+  memberId: 'm1',
   memberName: 'Giuse Vũ Đình Khôi',
   skillName: 'Tenor',
   categoryName: 'Bè hát',
@@ -40,19 +41,22 @@ describe('SkillApprovalPage', () => {
     expect(await screen.findByText('Đã duyệt Nam cao của Giuse Vũ Đình Khôi.')).toBeInTheDocument()
   })
 
-  it('approves the ticked declarations at once and says which could not be approved', async () => {
+  it('groups declarations by member and approves all of one member at once, saying which could not be approved', async () => {
     const bass = { ...tenor, id: 's2', skillName: 'Bass' }
-    vi.spyOn(api, 'listPendingSkills').mockResolvedValue(page([tenor, bass]))
+    const anna = { ...tenor, id: 's3', memberId: 'm2', memberName: 'Anna Mai', skillName: 'Soprano' }
+    vi.spyOn(api, 'listPendingSkills').mockResolvedValue(page([tenor, anna, bass]))
     const approveMany = vi.spyOn(api, 'approveSkills').mockResolvedValue({ approved: 1, failed: [{ id: 's2', code: 'MEMBER_SKILL_ALREADY_REVIEWED' }] })
     renderApproval()
 
-    fireEvent.click(await screen.findByRole('checkbox', { name: 'Chọn Nam cao của Giuse Vũ Đình Khôi' }))
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Chọn Nam trầm của Giuse Vũ Đình Khôi' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Duyệt 2 kỹ năng đã chọn' }))
+    // The other member's group is separate and has no "all" button for a single declaration.
+    expect(within(await screen.findByRole('region', { name: 'Anna Mai' })).queryByRole('button', { name: /Duyệt cả/ })).toBeNull()
+    const khoi = screen.getByRole('region', { name: 'Giuse Vũ Đình Khôi' })
+    expect(within(khoi).getAllByRole('row')).toHaveLength(3)
+    fireEvent.click(within(khoi).getByRole('button', { name: 'Duyệt cả 2 kỹ năng của Giuse Vũ Đình Khôi' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Duyệt 2 kỹ năng' }))
 
     await waitFor(() => expect(approveMany).toHaveBeenCalledWith(['s1', 's2']))
-    expect(await screen.findByText(/Đã duyệt 1 kỹ năng; 1 khai báo không duyệt được/)).toBeInTheDocument()
+    expect(await screen.findByText(/Đã duyệt 1 kỹ năng của Giuse Vũ Đình Khôi; 1 khai báo không duyệt được/)).toBeInTheDocument()
   })
 
   it('asks for the reason of a rejection and sends it trimmed', async () => {

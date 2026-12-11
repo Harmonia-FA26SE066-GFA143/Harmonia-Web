@@ -12,6 +12,7 @@ describe('memberSkillsApi', () => {
         items: [
           {
             id: 'ms1',
+            memberId: 'm1',
             memberFullName: 'Giuse Vũ Đình Khôi',
             skillName: 'Tenor',
             categoryName: 'Bè hát',
@@ -20,6 +21,7 @@ describe('memberSkillsApi', () => {
           },
           {
             id: 'ms2',
+            memberId: 'm2',
             memberFullName: 'Maria Lan',
             skillName: 'Organ',
             categoryName: 'Nhạc cụ',
@@ -28,6 +30,7 @@ describe('memberSkillsApi', () => {
           },
           {
             id: 'ms3',
+            memberId: 'm3',
             memberFullName: 'Anna Mai',
             skillName: 'Soprano',
             categoryName: 'Bè hát',
@@ -49,6 +52,7 @@ describe('memberSkillsApi', () => {
     expect(result.items).toEqual([
       {
         id: 'ms1',
+        memberId: 'm1',
         memberName: 'Giuse Vũ Đình Khôi',
         skillName: 'Tenor',
         categoryName: 'Bè hát',
@@ -57,6 +61,7 @@ describe('memberSkillsApi', () => {
       },
       {
         id: 'ms2',
+        memberId: 'm2',
         memberName: 'Maria Lan',
         skillName: 'Organ',
         categoryName: 'Nhạc cụ',
@@ -65,6 +70,7 @@ describe('memberSkillsApi', () => {
       },
       {
         id: 'ms3',
+        memberId: 'm3',
         memberName: 'Anna Mai',
         skillName: 'Soprano',
         categoryName: 'Bè hát',
