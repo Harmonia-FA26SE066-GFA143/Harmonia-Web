@@ -391,3 +391,11 @@ Range `3df4043..822b0d7` (BE changelog 2026-12-11, "Không phá vỡ"): no field
 - Seeding (`43899d5`, `DataSeeder.SeedMissingWholeServiceInstrumentsAsync`): upcoming events whose latest song list predates the whole-service instrument rule get their instruments as event requirements. No Web change.
 
 B84 and B85 stay open.
+
+## Song library labels at BE `main@822b0d7` (2026-12-11)
+
+Owner report 2026-12-11: two songs both classified "Dâng lễ" in the library, but only one card shows the label. The label is not the song's classification. `GET api/songs` answers `SongDto` (`SongsController.cs:15-19`), which carries only `isClassified` (`SongDto.cs:25`) and no classification names, so the Web can name a Mass part on a card only from the slot filter or from the next Mass's song list (`src/features/music-library/pages/MusicLibraryPage.tsx:60`). A song classified "Dâng lễ" but not in the next Mass's list shows nothing; reading `GET api/songs/{id}/classification` (`SongsController.cs:46-49`) once per card would cost one call per song on every page.
+
+| ID | Capability Web needs | Why (evidence) | Status |
+|---|---|---|---|
+| B88 | The song list answers each song's classification names, at least its liturgical slots | Labels on the library cards and in the index list need the slots (and ideally the seasons and themes) of every song on the page. `SongDto.cs:5-37` has `isClassified` only; the names are in `SongClassificationDto` (`SongClassificationDto.cs:16`, `liturgicalSlots`) behind a per-song call. Suggested: add `liturgicalSlots` (and optionally `liturgicalSeasons`, `songThemes`) as `{ id, name }[]` to `SongDto` on `GET api/songs` and `GET api/songs/{id}`, loaded in the same query as the list. Until then the Web keeps the card label tied to the slot filter or the next Mass | Open |

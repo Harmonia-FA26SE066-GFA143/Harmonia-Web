@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as client from '@/lib/api/client'
 import { ApiError } from '@/lib/api/errors'
+import { vietnamToday } from '@/lib/api/dates'
 import { renderPage } from '@/test/renderPage'
 import * as eventsApi from '../api/eventsApi'
 import * as daysApi from '../api/liturgicalDaysApi'
@@ -20,7 +21,8 @@ afterEach(() => {
 
 describe('ProgramCalendarPage', () => {
   const openToday = (container: HTMLElement) => {
-    const cell = container.querySelector('.ant-picker-cell-today') as HTMLElement
+    // Today on the Vietnam clock, as the page reads it; antd marks the machine's today, a day behind on a UTC runner at night.
+    const cell = container.querySelector(`.ant-picker-cell[title="${vietnamToday()}"]`) as HTMLElement
     expect(cell).not.toBeNull()
     fireEvent.click(cell)
   }
@@ -40,7 +42,7 @@ describe('ProgramCalendarPage', () => {
       items: [
         {
           id: 'e1',
-          date: dayjs().format('YYYY-MM-DD'),
+          date: vietnamToday(),
           time: '18:00',
           title: 'Thánh lễ hôm nay',
           locationId: 'loc-1',
@@ -58,14 +60,14 @@ describe('ProgramCalendarPage', () => {
     expect(within(container.querySelector('aside.hm-preview') as HTMLElement).getByText('Đã công bố')).toBeInTheDocument()
     await waitFor(() =>
       expect(list).toHaveBeenCalledWith(
-        { fromDate: dayjs().startOf('month').format('YYYY-MM-DD'), toDate: dayjs().endOf('month').format('YYYY-MM-DD') },
+        { fromDate: dayjs(vietnamToday()).startOf('month').format('YYYY-MM-DD'), toDate: dayjs(vietnamToday()).endOf('month').format('YYYY-MM-DD') },
         { pageNumber: 1, pageSize: 100 },
       ),
     )
   })
 
   it('names the status icon of a draft and a cancelled event in the day cell', async () => {
-    const today = dayjs().format('YYYY-MM-DD')
+    const today = vietnamToday()
     const base = { date: today, locationId: 'loc-1', locationName: 'Nhà thờ chính' }
     vi.spyOn(eventsApi, 'listEvents').mockResolvedValue({
       ...empty,
@@ -99,7 +101,7 @@ describe('ProgramCalendarPage', () => {
   it('loads the liturgical days of the month once and describes the selected date in Vietnamese', async () => {
     vi.spyOn(eventsApi, 'listEvents').mockResolvedValue(empty)
     vi.mocked(daysApi.listLiturgicalDays).mockRestore()
-    const today = dayjs()
+    const today = dayjs(vietnamToday())
     // The English names are codes; the Vietnamese ones come from the backend.
     const request = vi.spyOn(client, 'apiRequest').mockImplementation(async (path: string) =>
       path.startsWith('/api/liturgical-days')

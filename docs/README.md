@@ -30,6 +30,7 @@ Còn mở (đối chiếu `822b0d7`, 2026-12-11):
 - **B84** — Khi lưu danh sách bài, chép các bè hát bắt buộc (Nam trầm, Nữ trầm, Nam cao, Nữ cao) của bài sang số người cần **của từng bài**. Hiện BE cố ý bỏ nhóm Hát (`SongListRepository.cs:98-99`). Chốt phần cả buổi lễ vẫn chỉ gồm nhạc cụ; bè chốt cùng các bài.
 - **B85** — Gợi ý phân công điền theo thứ tự ưu tiên kỹ năng: nhạc cụ → bè trầm (Nam trầm, Nữ trầm) → bè cao (Nam cao, Nữ cao) → Đơn ca, Đáp ca, Hỗ trợ điều phối; trong cùng mức, chỗ ít người đủ điều kiện điền trước. Đề xuất một số ưu tiên trên kỹ năng do Quản trị viên đặt.
 - **B86** (phần còn lại, làm sau) — Ghép tối ưu có trọng số thay cho điền lần lượt từng chỗ, để không báo thiếu người khi thật ra đủ. Phần xoay vòng theo kỹ năng giữa các lễ đã xong ở `43899d5`.
+- **B88** — API danh sách bài hát (`GET api/songs`) trả kèm tên phân loại của từng bài, ít nhất là vị trí trong lễ (Nhập lễ, Dâng lễ…). Hiện `SongDto` chỉ có `isClassified` (`SongDto.cs:25`), nên thẻ trong kho bài hát chỉ ghi được vị trí khi đang lọc theo vị trí hoặc khi bài có trong danh sách của lễ kế tiếp; hai bài cùng phân loại "Dâng lễ" có thể một bài hiện nhãn, một bài không.
 - **B82** — Bản ghi minh chứng kỹ năng tới đúng 100 MB như BE công bố phải lưu được, hoặc giới hạn công bố khớp với giới hạn kho lưu trữ. Trên Azure, tệp đúng 100 MB trả `500 INTERNAL_ERROR` (giới hạn vẫn ở `MemberSkillService.cs:28`, `MemberSkillsController.cs:22`).
 
 Đã xong ở đợt này, Web đã nối:

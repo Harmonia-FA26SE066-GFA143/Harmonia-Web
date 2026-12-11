@@ -5723,57 +5723,146 @@ h2.ant-typography.landing-close__title {
   font-weight: 600;
 }
 
-/* Báo cáo: four headline figures on reading cards, then the chart beside the watch list. */
-.ctb-figures {
+/* Báo cáo: the period breakdown chart, then the trend chart beside the watch list. */
+.ctb-report-split {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 24px;
 }
 
-.ctb-figure {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 24px;
-  border: 1px solid var(--hm-border-default);
-  border-radius: var(--hm-radius-lg);
-  background: var(--hm-surface-reading);
+.ctb-breakdown {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
 }
 
-.ctb-figure span {
+.ctb-breakdown__donut {
+  position: relative;
+  width: 168px;
+  height: 168px;
+}
+
+/* The rate sits in the hole; clicks pass through to the slices behind it. */
+.ctb-breakdown__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.ctb-breakdown__center b {
+  font-family: var(--hm-font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+  color: var(--hm-text-primary);
+}
+
+.ctb-breakdown__center b.is-unknown {
+  max-width: 96px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hm-text-muted);
+}
+
+.ctb-breakdown__center small {
+  max-width: 100px;
+  color: var(--hm-text-muted);
+  font-size: 12px;
+}
+
+.ctb-breakdown__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ctb-breakdown__legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ctb-breakdown__legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+}
+
+.ctb-breakdown__legend li > span:nth-child(2) {
   color: var(--hm-text-muted);
   font-size: 13px;
   font-weight: 600;
 }
 
-.ctb-figure b {
+.ctb-breakdown__legend b,
+.ctb-breakdown__legend small {
+  grid-column: 2;
+}
+
+.ctb-breakdown__legend b {
   font-family: var(--hm-font-display);
-  font-size: 36px;
+  font-size: 26px;
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1.2;
   font-variant-numeric: lining-nums;
   color: var(--hm-text-primary);
 }
 
-.ctb-figure b.is-unknown {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.45;
-  letter-spacing: 0;
-  color: var(--hm-text-muted);
-  margin-top: 6px;
-}
-
-.ctb-figure small {
+.ctb-breakdown__legend small {
   color: var(--hm-text-muted);
   font-size: 13px;
 }
 
-.ctb-report-split {
+.ctb-breakdown__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Hover card of the report charts (recharts tooltip content). */
+.hm-chart-tooltip {
+  min-width: 160px;
+  padding: 8px 12px;
+  border: 1px solid var(--hm-border-default);
+  border-radius: var(--hm-radius-md);
+  background: var(--hm-surface-base);
+  box-shadow: var(--hm-shadow-md);
+  font-size: 13px;
+  color: var(--hm-text-primary);
+}
+
+.hm-chart-tooltip__title {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.hm-chart-tooltip__row {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.hm-chart-tooltip__row span {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.hm-chart-tooltip__row b {
+  font-variant-numeric: tabular-nums;
 }
 
 /* khop-cha-xu: Cha xứ pages matched to the artifact mockups (PriestDashboard, PriestCalendar, PriestCreateProgram,
@@ -6456,10 +6545,6 @@ body {
     justify-content: flex-end;
     gap: 6px;
   }
-
-  .ctb-figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 1023px) {
@@ -6597,7 +6682,6 @@ body {
 
 @media (max-width: 639px) {
   .upcoming-strip,
-  .ctb-figures,
   .admin-roles {
     grid-template-columns: minmax(0, 1fr);
   }

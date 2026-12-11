@@ -275,7 +275,7 @@ describe('DirectorReportsPage', () => {
     expect(await screen.findByText('Theo tuần trong tháng 10/2026')).toBeInTheDocument()
     expect(trend).toHaveBeenCalledWith({ groupBy: 'week', fromDate: '2026-10-01', toDate: '2026-10-31', choirId: 'c1' })
     expect(
-      await screen.findByRole('img', { name: 'Tuần 01/10 – 04/10/2026 · chuyên cần 100%: 3 có mặt, 1 đi trễ' }),
+      await screen.findByText('Tuần 01/10 – 04/10/2026 · chuyên cần 100%: 3 có mặt, 1 đi trễ'),
     ).toBeInTheDocument()
     // The page tab decides the chart: no "Điểm danh | Bài tập" toggle here.
     expect(screen.queryByRole('radio', { name: 'Bài tập' })).toBeNull()
@@ -299,7 +299,7 @@ describe('DirectorReportsPage', () => {
     renderPage(<DirectorReportsPage />, '/director/reports', '/director/reports?tab=assignmentCompletion&by=month&date=2026-10-15')
 
     expect(
-      await screen.findByRole('img', { name: 'Tuần 01/10 – 04/10/2026 · hoàn thành 50%: 1 đạt yêu cầu, 1 chưa gửi' }),
+      await screen.findByText('Tuần 01/10 – 04/10/2026 · hoàn thành 50%: 1 đạt yêu cầu, 1 chưa gửi'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('radio', { name: 'Điểm danh', checked: true })).toBeNull()
     expect(await screen.findByText('2 chưa gửi')).toBeInTheDocument()
@@ -344,11 +344,9 @@ describe('DirectorReportsPage', () => {
     const trend = vi.spyOn(reportsApi, 'getActivityTrend').mockResolvedValue([])
     renderPage(<DirectorReportsPage />, '/director/reports', '/director/reports?tab=participation&by=month&date=2026-10-15')
 
-    const sent = (await screen.findByText('Lượt mời đã gửi')).closest('.ctb-figure') as HTMLElement
-    expect(within(sent).getByText('8')).toBeInTheDocument()
-    expect(within(sent).getByText('tính trên 2/150 ca viên đang hiển thị')).toBeInTheDocument()
-    const rate = screen.getByText('Tỉ lệ xác nhận').closest('.ctb-figure') as HTMLElement
-    expect(within(rate).getByText('50%')).toBeInTheDocument()
+    // 8 answers in all, 4 confirmed: the donut names its rate and the legend carries each count.
+    expect(await screen.findByText('8 lượt mời đã gửi, tính trên 2/150 ca viên đang hiển thị.')).toBeInTheDocument()
+    expect(screen.getByText('Tỉ lệ xác nhận').previousElementSibling).toHaveTextContent('50%')
     expect(screen.getByText('Phân bố phản hồi trong kỳ')).toBeInTheDocument()
     expect(screen.getByText('Cần quan tâm — phản hồi tham gia')).toBeInTheDocument()
     // Most pending (unanswered + unsure) first; the line names what is missing.

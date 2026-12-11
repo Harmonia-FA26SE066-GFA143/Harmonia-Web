@@ -1,29 +1,23 @@
-import { Card, Flex, Segmented, Spin, Typography } from 'antd'
+import { Card, Segmented, Spin, Typography } from 'antd'
 import dayjs from 'dayjs'
 import { useState } from 'react'
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CardTitle, ErrorState, SectionSkeleton } from '@/shared/ui'
 import type { CSSProperties } from 'react'
-import { colors, outcomeColors, spacing } from '@/styles/tokens'
+import { colors, spacing } from '@/styles/tokens'
 import { useActivityTrend } from '../hooks/useReports'
 import type { ActivityTrendPoint, ActivityTrendQuery, TrendPeriod } from '../types'
-import { StackedBars, type BarSeries, type Bucket } from './StackedBars'
+import { ChartTooltipBox } from './ChartTooltip'
+import { attendanceSeries, axisTick, gapStroke, gridStroke, practiceSeries, type ChartSeries } from './chartSeries'
 
 type View = 'attendance' | 'practice'
 
-// Labels are the backend's column titles of the same counts (GET /api/reports/columns), as in the tables below.
-const attendanceSeries: BarSeries<'presentCount' | 'lateCount' | 'excusedCount' | 'absentCount'>[] = [
-  { key: 'presentCount', label: 'Có mặt', color: outcomeColors.good },
-  { key: 'lateCount', label: 'Đi trễ', color: outcomeColors.late },
-  { key: 'excusedCount', label: 'Vắng có phép', color: outcomeColors.excused },
-  { key: 'absentCount', label: 'Vắng không phép', color: outcomeColors.missed },
-]
-
-const practiceSeries: BarSeries<'passedCount' | 'needsRevisionCount' | 'awaitingReviewCount' | 'notSubmittedCount'>[] = [
-  { key: 'passedCount', label: 'Đạt yêu cầu', color: outcomeColors.good },
-  { key: 'needsRevisionCount', label: 'Cần tập thêm', color: outcomeColors.late },
-  { key: 'awaitingReviewCount', label: 'Chờ nhận xét', color: outcomeColors.excused },
-  { key: 'notSubmittedCount', label: 'Chưa gửi', color: outcomeColors.missed },
-]
+/** One column: a short label under it, the period's rate under that, and a long name for tooltips and screen readers. */
+interface Bucket {
+  label: string
+  title: string
+  note?: string
+}
 
 const percent = (rate?: number) => (rate === undefined ? undefined : `${Math.round(rate * 100)}%`)
 
@@ -40,6 +34,22 @@ function bucketOf(point: ActivityTrendPoint, groupBy: TrendPeriod, view: View): 
   }
   const bucket = names[groupBy]
   return rate ? { ...bucket, title: `${bucket.title} · ${rate}`, note: value } : bucket
+}
+
+/** The column's counts in words, e.g. "3 có mặt, 1 đi trễ". */
+const describe = (point: ActivityTrendPoint, series: ChartSeries<keyof ActivityTrendPoint & string>[]) =>
+  series.filter(({ key }) => point[key]).map(({ key, label }) => `${point[key]} ${label.toLowerCase()}`).join(', ') || 'không có dữ liệu'
+
+/** Period label with its rate on a second line. */
+function PeriodTick({ x, y, payload, buckets }: Readonly<{ x?: number; y?: number; payload?: { index: number }; buckets: Bucket[] }>) {
+  const bucket = payload ? buckets[payload.index] : undefined
+  if (!bucket) return null
+  return (
+    <text x={x} y={y} textAnchor="middle" fontSize={12} fill={colors.textMuted}>
+      <tspan x={x} dy={12}>{bucket.label}</tspan>
+      {bucket.note && <tspan x={x} dy={16}>{bucket.note}</tspan>}
+    </text>
+  )
 }
 
 /**
@@ -65,23 +75,24 @@ export function ActivityTrendCard({
   const view = lockedView ?? ownView
   const trend = useActivityTrend(query)
   const points = trend.data ?? []
-  const series = view === 'attendance' ? attendanceSeries : practiceSeries
+  const series: ChartSeries<keyof ActivityTrendPoint & string>[] = view === 'attendance' ? attendanceSeries : practiceSeries
   const empty = points.every((point) => series.every(({ key }) => point[key] === 0))
+  const buckets = points.map((point) => bucketOf(point, query.groupBy, view))
 
   return (
     <Card
       title={<CardTitle>{title}</CardTitle>}
       extra={
         lockedView === undefined && (
-        <Segmented<View>
-          aria-label="Số liệu của biểu đồ"
-          value={view}
-          onChange={setOwnView}
-          options={[
-            { value: 'attendance', label: 'Điểm danh' },
-            { value: 'practice', label: 'Bài tập' },
-          ]}
-        />
+          <Segmented<View>
+            aria-label="Số liệu của biểu đồ"
+            value={view}
+            onChange={setOwnView}
+            options={[
+              { value: 'attendance', label: 'Điểm danh' },
+              { value: 'practice', label: 'Bài tập' },
+            ]}
+          />
         )
       }
       style={{ marginBottom: spacing.lg, ...style }}
@@ -98,19 +109,45 @@ export function ActivityTrendCard({
               {view === 'attendance' ? 'Chưa có lượt điểm danh nào trong khoảng này.' : 'Chưa có bài tập nào đến hạn trong khoảng này.'}
             </Typography.Text>
           ) : (
-            <Flex vertical gap={spacing.sm}>
-              <StackedBars
-                buckets={points.map((point) => bucketOf(point, query.groupBy, view))}
-                values={points}
-                series={series}
-                compact={compact}
-              />
+            <figure style={{ margin: 0 }}>
+              <div aria-hidden style={{ height: compact ? 220 : 260 }}>
+                <ResponsiveContainer>
+                  <BarChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -16 }} barCategoryGap="24%">
+                    <CartesianGrid vertical={false} stroke={gridStroke} />
+                    <XAxis dataKey="periodStart" interval={0} height={buckets.some((b) => b.note) ? 40 : 24} tickLine={false} axisLine={{ stroke: gridStroke }} tick={<PeriodTick buckets={buckets} />} />
+                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={axisTick} />
+                    <Tooltip
+                      cursor={{ fill: colors.softSurface }}
+                      content={({ active, label }) => {
+                        const index = points.findIndex((point) => point.periodStart === label)
+                        if (!active || index < 0) return null
+                        return (
+                          <ChartTooltipBox
+                            title={buckets[index].title}
+                            rows={series.map(({ key, label: name, color }) => ({ label: name, value: String(points[index][key]), color }))}
+                          />
+                        )
+                      }}
+                    />
+                    <Legend itemSorter={null} iconType="square" iconSize={10} wrapperStyle={{ fontSize: 13 }} formatter={(value) => <span style={{ color: colors.textPrimary }}>{value}</span>} />
+                    {series.map(({ key, label, color }) => (
+                      <Bar key={key} dataKey={key} name={label} stackId="counts" fill={color} stroke={gapStroke} strokeWidth={1} maxBarSize={44} />
+                    ))}
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              {/* The chart in words for screen readers, one line per column. */}
+              <ul className="hm-visually-hidden">
+                {points.map((point, index) => (
+                  <li key={point.periodStart}>{`${buckets[index].title}: ${describe(point, series)}`}</li>
+                ))}
+              </ul>
               <Typography.Text style={{ color: colors.textMuted }}>
                 {view === 'attendance'
                   ? 'Buổi tập tính vào kỳ có giờ bắt đầu; chuyên cần là có mặt và đi trễ trên tổng lượt điểm danh.'
                   : 'Bài tập tính vào kỳ có hạn gửi, theo lần gửi mới nhất của từng ca viên.'}
               </Typography.Text>
-            </Flex>
+            </figure>
           )}
         </Spin>
       )}
