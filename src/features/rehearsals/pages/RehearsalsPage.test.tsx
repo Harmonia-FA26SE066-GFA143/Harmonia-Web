@@ -341,6 +341,85 @@ describe('RehearsalsPage', () => {
     expect(defaults).toHaveBeenCalledWith('p1')
   })
 
+  describe('clash with another session of the choir', () => {
+    const cecilia = { id: 'c1', name: 'Ca đoàn Cecilia', isActive: true }
+    const busy: Rehearsal = { id: 'b1', choirId: 'c1', startAt: at(2, 19), endAt: at(2, 21), locationName: 'Nhà thờ', songs: [], canManage: true }
+    const type = (dialog: HTMLElement, placeholder: string, value: string) => {
+      const input = within(dialog).getByPlaceholderText(placeholder)
+      fireEvent.mouseDown(input)
+      fireEvent.change(input, { target: { value } })
+      fireEvent.keyDown(input, { key: 'Enter' })
+    }
+    const pickTime = (dialog: HTMLElement, from: string, to: string) => {
+      type(dialog, 'Bắt đầu', from)
+      type(dialog, 'Kết thúc', to)
+    }
+    const openNew = async (from: string, to: string) => {
+      renderRehearsals()
+      fireEvent.click(await screen.findByRole('button', { name: /Thêm buổi tập/ }))
+      const dialog = await screen.findByRole('dialog')
+      type(dialog, 'Chọn ngày', dayjs().add(2, 'day').format('DD/MM/YYYY'))
+      pickTime(dialog, from, to)
+      return dialog
+    }
+
+    it('warns as soon as the time overlaps', async () => {
+      vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([cecilia])
+      vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page([busy]))
+      const dialog = await openNew('20:00', '22:00')
+
+      expect(await within(dialog).findByText(/^Ca đoàn Cecilia đã có buổi tập .*19:00–21:00 \(Nhà thờ\)\./)).toBeInTheDocument()
+    })
+
+    it('lets a session start as the other ends', async () => {
+      vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([cecilia])
+      const list = vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page([busy]))
+      const dialog = await openNew('21:00', '22:00')
+      await waitFor(() => expect(list).toHaveBeenCalledWith(expect.objectContaining({ fromDate: dayjs().add(1, 'day').format('YYYY-MM-DD') }), expect.anything()))
+      await act(async () => void (await Promise.all(list.mock.results.map(({ value }) => value))))
+      expect(within(dialog).queryByText(/đã có buổi tập/)).toBeNull()
+    })
+
+    it('counts a joint session only when the choir serves its program', async () => {
+      vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([cecilia])
+      vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page([{ ...busy, choirId: undefined, isJoint: true, eventId: 'p1' }]))
+      const serving = vi.spyOn(choirsApi, 'listEventChoirs').mockResolvedValue([{ choirId: 'c1', name: 'Ca đoàn Cecilia', isActive: true, isLead: true }])
+      const dialog = await openNew('20:00', '22:00')
+      expect(await within(dialog).findByText(/^Ca đoàn đã có buổi tập chung .*19:00–21:00 \(Nhà thờ\)\./)).toBeInTheDocument()
+      expect(serving).toHaveBeenCalledWith('p1')
+    })
+
+    it('says nothing about another choir or a joint session of other choirs', async () => {
+      vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([cecilia])
+      const list = vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(
+        page([{ ...busy, choirId: 'c2' }, { ...busy, id: 'b2', choirId: undefined, isJoint: true, eventId: 'p1' }]),
+      )
+      const serving = vi.spyOn(choirsApi, 'listEventChoirs').mockResolvedValue([{ choirId: 'c2', name: 'Ca đoàn Phaolô', isActive: true, isLead: true }])
+      const dialog = await openNew('20:00', '22:00')
+      const day = dayjs().add(2, 'day')
+      await waitFor(() =>
+        expect(list).toHaveBeenCalledWith(
+          { fromDate: day.subtract(1, 'day').format('YYYY-MM-DD'), toDate: day.add(1, 'day').format('YYYY-MM-DD') },
+          expect.anything(),
+        ),
+      )
+      await waitFor(() => expect(serving).toHaveBeenCalledWith('p1'))
+      expect(within(dialog).queryByText(/đã có buổi tập/)).toBeNull()
+    })
+
+    it('does not count the session being edited against itself', async () => {
+      vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([cecilia])
+      vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page([busy, { ...busy, id: 'b2', startAt: at(2, 14), endAt: at(2, 16) }]))
+      renderRehearsals()
+      fireEvent.click((await screen.findAllByRole('button', { name: /^Sửa buổi tập/ }))[0])
+      const dialog = await screen.findByRole('dialog')
+      pickTime(dialog, '15:00', '20:00')
+      // Overlaps its own saved time and the other session: only the other one is named.
+      expect(await within(dialog).findByText(/đã có buổi tập .*14:00–16:00/)).toBeInTheDocument()
+      expect(within(dialog).queryByText(/đã có buổi tập .*19:00–21:00/)).toBeNull()
+    })
+  })
+
   it('requires the choir, date and time only', async () => {
     vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([
       { id: 'c1', name: 'Ca đoàn Cecilia', isActive: true },

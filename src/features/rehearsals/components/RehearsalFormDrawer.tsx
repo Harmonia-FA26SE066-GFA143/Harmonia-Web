@@ -1,4 +1,4 @@
-import { App, Button, Checkbox, DatePicker, Flex, Input, Select, TimePicker, type RefSelectProps } from 'antd'
+import { Alert, App, Button, Checkbox, DatePicker, Flex, Input, Select, TimePicker, type RefSelectProps } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useRef, useState, type Ref } from 'react'
 import { choirNotServingMessage, isPlanningDirector, useChoirs, useEventChoirs } from '@/features/choirs'
@@ -8,7 +8,8 @@ import { useCatalogOptions } from '@/features/system-categories'
 import { requestFailureMessage } from '@/lib/api/errors'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { component, spacing } from '@/styles/tokens'
-import { useDefaultSongs } from '../hooks/useRehearsals'
+import { useAllRehearsals, useDefaultSongs } from '../hooks/useRehearsals'
+import { formatRehearsalTime } from '../rehearsalFormat'
 import { endsAfterMass, massStartsAt, type Rehearsal, type RehearsalValues } from '../types'
 import { CANCEL_LABEL, CREATE_REHEARSAL_LABEL, Form, FormDrawer, Icon, SELECT_POPUP_PROPS } from '@/shared/ui'
 
@@ -231,6 +232,55 @@ function JointOption({ eventId }: Readonly<{ eventId: string }>) {
 }
 
 /**
+ * Another session of the same choir at the chosen time, said before saving (owner 2026-12-13). The backend decides:
+ * it refuses such a save (REHEARSAL_CHOIR_TIME_CONFLICT, RehearsalRepository.HasChoirConflictAsync), also for a choir
+ * of a joint session whose own sessions this director cannot see, so this only warns and never blocks.
+ */
+function ClashNotice({ rehearsal }: Readonly<{ rehearsal?: Rehearsal }>) {
+  const date: Dayjs | null | undefined = Form.useWatch('date')
+  const time: [Dayjs, Dayjs] | null | undefined = Form.useWatch('time')
+  const eventId: string | undefined = Form.useWatch('eventId')
+  const pickedChoirId: string | undefined = Form.useWatch('choirId')
+  const pickedJoint: boolean | undefined = Form.useWatch('isJoint')
+  const isJoint = rehearsal ? rehearsal.isJoint : Boolean(pickedJoint && eventId)
+  const ownChoirId = rehearsal ? rehearsal.choirId : pickedChoirId
+
+  const start = date && time && withTime(date, time[0])
+  const end = date && time && withTime(date, time[1])
+  // The backend checks an edit only when its time changes.
+  const unchanged = rehearsal && start?.isSame(dayjs(rehearsal.startAt)) && end?.isSame(dayjs(rehearsal.endAt))
+  // A day each side: the filter takes parish dates, the form the user's clock.
+  const around = useAllRehearsals(
+    { fromDate: date?.subtract(1, 'day').format('YYYY-MM-DD'), toDate: date?.add(1, 'day').format('YYYY-MM-DD') },
+    Boolean(start && end),
+  )
+  const overlapping =
+    start && end && !unchanged
+      ? (around.data?.items ?? []).filter((item) => item.id !== rehearsal?.id && start.isBefore(item.endAt) && end.isAfter(item.startAt))
+      : []
+  // ponytail: only the first joint session at that time is looked at; check each if two can ever overlap again.
+  const joint = overlapping.find((item) => item.isJoint)
+  const choirs = useChoirs()
+  const gathered = useEventChoirs(isJoint ? eventId : undefined)
+  const jointServing = useEventChoirs(joint?.eventId)
+  const choirIds = isJoint ? (gathered.data ?? []).map((choir) => choir.choirId) : [ownChoirId]
+
+  const own = overlapping.find((item) => item.choirId && choirIds.includes(item.choirId))
+  const jointClashes = jointServing.data?.some((choir) => choirIds.includes(choir.choirId))
+  const clash = own ?? (jointClashes ? joint : undefined)
+  if (!clash) return null
+  const choirName = choirs.data?.find((choir) => choir.id === clash.choirId)?.name ?? 'Ca đoàn'
+  return (
+    <Alert
+      type="warning"
+      showIcon
+      style={{ marginBottom: spacing.md }}
+      title={`${choirName} đã có buổi tập ${clash.isJoint ? 'chung ' : ''}${formatRehearsalTime(clash)}${clash.locationName ? ` (${clash.locationName})` : ''}. Vui lòng chọn giờ khác để lưu được.`}
+    />
+  )
+}
+
+/**
  * Create or edit a rehearsal (FE-26) as Harmonia-BE takes it: a new one belongs to one of the director's choirs (D8,
  * required, fixed afterwards); date and time required; program, worship location, songs and note (≤ 500) optional.
  * Editing saves the details, then the songs.
@@ -405,6 +455,7 @@ export function RehearsalFormDrawer({
             <TimePicker.RangePicker {...PICKER_POPUP_PROPS} format="HH:mm" minuteStep={5} placeholder={['Bắt đầu', 'Kết thúc']} style={{ width: '100%' }} />
           </Form.Item>
         </Flex>
+        <ClashNotice rehearsal={rehearsal} />
         <Form.Item label="Địa điểm" name="locationId">
           <Select {...SELECT_POPUP_PROPS} allowClear showSearch optionFilterProp="label" placeholder="Chọn nơi tập" options={locationOptions} />
         </Form.Item>

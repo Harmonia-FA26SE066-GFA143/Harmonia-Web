@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { Button, Input, Select } from 'antd'
+import { Button, Input, Select, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { describe, expect, it } from 'vitest'
 import { Form } from './Form'
@@ -194,5 +194,23 @@ describe('Form', () => {
     fireEvent.click(await screen.findByTitle('Kinh Hòa Bình'))
     await waitFor(() => expect(screen.queryByText('Vui lòng chọn bài hát.')).toBeNull())
     expect(screen.getByText('Vui lòng nhập địa điểm.')).toBeInTheDocument()
+  })
+
+  it('keeps Enter in a date or time box from submitting the form; in a text box it still does', () => {
+    render(
+      <Form>
+        <Form.Item label="Giờ tập" name="time">
+          <TimePicker placeholder="Chọn giờ" />
+        </Form.Item>
+        <Form.Item label="Ghi chú" name="note">
+          <Input />
+        </Form.Item>
+        <Button htmlType="submit">Lưu</Button>
+      </Form>,
+    )
+
+    // fireEvent answers false once the default action (the browser's implicit submit) is prevented.
+    expect(fireEvent.keyDown(screen.getByPlaceholderText('Chọn giờ'), { key: 'Enter' })).toBe(false)
+    expect(fireEvent.keyDown(screen.getByLabelText('Ghi chú'), { key: 'Enter' })).toBe(true)
   })
 })
