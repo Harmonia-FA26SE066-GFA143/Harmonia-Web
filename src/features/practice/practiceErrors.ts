@@ -9,10 +9,10 @@ const messages: Record<string, string> = {
   PRACTICE_SUBMISSION_NOT_REVIEWED: 'Bản thu chưa có kết quả; hãy chọn Đạt yêu cầu hoặc Cần tập thêm trước khi nhận xét thêm.',
   PRACTICE_SUBMISSION_CONFLICT: 'Bản thu vừa thay đổi. Thông tin đã được tải lại.',
   // Automatic scoring (BE 5dc9d03).
-  PRACTICE_AUDIO_UNREADABLE: 'Không đánh giá tự động được: bản thu không đọc được hoặc có quá ít tiếng hát.',
+  PRACTICE_AUDIO_UNREADABLE: 'Không đánh giá tự động được: bản thu không đọc được hoặc có quá ít âm thanh.',
   PRACTICE_REFERENCE_MISSING: 'Không đánh giá tự động được: bài tập chưa gắn bản mẫu MIDI.',
-  // BE d721092: a member who receives the assignment only through an instrument skill is not scored automatically.
-  PRACTICE_SCORING_NOT_SUPPORTED: 'Không đánh giá tự động bản thu nhạc cụ. Hãy nghe và nhận xét như bình thường.',
+  // BE efb7e02: an assignment of kind Other has nothing the scorer can measure.
+  PRACTICE_SCORING_NOT_APPLICABLE: 'Bài tập loại “Khác” không đánh giá tự động. Hãy nghe và nhận xét như bình thường.',
   EXTERNAL_STORAGE_FAILED: 'Không tải được tệp âm thanh hoặc bản mẫu để đánh giá tự động. Vui lòng thử lại.',
   PRACTICE_DUE_DATE_IN_PAST: 'Hạn gửi bản thu phải sau thời điểm hiện tại.',
   // BE 47a05a9: an assignment for an event is due before the Mass starts.

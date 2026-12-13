@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useFlipList } from '@/shared/motion'
 import { Icon, MATERIAL_LABELS, paginationTotal, visuallyHidden } from '@/shared/ui'
 import { materialKinds, songMeta, usageText } from '../songCard'
-import type { Song } from '../types'
+import { songParts, type Song } from '../types'
 
 /**
  * A plain sheet where the score's first page would be when no score has been uploaded yet.
@@ -69,8 +69,6 @@ export interface SongCardGridProps {
   total: number
   loading?: boolean
   selectedId?: string
-  /** Mass part per song, when the slot filter or the next Mass's list gives one; the song list itself has none. */
-  partOf: (song: Song) => string | undefined
   /** Changes when the filters change, so the cards rise in again. */
   animationKey: string
   onSelect: (song: Song) => void
@@ -83,14 +81,14 @@ export interface SongCardGridProps {
  * title, credits, materials as filled or empty dots with words, and how often the song was sung. A card picks the song
  * for the quick look beside the grid.
  */
-export function SongCardGrid({ songs, page, pageSize, total, loading, selectedId, partOf, onSelect, onOpen, onPageChange }: Readonly<SongCardGridProps>) {
+export function SongCardGrid({ songs, page, pageSize, total, loading, selectedId, onSelect, onOpen, onPageChange }: Readonly<SongCardGridProps>) {
   const renderedIdsKey = songs.map((song) => song.id).join(',')
   const listRef = useFlipList<HTMLUListElement>(renderedIdsKey)
   return (
     <Spin spinning={loading}>
       <ul ref={listRef} className="song-cards hm-stagger" aria-label="Bài hát">
         {songs.map((song, index) => {
-          const part = partOf(song)
+          const part = songParts(song)
           return (
             <li key={song.id} data-row-key={song.id}>
               <button

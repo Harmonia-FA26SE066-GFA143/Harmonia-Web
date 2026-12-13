@@ -6,6 +6,7 @@ import type {
   MemberProgress,
   ParticipationStatus,
   PracticeAssignment,
+  PracticeKind,
   PracticeStatus,
   PracticeSubmission,
   ReviewResult,
@@ -45,6 +46,7 @@ interface PracticeAssignmentDto {
   title: string
   instruction: string | null
   scope: ApiScope
+  kind?: PracticeKind
   dueDate: string
   skillIds: string[]
   memberIds: string[]
@@ -185,9 +187,11 @@ export interface AssignmentEdit {
   instruction?: string
   /** ISO time, after now (PRACTICE_DUE_DATE_IN_PAST). */
   dueDate: string
+  /** Left out keeps the current kind (BE efb7e02). */
+  kind?: PracticeKind
 }
 
-/** Changes title, instruction or due date (PUT api/practice-assignments/{id}, BE B59). */
+/** Changes title, instruction, due date or kind (PUT api/practice-assignments/{id}, BE B59). */
 export async function updateAssignment(id: string, values: AssignmentEdit): Promise<void> {
   await apiRequest<unknown>(`/api/practice-assignments/${id}`, { method: 'PUT', body: JSON.stringify(values) })
 }

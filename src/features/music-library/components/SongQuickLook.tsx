@@ -7,7 +7,7 @@ import { AnimatedSwap, LiveWaveformEq } from '@/shared/motion'
 import { CREATE_ASSIGNMENT_LABEL, Icon, MATERIAL_LABELS, type IconName } from '@/shared/ui'
 import { useSongMaterials } from '../hooks/useSongs'
 import { songListState } from '../songFilters'
-import { isPlayableAudio, type MaterialKind, type Song, type SongMaterial } from '../types'
+import { isPlayableAudio, songParts, type MaterialKind, type Song, type SongMaterial } from '../types'
 import { LearningProgressDrawer } from './LearningProgressDrawer'
 import { materialKinds, songMeta, usageText } from '../songCard'
 import { ScorePage } from './SongCardGrid'
@@ -31,7 +31,8 @@ function materialAction(kind: MaterialKind, count: number) {
  * The picked song beside the grid (artifact SongLibraryPage, quick look): its score page, number and part, credits,
  * the sample audio when it has one, its materials by kind, how often it was sung, and the ways on.
  */
-export function SongQuickLook({ song, number, part }: Readonly<{ song: Song; number: number; part?: string }>) {
+export function SongQuickLook({ song, number }: Readonly<{ song: Song; number: number }>) {
+  const part = songParts(song)
   const { search } = useLocation()
   const navigate = useNavigate()
   // Real links (open in a new tab works), followed in the app on a plain click.
