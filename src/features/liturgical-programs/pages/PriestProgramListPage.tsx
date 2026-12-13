@@ -3,9 +3,10 @@ import { useMemo, useState } from 'react'
 import { generatePath, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { vietnamToday } from '@/lib/api/dates'
-import { CANCEL_LABEL, EmptyState, EmptyWeek, ErrorState, Icon, NoFilterResults, PageHeader, SectionSkeleton } from '@/shared/ui'
+import { CANCEL_LABEL, EmptyState, EmptyWeek, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing } from '@/styles/tokens'
 import { EventFilterBar } from '../components/EventFilterBar'
+import { NoEventResults } from '../components/NoEventResults'
 import { GenerateEventsButton } from '../components/GenerateEventsButton'
 import { EventPreview } from '../components/EventPreview'
 import { EventTable } from '../components/EventTable'
@@ -133,11 +134,11 @@ export function PriestProgramListPage() {
           error={events.isError}
           style={{ marginBottom: spacing.lg }}
         />
-        <div className="hm-split">
+        <div className={picked ? 'hm-split' : undefined}>
         <Card styles={{ body: { padding: 0 } }}>
           {total === 0 ? (
             <div style={{ padding: spacing.lg }}>
-              <NoFilterResults onClearFilters={resetFilters} />
+              <NoEventResults filters={filters} today={today} onShowAll={resetFilters} />
             </div>
           ) : (
             <>

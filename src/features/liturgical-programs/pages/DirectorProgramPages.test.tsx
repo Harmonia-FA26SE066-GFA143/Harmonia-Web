@@ -74,6 +74,17 @@ describe('DirectorProgramListPage', () => {
     expect(await screen.findByTestId('location')).toHaveTextContent('/director/library')
   })
 
+  it('says no Mass is coming while the list is on its default range', async () => {
+    vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(programPage())
+    vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([{ id: 'c1', name: 'Ca đoàn Cecilia', isActive: true, directorId: 'u1' }])
+    renderPage(<DirectorProgramListPage />, '/director/programs')
+
+    expect(await screen.findByRole('heading', { name: 'Chưa có lễ nào sắp tới' })).toBeInTheDocument()
+    // Every date, and still nothing: the parish has no Mass at all.
+    fireEvent.click(screen.getByRole('button', { name: 'Xem tất cả lễ' }))
+    expect(await screen.findByRole('heading', { name: 'Chưa có lễ nào' })).toBeInTheDocument()
+  })
+
   it('filters through the shared bar and reads missing cells as "Chưa cập nhật"', async () => {
     vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(programPage(program))
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue(program)

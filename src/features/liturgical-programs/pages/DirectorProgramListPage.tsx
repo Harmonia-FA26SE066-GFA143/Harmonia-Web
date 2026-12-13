@@ -5,9 +5,10 @@ import { paths } from '@/app/router/paths'
 import { NoChoirNotice } from '@/features/choirs'
 import { vietnamToday } from '@/lib/api/dates'
 import { AnimatedSwap } from '@/shared/motion'
-import { EmptyState, EmptyWeek, ErrorState, NoFilterResults, PageHeader, SectionSkeleton } from '@/shared/ui'
+import { EmptyState, EmptyWeek, ErrorState, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
 import { EventFilterBar } from '../components/EventFilterBar'
+import { NoEventResults } from '../components/NoEventResults'
 import { ProgramPreview } from '../components/ProgramPreview'
 import { ProgramTable } from '../components/ProgramTable'
 import { usePrograms } from '../hooks/usePrograms'
@@ -85,11 +86,11 @@ export function DirectorProgramListPage() {
           error={programs.isError}
           style={{ marginBottom: spacing.lg }}
         />
-        <div className="hm-split">
+        <div className={picked ? 'hm-split' : undefined}>
           <Card styles={{ body: { padding: 0 } }}>
             {total === 0 ? (
               <div style={{ padding: spacing.lg }}>
-                <NoFilterResults onClearFilters={resetFilters} />
+                <NoEventResults filters={filters} today={today} onShowAll={resetFilters} />
               </div>
             ) : (
               <ProgramTable

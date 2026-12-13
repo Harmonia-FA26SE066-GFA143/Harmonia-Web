@@ -54,6 +54,17 @@ describe('PriestProgramListPage', () => {
     expect(screen.getByRole('button', { name: /Tạo từ giờ lễ cố định/ })).toBeInTheDocument()
   })
 
+  it('says no Mass is coming, not "no results", until the Priest filters', async () => {
+    const list = vi.spyOn(eventsApi, 'listEvents').mockImplementation(async (filters) => page(filters.fromDate ? [] : events))
+    renderPage(<PriestProgramListPage />, '/priest/programs')
+
+    expect(await screen.findByRole('heading', { name: 'Chưa có lễ nào sắp tới' })).toBeInTheDocument()
+    expect(list).toHaveBeenLastCalledWith({ fromDate: vietnamToday() }, { pageNumber: 1, pageSize: 20 })
+    expect(screen.queryByRole('heading', { name: 'Không tìm thấy kết quả phù hợp' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Xem tất cả lễ' }))
+    expect(await within(await screen.findByRole('table')).findByText('Lễ Bổn mạng')).toBeInTheDocument()
+  })
+
   it('lists one page of events with place, time and status, and opens one', async () => {
     vi.spyOn(eventsApi, 'listEvents').mockResolvedValue(page(events))
     renderPage(<PriestProgramListPage />, '/priest/programs')
