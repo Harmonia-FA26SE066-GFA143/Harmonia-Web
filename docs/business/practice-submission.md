@@ -54,4 +54,10 @@ Whether a submission made before the deadline but not reviewed by then is Overdu
 - **Instrument recordings (`efb7e02`):** `recordingKind` = `Instrument` carries `chordScore`, with `pitchScore` and `trackName` null (`PracticeAudioScoreResponse.cs`). New issues: `WrongChord` (% of chords), `Stopped` (seconds), `KeyShift` (signed semitones, costs no points). Web shows "hợp âm" instead of "cao độ" and the key shift as a warning.
 - **Holding the own part (`2e36915`):** a singer is scored against the track named after one of their approved voice parts; `matchedTrackName` and the `WrongPart` issue say when another part fits clearly better (`PracticeAudioScorer.cs:117-149`). Web warns the Choir Director and names both parts.
 - **Rhythm (`ca7b275`):** an evenly faster or slower recording no longer loses rhythm points. No Web change.
-- **How far the score can be trusted (tried on the deployed API, 2026-12-13):** coverage is not part of it, so a few correct seconds earn 100 (backlog B89). Web shows the score as a reference only, with a warning, below 30% coverage (the Web's choice), says the AI comment is written to the member (B93), and says when there is none (B92).
+- **How far the score can be trusted (tried on the deployed API, 2026-12-13):** Web shows the score as a reference only, with a note, below 30% coverage (the Web's choice).
+
+## Re-checked at BE `main@3d32604` (2026-12-13)
+
+- **Score (`886a94d`)**: weighted by the coverage (`PracticeAudioScorer.cs:572`); a song sung in another key is compared in that key and reported as `KeyShift`. `aiComment` is written for whoever asked, `aiCommentError` says why it is missing. Web shows both, and warns on `isTrackVoicePartUnknown` (`bf904ac`).
+- **Passage (`bf904ac`)** and **measure statistics (`ee471be`)**: not on the Web yet (backlog B91, B95). A score the passage was chosen on and replaced since answers 409 `PRACTICE_REFERENCE_CHANGED`, which the Web explains.
+- The analysis of a Choir Director's scoring is now stored with the submission (`PracticeSubmissionService.cs`); the score itself is still not.

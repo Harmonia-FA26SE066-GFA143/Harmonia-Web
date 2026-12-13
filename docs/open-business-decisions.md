@@ -42,7 +42,7 @@ Stored in the business files (`roles-permissions.md`, `choir-skills.md`, `liturg
 - **Song classification and three-tier roster** (BE `d1ca63e`): the Web follows the BE, delivered in three PRs (Web #223 Admin and library, #225 song suggestions, #227 roster tiers). The BE answered the Web's questions on 2026-10-26 (extra people per song, replacing after early finalization, earlier data kept, theme tree rules, suggestion ranking).
 
 - **Suggestion ranking** (decided 2026-10-27): keep the BE's order, never-sung songs first at equal score (`SongSuggestionService.cs:53`). The Web shows how often and when each song was sung, so the director weighs a familiar song against a fresh one.
-- **Vocal parts at the whole-service level** (decided 2026-10-27): keep them. The BE pre-fills song requirements without the vocal parts but accepts any skill as a whole-service requirement; the Web offers the vocal parts there, which covers Report 1 FE-35 / FE-37 (singers per vocal part, warnings for missing vocal skills). Superseded by the owner decision of 2026-12-11 below once the BE does B84.
+- **Vocal parts at the whole-service level** (decided 2026-10-27): keep them. The BE pre-fills song requirements without the vocal parts but accepts any skill as a whole-service requirement; the Web offers the vocal parts there, which covers Report 1 FE-35 / FE-37 (singers per vocal part, warnings for missing vocal skills). Superseded: since BE `886a94d` voice parts are staffed per song only (owner decision of 2026-12-11 below).
 - **Overlapping events** (decided 2026-10-27): the BE should refuse to assign a member to two events at overlapping times; requested as tbd-backlog B40.
 
 ## Owner decisions 2026-11-07
