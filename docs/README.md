@@ -29,8 +29,16 @@ Còn mở (đối chiếu `2e36915`, 2026-12-13):
 
 - **B84** — Khi lưu danh sách bài, chép các bè hát bắt buộc (Nam trầm, Nữ trầm, Nam cao, Nữ cao) của bài sang số người cần **của từng bài**. Hiện BE cố ý bỏ nhóm Hát (`SongListRepository.cs:99`). Chốt phần cả buổi lễ vẫn chỉ gồm nhạc cụ; bè chốt cùng các bài.
 - **B85** — Gợi ý phân công điền theo thứ tự ưu tiên kỹ năng: nhạc cụ → bè trầm (Nam trầm, Nữ trầm) → bè cao (Nam cao, Nữ cao) → Đơn ca, Đáp ca, Hỗ trợ điều phối; trong cùng mức, chỗ ít người đủ điều kiện điền trước. Đề xuất một số ưu tiên trên kỹ năng do Quản trị viên đặt.
-- **B86** (phần còn lại, làm sau) — Ghép tối ưu có trọng số thay cho điền lần lượt từng chỗ, để không báo thiếu người khi thật ra đủ. Phần xoay vòng theo kỹ năng giữa các lễ đã xong ở `43899d5`.
+- **B86** (phần còn lại, làm sau) — Ghép tối ưu có trọng số thay cho điền lần lượt từng chỗ, kèm luật mỗi người một bè trong một bài. Hiện một người có thể bị xếp hai bè của cùng một bài, nên chỗ thiếu thật bị che mất. Phần xoay vòng theo kỹ năng giữa các lễ đã xong ở `43899d5`.
 - **B82** — Bản ghi minh chứng kỹ năng tới đúng 100 MB như BE công bố phải lưu được, hoặc giới hạn công bố khớp với giới hạn kho lưu trữ. Trên Azure, tệp đúng 100 MB trả `500 INTERNAL_ERROR` (giới hạn vẫn ở `MemberSkillService.cs:28`, `MemberSkillsController.cs:22`).
+- **B89–B95** (chấm bài luyện tập tự động, thử trên API đã deploy ngày 2026-12-13; số liệu ở cuối `tbd-backlog.md`):
+  - **B89**: tính độ phủ vào điểm. Hiện hát đúng 3 giây được 100 điểm, ngân một nốt được 70.
+  - **B90**: nhận ra lệch tông khi hát, như đã làm với nhạc cụ. Hiện hát đúng cả bài nhưng cao hơn 2 nửa cung chỉ được 41 điểm.
+  - **B91**: cho chọn đoạn cần tập (từ ô nhịp tới ô nhịp) khi giao bài.
+  - **B92**: `aiComment` lúc có lúc không (3 trong 4 lần thử trả `null`); nhờ xem log Gemini và trả kèm lý do.
+  - **B93**: Ca trưởng chấm bài nhưng lời AI lại nói với ca viên ("bạn"). Cần viết theo người yêu cầu chấm.
+  - **B94**: bè trong bản nhạc tên "P1" thì không so được với bè của ca viên.
+  - **B95** (làm sau B89–B91): bản đồ đoạn hay sai. Lưu kết quả chấm và đếm theo ô nhịp, theo bè xem bao nhiêu ca viên hát lệch, để Ca trưởng biết đoạn nào cần tập lại. Chỉ trả số lượng, không nêu tên.
 
 Đã xong ở đợt 12–13/12, Web đã nối:
 
@@ -57,7 +65,6 @@ Các việc BE cần xem (không phải mục backlog, chi tiết ở cuối `tb
 - `POST api/event-participations/confirm-all` không kiểm tra sự kiện đã qua (có chủ ý, để demo). Owner quyết ngày 2026-12-04: giữ như vậy; Web vẫn hiện nút "Xác nhận hộ" sau lễ, kèm nhắc "chỉ nên dùng khi chạy thử". BE không cần đổi.
 - Quy ước giờ (owner 2026-12-04, chi tiết ở `api-conventions.md`): ngày + giờ của sự kiện là giờ giáo xứ, Web đọc là `+07:00` trước khi so với `DateTime` (giờ kết thúc buổi tập, hạn nộp bài).
 - Changelog BE (`docs/api-changelog.md`, mục mới nhất 2026-11-18) còn thiếu: bỏ `level` kỹ năng, thêm `gender` kỹ năng, yêu cầu vào ca đoàn, duyệt nhiều/gán kỹ năng, `preferredChoirId`, `isPassed`, `PRACTICE_ASSIGNMENT_NO_RECIPIENTS`, và các thay đổi của `1040339` (huỷ lễ xoá buổi tập/bài luyện, gỡ ca viên khỏi lễ sắp tới, ghi chú duyệt tối đa 1000 ký tự).
-- Trên API đã deploy (2026-11-07), mọi bài tập hiện có đều chưa gắn bản mẫu MIDI nên chấm tự động trả `PRACTICE_REFERENCE_MISSING`; cần một bài tập có MIDI để thử điểm thật.
 - Trên API đã deploy, ngày phụng vụ nào cũng còn `color = null`; cần Cha xứ đồng bộ lại năm 2026 thì Web mới hiện màu theo ngày.
 - Trích lời bằng AI: BE đã tăng thời gian chờ và ghi lỗi Gemini vào log (`e6cf8dd`); Web chưa thử lại trên API đã deploy.
 
