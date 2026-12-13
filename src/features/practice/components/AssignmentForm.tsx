@@ -15,7 +15,7 @@ import { useCreateAssignment, useUpcomingEvents } from '../hooks/usePractice'
 import { practiceErrorMessage } from '../practiceErrors'
 import { formatEventOption } from '../practiceFormat'
 import { MaterialPicker } from './MaterialPicker'
-import type { AssignmentScope, AssignmentValues } from '../types'
+import { practiceKindLabels, practiceKindOptions, type AssignmentScope, type AssignmentValues } from '../types'
 import { CANCEL_LABEL, CREATE_ASSIGNMENT_LABEL, EmptyCell, Form, Icon, PROGRAM_NOUN, SELECT_POPUP_PROPS, voicePartName } from '@/shared/ui'
 
 interface FormValues extends Omit<AssignmentValues, 'dueDate'> {
@@ -79,6 +79,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
   const urlProgramId = params.get('programId') ?? params.get('eventId') ?? undefined
   const [form] = Form.useForm<FormValues>()
   const scope = Form.useWatch('scope', form)
+  const kind = Form.useWatch('kind', form) ?? 'Any'
   const songId = Form.useWatch('songId', form)
   const choirId = Form.useWatch('choirId', form)
   const create = useCreateAssignment()
@@ -209,7 +210,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
     <Form<FormValues>
       form={form}
       layout="vertical"
-      initialValues={{ scope: 'all', eventId: urlProgramId, songId: params.get('songId') ?? undefined, choirId: defaultChoirId }}
+      initialValues={{ scope: 'all', kind: 'Any', eventId: urlProgramId, songId: params.get('songId') ?? undefined, choirId: defaultChoirId }}
       onFinish={handleFinish}
       onValuesChange={() => setDirty(true)}
     >
@@ -350,6 +351,9 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
             <Form.Item label="Hướng dẫn" name="instruction" rules={[{ max: 1000, message: 'Tối đa 1000 ký tự.' }]}>
               <Input.TextArea rows={3} showCount maxLength={1000} placeholder="Ví dụ: Nghe kỹ đoạn chuyển giọng ở câu 2 và giữ đều nhịp." />
             </Form.Item>
+            <Form.Item label="Loại bài tập" name="kind" extra="Quyết định cách đánh giá tự động bản thu. “Không chỉ định” dựa theo kỹ năng của ca viên; “Khác” (đọc Thánh vịnh, bắt nhịp…) không đánh giá tự động.">
+              <Radio.Group optionType="button" buttonStyle="solid" options={practiceKindOptions} />
+            </Form.Item>
           </section>
           <section className="hm-form-section">
             <p className="hm-rubric">3. Người nhận</p>
@@ -437,6 +441,8 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               <dd>{recipientText(scope, recipients, skillNames)}</dd>
               <dt>Bài hát</dt>
               <dd>{songTitle ?? 'Không gắn bài hát'}</dd>
+              <dt>Loại bài tập</dt>
+              <dd>{practiceKindLabels[kind]}</dd>
               <dt>Tài liệu</dt>
               <dd>{materialIds?.length ? `${materialIds.length} tài liệu gửi kèm` : 'Không gửi kèm'}</dd>
               <dt>Hạn gửi bản thu</dt>

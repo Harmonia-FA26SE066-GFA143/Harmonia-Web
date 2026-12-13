@@ -161,6 +161,65 @@ describe('PracticePage', () => {
     expect(within(dialog).getByRole('button', { name: 'Đánh giá lại' })).toBeInTheDocument()
   })
 
+  it('scores an instrument by its chords and names a key shift as a warning, not a stretch (BE efb7e02)', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.spyOn(practiceApi, 'scoreSubmission').mockResolvedValue({
+      score: 76,
+      pitchScore: null,
+      chordScore: 80,
+      rhythmScore: 70,
+      coveragePercent: 95,
+      trackName: null,
+      recordingKind: 'Instrument',
+      issues: [
+        { startSeconds: 0, endSeconds: 92.4, kind: 'KeyShift', amount: -2 },
+        { startSeconds: 20, endSeconds: 25, kind: 'WrongChord', amount: 40 },
+        { startSeconds: 30, endSeconds: 33.2, kind: 'Stopped', amount: 3.2 },
+      ],
+    })
+    renderPractice()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    const dialog = within(await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / }))
+    fireEvent.click(await dialog.findByRole('button', { name: 'Đánh giá tự động' }))
+
+    expect(await dialog.findByText(/hợp âm 80 · nhịp 70 · chơi được 95% bản mẫu/)).toBeInTheDocument()
+    expect(dialog.queryByText(/null/)).toBeNull()
+    expect(dialog.getByText('Cả bản thu thấp hơn bản mẫu 2 nửa cung. Điểm không bị trừ vì lệch tông.')).toBeInTheDocument()
+    expect(dialog.getAllByRole('listitem').map((item) => item.textContent)).toEqual(
+      expect.arrayContaining(['00:20–00:25: sai 40% hợp âm', '00:30–00:34: dừng 3,2 giây']),
+    )
+    expect(dialog.queryByText(/^00:00–/)).toBeNull()
+  })
+
+  it('warns when the member sings another part, and says an "Khác" assignment is not scored (BE 2e36915)', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.spyOn(practiceApi, 'scoreSubmission')
+      .mockResolvedValueOnce({
+        score: 41,
+        pitchScore: 35,
+        rhythmScore: 55,
+        coveragePercent: 90,
+        trackName: 'Tenor',
+        recordingKind: 'Vocal',
+        matchedTrackName: 'Bass',
+        issues: [{ startSeconds: 0, endSeconds: 60, kind: 'WrongPart', amount: 30 }],
+      })
+      .mockRejectedValueOnce(new ApiError(422, { code: 'PRACTICE_SCORING_NOT_APPLICABLE' }))
+    renderPractice()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    const dialog = within(await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / }))
+    fireEvent.click(await dialog.findByRole('button', { name: 'Đánh giá tự động' }))
+    expect(await dialog.findByText('Có vẻ ca viên đang hát theo bè Bass, không phải bè Tenor.')).toBeInTheDocument()
+    expect(dialog.queryByRole('list', { name: 'Đoạn lệch so với bản mẫu' })).toBeNull()
+
+    fireEvent.click(await dialog.findByRole('button', { name: 'Đánh giá lại' }))
+    expect(await dialog.findByText('Bài tập loại “Khác” không đánh giá tự động. Hãy nghe và nhận xét như bình thường.')).toBeInTheDocument()
+  })
+
   it('explains why a recording cannot be scored, and scores again on request', async () => {
     vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
     vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
@@ -177,7 +236,7 @@ describe('PracticePage', () => {
 
     fireEvent.click(scoreButton)
     expect(
-      await within(dialog).findByText('Không đánh giá tự động được: bản thu không đọc được hoặc có quá ít tiếng hát.'),
+      await within(dialog).findByText('Không đánh giá tự động được: bản thu không đọc được hoặc có quá ít âm thanh.'),
     ).toBeInTheDocument()
 
     await waitFor(() => expect(scoreButton).toBeEnabled())
@@ -370,6 +429,9 @@ describe('PracticePage', () => {
     const audio = screen.getByLabelText(/^Âm thanh mẫu/)
     expect(audio).toHaveAttribute('type', 'checkbox')
     fireEvent.click(audio)
+    // BE efb7e02: the kind decides the automatic scoring; "Không chỉ định" unless the Director says.
+    expect(screen.getByRole('radio', { name: 'Không chỉ định' })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: 'Nhạc cụ' }))
     const due = screen.getByPlaceholderText('Chọn ngày giờ')
     fireEvent.mouseDown(due)
     fireEvent.change(due, { target: { value: '20/12/2030 18:00' } })
@@ -377,7 +439,7 @@ describe('PracticePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Giao bài tập/ }))
 
     await waitFor(() => expect(create).toHaveBeenCalled())
-    expect(create.mock.calls[0][0]).toMatchObject({ choirId: 'c1', songId: 's1', materialIds: ['m1', 'm2'] })
+    expect(create.mock.calls[0][0]).toMatchObject({ choirId: 'c1', songId: 's1', materialIds: ['m1', 'm2'], kind: 'Instrument' })
   })
 
   it('offers MIDI and MusicXML materials as downloads, not as a tab to open', async () => {
@@ -602,6 +664,7 @@ describe('PracticePage', () => {
       id: 'as-utc',
       title: 'Bài tập UTC',
       scope: 'all' as const,
+      kind: 'Vocal' as const,
       dueDate: '2099-12-01T10:00:00',
       skillIds: [],
       memberIds: [],
@@ -614,10 +677,13 @@ describe('PracticePage', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Xem chi tiết Bài tập UTC' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
+    expect(await screen.findByRole('radio', { name: 'Giọng hát' })).toBeChecked()
+    fireEvent.click(screen.getByRole('radio', { name: 'Khác' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Lưu thay đổi' }))
 
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith('as-utc', {
+        kind: 'Other',
         title: 'Bài tập UTC',
         instruction: undefined,
         dueDate: '2099-12-01T10:00:00.000Z',

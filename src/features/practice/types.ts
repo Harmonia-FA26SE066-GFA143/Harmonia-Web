@@ -16,15 +16,38 @@ export const practiceStatusLabels: Record<PracticeStatus, string> = {
 /** Manual review result (FE-43, LI-03, LI-05): never automatic. */
 export type ReviewResult = 'passed' | 'needsRevision'
 
-/** `PracticeAudioScoreResponse`: advisory, 0–100; `trackName` is the MIDI voice part the recording matched best. */
+/** `PracticeKind` of Harmonia-BE (efb7e02): what an assignment asks for, which decides how recordings are scored. */
+export type PracticeKind = 'Any' | 'Vocal' | 'Instrument' | 'Other'
+
+export const practiceKindLabels: Record<PracticeKind, string> = {
+  Any: 'Không chỉ định',
+  Vocal: 'Giọng hát',
+  Instrument: 'Nhạc cụ',
+  Other: 'Khác',
+}
+
+export const practiceKindOptions = (Object.keys(practiceKindLabels) as PracticeKind[]).map((value) => ({ value, label: practiceKindLabels[value] }))
+
+/**
+ * `PracticeAudioScoreResponse`: advisory, 0–100. A sung recording weighs pitch 70% and rhythm 30%; an instrument one
+ * (`recordingKind`) chords 60% and rhythm 40%, with no pitch score or track (BE efb7e02).
+ */
 export interface SubmissionScore {
   score: number
-  pitchScore: number
+  /** Null for an instrument recording. */
+  pitchScore: number | null
   rhythmScore: number
-  /** Share of the reference melody the recording reached; not part of `score`. */
+  /** Share of the reference the recording reached; not part of `score`. */
   coveragePercent: number
-  trackName: string
-  /** BE d721092: the worst stretches (≤ 5), in recording order; semitones for Flat/Sharp, % of tempo for Rushing/Dragging. */
+  /** The MIDI voice part scored: the member's own when a track is named after it, else the best match. */
+  trackName: string | null
+  /** Absent from an older backend, which scored singing only. */
+  recordingKind?: 'Vocal' | 'Instrument'
+  /** Share of chords played right; null for a sung recording. */
+  chordScore?: number | null
+  /** The part the member seems to sing instead of their own (BE 2e36915); null when they hold it. */
+  matchedTrackName?: string | null
+  /** The worst stretches (≤ 5), in recording order; see `ScoreIssue.amount` for the units. */
   issues?: ScoreIssue[]
   /** BE d721092: 2–3 Vietnamese sentences the AI wrote from the numbers; null when the AI did not answer. */
   aiComment?: string | null
@@ -33,7 +56,11 @@ export interface SubmissionScore {
 export interface ScoreIssue {
   startSeconds: number
   endSeconds: number
-  kind: 'Flat' | 'Sharp' | 'Rushing' | 'Dragging'
+  kind: 'Flat' | 'Sharp' | 'Rushing' | 'Dragging' | 'WrongChord' | 'Stopped' | 'KeyShift' | 'WrongPart'
+  /**
+   * Semitones for Flat/Sharp and KeyShift (signed, positive = higher), % of tempo for Rushing/Dragging, % of chords
+   * wrong for WrongChord, seconds for Stopped, points above the own part for WrongPart (PracticeScoreIssue.cs).
+   */
   amount: number
 }
 
@@ -49,6 +76,8 @@ export interface PracticeAssignment {
   title: string
   instruction?: string
   scope: AssignmentScope
+  /** Absent from an older backend. */
+  kind?: PracticeKind
   /** Backend `DateTime`; read it with `parseUtc`. */
   dueDate: string
   skillIds: string[]
@@ -68,6 +97,8 @@ export interface AssignmentValues {
   /** UTC ISO-8601, not in the past. */
   dueDate: string
   scope: AssignmentScope
+  /** How recordings are scored automatically; Any when left out. */
+  kind?: PracticeKind
   /** Required for `skillGroup`. */
   skillIds?: string[]
   /** Member profile ids, required for `individual`. */

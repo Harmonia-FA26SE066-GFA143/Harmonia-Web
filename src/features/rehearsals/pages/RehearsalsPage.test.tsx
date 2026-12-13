@@ -202,9 +202,12 @@ describe('RehearsalsPage', () => {
     )
   })
 
-  it('keeps the form open and names the clash when the place is taken at that time (REHEARSAL_TIME_CONFLICT)', async () => {
+  it.each([
+    ['REHEARSAL_TIME_CONFLICT', 'Địa điểm đã có buổi tập khác trùng giờ.'],
+    ['REHEARSAL_CHOIR_TIME_CONFLICT', 'Ca đoàn đã có buổi tập khác vào giờ này, kể cả buổi tập chung. Vui lòng chọn giờ khác.'],
+  ])('keeps the form open and names the clash at that time (%s)', async (code, text) => {
     vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page(rehearsals))
-    vi.spyOn(rehearsalsApi, 'saveRehearsal').mockRejectedValue(new ApiError(409, { code: 'REHEARSAL_TIME_CONFLICT' }))
+    vi.spyOn(rehearsalsApi, 'saveRehearsal').mockRejectedValue(new ApiError(409, { code }))
     renderRehearsals()
 
     await screen.findByText('Chuẩn bị phục vụ')
@@ -212,7 +215,7 @@ describe('RehearsalsPage', () => {
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
 
-    expect(await screen.findByText('Địa điểm đã có buổi tập khác trùng giờ.')).toBeInTheDocument()
+    expect(await screen.findByText(text)).toBeInTheDocument()
     expect(screen.getByRole('dialog')).toBe(dialog)
   })
 

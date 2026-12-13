@@ -290,6 +290,7 @@ describe('MusicLibraryPage', () => {
       ...song('s1', 'Con Bước Lên Bàn Thờ', 'Lm. Kim Long'),
       timesUsed: 3,
       lastUsedDate: '2026-11-08',
+      liturgicalSlots: [{ id: 'sl1', name: 'Ca nhập lễ' }, { id: 'sl2', name: 'Ca hiệp lễ' }],
       materialCounts: { sheetMusic: 1, lyrics: 0, sampleAudio: 2, rehearsalMaterial: 0, interactiveScore: 0 },
     }
     vi.spyOn(songsApi, 'listSongs').mockResolvedValue(page([withMaterials, song('s2', 'Xin Vâng')]))
@@ -299,7 +300,10 @@ describe('MusicLibraryPage', () => {
     const card = await screen.findByRole('button', { name: /Con Bước Lên Bàn Thờ/ })
     expect(card).toHaveTextContent('Dùng 3 lần · gần nhất 08/11/2026')
     expect(card).toHaveTextContent('Chưa có Lời')
+    // B88 (BE 9ff9c16): the parts come with the song, without a filter or the next Mass.
+    expect(card).toHaveTextContent('Ca nhập lễ, Ca hiệp lễ')
     const peek = screen.getByRole('complementary', { name: 'Xem nhanh bài hát' })
+    expect(within(peek).getByText(/· Ca nhập lễ, Ca hiệp lễ$/)).toBeInTheDocument()
     expect(within(peek).getByRole('heading', { name: 'Con Bước Lên Bàn Thờ' })).toBeInTheDocument()
     expect(within(peek).getByText('2 tệp')).toBeInTheDocument()
 

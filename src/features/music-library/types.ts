@@ -157,6 +157,8 @@ export interface Song {
   materialCounts?: Record<MaterialKind, number>
   /** Has a season, Mass type, ceremony type, theme or liturgical slot. */
   isClassified?: boolean
+  /** Parts of the Mass the song is classified under, in slot order (B88, BE 9ff9c16); absent from an older backend. */
+  liturgicalSlots?: NamedRef[]
   /** Past published programs whose approved list has the song, as the song-usage report counts them. */
   timesUsed?: number
   /** Non-expiring preview of page 1 of the song's sheet music; null when it has none. */
@@ -164,6 +166,9 @@ export interface Song {
   /** YYYY-MM-DD of the latest of those programs. */
   lastUsedDate?: string
 }
+
+/** "Nhập lễ, Hiệp lễ": the parts a song is classified under; undefined when none. */
+export const songParts = (song: Song) => song.liturgicalSlots?.map((slot) => slot.name).join(', ') || undefined
 
 /** Body of POST /api/songs and PUT /api/songs/{id}. PUT replaces every field, so the form always sends all of them. */
 export interface SongValues {

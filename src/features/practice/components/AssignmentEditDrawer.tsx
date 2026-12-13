@@ -1,4 +1,4 @@
-import { App, Button, DatePicker, Input, Typography } from 'antd'
+import { App, Button, DatePicker, Input, Radio, Typography } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useReducer } from 'react'
 import { useProgram } from '@/features/liturgical-programs'
@@ -7,16 +7,17 @@ import { CANCEL_LABEL, Form, FormDrawer, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, component, spacing } from '@/styles/tokens'
 import { useUpdateAssignment } from '../hooks/usePractice'
 import { practiceErrorMessage } from '../practiceErrors'
-import type { PracticeAssignment } from '../types'
+import { practiceKindOptions, type PracticeAssignment, type PracticeKind } from '../types'
 
 interface Values {
   title: string
   instruction?: string
+  kind?: PracticeKind
   dueDate?: Dayjs
 }
 
 /**
- * Edits what an assignment keeps editable: title, instruction and due date (UpdatePracticeAssignmentRequest.cs,
+ * Edits what an assignment keeps editable: title, instruction, kind and due date (UpdatePracticeAssignmentRequest.cs,
  * validator: title ≤ 200, instruction ≤ 1000, due date after now). Its audience and materials stay as given.
  */
 export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignment?: PracticeAssignment; onClose: () => void }>) {
@@ -44,10 +45,10 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
     { label: '+7 ngày · 21:00', target: at21(7) },
   ].filter(({ target }) => !massStart || !target.isAfter(massStart))
 
-  const submit = ({ title, instruction, dueDate }: Values) => {
+  const submit = ({ title, instruction, kind, dueDate }: Values) => {
     if (!assignment || !dueDate || update.isPending) return
     update.mutate(
-      { id: assignment.id, values: { title: title.trim(), instruction: instruction?.trim() || undefined, dueDate: dueDate.toISOString() } },
+      { id: assignment.id, values: { title: title.trim(), instruction: instruction?.trim() || undefined, kind, dueDate: dueDate.toISOString() } },
       {
         onSuccess: () => {
           message.success('Đã lưu bài tập.')
@@ -78,13 +79,16 @@ export function AssignmentEditDrawer({ assignment, onClose }: Readonly<{ assignm
           layout="vertical"
           requiredMark
           onFinish={submit}
-          initialValues={{ title: assignment.title, instruction: assignment.instruction, dueDate: dayjs(parseUtc(assignment.dueDate)) }}
+          initialValues={{ title: assignment.title, instruction: assignment.instruction, kind: assignment.kind, dueDate: dayjs(parseUtc(assignment.dueDate)) }}
         >
           <Form.Item label="Tiêu đề" name="title" rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập tiêu đề.' }, { max: 200, message: 'Tối đa 200 ký tự.' }]}>
             <Input />
           </Form.Item>
           <Form.Item label="Hướng dẫn" name="instruction" rules={[{ max: 1000, message: 'Tối đa 1000 ký tự.' }]}>
             <Input.TextArea rows={3} showCount maxLength={1000} placeholder="Hướng dẫn luyện tập cho ca viên" />
+          </Form.Item>
+          <Form.Item label="Loại bài tập" name="kind" extra="Quyết định cách đánh giá tự động bản thu. “Không chỉ định” dựa theo kỹ năng của ca viên; “Khác” (đọc Thánh vịnh, bắt nhịp…) không đánh giá tự động.">
+            <Radio.Group optionType="button" buttonStyle="solid" options={practiceKindOptions} />
           </Form.Item>
           <Form.Item
             label="Hạn gửi bản thu"

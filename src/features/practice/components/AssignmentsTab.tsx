@@ -25,7 +25,7 @@ import { practiceErrorMessage } from '../practiceErrors'
 import { AssignmentEditDrawer } from './AssignmentEditDrawer'
 import { formatDateTime } from '@/lib/api/dates'
 import { formatEventOption } from '../practiceFormat'
-import type { PracticeAssignment } from '../types'
+import { practiceKindLabels, type PracticeAssignment } from '../types'
 import { SubmissionList } from './SubmissionList'
 import { PracticeFilterFields } from './PracticeFilterFields'
 import type { PracticeFilters } from '../api/practiceApi'
@@ -63,7 +63,7 @@ function AssignmentSubmissions({ assignment }: Readonly<{ assignment: PracticeAs
       <div className="hm-form-context" style={{ marginBottom: 0 }}>
         <Flex vertical gap={spacing.xs}>
           <Typography.Text strong>{assignment.title}</Typography.Text>
-          <Typography.Text style={muted}>Hạn gửi bản thu {formatDateTime(assignment.dueDate)} · Giao cho: {detailTarget}</Typography.Text>
+          <Typography.Text style={muted}>Hạn gửi bản thu {formatDateTime(assignment.dueDate)} · Giao cho: {detailTarget}{assignment.kind && assignment.kind !== 'Any' && ` · Loại: ${practiceKindLabels[assignment.kind]}`}</Typography.Text>
           {assignment.instruction && (
             <Typography.Paragraph style={{ margin: `${spacing.xs}px 0 0`, whiteSpace: 'pre-line' }}>
               {assignment.instruction}

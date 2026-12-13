@@ -6,7 +6,7 @@ import { StaggerGroup } from '@/shared/motion'
 import { Icon, paginationTotal, StatusTag } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import { songListState } from '../songFilters'
-import { materialKindLabels, type MaterialKind, type Song } from '../types'
+import { materialKindLabels, songParts, type MaterialKind, type Song } from '../types'
 
 export interface SongIndexListProps {
   songs: Song[]
@@ -58,8 +58,8 @@ function SongThumbnail({ url }: Readonly<{ url?: string | null }>) {
 
 /**
  * The music library as the contents page of a hymnal: ruled lines, the number and title in the display serif, credits
- * under the title, and which materials the song has (SongDto counts). The title's link covers the whole line. SongDto
- * carries no season or Mass part, so the index does not show them.
+ * under the title with the parts of the Mass the song is for, and which materials it has (SongDto counts). The title's
+ * link covers the whole line. SongDto carries no season, so the index does not show one.
  */
 export function SongIndexList({
   songs,
@@ -80,6 +80,7 @@ export function SongIndexList({
           {songs.map((song, index) => {
             const credits = [song.composer, song.lyricist && song.lyricist !== song.composer && song.lyricist].filter(Boolean)
             const details = [
+              songParts(song),
               credits.length > 0 ? credits.join(' / ') : 'Chưa ghi tác giả',
               song.musicalKey && `Giọng ${song.musicalKey}`,
               song.tempo && `Nhịp ${song.tempo}`,

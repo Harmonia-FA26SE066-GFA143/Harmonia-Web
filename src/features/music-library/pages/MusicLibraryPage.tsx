@@ -9,7 +9,6 @@ import { AnimatedSwap } from '@/shared/motion'
 import { CardGridSkeleton, EmptySongbook, EmptyState, ErrorState, Icon, NoFilterResults, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { useNextProgram } from '@/features/liturgical-programs'
 import { useSongList } from '@/features/song-lists'
-import { useCatalogOptions } from '@/features/system-categories'
 import { NextMassSongs } from '../components/NextMassSongs'
 import { SongCardGrid } from '../components/SongCardGrid'
 import { SongFilterBar } from '../components/SongFilterBar'
@@ -54,10 +53,6 @@ export function MusicLibraryPage() {
   const showPeek = viewMode === 'grid' && total > 0
   const nextProgram = useNextProgram()
   const nextList = useSongList(nextProgram?.id ?? '', { enabled: Boolean(nextProgram) })
-  const slotName = useCatalogOptions('liturgicalSlots').find((option) => option.value === filters.slotId)?.label
-  const nextParts = new Map((nextList.data?.items ?? []).map((item) => [item.songId, item.slotName]))
-  // SongDto has no Mass part: only the slot filter or the next Mass's list can name one.
-  const partOf = (song: Song) => (slotName ? String(slotName) : nextParts.get(song.id))
   const filtered = hasActiveSongFilters(query)
   // `replace`: typing in the search box must not fill the history; Back leaves the list instead.
   const changeFilters = (next: SongFilters) => setSearchParams(writeSongListState(next, 1), { replace: true })
@@ -151,7 +146,6 @@ export function MusicLibraryPage() {
                   total={total}
                   loading={songs.isPlaceholderData}
                   selectedId={selected?.id}
-                  partOf={partOf}
                   animationKey={animationKey}
                   onSelect={selectSong}
                   onOpen={(song) => openSong(song.id)}
@@ -165,7 +159,7 @@ export function MusicLibraryPage() {
             </AnimatedSwap>
           )}
         </div>
-        {showPeek && selected && <SongQuickLook song={selected} number={(page - 1) * pageSize + selectedIndex + 1} part={partOf(selected)} />}
+        {showPeek && selected && <SongQuickLook song={selected} number={(page - 1) * pageSize + selectedIndex + 1} />}
       </div>
       <SongFormDrawer
         open={adding}

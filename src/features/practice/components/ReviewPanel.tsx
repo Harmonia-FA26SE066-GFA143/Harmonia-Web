@@ -1,4 +1,4 @@
-import { App, Button, Flex, Input, Radio, Typography } from 'antd'
+import { Alert, App, Button, Flex, Input, Radio, Typography } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { CountUp } from '@/shared/motion'
 import { ErrorState, Form, LeaveGuard, SectionSkeleton } from '@/shared/ui'
@@ -8,7 +8,7 @@ import { useCommentSubmission, useReviewSubmission, useScoreSubmission, useSubmi
 import { practiceErrorMessage } from '../practiceErrors'
 import { formatDateTime } from '@/lib/api/dates'
 import { formatDuration } from '../practiceFormat'
-import { practiceStatusLabels, type ReviewResult, type ScoreIssue } from '../types'
+import { practiceStatusLabels, type ReviewResult, type ScoreIssue, type SubmissionScore } from '../types'
 
 export interface ReviewPanelProps {
   /** The submission shown; the panel says to pick one without it. */
@@ -33,16 +33,38 @@ const resultOptions = [
   { value: 'needsRevision', label: practiceStatusLabels.needsRevision },
 ]
 
-const issueKinds: Record<ScoreIssue['kind'], (amount: number) => string> = {
-  Flat: (amount) => `thấp ${amount.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} nửa cung`,
-  Sharp: (amount) => `cao ${amount.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} nửa cung`,
+const decimal = (value: number) => value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })
+
+const issueKinds: Partial<Record<ScoreIssue['kind'], (amount: number) => string>> = {
+  Flat: (amount) => `thấp ${decimal(amount)} nửa cung`,
+  Sharp: (amount) => `cao ${decimal(amount)} nửa cung`,
   Rushing: (amount) => `nhanh ${Math.round(amount)}%`,
   Dragging: (amount) => `chậm ${Math.round(amount)}%`,
+  WrongChord: (amount) => `sai ${Math.round(amount)}% hợp âm`,
+  Stopped: (amount) => `dừng ${decimal(amount)} giây`,
 }
+
+/** About the whole recording, so said as a warning above the stretches instead of with times. */
+const isWholeRecording = ({ kind }: ScoreIssue) => kind === 'KeyShift' || kind === 'WrongPart'
+
+/** What to check before trusting the score: singing another part (costs points), or another key (costs none). */
+function scoreWarnings({ matchedTrackName, trackName, issues = [] }: SubmissionScore): string[] {
+  const shift = issues.find(({ kind }) => kind === 'KeyShift')?.amount
+  return [
+    matchedTrackName && `Có vẻ ca viên đang hát theo bè ${matchedTrackName}, không phải bè ${trackName}.`,
+    shift && `Cả bản thu ${shift > 0 ? 'cao' : 'thấp'} hơn bản mẫu ${decimal(Math.abs(shift))} nửa cung. Điểm không bị trừ vì lệch tông.`,
+  ].filter((text): text is string => Boolean(text))
+}
+
+/** The scores behind the total, by what was recorded (an older backend sends no kind and scored singing only). */
+const scoreParts = (result: SubmissionScore) =>
+  result.recordingKind === 'Instrument'
+    ? ` · hợp âm ${result.chordScore} · nhịp ${result.rhythmScore} · chơi được ${result.coveragePercent}% bản mẫu`
+    : ` · cao độ ${result.pitchScore} · nhịp ${result.rhythmScore} · hát được ${result.coveragePercent}% giai điệu · bè ${result.trackName}`
 
 /** "00:12–00:18: thấp 0,5 nửa cung" (BE gives semitones); an unknown kind keeps the times only. */
 const issueText = (issue: ScoreIssue) =>
-  `${formatDuration(Math.floor(issue.startSeconds))}–${formatDuration(Math.ceil(issue.endSeconds))}${issueKinds[issue.kind] ? `: ${issueKinds[issue.kind](issue.amount)}` : ''}`
+  `${formatDuration(Math.floor(issue.startSeconds))}–${formatDuration(Math.ceil(issue.endSeconds))}${issueKinds[issue.kind] ? `: ${issueKinds[issue.kind]?.(issue.amount)}` : ''}`
 
 /**
  * Advisory score against the assignment's MIDI reference (BE 5dc9d03), asked for on demand since the server analyses
@@ -51,6 +73,7 @@ const issueText = (issue: ScoreIssue) =>
 function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
   const score = useScoreSubmission()
   const result = score.data
+  const stretches = result?.issues?.filter((issue) => !isWholeRecording(issue)) ?? []
   return (
     <Flex vertical gap={spacing.xs} className={result ? 'hm-review-panel__autoscore has-result' : 'hm-review-panel__autoscore'}>
       <Flex align="center" justify="space-between" gap={spacing.sm} wrap>
@@ -64,12 +87,13 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
           <Typography.Text strong style={{ fontSize: typography.cardHeading.fontSize }}>
             <CountUp value={result.score} suffix="/100" />
           </Typography.Text>
-          {` · cao độ ${result.pitchScore} · nhịp ${result.rhythmScore} · hát được ${result.coveragePercent}% giai điệu · bè ${result.trackName}`}
+          {scoreParts(result)}
         </Typography.Text>
       )}
-      {result?.issues && result.issues.length > 0 && (
+      {result && scoreWarnings(result).map((text) => <Alert key={text} type="warning" showIcon title={text} />)}
+      {stretches.length > 0 && (
         <ul aria-label="Đoạn lệch so với bản mẫu" style={{ margin: 0, paddingInlineStart: spacing.lg }}>
-          {result.issues.map((issue) => (
+          {stretches.map((issue) => (
             <li key={`${issue.startSeconds}-${issue.kind}`}>{issueText(issue)}</li>
           ))}
         </ul>
@@ -80,7 +104,7 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
       )}
       {!result && !score.isError && (
         <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
-          So với bản mẫu MIDI của bài tập: 70% cao độ, 30% nhịp. Chỉ để tham khảo, không lưu và không thay kết quả nhận xét.
+          So với bản mẫu MIDI của bài tập: giọng hát tính 70% cao độ, 30% nhịp; nhạc cụ tính 60% hợp âm, 40% nhịp. Chỉ để tham khảo, không lưu và không thay kết quả nhận xét.
         </Typography.Text>
       )}
     </Flex>
