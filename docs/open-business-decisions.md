@@ -84,3 +84,9 @@ When implementation depends on something neither the BE nor an owner decision se
 - **Voice parts per song:** a song's mandatory voice parts are staffed per song and finalized with the songs; whole-service finalization stays for the instruments only. A member who plays an instrument may also sing a voice part. Requested as B84.
 - **Rotation:** members rotate between the songs of one event and between events, voice parts included (B86; the per-skill rotation between events is done at BE `43899d5`).
 - **Approval screens:** the Choir Director's join requests are grouped by choir, with accept-all and decline-all per choir (B87, done at BE `822b0d7`); pending skills are grouped by member, with approve-all per member through `bulk-approve`.
+
+## Owner decisions 2026-12-13
+
+- **Members offered for a roster line** are ranked by the Web (`business/roster.md`).
+- **Automatic practice score:** a warning when the recording matches too little of the reference; the fixes to the score itself are asked of the BE (B89 to B95).
+- **Rehearsal clash:** the form warns while the time is being picked; the BE still decides (B96, B97).

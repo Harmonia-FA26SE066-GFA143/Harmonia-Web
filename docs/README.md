@@ -39,6 +39,11 @@ Còn mở (đối chiếu `2e36915`, 2026-12-13):
   - **B93**: Ca trưởng chấm bài nhưng lời AI lại nói với ca viên ("bạn"). Cần viết theo người yêu cầu chấm.
   - **B94**: bè trong bản nhạc tên "P1" thì không so được với bè của ca viên.
   - **B95** (làm sau B89–B91): bản đồ đoạn hay sai. Lưu kết quả chấm và đếm theo ô nhịp, theo bè xem bao nhiêu ca viên hát lệch, để Ca trưởng biết đoạn nào cần tập lại. Chỉ trả số lượng, không nêu tên.
+- **B96–B99** (kẽ hở gặp khi thử buổi tập và phân công, 2026-12-13):
+  - **B96**: thêm ca đoàn vào lễ đã có buổi tập chung thì BE không kiểm tra trùng giờ với buổi tập riêng của ca đoàn đó. Nên vẫn lưu và trả cảnh báo.
+  - **B97**: lỗi `REHEARSAL_CHOIR_TIME_CONFLICT` chưa cho biết trùng với buổi nào, của ca đoàn nào. Nhờ trả thêm `details`.
+  - **B98**: lễ có nhiều ca đoàn thì tiến độ chuẩn bị tính cả buổi tập của ca đoàn khác, nên ca viên bị coi là vắng. Chỉ nên đếm buổi của ca đoàn mình và buổi chung.
+  - **B99**: một ca viên có thể bị xếp hai bè trong cùng một bài, cả khi gợi ý lẫn khi thêm tay. Cần mỗi người một bè trong một bài; chơi đàn kèm hát vẫn được.
 
 Đã xong ở đợt 12–13/12, Web đã nối:
 
