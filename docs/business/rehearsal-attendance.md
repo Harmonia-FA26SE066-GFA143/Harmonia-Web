@@ -1,6 +1,6 @@
 # Rehearsals, Confirmation, and Attendance
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-31 at `main@d394db4`, 2026-11-01 at `main@90af733`, 2026-11-07 at `main@d550665` , 2026-11-13 at `main@088f30a` and 2026-11-16 at `main@69c9d47`, and 2026-12-03 at `main@48b3a5d`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-31 at `main@d394db4`, 2026-11-01 at `main@90af733`, 2026-11-07 at `main@d550665` , 2026-11-13 at `main@088f30a` and 2026-11-16 at `main@69c9d47`, 2026-12-03 at `main@48b3a5d`, 2026-12-04 at `main@5c02ca9`, and 2026-12-13 at `main@2e36915` (choir time conflict). Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 FE-05–FE-06, FE-21, FE-26, FE-33–FE-34, FE-45–FE-46, FE-52–FE-53
 
@@ -45,3 +45,7 @@ Whether rehearsal songs must come from an approved list (the BE accepts any acti
 - **A rehearsal ends before its Mass** (B72, owner 2026-12-03): 409 `REHEARSAL_AFTER_EVENT` on create and on every update of a rehearsal with an event (`RehearsalService.cs:325-345`), and on moving a Mass earlier while a linked rehearsal ends after it (`LiturgicalEventService.cs:194-201`).
 - **No past start on edit** (B73): a new start in the past answers 400 `REHEARSAL_START_IN_PAST`; keeping the saved start lets a session under way be edited (`RehearsalService.cs:154-157`).
 - **Live answers** (B52): the lead director's participation page reloads on `ReceiveParticipationChangedAsync`. **Invitations** (B53): the drawer lists the active members of every serving choir (`GET api/member-profiles?status=Active&eventId=`).
+
+## Re-checked at BE `main@2e36915` (2026-12-13)
+
+- **One rehearsal at a time (`afea405`):** 409 `REHEARSAL_CHOIR_TIME_CONFLICT` when the choir already has an overlapping rehearsal, whatever the place; a joint one counts every choir serving the event. On edit it is checked only when the time changes (`RehearsalService.cs:72-78, 187-194`). Web keeps the form open and names the clash.
