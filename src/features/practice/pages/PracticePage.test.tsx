@@ -800,6 +800,22 @@ describe('PracticePage', () => {
       await waitFor(() => expect(again.update).toHaveBeenCalledWith('as-p', { ...saved, clearPassage: true }))
     })
 
+    it('edits a second assignment with its own values, not those of the one edited before', async () => {
+      const other = { ...assignment, id: 'as-q', title: 'Tập Thánh vịnh', fromMeasure: null, toMeasure: null, referenceMaterialId: null, referenceFileRevision: null }
+      vi.spyOn(practiceApi, 'listAssignments').mockResolvedValue({ items: [assignment, other], pageNumber: 1, pageSize: 20, totalCount: 2, totalPages: 1 })
+      const update = vi.spyOn(practiceApi, 'updateAssignment').mockResolvedValue()
+      renderPractice('/director/practice?tab=assignments')
+      for (const title of ['Tập điệp khúc', 'Tập Thánh vịnh']) {
+        fireEvent.click(await screen.findByRole('button', { name: `Xem chi tiết ${title}` }))
+        fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
+        expect(await screen.findByLabelText('Tiêu đề')).toHaveValue(title)
+        await screen.findByText(/^Bản nhạc có 40 ô nhịp/)
+        fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      }
+      expect(update.mock.calls).toEqual([['as-p', saved], ['as-q', { ...saved, title: 'Tập Thánh vịnh' }]])
+    })
+
     it('sends the passage again when the score file was replaced since', async () => {
       const { update, save } = await openEdit({ referenceFileRevision: 1 })
       expect(screen.getByText(/^Bản nhạc đã được thay sau khi chọn đoạn tập/)).toBeInTheDocument()

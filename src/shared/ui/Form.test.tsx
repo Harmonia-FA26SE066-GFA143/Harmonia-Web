@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Button, Input, Select, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
+import { StrictMode, useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { Form } from './Form'
 
@@ -212,5 +213,33 @@ describe('Form', () => {
     // fireEvent answers false once the default action (the browser's implicit submit) is prevented.
     expect(fireEvent.keyDown(screen.getByPlaceholderText('Chọn giờ'), { key: 'Enter' })).toBe(false)
     expect(fireEvent.keyDown(screen.getByLabelText('Ghi chú'), { key: 'Enter' })).toBe(true)
+  })
+
+  it.each([false, true])('starts from the new record when the same instance is drawn again (StrictMode: %s)', async (strict) => {
+    function Editor() {
+      const [record, setRecord] = useState<string>()
+      const [form] = Form.useForm<{ title: string }>()
+      return (
+        <>
+          <Button onClick={() => setRecord('A')}>Mở A</Button>
+          <Button onClick={() => setRecord('B')}>Mở B</Button>
+          <Button onClick={() => setRecord(undefined)}>Đóng</Button>
+          {record && (
+            <Form form={form} initialValues={{ title: record }}>
+              <Form.Item label="Tiêu đề" name="title">
+                <Input />
+              </Form.Item>
+            </Form>
+          )}
+        </>
+      )
+    }
+    render(strict ? <StrictMode><Editor /></StrictMode> : <Editor />)
+    fireEvent.click(screen.getByText('Mở A'))
+    expect(screen.getByLabelText('Tiêu đề')).toHaveValue('A')
+    fireEvent.change(screen.getByLabelText('Tiêu đề'), { target: { value: 'A đã sửa' } })
+    fireEvent.click(screen.getByText('Đóng'))
+    fireEvent.click(screen.getByText('Mở B'))
+    expect(screen.getByLabelText('Tiêu đề')).toHaveValue('B')
   })
 })
