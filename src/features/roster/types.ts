@@ -90,4 +90,10 @@ export interface EligibleMember {
   gender?: Gender
   /** Serves another event starting near this one; the backend refuses the line (ROSTER_MEMBER_TIME_CONFLICT). */
   hasTimeConflict?: boolean
+  /** Answered Unsure ("Chưa chắc"); otherwise Confirmed. */
+  unsure?: boolean
+  /** Sessions of this Mass held so far and attended; absent when unknown or not comparable between members. */
+  rehearsals?: { held: number; attended: number }
+  /** Practice assignments of this Mass past their due date. */
+  overduePractice?: number
 }

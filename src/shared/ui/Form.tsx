@@ -52,6 +52,8 @@ function clearEditedErrors(form: FormInstance, changed: object) {
  * - `requiredMark` policy: keeps Ant Design's `*` marker (`true`, default; drawn after the label by global.css) when a form mixes required & optional fields
  *   without `(không bắt buộc)` label suffixes; pass `requiredMark={false}` when every field is optional (filters,
  *   classification) or for single-intent auth forms.
+ * - Enter in a date or time box only confirms the value: the browser would also submit the form, with the value not yet
+ *   taken (a session was saved, and its choir told, from the start-time box). Enter in a text box still submits.
  * - Zero direct `import { Form } from 'antd'` outside this module.
  */
 export function Form<Values = unknown>({
@@ -60,6 +62,7 @@ export function Form<Values = unknown>({
   colon = false,
   validateTrigger = 'onBlur',
   onValuesChange,
+  onKeyDown,
   children,
   ...props
 }: FormProps<Values>) {
@@ -72,6 +75,10 @@ export function Form<Values = unknown>({
       layout={layout}
       colon={colon}
       validateTrigger={validateTrigger}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && (event.target as HTMLElement).closest('.ant-picker')) event.preventDefault()
+        onKeyDown?.(event)
+      }}
       onValuesChange={(changed, values) => {
         clearEditedErrors(instance as FormInstance, changed)
         markEdited?.()

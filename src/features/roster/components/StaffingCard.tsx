@@ -58,6 +58,8 @@ export interface StaffingCardProps {
   /** Song cards: whole-service people per skill; a song needing no more than these is covered. */
   wholeServiceCounts?: Map<string, number>
   eligible: EligibleMember[]
+  /** Positions each member holds in the whole Mass, every song included. */
+  lineCounts: Map<string, number>
   skills: { id: string; name: string; categoryId?: string; gender?: Gender | null }[]
   /** Changes are closed (the Mass has begun, or the program is past, cancelled or another choir's): read-only. */
   locked: boolean
@@ -66,6 +68,24 @@ export interface StaffingCardProps {
 }
 
 const muted = { color: colors.textMuted }
+
+/** One member in a position's list: `title` is the name (what typing searches), `label` adds the reasons. */
+interface Candidate {
+  value: string
+  title: string
+  label: string
+  reasons: string
+  disabled: boolean
+}
+
+const renderCandidate = ({ data }: { data: Candidate }) => (
+  <Flex vertical>
+    <span style={{ whiteSpace: 'normal' }}>{data.title}</span>
+    {data.reasons && (
+      <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize, whiteSpace: 'normal' }}>{data.reasons}</Typography.Text>
+    )}
+  </Flex>
+)
 
 /**
  * Personnel requirements of one song (FE-35), or the whole-service roles (BE d1ca63e), with the members on each
@@ -81,6 +101,7 @@ export function StaffingCard({
   shortages,
   wholeServiceCounts,
   eligible,
+  lineCounts,
   skills,
   locked,
   onDirtyChange,
@@ -121,13 +142,30 @@ export function StaffingCard({
   const failed = (fallback: string) => (error: Error) => message.error(rosterErrorMessage(error, fallback))
 
   const linesOf = (skillId: string) => assignments.filter((line) => line.skillId === skillId)
-  // Members who answered Confirmed or Unsure, not on this position yet; those with the skill approved first. Since BE
+  const linesHeld = (member: EligibleMember) => lineCounts.get(member.memberId) ?? 0
+  const reasonsFor = (member: EligibleMember) =>
+    [
+      member.unsure && 'Chưa chắc',
+      linesHeld(member) ? `Đang giữ ${linesHeld(member)} vị trí` : 'Chưa giữ vị trí nào',
+      member.rehearsals && member.rehearsals.held > 0 && `Đi tập ${member.rehearsals.attended}/${member.rehearsals.held}`,
+      member.overduePractice && `${member.overduePractice} bài luyện quá hạn`,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  /** Best fit first; each criterion only breaks the ties of the ones before it, then the list keeps its order. */
+  const byFit = (skillName: string) => (a: EligibleMember, b: EligibleMember) =>
+    Number(b.skills.includes(skillName)) - Number(a.skills.includes(skillName)) ||
+    Number(a.unsure ?? false) - Number(b.unsure ?? false) ||
+    linesHeld(a) - linesHeld(b) ||
+    (b.rehearsals?.attended ?? 0) - (a.rehearsals?.attended ?? 0) ||
+    (a.overduePractice ?? 0) - (b.overduePractice ?? 0)
+  // Members who answered Confirmed or Unsure, not on this position yet, best fit first (owner 2026-12-13). Since BE
   // 08e9a40 a member without it may be picked too, marked so (hasApprovedSkill = false on the line). Those holding it
-  // in the other tier are listed but disabled, so the Director sees why they cannot be picked.
-  const candidates = (row: Pick<PersonnelRequirement, 'skillId' | 'skillName'>) =>
+  // in the other tier are listed last and disabled, so the Director sees why they cannot be picked.
+  const candidates = (row: Pick<PersonnelRequirement, 'skillId' | 'skillName'>): Candidate[] =>
     eligible
       .filter((member) => !linesOf(row.skillId).some((line) => line.memberId === member.memberId))
-      .toSorted((a, b) => Number(b.skills.includes(row.skillName)) - Number(a.skills.includes(row.skillName)))
+      .toSorted(byFit(row.skillName))
       .map((member) => {
         const elsewhere = otherLines.some((line) => line.skillId === row.skillId && line.memberId === member.memberId)
         const skillGender = skills.find((skill) => skill.id === row.skillId)?.gender
@@ -137,8 +175,11 @@ export function StaffingCard({
         else if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
         else if (elsewhere) why = song ? 'đã giữ cả Thánh lễ' : 'đang giữ ở bài hát, cần gỡ trước'
         const unskilled = member.skills.includes(row.skillName) ? '' : ' · chưa duyệt kỹ năng này'
-        return { value: member.memberId, label: why ? `${member.fullName} (${why})` : `${member.fullName}${unskilled}`, disabled: Boolean(why) }
+        const title = why ? `${member.fullName} (${why})` : `${member.fullName}${unskilled}`
+        const reasons = why ? '' : reasonsFor(member)
+        return { value: member.memberId, title, label: reasons ? `${title} · ${reasons}` : title, reasons, disabled: Boolean(why) }
       })
+      .toSorted((a, b) => Number(a.disabled) - Number(b.disabled))
 
   const handleSave = () =>
     save.mutate(rows, {
@@ -343,12 +384,13 @@ export function StaffingCard({
                       autoFocus
                       defaultOpen
                       showSearch
-                      optionFilterProp="label"
+                      optionFilterProp="title"
+                      optionRender={renderCandidate}
                       aria-label={`Thay ${line.memberName} (${row.skillName}) bằng`}
                       placeholder={`Thay ${line.memberName}`}
                       loading={replace.isPending}
                       disabled={replace.isPending}
-                      popupMatchSelectWidth={260}
+                      popupMatchSelectWidth={400}
                       notFoundContent="Chưa có ca viên phù hợp đã phản hồi Sẽ tham gia hoặc Chưa chắc"
                       options={candidates(line)}
                       onChange={(memberId: string) => handleReplace(line, memberId)}
@@ -387,7 +429,9 @@ export function StaffingCard({
                   <Select
                     {...SELECT_POPUP_PROPS}
                     showSearch
-                    optionFilterProp="label"
+                    optionFilterProp="title"
+                    optionRender={renderCandidate}
+                    popupMatchSelectWidth={400}
                     value={null}
                     aria-label={song ? `Thêm ca viên cho ${row.skillName}` : `Thêm ca viên cho ${row.skillName} (cả Thánh lễ)`}
                     placeholder={options.some((option) => !option.disabled) ? 'Chọn ca viên' : 'Không còn ca viên phù hợp'}

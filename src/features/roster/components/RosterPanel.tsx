@@ -167,6 +167,8 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const lines = current?.assignments ?? []
   const wholeServiceLines = lines.filter((line) => line.songListItemId === null)
   const songLines = lines.filter((line) => line.songListItemId !== null)
+  const lineCounts = new Map<string, number>()
+  for (const line of lines) lineCounts.set(line.memberId, (lineCounts.get(line.memberId) ?? 0) + 1)
   const wholeServiceCounts = new Map((wholeService.data ?? []).map((row) => [row.skillId, row.requiredCount]))
   // Before the full finalization only the whole-service lines may be announced.
   const announceable = uniqueMembers(locked ? lines : wholeServiceLines, songs)
@@ -433,6 +435,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
             otherLines={songLines}
             shortages={shortages.data.filter((item) => item.songListItemId === null)}
             eligible={eligible}
+            lineCounts={lineCounts}
             skills={skills}
             locked={editLocked}
             onDirtyChange={setCardDirty}
@@ -448,6 +451,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
               shortages={shortages.data.filter((item) => item.songListItemId === pickedSong.id)}
               wholeServiceCounts={wholeServiceCounts}
               eligible={eligible}
+              lineCounts={lineCounts}
               skills={skills}
               locked={editLocked}
               onDirtyChange={setCardDirty}

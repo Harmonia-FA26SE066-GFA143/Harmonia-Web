@@ -48,4 +48,4 @@ Whether rehearsal songs must come from an approved list (the BE accepts any acti
 
 ## Re-checked at BE `main@2e36915` (2026-12-13)
 
-- **One rehearsal at a time (`afea405`):** 409 `REHEARSAL_CHOIR_TIME_CONFLICT` when the choir already has an overlapping rehearsal, whatever the place; a joint one counts every choir serving the event. On edit it is checked only when the time changes (`RehearsalService.cs:72-78, 187-194`). Web keeps the form open and names the clash.
+- **One rehearsal at a time (`afea405`):** 409 `REHEARSAL_CHOIR_TIME_CONFLICT` when the choir already has an overlapping rehearsal, whatever the place; a joint one counts every choir serving the event. On edit it is checked only when the time changes (`RehearsalService.cs:72-78, 187-194`). Web keeps the form open and names the clash, and since 2026-12-13 warns as soon as the overlapping time is picked, without blocking the save (`src/features/rehearsals/components/RehearsalFormDrawer.tsx`). Gaps: backlog B96, B97.

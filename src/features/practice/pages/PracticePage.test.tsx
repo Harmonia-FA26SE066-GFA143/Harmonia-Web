@@ -157,8 +157,38 @@ describe('PracticePage', () => {
     expect(within(dialog).getByText(/cao độ 85 · nhịp 75 · hát được 90% giai điệu · bè Tenor/)).toBeInTheDocument()
     // BE d721092: the worst stretches and the AI's advice.
     expect(within(dialog).getByText('00:12–00:18: thấp 0,5 nửa cung')).toBeInTheDocument()
-    expect(within(dialog).getByText('Gợi ý: Câu đầu hơi thấp, nên tập lại đoạn 0:12.')).toBeInTheDocument()
+    // The backend writes it to the member ("bạn"), so the Director is told whom it speaks to.
+    expect(within(dialog).getByText('AI viết cho ca viên:')).toBeInTheDocument()
+    expect(within(dialog).getByText(/Câu đầu hơi thấp, nên tập lại đoạn 0:12\./)).toBeInTheDocument()
+    expect(within(dialog).queryByText(/chưa đủ tin cậy/)).toBeNull()
+    expect(within(dialog).queryByText('Lần này không có nhận xét AI.')).toBeNull()
     expect(within(dialog).getByRole('button', { name: 'Đánh giá lại' })).toBeInTheDocument()
+  })
+
+  it('does not present the score of a recording matching little of the reference as a result', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    // As the deployed backend answered on 2026-12-13 for a 6-second recording.
+    const answer = { score: 31, pitchScore: 40, rhythmScore: 11, coveragePercent: 6, trackName: 'P1', matchedTrackName: null, aiComment: null }
+    vi.spyOn(practiceApi, 'scoreSubmission')
+      .mockResolvedValueOnce(answer)
+      .mockResolvedValueOnce({ ...answer, coveragePercent: 30, trackName: 'Tenor', matchedTrackName: 'P2' })
+    renderPractice()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    const dialog = within(await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / }))
+    fireEvent.click(await dialog.findByRole('button', { name: 'Đánh giá tự động' }))
+
+    expect(await dialog.findByText(/^Điểm chưa đủ tin cậy: bản thu chỉ khớp 6% bài mẫu\./)).toBeInTheDocument()
+    expect(dialog.getByText(/^Điểm tham khảo: 31\/100 · cao độ 40 · nhịp 11/)).toBeInTheDocument()
+    expect(dialog.queryByText('31/100')).toBeNull()
+    expect(dialog.queryByText(/bè P1/)).toBeNull()
+    expect(dialog.getByText('Lần này không có nhận xét AI.')).toBeInTheDocument()
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Đánh giá lại' }))
+    expect(await dialog.findByText('31/100')).toBeInTheDocument()
+    expect(dialog.queryByText(/chưa đủ tin cậy/)).toBeNull()
+    expect(dialog.getByText('Có vẻ ca viên đang hát theo bè khác, không phải bè Tenor.')).toBeInTheDocument()
   })
 
   it('scores an instrument by its chords and names a key shift as a warning, not a stretch (BE efb7e02)', async () => {

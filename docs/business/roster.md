@@ -72,3 +72,8 @@ Decided 2026-10-27 (`open-business-decisions.md`): vocal-part counts and warning
 
 - **Rotation per skill (`43899d5`):** a suggestion ranks the candidates of each slot by the last event where they held that skill inside `Roster.RecentServiceDays` (default 60), never-served first, then by how often they served it (`RosterService.cs:769, 801`; `ServiceRosterRepository.GetRecentSkillServicesAsync`, `:39`); inside one suggestion the member with the fewest lines still comes first (`RosterService.cs:822`). Request, answer and error codes unchanged; no Web change. Superseded: "fewest recent services first" in the `3df4043` section above.
 - **Owner decisions 2026-12-11 (BE not yet):** a song's mandatory voice parts become per-song requirements and are finalized with the songs, while whole-service finalization keeps the instruments only (tbd-backlog B84); fill order instruments → Bass and Alto → Tenor and Soprano → solo, psalm and conducting support (B85); rotation between songs and between events, voice parts included (B86). These replace the 2026-10-27 decision to staff vocal parts at the whole-service level once B84 is done.
+
+## Re-checked at BE `main@2e36915` (2026-12-13)
+
+- **Order of the members offered for a line (Web, owner 2026-12-13):** when the Choir Director adds or replaces a member, those with the skill approved come first, then "Sẽ tham gia" before "Chưa chắc", fewer positions in this Mass, more of its rehearsals attended, fewer overdue assignments; the reasons show under the name and members who cannot be picked come last. Rehearsals are left out when several choirs serve (backlog B98). The BE's own suggestion keeps its order.
+- **Two voice parts in one song** are accepted by the BE today, suggested or by hand (backlog B99).

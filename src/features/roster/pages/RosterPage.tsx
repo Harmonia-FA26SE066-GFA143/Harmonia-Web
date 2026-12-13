@@ -6,6 +6,7 @@ import { formatProgramDate, PickedProgramFeedback, SongListStatusTag, usePickedP
 import { isPlanningDirector, LeadChoirNotice, NoChoirNotice, useEventChoirs } from '@/features/choirs'
 import { useAllChoirMembers } from '@/features/members'
 import { useParticipation } from '@/features/participation'
+import { usePreparationProgress } from '@/features/practice'
 import { useSongList } from '@/features/song-lists'
 import { useLookup } from '@/features/system-categories'
 import { vietnamNow, vietnamToday } from '@/lib/api/dates'
@@ -41,20 +42,32 @@ export function RosterPage() {
   // Every page of active members: a parish with more than 100 must still find each one's skills (flow audit 4.1).
   // By event: since BE cdfd99d a Choir Director's list holds their own choirs only, `eventId` keeps every serving choir.
   const members = useAllChoirMembers(true, programId || undefined)
+  // Only orders the candidates and says why: the page neither waits for it nor fails with it.
+  const progress = usePreparationProgress(programId || undefined)
+  // The backend counts the sessions of every serving choir for every member (EventPreparationService.cs:94), so with
+  // several choirs a member would look absent from sessions that were never theirs: attendance is left out then.
+  const comparableRehearsals = eventChoirs.data !== undefined && eventChoirs.data.length <= 1
   // Members who answered Confirmed or Unsure can be assigned (ServiceRosterRepository); skills from their profiles.
   const eligible = useMemo(() => {
+    const progressOf = new Map((progress.data ?? []).map((row) => [row.memberId, row]))
     const skillsOf = new Map((members.data ?? []).map((member) => [member.id, member.skills]))
     const genderOf = new Map((members.data ?? []).map((member) => [member.id, member.gender]))
     return (participation.data ?? [])
       .filter((request) => request.response === 'confirmed' || request.response === 'unsure')
-      .map(({ memberId, fullName, hasTimeConflict }) => ({
-        memberId,
-        fullName,
-        hasTimeConflict,
-        skills: skillsOf.get(memberId) ?? [],
-        gender: genderOf.get(memberId),
-      }))
-  }, [participation.data, members.data])
+      .map(({ memberId, fullName, hasTimeConflict, response }) => {
+        const row = progressOf.get(memberId)
+        return {
+          memberId,
+          fullName,
+          hasTimeConflict,
+          skills: skillsOf.get(memberId) ?? [],
+          gender: genderOf.get(memberId),
+          unsure: response === 'unsure',
+          rehearsals: row && comparableRehearsals ? { held: row.rehearsalsHeld, attended: row.rehearsalsAttended } : undefined,
+          overduePractice: row?.assignmentsOverdue,
+        }
+      })
+  }, [participation.data, members.data, progress.data, comparableRehearsals])
 
   const loading = songList.isPending || participation.isPending || skills.isPending || members.isPending
   const failed = [songList, participation, skills, members].find((query) => query.isError)

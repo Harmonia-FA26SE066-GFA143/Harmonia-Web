@@ -57,9 +57,10 @@ export function useCachedRehearsal(id: string | undefined): Rehearsal | undefine
 
 const sessionListKinds = new Set(['list', 'all', 'recent'])
 
-/** Loads every page for a bounded week; no rehearsal is silently omitted by the paging limit. */
-export function useAllRehearsals(filters: RehearsalFilters) {
+/** Loads every page for a bounded range; no rehearsal is silently omitted by the paging limit. */
+export function useAllRehearsals(filters: RehearsalFilters, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...rehearsalsKey, 'all', filters],
     queryFn: async () => {
       const pageSize = 100
