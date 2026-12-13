@@ -1,4 +1,5 @@
 import { Alert, App, Button, Card, Flex, Input, Select, Typography } from 'antd'
+import dayjs from 'dayjs'
 import { useEffect, useRef, useState } from 'react'
 import { CANCEL_LABEL, CardTitle, ErrorState, Form, Icon, LeaveGuard, SectionSkeleton, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, radius, sections, spacing } from '@/styles/tokens'
@@ -33,7 +34,7 @@ const muted = { color: colors.textMuted }
  * BE c091c07); an inactive choir may stay on the event but cannot be added (CHOIR_INACTIVE).
  */
 export function EventChoirsCard({ eventId, canEdit = false, locked = false, published = false }: Readonly<EventChoirsCardProps>) {
-  const { message } = App.useApp()
+  const { message, modal } = App.useApp()
   const serving = useEventChoirs(eventId)
   const update = useUpdateEventChoirs(eventId)
   const [draft, setDraft] = useState<Draft>()
@@ -69,9 +70,29 @@ export function EventChoirsCard({ eventId, canEdit = false, locked = false, publ
     draft &&
     !blocked &&
     update.mutate({ choirIds: draft.choirIds, leadChoirId: draft.leadChoirId, reason }, {
-      onSuccess: () => {
+      onSuccess: (saved) => {
         message.success('Đã lưu ca đoàn phục vụ.')
         setDraft(undefined)
+        // BE 886a94d (B96): the choirs are saved; only their directors can move a session, so the Priest is told to ask.
+        const clashes = saved.flatMap((choir) =>
+          (choir.rehearsalConflicts ?? []).map(
+            ({ jointStartTime, startTime, endTime }) =>
+              `${choir.name}: buổi tập ${dayjs(startTime).format('HH:mm')}–${dayjs(endTime).format('HH:mm')} ngày ${dayjs(startTime).format('DD/MM')} trùng buổi tập chung lúc ${dayjs(jointStartTime).format('HH:mm')}.`,
+          ),
+        )
+        if (clashes.length > 0)
+          modal.warning({
+            title: 'Ca đoàn mới thêm trùng lịch tập chung',
+            content: (
+              <>
+                {clashes.map((text) => (
+                  <div key={text}>{text}</div>
+                ))}
+                <div style={{ marginTop: spacing.sm }}>Ca đoàn vẫn được thêm. Vui lòng báo Ca trưởng đổi giờ tập.</div>
+              </>
+            ),
+            okText: 'Đã hiểu',
+          })
       },
       onError: (error) => message.error(choirErrorMessage(error, 'Không thể lưu ca đoàn phục vụ. Vui lòng thử lại.')),
     })

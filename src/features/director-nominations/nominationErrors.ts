@@ -18,6 +18,7 @@ const messages: Record<string, string> = {
   DIRECTOR_TRAINING_ALREADY_RECORDED: 'Khoá tập huấn đã có kết quả nên không đổi hoặc xoá được.',
   // BE 20f6307: "Đạt" needs the certificate the member uploads in the mobile app.
   DIRECTOR_TRAINING_CERTIFICATE_MISSING: 'Ca viên chưa nộp chứng chỉ, chưa ghi Đạt được. Có thể ghi Không đạt hoặc chờ chứng chỉ.',
+  EXTERNAL_STORAGE_FILE_TOO_LARGE: 'Tệp chứng chỉ vượt quá dung lượng kho lưu trữ nhận được. Vui lòng chọn tệp nhỏ hơn.',
   EXTERNAL_STORAGE_FAILED: 'Không thể lưu tệp chứng chỉ lúc này. Vui lòng thử lại sau.',
 }
 

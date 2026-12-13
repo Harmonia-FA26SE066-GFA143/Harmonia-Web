@@ -9,9 +9,10 @@ const messages: Record<string, string> = {
   ROSTER_NOT_FOUND: 'Lễ chưa có phân công. Vui lòng tải lại trang.',
   ROSTER_SONG_LIST_NOT_APPROVED: 'Danh sách bài hát chưa được duyệt. Vui lòng thêm vị trí cho cả Thánh lễ để gợi ý trước phần đó.',
   ROSTER_NO_PERSONNEL_REQUIREMENT: 'Vui lòng thêm số người cần cho ít nhất một bài trước khi gợi ý.',
-  // BE d1ca63e: also a member holding the skill for the whole service and for a song at once.
+  // BE d1ca63e: also a member holding the skill for the whole service and for a song at once; BE 886a94d: or a second
+  // voice part in one song.
   ROSTER_ASSIGNMENT_DUPLICATE:
-    'Ca viên này đã giữ kỹ năng này ở vị trí này, hoặc ở cả Thánh lễ và ở một bài cùng lúc. Vui lòng gỡ vị trí kia trước.',
+    'Ca viên này đã giữ kỹ năng này (ở vị trí này, hoặc ở cả Thánh lễ và ở một bài cùng lúc), hoặc đã giữ bè khác trong cùng bài. Vui lòng gỡ vị trí kia trước.',
   ROSTER_ASSIGNMENT_MEMBER_NOT_CONFIRMED: 'Ca viên chưa trả lời Sẽ tham gia hoặc Chưa chắc cho lễ.',
   // BE c8ba80f (B40): another event the same day starts within Roster.EventOverlapMinutes (Admin setting).
   ROSTER_MEMBER_TIME_CONFLICT: 'Ca viên đã được phân công ở một lễ khác gần giờ này. Vui lòng chọn ca viên khác.',
@@ -31,6 +32,9 @@ const messages: Record<string, string> = {
   // BE 2aaf868 / 782ba4c: instruments only for the whole service.
   PERSONNEL_REQUIREMENT_INSTRUMENT_WHOLE_SERVICE_ONLY: 'Nhạc cụ chỉ khai cho cả Thánh lễ, không khai theo từng bài.',
   ROSTER_ASSIGNMENT_INSTRUMENT_WHOLE_SERVICE_ONLY: 'Nhạc cụ chỉ xếp người ở phần Cả Thánh lễ.',
+  // BE 886a94d: voice parts only per song, the other way round.
+  PERSONNEL_REQUIREMENT_VOCAL_SONG_ONLY: 'Bè hát chỉ khai theo từng bài. Vui lòng bỏ bè hát khỏi phần Cả Thánh lễ rồi lưu lại.',
+  ROSTER_ASSIGNMENT_VOCAL_SONG_ONLY: 'Bè hát chỉ xếp theo từng bài. Vui lòng gỡ ca viên khỏi bè ở phần Cả Thánh lễ trước.',
   // BE 136d692: a voice part with a gender takes members of that gender only.
   MEMBER_SKILL_GENDER_MISMATCH: 'Bè này dành cho giới khác với ca viên đã chọn.',
   MEMBER_SKILL_GENDER_REQUIRED: 'Ca viên chưa khai giới tính; bè này chỉ dành cho một giới.',

@@ -36,6 +36,11 @@ export interface EventChoir {
   substituteDirectorName?: string
   /** Why the Parish Priest last changed this choir's place or substitute on the event. */
   reason?: string
+  /**
+   * Only on the answer that added the choir (BE 886a94d, B96): its sessions overlapping a joint one of the event. The
+   * choir is added all the same.
+   */
+  rehearsalConflicts?: { jointStartTime: string; startTime: string; endTime: string }[]
 }
 
 /** Body of PUT /api/liturgical-events/{id}/choirs. */

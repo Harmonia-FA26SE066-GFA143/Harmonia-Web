@@ -219,6 +219,18 @@ describe('RehearsalsPage', () => {
     expect(screen.getByRole('dialog')).toBe(dialog)
   })
 
+  it('names the choir and session that clash when the backend does (BE 886a94d, B97)', async () => {
+    vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page(rehearsals))
+    const details = { choirName: 'Ca đoàn Giuse', startTime: at(2, 19), endTime: at(2, 21) }
+    vi.spyOn(rehearsalsApi, 'saveRehearsal').mockRejectedValue(new ApiError(409, { code: 'REHEARSAL_CHOIR_TIME_CONFLICT', details }))
+    renderRehearsals()
+
+    await screen.findByText('Chuẩn bị phục vụ')
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sửa buổi tập/ })[1])
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(await screen.findByText(/^Ca đoàn Giuse đã có buổi tập .* 19:00–21:00\. Vui lòng chọn giờ khác\.$/)).toBeInTheDocument()
+  })
+
   it('sends the details of an edited session only when they changed, since each such save notifies the choir', async () => {
     const request = vi.spyOn(apiClient, 'apiRequest').mockResolvedValue(undefined)
     const { id, ...values } = rehearsals[1]

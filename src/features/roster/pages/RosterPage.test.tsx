@@ -8,7 +8,7 @@ import * as participationApi from '@/features/participation/api/participationApi
 import * as practiceApi from '@/features/practice/api/practiceApi'
 import * as songListsApi from '@/features/song-lists/api/songListsApi'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
-import { instrumentSkillCategoryId } from '@/features/system-categories'
+import { instrumentSkillCategoryId, vocalSkillCategoryId } from '@/features/system-categories'
 import { ApiError } from '@/lib/api/errors'
 import { vietnamToday } from '@/lib/api/dates'
 import { renderPage } from '@/test/renderPage'
@@ -313,6 +313,64 @@ describe('RosterPage', () => {
     expect(screen.getByTitle('m4 (chưa khai giới tính)')).toBeInTheDocument()
   })
 
+  describe('voice parts per song (BE 3d32604)', () => {
+    beforeEach(() => {
+      vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([
+        { id: 'k-tenor', name: 'Tenor', categoryId: vocalSkillCategoryId },
+        { id: 'k-bass', name: 'Bass', categoryId: vocalSkillCategoryId },
+        { id: 'k-organ', name: 'Organ', categoryId: instrumentSkillCategoryId },
+      ])
+    })
+
+    it('does not offer a voice part for the whole Mass', async () => {
+      withRoster(null, [], [])
+      renderRoster()
+      fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Kỹ năng cần thêm cho cả Thánh lễ' }))
+      expect(await screen.findByTitle('Organ')).toBeInTheDocument()
+      expect(screen.queryByTitle('Tenor')).toBeNull()
+    })
+
+    it('asks to take off a voice part staffed for the whole Mass before the rule', async () => {
+      const line = { ...roster.assignments[0], id: 'a7', songListItemId: null }
+      withRoster({ ...roster, assignments: [line] }, [], [{ skillId: 'k-tenor', skillName: 'Tenor', requiredCount: 1 }])
+      renderRoster()
+
+      expect(await screen.findByText('Bè hát nay xếp theo từng bài, không giữ cho cả Thánh lễ.')).toBeInTheDocument()
+      expect(screen.queryByRole('combobox', { name: 'Thêm ca viên cho Tenor (cả Thánh lễ)' })).toBeNull()
+      expect(screen.queryByText('Đủ người')).toBeNull()
+      // It can only be taken off: the backend refuses another member there too.
+      fireEvent.click(screen.getByRole('button', { name: /Giuse Vũ Đình Khôi, Tenor/ }))
+      expect(await screen.findByRole('menuitem', { name: 'Gỡ khỏi vị trí' })).toBeInTheDocument()
+      expect(screen.queryByRole('menuitem', { name: 'Thay ca viên' })).toBeNull()
+    })
+
+    it('keeps a member to one voice part in a song; an instrument with a voice part stays allowed', async () => {
+      withRoster({
+        ...roster,
+        assignments: [
+          { ...roster.assignments[0], id: 'a7', memberId: 'm2', memberName: 'Giuse Nguyễn Hoàng Long', skillId: 'k-bass', skillName: 'Bass' },
+          { ...roster.assignments[0], id: 'a8', memberId: 'm4', memberName: 'Simon Phan Văn Đức', skillId: 'k-organ', skillName: 'Organ', songListItemId: null },
+        ],
+      })
+      renderRoster()
+      await showSongs()
+
+      fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' }))
+      const taken = await screen.findByTitle('Giuse Nguyễn Hoàng Long (đã giữ bè khác trong bài này)')
+      expect(taken.closest('.ant-select-item-option')).toHaveClass('ant-select-item-option-disabled')
+      expect(screen.getByTitle('Simon Phan Văn Đức · chưa duyệt kỹ năng này').closest('.ant-select-item-option')).not.toHaveClass('ant-select-item-option-disabled')
+    })
+
+    it('names the line that stops a suggestion', async () => {
+      const line = { ...roster.assignments[0], id: 'a7', songListItemId: null }
+      withRoster({ ...roster, assignments: [line] }, [], [])
+      vi.spyOn(rosterApi, 'suggestRoster').mockRejectedValue(new ApiError(409, { code: 'ROSTER_ASSIGNMENT_VOCAL_SONG_ONLY', details: { assignmentId: 'a7' } }))
+      renderRoster()
+      fireEvent.click(await screen.findByRole('button', { name: /Gợi ý phân công/ }))
+      expect(await screen.findByText(/^Bè hát chỉ xếp theo từng bài.*Vị trí cần sửa: Giuse Vũ Đình Khôi · Nam cao · cả Thánh lễ\.$/)).toBeInTheDocument()
+    })
+  })
+
   describe('candidate order', () => {
     const choir = (choirId: string) => ({ choirId, name: choirId, isActive: true, isLead: choirId === 'c1' })
     const progress = (memberId: string, rehearsalsAttended: number, assignmentsOverdue = 0) => ({
@@ -363,14 +421,18 @@ describe('RosterPage', () => {
       expect(screen.getByText('Chưa chắc · Chưa giữ vị trí nào · Đi tập 3/3')).toBeInTheDocument()
     })
 
-    it('leaves rehearsals out when several choirs serve: the backend counts every choir’s sessions for everyone', async () => {
+    it('compares the share of their own rehearsals, also when several choirs serve (BE 3d32604, B98)', async () => {
       vi.spyOn(choirsApi, 'listEventChoirs').mockResolvedValue([choir('c1'), choir('c2')])
+      // "absent" joined late and came to the one session held since: ahead of 2 sessions out of 3.
+      vi.spyOn(practiceApi, 'listPreparationProgress').mockResolvedValue([
+        { ...progress('absent', 1), rehearsalsHeld: 1 },
+        progress('best', 2),
+      ])
       renderRoster()
       await showSongs()
 
-      await openCandidates()
-      expect(await screen.findByText('Chưa giữ vị trí nào · 1 bài luyện quá hạn')).toBeInTheDocument()
-      expect(screen.queryByText(/Đi tập/)).toBeNull()
+      await waitFor(async () => expect((await openCandidates()).slice(0, 2)).toEqual(['absent', 'best']))
+      expect(screen.getByText('Chưa giữ vị trí nào · Đi tập 1/1')).toBeInTheDocument()
     })
 
     it('still offers the members when their preparation cannot be read', async () => {

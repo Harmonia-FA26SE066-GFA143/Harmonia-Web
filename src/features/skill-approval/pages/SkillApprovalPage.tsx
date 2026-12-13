@@ -97,7 +97,7 @@ export function SkillApprovalPage() {
             if (failed.length === 0) message.success(`Đã duyệt ${approved} kỹ năng của ${memberName}.`)
             else
               message.warning(
-                `Đã duyệt ${approved} kỹ năng của ${memberName}; ${failed.length} khai báo không duyệt được (đã được xử lý trước, hoặc ca viên không còn sinh hoạt). Danh sách đã được tải lại.`,
+                `Đã duyệt ${approved} kỹ năng của ${memberName}; ${failed.length} khai báo không duyệt được (đã được xử lý trước, ca viên vừa thay minh chứng hoặc không còn sinh hoạt). Danh sách đã được tải lại.`,
               )
           })
           .catch((error: Error) => message.error(reviewErrorMessage(error, `Không thể duyệt các kỹ năng của ${memberName}. Vui lòng thử lại.`))),

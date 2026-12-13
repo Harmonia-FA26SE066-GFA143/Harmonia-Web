@@ -10,7 +10,10 @@ const messages: Record<string, string> = {
   PRACTICE_SUBMISSION_CONFLICT: 'Bản thu vừa thay đổi. Thông tin đã được tải lại.',
   // Automatic scoring (BE 5dc9d03).
   PRACTICE_AUDIO_UNREADABLE: 'Không đánh giá tự động được: bản thu không đọc được hoặc có quá ít âm thanh.',
-  PRACTICE_REFERENCE_MISSING: 'Không đánh giá tự động được: bài tập chưa gắn bản mẫu MIDI.',
+  PRACTICE_REFERENCE_MISSING: 'Không đánh giá tự động được: bài tập chưa gắn bản mẫu MIDI hoặc MusicXML.',
+  // BE bf904ac: the passage of an assignment is tied to one revision of its MusicXML score.
+  PRACTICE_REFERENCE_CHANGED: 'Không đánh giá tự động được: bản nhạc của đoạn tập đã được thay bằng bản khác. Hãy nghe trực tiếp để nhận xét.',
+  PRACTICE_PASSAGE_INVALID: 'Không đánh giá tự động được: đoạn tập không còn khớp với bản nhạc. Hãy nghe trực tiếp để nhận xét.',
   // BE efb7e02: an assignment of kind Other has nothing the scorer can measure.
   PRACTICE_SCORING_NOT_APPLICABLE: 'Bài tập loại “Khác” không đánh giá tự động. Hãy nghe và nhận xét như bình thường.',
   EXTERNAL_STORAGE_FAILED: 'Không tải được tệp âm thanh hoặc bản mẫu để đánh giá tự động. Vui lòng thử lại.',

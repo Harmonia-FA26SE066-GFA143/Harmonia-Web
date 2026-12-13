@@ -92,7 +92,7 @@ export interface EligibleMember {
   hasTimeConflict?: boolean
   /** Answered Unsure ("Chưa chắc"); otherwise Confirmed. */
   unsure?: boolean
-  /** Sessions of this Mass held so far and attended; absent when unknown or not comparable between members. */
+  /** Sessions of this Mass held so far for the member's choirs, and attended (BE 886a94d); absent when unknown. */
   rehearsals?: { held: number; attended: number }
   /** Practice assignments of this Mass past their due date. */
   overduePractice?: number

@@ -124,6 +124,9 @@ export interface LookupItem {
 /** Fixed on every environment (Harmonia-BE doc/api.md, Lookups); instrument requirements accept only this category. */
 export const instrumentSkillCategoryId = '0904ad8b-87f2-46c5-9938-f6cfbf0fa70b'
 
+/** Voice parts (Harmonia-BE SkillCategoryIds.cs:9), staffed per song only since BE 886a94d. */
+export const vocalSkillCategoryId = 'c4829abd-bb1d-4c6c-b401-9a177a88e66a'
+
 /** `System.DayOfWeek` names, as the backend sends them. */
 export type DayOfWeek = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday'
 

@@ -15,6 +15,7 @@ import {
   useSongRequirements,
   useSuggestRoster,
 } from '../hooks/useRoster'
+import { vocalSkillCategoryId } from '@/features/system-categories'
 import { ApiError } from '@/lib/api/errors'
 import { AnimatedSwap } from '@/shared/motion'
 import { rosterErrorMessage } from '../rosterErrors'
@@ -169,7 +170,13 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const songLines = lines.filter((line) => line.songListItemId !== null)
   const lineCounts = new Map<string, number>()
   for (const line of lines) lineCounts.set(line.memberId, (lineCounts.get(line.memberId) ?? 0) + 1)
-  const wholeServiceCounts = new Map((wholeService.data ?? []).map((row) => [row.skillId, row.requiredCount]))
+  // BE 886a94d: voice parts are staffed per song. One kept for the whole Mass from before covers no song and stops the
+  // suggestion and the finalization until it is taken off.
+  const isVoicePart = (skillId: string) => skills.find((skill) => skill.id === skillId)?.categoryId === vocalSkillCategoryId
+  const wholeServiceRoles = (wholeService.data ?? []).filter((row) => !isVoicePart(row.skillId))
+  const misplacedVoiceLines = wholeServiceLines.filter((line) => isVoicePart(line.skillId))
+  const misplacedVoiceParts = wholeServiceRoles.length < (wholeService.data?.length ?? 0) || misplacedVoiceLines.length > 0
+  const wholeServiceCounts = new Map(wholeServiceRoles.map((row) => [row.skillId, row.requiredCount]))
   // Before the full finalization only the whole-service lines may be announced.
   const announceable = uniqueMembers(locked ? lines : wholeServiceLines, songs)
   const unnotified = announceable.filter((member) => !member.notified)
@@ -184,7 +191,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const runSuggestion = () =>
     suggest.mutate(undefined, {
       onSuccess: () => message.success('Đã gợi ý phân công.'),
-      onError: failed('Không thể gợi ý phân công. Vui lòng thử lại.'),
+      onError: finalizeFailed('Không thể gợi ý phân công. Vui lòng thử lại.'),
     })
   const handleSuggest = () =>
     lines.some((line) => line.source === 'suggested')
@@ -296,7 +303,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
       <Button icon={<Icon name="liturgy-tip" />} onClick={handleSuggest} disabled={editLocked || locked} loading={suggest.isPending}>
         {hasSuggestion ? 'Gợi ý lại' : 'Gợi ý phân công'}
       </Button>
-      {(wholeService.data?.length ?? 0) > 0 && (
+      {wholeServiceRoles.length > 0 && (
         <Button
           icon={<Icon name="practice" />}
           onClick={handleFinalizeWholeService}
@@ -395,6 +402,16 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         </Flex>
       )}
       {children}
+      {misplacedVoiceParts && !editLocked && (
+        <Alert
+          type="warning"
+          showIcon
+          title="Bè hát nay xếp theo từng bài, không giữ cho cả Thánh lễ."
+          description={`Ở phần Cả Thánh lễ, hãy gỡ ca viên khỏi bè hát, bỏ yêu cầu đó rồi lưu; sau đó khai bè ở từng bài.${
+            misplacedVoiceLines.length > 0 ? ' Chưa gỡ ca viên thì chưa chốt phân công được.' : ''
+          }`}
+        />
+      )}
       {locked && (
         <Alert
           type="success"

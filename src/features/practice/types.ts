@@ -37,7 +37,7 @@ export interface SubmissionScore {
   /** Null for an instrument recording. */
   pitchScore: number | null
   rhythmScore: number
-  /** Share of the reference the recording reached; not part of `score`. */
+  /** Share of the reference the recording matched; `score` is weighted by it since BE 886a94d. */
   coveragePercent: number
   /** The MIDI voice part scored: the member's own when a track is named after it, else the best match. */
   trackName: string | null
@@ -51,6 +51,10 @@ export interface SubmissionScore {
   issues?: ScoreIssue[]
   /** BE d721092: 2–3 Vietnamese sentences the AI wrote from the numbers; null when the AI did not answer. */
   aiComment?: string | null
+  /** Why there is no comment, e.g. AI_QUOTA_EXCEEDED, EXTERNAL_AI_FAILED (BE 886a94d). */
+  aiCommentError?: string | null
+  /** The scored track names no voice part, so it may not be the member's own (BE bf904ac). */
+  isTrackVoicePartUnknown?: boolean
 }
 
 export interface ScoreIssue {
