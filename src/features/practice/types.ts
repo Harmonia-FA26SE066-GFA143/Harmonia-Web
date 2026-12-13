@@ -86,10 +86,48 @@ export interface PracticeAssignment {
   dueDate: string
   skillIds: string[]
   memberIds: string[]
+  /** Attached materials, in order. */
+  materialIds?: string[]
+  /** The passage to practise (BE bf904ac); null or absent for the whole song. */
+  fromMeasure?: number | null
+  toMeasure?: number | null
+  referenceMaterialId?: string | null
+  /** The revision of the score the passage was chosen on; a replaced file can no longer be scored. */
+  referenceFileRevision?: number | null
+}
+
+/** Measures counted from 1 in written order, both ends included, on one attached MusicXML score. */
+export interface Passage {
+  fromMeasure: number
+  toMeasure: number
+  referenceMaterialId: string
+}
+
+export const passageText = ({ fromMeasure, toMeasure }: { fromMeasure?: number | null; toMeasure?: number | null }) => {
+  if (!fromMeasure || !toMeasure) return undefined
+  return fromMeasure === toMeasure ? `Ô nhịp ${fromMeasure}` : `Ô nhịp ${fromMeasure}–${toMeasure}`
+}
+
+/** `PracticeMeasureStatisticsDto` (BE ee471be): how many members of a voice part stray at each measure. No names. */
+export interface MeasureStatistics {
+  skillName: string
+  fileRevision: number
+  /** Measures sung by fewer members are left out. */
+  minimumMemberCount: number
+  measures: MeasureStatistic[]
+}
+
+export interface MeasureStatistic {
+  measure: number
+  coveredMemberCount: number
+  affectedMemberCount: number
+  /** 0–100. */
+  errorRate: number
+  issues: Partial<Record<'flat' | 'sharp' | 'rushing' | 'dragging', number>>
 }
 
 /** Body of POST /api/practice-assignments (CreatePracticeAssignmentRequestValidator). */
-export interface AssignmentValues {
+export interface AssignmentValues extends Partial<Passage> {
   /** One of the director's choirs (D8); every scope stays inside it, and it must serve the event when one is chosen. */
   choirId: string
   title: string

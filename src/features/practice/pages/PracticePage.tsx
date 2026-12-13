@@ -11,6 +11,7 @@ import {
   PRACTICE_ASSIGNMENTS_TAB_LABEL,
   PRACTICE_READINESS_TAB_LABEL,
   PRACTICE_REVIEW_TAB_LABEL,
+  PRACTICE_WEAK_PASSAGES_TAB_LABEL,
   PROGRAM_NOUN,
 } from '@/shared/ui'
 import { spacing } from '@/styles/tokens'
@@ -18,12 +19,14 @@ import '../practice-motion.css'
 import { AssignmentsTab } from '../components/AssignmentsTab'
 import { ProgressTab } from '../components/ProgressTab'
 import { SubmissionList } from '../components/SubmissionList'
+import { WeakPassagesTab } from '../components/WeakPassagesTab'
 import { useSubmissions, useUpcomingEvents } from '../hooks/usePractice'
 
 /**
  * Choir Director: practice (FE-41–FE-44) as Harmonia-BE offers it (owner choice 2026-10-10). "Chấm bài" is the review
  * queue across every assignment, each member's newest attempt; "Bài đã giao" lists the assignments given with their
- * submissions; "Giao bài" gives a new assignment; "Tiến độ" shows each member's readiness for an upcoming event (FE-46).
+ * submissions; "Giao bài" gives a new assignment; "Tiến độ" shows each member's readiness for an upcoming event (FE-46);
+ * "Đoạn hay sai" shows where a voice part strays in a song (BE ee471be).
  * Preselects progress and event context when arriving with `?programId=`.
  */
 export function PracticePage() {
@@ -32,7 +35,7 @@ export function PracticePage() {
   const [params, setParams] = useSearchParams()
   const programId = params.get('programId') ?? params.get('eventId')
   const defaultTab = programId ? 'progress' : 'review'
-  const [tab, setTab] = useUrlTab(['review', 'assignments', 'assign', 'progress'], defaultTab)
+  const [tab, setTab] = useUrlTab(['review', 'assignments', 'assign', 'progress', 'weak'], defaultTab)
 
   const events = useUpcomingEvents()
   // Same query as the review queue's first page, so the tab count costs no extra request.
@@ -130,6 +133,15 @@ export function PracticePage() {
             children: (
               <div className="hm-swap">
                 <ProgressTab />
+              </div>
+            ),
+          },
+          {
+            key: 'weak',
+            label: PRACTICE_WEAK_PASSAGES_TAB_LABEL,
+            children: (
+              <div className="hm-swap">
+                <WeakPassagesTab />
               </div>
             ),
           },

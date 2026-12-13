@@ -18,6 +18,7 @@ import { SongMaterialsPanel } from '../components/SongMaterialsPanel'
 import { SongUsagePanel } from '../components/SongUsagePanel'
 import { ReplaceMaterialFileDrawer } from '../components/ReplaceMaterialFileDrawer'
 import { TimedLyricsDrawer } from '../components/TimedLyricsDrawer'
+import { TrackVoicePartsDrawer } from '../components/TrackVoicePartsDrawer'
 import { UploadMaterialDrawer, type MaterialFormValues, type PendingMaterial } from '../components/UploadMaterialDrawer'
 import {
   useDeleteMaterial,
@@ -49,6 +50,7 @@ import {
   type PlaybackInstrument,
   type SongClassificationValues,
   type SongMaterial,
+  type TrackVoicePart,
   type SongValues,
 } from '../types'
 import '../music-library-motion.css'
@@ -86,6 +88,7 @@ export function SongDetailPage() {
   const [params, setParams] = useSearchParams()
   const deleteSong = useDeleteSong()
   const [editingMaterial, setEditingMaterial] = useState<SongMaterial>()
+  const [mapping, setMapping] = useState<SongMaterial>()
   const [replacing, setReplacing] = useState<SongMaterial>()
   const [progressOf, setProgressOf] = useState<SongMaterial>()
   const [timing, setTiming] = useState<SongMaterial>()
@@ -277,6 +280,25 @@ export function SongDetailPage() {
     )
   }
 
+  const handleMapParts = (trackVoiceParts: TrackVoicePart[], fileRevision: number) => {
+    if (!mapping || updateMaterial.isPending) return
+    updateMaterial.mutate(
+      // PUT replaces the title and the target skill, so both go back as they are.
+      { id: mapping.id, values: { title: mapping.title, targetSkillId: mapping.targetSkillId ?? undefined, trackVoiceParts, fileRevision } },
+      {
+        onSuccess: () => {
+          message.success(trackVoiceParts.length > 0 ? 'Đã gán bè cho bản nhạc.' : 'Đã bỏ các bè đã gán.')
+          setMapping(undefined)
+        },
+        onError: (error) => {
+          message.error(materialUpdateErrorMessage(error))
+          // The file changed meanwhile: opening the drawer again must read the new one.
+          void materials.refetch()
+        },
+      },
+    )
+  }
+
   const handleReplaceFile = (file: File, resetProgress: boolean, instrument?: PlaybackInstrument) => {
     if (!replacing || replaceFile.isPending) return
     replaceFile.mutate(
@@ -417,6 +439,7 @@ export function SongDetailPage() {
                 onReplace={setReplacing}
                 onProgress={setProgressOf}
                 onTimedLyrics={setTiming}
+                onMapParts={setMapping}
               />
             )}
           </div>
@@ -482,6 +505,7 @@ export function SongDetailPage() {
         onSubmit={handleReplaceFile}
         onCancel={() => setReplacing(undefined)}
       />
+      <TrackVoicePartsDrawer material={mapping} saving={updateMaterial.isPending} onSubmit={handleMapParts} onCancel={() => setMapping(undefined)} />
       <LearningProgressDrawer material={progressOf} onClose={() => setProgressOf(undefined)} />
       <TimedLyricsDrawer material={timing} materials={materials.data ?? []} onClose={() => setTiming(undefined)} />
       {classification.data && (

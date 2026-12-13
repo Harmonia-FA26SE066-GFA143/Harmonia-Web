@@ -6,6 +6,34 @@ import { colors } from '@/styles/tokens'
 import { CatalogManager } from '../components/CatalogManager'
 import { descriptionColumn, descriptionField } from '../components/description'
 import { useCatalogItems, useSaveCatalogItem, useSaveSkill, useSkills } from '../hooks/useCatalogs'
+import { instrumentSkillCategoryId, type Skill } from '../types'
+
+/** `SaveSkillRequest.RosterPriority` (BE bf904ac): instruments are tier 1 and cannot be moved. */
+const rosterPriorityOptions = [
+  { value: 2, label: 'Sớm, như bè trầm' },
+  { value: 3, label: 'Giữa, như bè cao' },
+  { value: 4, label: 'Sau cùng, như đơn ca và đáp ca' },
+]
+
+const rosterPriorityText = ({ categoryId, rosterPriority }: Skill) => {
+  if (categoryId === instrumentSkillCategoryId) return 'Trước hết'
+  return { 2: 'Sớm', 3: 'Giữa', 4: 'Sau cùng' }[rosterPriority ?? 0] ?? 'Mặc định'
+}
+
+/** Nothing to choose for an instrument, which a suggestion always staffs first. */
+function RosterPriorityField() {
+  const categoryId: string | undefined = Form.useWatch('categoryId')
+  if (categoryId === instrumentSkillCategoryId) return null
+  return (
+    <Form.Item
+      label="Thứ tự khi gợi ý phân công"
+      name="rosterPriority"
+      extra="Khi thiếu người, kỹ năng ở mức sớm được xếp đủ trước. Nhạc cụ luôn xếp trước hết. Đã chọn thì đổi được sang mức khác, nhưng không trả về mặc định được."
+    >
+      <Select {...SELECT_POPUP_PROPS} placeholder="Mặc định: bè trầm, bè cao, rồi các vai trò khác" options={rosterPriorityOptions} />
+    </Form.Item>
+  )
+}
 
 function SkillsPanel() {
   const query = useSkills()
@@ -38,6 +66,7 @@ function SkillsPanel() {
           dataIndex: 'gender',
           render: (gender: Gender | null) => (gender ? genderLabel(gender) : 'Mọi ca viên'),
         },
+        { key: 'rosterPriority', title: 'Thứ tự gợi ý', render: (_, skill: Skill) => rosterPriorityText(skill) },
         descriptionColumn,
       ]}
       fields={
@@ -63,6 +92,7 @@ function SkillsPanel() {
           >
             <Select {...SELECT_POPUP_PROPS} allowClear placeholder="Mọi ca viên" aria-label="Dành cho" options={genderOptions} />
           </Form.Item>
+          <RosterPriorityField />
           {descriptionField}
         </>
       }

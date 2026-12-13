@@ -241,6 +241,22 @@ export interface SongMaterial {
   lyricsText: string | null
   /** Backend `DateTime`; read it with `parseUtc`. */
   createdAt: string
+  /** MusicXML scores: the voice part given to each part of the current file (BE bf904ac); absent from an older backend. */
+  trackVoiceParts?: TrackVoicePart[]
+}
+
+/** `ScoreTrackVoicePartDto`: a `<part>` of the MusicXML file and the Vocal skill it is. */
+export interface TrackVoicePart {
+  partId: string
+  skillId: string
+}
+
+/** What the forms need of a score, read from its notes.json v2; a score saved before v2 has no part and no measure. */
+export interface ScoreOutline {
+  revision: number
+  parts: { id: string; name: string }[]
+  /** Written measures, counted from 1 as the backend does (ScoreTimelineReader.cs), whatever number is printed. */
+  measureCount: number
 }
 
 /** Form fields of the multipart upload; the song comes from the page. Lyrics send a file or the text, never both. */
@@ -279,6 +295,9 @@ export interface MaterialValues {
   targetSkillId?: string
   /** Required for typed lyrics, which have no file to replace; absent for every other material. */
   lyricsText?: string
+  /** Left out keeps the mapping, an empty list clears it; sent with the `fileRevision` it was built from. */
+  trackVoiceParts?: TrackVoicePart[]
+  fileRevision?: number
 }
 
 /** `LearningStatus` of Harmonia-BE; the wording follows the mobile app. NotStarted: the member never marked it. */

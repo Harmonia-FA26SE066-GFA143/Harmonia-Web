@@ -95,6 +95,9 @@ export const materialUpdateErrorMessage = (error: Error): string =>
       SKILL_INACTIVE: 'Kỹ năng đã chọn đã ngừng dùng hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
       SKILL_NOT_FOUND: 'Kỹ năng đã chọn đã ngừng dùng hoặc không còn tồn tại. Vui lòng chọn kỹ năng khác.',
       MATERIAL_LYRICS_SOURCE_INVALID: 'Lời bài hát gõ trực tiếp không được để trống.',
+      // BE bf904ac: the mapping of a score's parts belongs to one revision of its file.
+      MATERIAL_FILE_REVISION_CONFLICT: 'Bản nhạc vừa được thay tệp. Vui lòng đóng ngăn này, mở lại rồi gán bè.',
+      MATERIAL_TRACK_VOICE_PARTS_INVALID: 'Bè đã chọn không còn dùng được hoặc không khớp với bản nhạc. Vui lòng tải lại trang rồi chọn lại.',
     },
     'Không thể lưu tài liệu. Vui lòng thử lại.',
   )

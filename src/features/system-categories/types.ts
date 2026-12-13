@@ -24,6 +24,12 @@ export interface Skill extends CatalogItem {
   categoryId: string
   /** Only members of this gender may declare it; null for everyone (`SkillDto.Gender`, BE 1e2f8f8). */
   gender: Gender | null
+  /**
+   * When a roster suggestion fills the skill, 2 (early) to 4 (last); null: the default of its kind, low voices before
+   * high ones (BE bf904ac, `RosterTier`). Instruments always come first. Saving null keeps the stored value, so a
+   * skill cannot go back to the default.
+   */
+  rosterPriority?: number | null
 }
 
 export type SkillValues = Omit<Skill, 'id'>

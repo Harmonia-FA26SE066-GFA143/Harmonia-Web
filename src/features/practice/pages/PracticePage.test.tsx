@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,6 +7,7 @@ import * as choirsApi from '@/features/choirs/api/choirsApi'
 import * as programsApi from '@/features/liturgical-programs/api/programsApi'
 import * as membersApi from '@/features/members/api/membersApi'
 import * as songsApi from '@/features/music-library/api/songsApi'
+import { instrumentSkillCategoryId, vocalSkillCategoryId } from '@/features/system-categories'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import { ApiError } from '@/lib/api/errors'
 import { programPage } from '@/test/programs'
@@ -721,5 +722,143 @@ describe('PracticePage', () => {
         dueDate: '2099-12-01T10:00:00.000Z',
       }),
     )
+  })
+
+  describe('passage of a MusicXML score (BE bf904ac, B91)', () => {
+    const score = { id: 'x1', kind: 'interactiveScore' as const, title: 'Bản MusicXML', fileName: 'a.mxl', fileSizeBytes: 1, fileRevision: 2, targetSkillId: null, targetSkillName: null, url: 'https://files.example/a.mxl', lyricsText: null, createdAt: '2026-10-01T00:00:00Z' }
+    const assignment = {
+      id: 'as-p', songId: 's1', title: 'Tập điệp khúc', scope: 'all' as const, kind: 'Vocal' as const, dueDate: '2099-12-01T10:00:00Z',
+      skillIds: [], memberIds: [], materialIds: ['x1'], fromMeasure: 5, toMeasure: 12, referenceMaterialId: 'x1', referenceFileRevision: 2,
+    }
+    const saved = { title: 'Tập điệp khúc', instruction: undefined, kind: 'Vocal', dueDate: '2099-12-01T10:00:00.000Z' }
+
+    beforeEach(() => {
+      vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([score])
+      vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({ revision: 2, measureCount: 40, parts: [] })
+      vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+      vi.spyOn(practiceApi, 'listAssignmentSubmissions').mockResolvedValue(page([]))
+    })
+
+    const openEdit = async (fields: object = {}) => {
+      vi.spyOn(practiceApi, 'listAssignments').mockResolvedValue({ items: [{ ...assignment, ...fields }], pageNumber: 1, pageSize: 20, totalCount: 1, totalPages: 1 })
+      const update = vi.spyOn(practiceApi, 'updateAssignment').mockResolvedValue()
+      renderPractice('/director/practice?tab=assignments')
+      fireEvent.click(await screen.findByRole('button', { name: 'Xem chi tiết Tập điệp khúc' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }))
+      const from = await screen.findByLabelText('Đoạn tập từ ô nhịp')
+      await screen.findByText(/^Bản nhạc có 40 ô nhịp/)
+      return { update, from, to: screen.getByLabelText('Đến ô nhịp'), save: () => fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' })) }
+    }
+
+    it('gives an assignment on a passage, once a score is attached', async () => {
+      vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([{ id: 'c1', name: 'Ca đoàn Cecilia', isActive: true }])
+      vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Con Bước Lên Bàn Thờ' } as never)
+      const create = vi.spyOn(practiceApi, 'createAssignment').mockResolvedValue()
+      renderPractice('/director/practice/new?songId=s1')
+
+      expect(await screen.findByTitle('Ca đoàn Cecilia')).toBeInTheDocument()
+      const attach = await screen.findByLabelText(/^Bản MusicXML/)
+      expect(screen.queryByLabelText('Đoạn tập từ ô nhịp')).toBeNull()
+      fireEvent.click(attach)
+      fireEvent.change(await screen.findByLabelText('Đoạn tập từ ô nhịp'), { target: { value: '8' } })
+      fireEvent.change(screen.getByLabelText('Tiêu đề'), { target: { value: 'Tập điệp khúc' } })
+      const due = screen.getByPlaceholderText('Chọn ngày giờ')
+      fireEvent.mouseDown(due)
+      fireEvent.change(due, { target: { value: '20/12/2030 18:00' } })
+      fireEvent.keyDown(due, { key: 'Enter' })
+      fireEvent.click(screen.getByRole('button', { name: /Giao bài tập/ }))
+      expect(await screen.findByText('Vui lòng nhập ô nhịp kết thúc.')).toBeInTheDocument()
+      expect(create).not.toHaveBeenCalled()
+
+      fireEvent.change(screen.getByLabelText('Đến ô nhịp'), { target: { value: '16' } })
+      expect(await screen.findByText('Ô nhịp 8–16')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: /Giao bài tập/ }))
+      await waitFor(() => expect(create).toHaveBeenCalled())
+      expect(create.mock.calls[0][0]).toMatchObject({ materialIds: ['x1'], fromMeasure: 8, toMeasure: 16, referenceMaterialId: 'x1' })
+    })
+
+    it('does not send an unchanged passage, which the backend refuses once someone submitted', async () => {
+      const { update, save } = await openEdit()
+      expect(screen.getByText(/· Ô nhịp 5–12$/)).toBeInTheDocument()
+      save()
+      await waitFor(() => expect(update).toHaveBeenCalledWith('as-p', saved))
+    })
+
+    it('sends a changed passage, and asks for the whole song when both ends are emptied', async () => {
+      const { update, from, to, save } = await openEdit()
+      fireEvent.change(to, { target: { value: '20' } })
+      save()
+      await waitFor(() => expect(update).toHaveBeenCalledWith('as-p', { ...saved, fromMeasure: 5, toMeasure: 20, referenceMaterialId: 'x1' }))
+      update.mockClear()
+      cleanup()
+
+      const again = await openEdit()
+      expect(from).not.toBeInTheDocument()
+      fireEvent.change(again.from, { target: { value: '' } })
+      fireEvent.change(again.to, { target: { value: '' } })
+      again.save()
+      await waitFor(() => expect(again.update).toHaveBeenCalledWith('as-p', { ...saved, clearPassage: true }))
+    })
+
+    it('sends the passage again when the score file was replaced since', async () => {
+      const { update, save } = await openEdit({ referenceFileRevision: 1 })
+      expect(screen.getByText(/^Bản nhạc đã được thay sau khi chọn đoạn tập/)).toBeInTheDocument()
+      save()
+      await waitFor(() => expect(update).toHaveBeenCalledWith('as-p', { ...saved, fromMeasure: 5, toMeasure: 12, referenceMaterialId: 'x1' }))
+    })
+  })
+
+  describe('map of weak passages (BE ee471be, B95)', () => {
+    const stat = (measure: number, affected: number, issues = {}) => ({ measure, coveredMemberCount: 4, affectedMemberCount: affected, errorRate: affected * 25, issues })
+
+    beforeEach(() => {
+      vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+      vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Con Bước Lên Bàn Thờ' } as never)
+      vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([{ id: 'x1', kind: 'interactiveScore' as const, title: 'Bản MusicXML', fileName: 'a.mxl', fileSizeBytes: 1, fileRevision: 2, targetSkillId: null, targetSkillName: null, url: 'https://files.example/a.mxl', lyricsText: null, createdAt: '2026-10-01T00:00:00Z' }])
+      vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({ revision: 2, measureCount: 8, parts: [] })
+      vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([
+        { id: 'k-alto', name: 'Nữ trầm', categoryId: vocalSkillCategoryId },
+        { id: 'k-organ', name: 'Đàn organ', categoryId: instrumentSkillCategoryId },
+      ])
+    })
+
+    const openMap = async () => {
+      renderPractice('/director/practice?tab=weak&songId=s1')
+      expect(await screen.findByRole('heading', { name: 'Chọn một bè' })).toBeInTheDocument()
+      fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Bè' }))
+      expect(screen.queryByTitle('Đàn organ')).toBeNull()
+      fireEvent.click(await screen.findByTitle('Nữ trầm'))
+    }
+
+    it('joins neighbouring weak measures into passages, the worst first, and marks those without enough members', async () => {
+      const read = vi.spyOn(practiceApi, 'getMeasureStatistics').mockResolvedValue({
+        skillName: 'Nữ trầm', fileRevision: 2, minimumMemberCount: 3,
+        measures: [stat(1, 0), stat(2, 2, { flat: 2 }), stat(3, 2, { flat: 1, rushing: 1 }), stat(4, 1, { sharp: 1 }), stat(6, 3, { dragging: 3 })],
+      })
+      await openMap()
+
+      expect(await screen.findByText('Ô nhịp 6')).toBeInTheDocument()
+      expect(read).toHaveBeenCalledWith({ songId: 's1', materialId: 'x1', fileRevision: 2, skillId: 'k-alto' })
+      const passages = screen.getByText('Ô nhịp 6').closest('ol') as HTMLElement
+      expect(within(passages).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+        'Ô nhịp 675% ca viên hát lệch', 'Ô nhịp 2–3Ô nặng nhất: 50% ca viên hát lệch',
+      ])
+      const map = await screen.findByRole('list', { name: 'Bản đồ ô nhịp' })
+      await waitFor(() => expect(within(map).getAllByRole('listitem')).toHaveLength(8))
+      expect(within(map).getByLabelText('Ô nhịp 3: 2/4 ca viên lệch (50%) · hát thấp 1, nhanh 1')).toHaveClass('is-half')
+      expect(within(map).getByLabelText('Ô nhịp 1: 0/4 ca viên lệch (0%)')).toHaveClass('is-none')
+      // Nobody strays and not enough members are not the same thing.
+      expect(within(map).getByLabelText('Ô nhịp 5: chưa đủ 3 ca viên hát')).toHaveClass('is-unknown')
+
+      fireEvent.click(screen.getByRole('radio', { name: 'Bảng' }))
+      expect(await screen.findByText('3/4 (75%)')).toBeInTheDocument()
+    })
+
+    it('says what is missing when no measure has enough members', async () => {
+      vi.spyOn(practiceApi, 'getMeasureStatistics').mockResolvedValue({ skillName: 'Nữ trầm', fileRevision: 2, minimumMemberCount: 3, measures: [] })
+      await openMap()
+      expect(await screen.findByRole('heading', { name: 'Chưa đủ dữ liệu cho bè này' })).toBeInTheDocument()
+      expect(screen.getByText(/^Cần ít nhất 3 ca viên cùng bè/)).toBeInTheDocument()
+    })
   })
 })

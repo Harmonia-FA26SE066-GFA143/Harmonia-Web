@@ -29,6 +29,7 @@ export const CREATE_ASSIGNMENT_LABEL = 'Giao bài tập'
 export const PRACTICE_REVIEW_TAB_LABEL = 'Chờ nghe'
 export const PRACTICE_ASSIGNMENTS_TAB_LABEL = 'Bài tập đã giao'
 export const PRACTICE_READINESS_TAB_LABEL = 'Tiến độ chuẩn bị'
+export const PRACTICE_WEAK_PASSAGES_TAB_LABEL = 'Đoạn hay sai'
 
 export const ATTENDANCE_LATE_LABEL = 'Đi trễ'
 export const VIEW_MEMBER_ACTION = 'Xem hồ sơ'

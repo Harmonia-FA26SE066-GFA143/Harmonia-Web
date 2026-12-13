@@ -247,3 +247,94 @@
 .hm-progress-table-card .ant-table-tbody > tr.ant-table-row:hover > td {
   background-color: color-mix(in srgb, var(--hm-surface-reading) 68%, var(--hm-surface-base));
 }
+
+/* ============================================================================
+ * Map of weak measures: one hue, pale to dark (contrast of the number on each step is at least 4.5:1)
+ * ========================================================================== */
+
+.hm-measure-map,
+.hm-measure-legend,
+.hm-weak-passages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hm-measure-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 2px;
+}
+
+.hm-measure {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  border: 1px solid var(--hm-border-default);
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--hm-text-primary);
+  background: var(--hm-surface-base);
+}
+
+.hm-measure.is-few {
+  background: var(--hm-share-few);
+}
+
+.hm-measure.is-some {
+  background: var(--hm-share-some);
+}
+
+.hm-measure.is-half {
+  background: var(--hm-share-half);
+}
+
+.hm-measure.is-most {
+  background: var(--hm-share-most);
+  color: var(--hm-text-on-brand);
+}
+
+/* Not enough members: hatched, so it is never read as "nobody strays". */
+.hm-measure.is-unknown {
+  color: var(--hm-text-muted);
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, transparent 0 5px, var(--hm-border-default) 5px 6px);
+}
+
+.hm-measure-map .hm-measure {
+  transition: box-shadow var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-measure-map .hm-measure:hover {
+  box-shadow: 0 0 0 2px var(--hm-share-most);
+}
+
+.hm-measure-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.hm-measure-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hm-measure-legend .hm-measure {
+  width: 18px;
+  min-height: 18px;
+}
+
+.hm-weak-passages li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 0;
+}
+
+.hm-weak-passages li + li {
+  border-top: 1px solid var(--hm-border-default);
+}

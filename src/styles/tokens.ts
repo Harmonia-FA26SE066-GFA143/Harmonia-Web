@@ -15,7 +15,7 @@
 
 // ---------------------------------------------------------------- 1. Primitive
 const primitive = {
-  burgundy: { 900: '#4A1D27', 850: '#5A2431', 800: '#6A2C39', 700: '#762E3D', 600: '#8E3B4B', 50: '#F6EBED' },
+  burgundy: { 900: '#4A1D27', 850: '#5A2431', 800: '#6A2C39', 700: '#762E3D', 600: '#8E3B4B', 300: '#C88E9A', 200: '#E3C3CA', 50: '#F6EBED' },
   rose: { 200: '#EADADD', 300: '#C9A9B0' },
   ink: { 900: '#1E1A1C', 700: '#3F3639', 500: '#615558', grey: '#575B60', 400: '#847779' },
   paper: {
@@ -170,6 +170,13 @@ export const semantic = {
     /** 5.2:1 on base, white on it 5.2:1 (darkened 2026-11-12 from #73839A, 3.9:1). */
     excused: primitive.slate[500],
     missed: primitive.burgundy[600],
+  },
+  /** Share of a group, pale to dark in one hue: ink 14.8, 10.6 and 6.4:1 on the first three, white 7.3:1 on the last. */
+  share: {
+    few: primitive.burgundy[50],
+    some: primitive.burgundy[200],
+    half: primitive.burgundy[300],
+    most: primitive.burgundy[600],
   },
   brand: {
     /** The logo tile: white H on Parish Burgundy, 7.3:1. */
@@ -335,6 +342,10 @@ const cssVars: Record<string, string> = {
   'outcome-late': semantic.outcome.late,
   'outcome-excused': semantic.outcome.excused,
   'outcome-missed': semantic.outcome.missed,
+  'share-few': semantic.share.few,
+  'share-some': semantic.share.some,
+  'share-half': semantic.share.half,
+  'share-most': semantic.share.most,
   'season-purple': semantic.season.purple.cloth,
   'gilt': semantic.decor.gilt,
   'gilt-soft': semantic.decor.giltSoft,

@@ -5,6 +5,7 @@ import {
   deleteSong,
   deleteTimedLyrics,
   getMaterialPlayback,
+  getScoreOutline,
   getSong,
   getSongClassification,
   getTimedLyrics,
@@ -28,6 +29,7 @@ import type {
   SongValues,
   TimedLyricLine,
   UploadMaterialValues,
+  SongMaterial,
 } from '../types'
 
 const songsKey = ['music-library'] as const
@@ -167,6 +169,16 @@ export function useUpdateMaterial(songId: string) {
         queryClient.invalidateQueries({ queryKey: materialsKey(songId) }),
         queryClient.invalidateQueries({ queryKey: learningProgressKey(id) }),
       ]),
+  })
+}
+
+/** The parts and measures of a MusicXML score; one revision never changes, so it is read once. */
+export function useScoreOutline(material?: Pick<SongMaterial, 'id' | 'fileRevision'>) {
+  return useQuery({
+    queryKey: [...songsKey, 'score-outline', material?.id, material?.fileRevision],
+    queryFn: () => getScoreOutline(material?.id ?? ''),
+    enabled: Boolean(material),
+    staleTime: Infinity,
   })
 }
 
