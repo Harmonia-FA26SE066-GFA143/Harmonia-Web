@@ -121,9 +121,13 @@ export function ProgramCalendarPage() {
           </div>
         )}
         {celebration && (
-          <Typography.Text ellipsis={{ tooltip: true }} style={{ fontSize: typography.metadata.fontSize, color: colors.textPrimary, fontWeight: 600 }}>
+          // Two lines for the name where the day has room; a day with several Masses keeps it on one.
+          <Typography.Paragraph
+            ellipsis={{ rows: items.length > 1 ? 1 : 2, tooltip: true }}
+            style={{ margin: 0, fontSize: typography.metadata.fontSize, lineHeight: 1.35, color: colors.textPrimary, fontWeight: 600 }}
+          >
             {celebration}
-          </Typography.Text>
+          </Typography.Paragraph>
         )}
         {items.slice(0, cellLimit).map((event) => (
           // Directly opens the event on click while keeping the status icon named for assistive technology.

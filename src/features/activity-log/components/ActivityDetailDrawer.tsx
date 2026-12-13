@@ -124,7 +124,8 @@ export function ActivityDetailDrawer({ record, onClose }: Readonly<ActivityDetai
                   pagination={false}
                   dataSource={shownChanges}
                   rowClassName={(row) => (row.changed ? 'hm-diff-changed' : '')}
-                  scroll={{ x: 'max-content' }}
+                  // Fixed, so a long text wraps in its column instead of pushing "Sau" out of the drawer.
+                  tableLayout="fixed"
                   columns={[
                     {
                       key: 'field',

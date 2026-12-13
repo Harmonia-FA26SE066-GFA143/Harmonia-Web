@@ -1,6 +1,7 @@
-import { DatePicker, Flex, Select } from 'antd'
+import { DatePicker, Flex, Segmented, Select } from 'antd'
 import dayjs from 'dayjs'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
+import { vietnamToday } from '@/lib/api/dates'
 import { FilterBar, filterAllPlaceholder, SELECT_POPUP_PROPS, visuallyHidden } from '@/shared/ui'
 import { colors, typography } from '@/styles/tokens'
 import { hasActiveEventFilters } from '../programFilters'
@@ -13,8 +14,6 @@ export interface EventFilterBarProps {
   resultCount: number
   /** Statuses offered; the Choir Director never sees drafts. */
   statuses?: EventStatus[]
-  /** A control before the status (the Director's "Sắp tới / Đã qua"). */
-  leading?: ReactNode
   /** What the count counts; "lễ" by default. */
   unit?: string
   /** Space around the bar, e.g. its bottom margin outside a card. */
@@ -26,22 +25,45 @@ export interface EventFilterBarProps {
 /** The filters GET /api/liturgical-events offers: status and a date range. */
 const allStatuses = Object.keys(eventStatusLabels) as EventStatus[]
 
+type When = 'all' | 'upcoming' | 'past'
+
+/** "Sắp tới / Đã qua" (artifact ProgramsPage) as the date range GET /api/liturgical-events filters on. */
+const whenOf = (filters: EventFilters, today: string, yesterday: string): When => {
+  if (filters.fromDate === today && !filters.toDate) return 'upcoming'
+  return !filters.fromDate && filters.toDate === yesterday ? 'past' : 'all'
+}
+
 export function EventFilterBar({
   value,
   onChange,
   onReset,
   resultCount,
   statuses = allStatuses,
-  leading,
   unit = 'lễ',
   style,
   error,
 }: Readonly<EventFilterBarProps>) {
   const labelStyle = { fontSize: typography.metadata.fontSize, color: colors.textMuted }
+  const today = vietnamToday()
+  const yesterday = dayjs(today).subtract(1, 'day').format('YYYY-MM-DD')
   return (
     <div style={style}>
       <FilterBar resultCount={resultCount} error={error} resultNoun={unit} hasActiveFilters={hasActiveEventFilters(value)} onReset={onReset}>
-        {leading}
+        <Flex vertical gap={4}>
+          <span style={labelStyle}>Thời gian</span>
+          <Segmented<When>
+            aria-label="Khoảng thời gian"
+            value={whenOf(value, today, yesterday)}
+            onChange={(when) =>
+              onChange({ ...value, fromDate: when === 'upcoming' ? today : undefined, toDate: when === 'past' ? yesterday : undefined })
+            }
+            options={[
+              { value: 'all', label: 'Tất cả' },
+              { value: 'upcoming', label: 'Sắp tới' },
+              { value: 'past', label: 'Đã qua' },
+            ]}
+          />
+        </Flex>
         <Flex vertical gap={4} style={{ flex: '0 1 200px', minWidth: 170 }}>
           <label htmlFor="event-filter-status" style={labelStyle}>
             Trạng thái

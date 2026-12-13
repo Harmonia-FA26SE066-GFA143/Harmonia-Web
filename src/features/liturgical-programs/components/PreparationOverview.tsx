@@ -11,7 +11,7 @@ export interface PreparationOverviewProps {
 }
 
 const appearance: Record<PreparationState, { icon: ReactNode; tone: string; background: string; border: string }> = {
-  done: { icon: <Icon name="check" />, tone: colors.primary, background: colors.primarySoft, border: sections.liturgy.border },
+  done: { icon: <Icon name="check" />, tone: sections.rehearsal.ink, background: sections.rehearsal.tint, border: sections.rehearsal.border },
   progress: { icon: <Icon name="more" />, tone: colors.textBody, background: colors.softSurface, border: colors.mutedBorder },
   waiting: { icon: <Icon name="history" />, tone: sections.attention.ink, background: sections.attention.tint, border: sections.attention.border },
   todo: { icon: <Icon name="minus" />, tone: colors.textMuted, background: colors.surface, border: colors.border },

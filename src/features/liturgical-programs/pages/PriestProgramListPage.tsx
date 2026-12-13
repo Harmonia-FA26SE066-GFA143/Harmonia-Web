@@ -3,9 +3,10 @@ import { useMemo, useState } from 'react'
 import { generatePath, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { vietnamToday } from '@/lib/api/dates'
-import { CANCEL_LABEL, EmptyState, EmptyWeek, ErrorState, Icon, NoFilterResults, PageHeader, SectionSkeleton } from '@/shared/ui'
+import { CANCEL_LABEL, EmptyState, EmptyWeek, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing } from '@/styles/tokens'
 import { EventFilterBar } from '../components/EventFilterBar'
+import { NoEventResults } from '../components/NoEventResults'
 import { GenerateEventsButton } from '../components/GenerateEventsButton'
 import { EventPreview } from '../components/EventPreview'
 import { EventTable } from '../components/EventTable'
@@ -21,7 +22,8 @@ const pageSize = 20
 export function PriestProgramListPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { filters, page } = useMemo(() => readEventListState(searchParams), [searchParams])
+  const today = vietnamToday()
+  const { filters, page } = useMemo(() => readEventListState(searchParams, today), [searchParams, today])
   const events = useEvents(filters, { pageNumber: page, pageSize })
 
   const { message, modal } = App.useApp()
@@ -29,7 +31,7 @@ export function PriestProgramListPage() {
   const publish = usePublishEvents()
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   // Only what the backend would publish: an upcoming draft. Rows that left the page are no longer selected.
-  const publishable = (event: LiturgicalEvent) => event.status === 'draft' && event.date >= vietnamToday()
+  const publishable = (event: LiturgicalEvent) => event.status === 'draft' && event.date >= today
   const selected = (events.data?.items ?? []).filter((event) => selectedIds.includes(event.id) && publishable(event))
 
   const confirmPublish = () =>
@@ -132,11 +134,11 @@ export function PriestProgramListPage() {
           error={events.isError}
           style={{ marginBottom: spacing.lg }}
         />
-        <div className="hm-split">
+        <div className={picked ? 'hm-split' : undefined}>
         <Card styles={{ body: { padding: 0 } }}>
           {total === 0 ? (
             <div style={{ padding: spacing.lg }}>
-              <NoFilterResults onClearFilters={resetFilters} />
+              <NoEventResults filters={filters} today={today} onShowAll={resetFilters} />
             </div>
           ) : (
             <>

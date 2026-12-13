@@ -1,4 +1,4 @@
-import { formatDateTime } from '@/lib/api/dates'
+import { formatDateTime, parseUtc } from '@/lib/api/dates'
 
 // Wording for the values Harmonia-BE writes to the audit log (AuditableEntityInterceptor): entity property names and
 // enum names as text. A field or value missing here is shown as the backend wrote it.
@@ -189,7 +189,11 @@ export function fieldValue(field: string, value: unknown): string | undefined {
   if (typeof value === 'boolean') return value ? 'Có' : 'Không'
   if (typeof value !== 'string') return JSON.stringify(value)
   if (enumFields.has(field)) return enumLabels[value] ?? value
-  if (dateTime.test(value)) return formatDateTime(value)
+  if (dateTime.test(value)) {
+    // Seconds only when there are some: two changes within one minute otherwise read the same before and after.
+    const seconds = parseUtc(value).getSeconds()
+    return formatDateTime(value) + (seconds ? `:${String(seconds).padStart(2, '0')}` : '')
+  }
   const date = dateOnly.exec(value)
   if (date) return `${date[3]}/${date[2]}/${date[1]}`
   const time = timeOnly.exec(value)

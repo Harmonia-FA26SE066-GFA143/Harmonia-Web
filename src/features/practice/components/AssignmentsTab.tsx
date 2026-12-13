@@ -172,16 +172,18 @@ export function AssignmentsTab() {
     {
       key: 'due',
       title: 'Hạn gửi',
+      width: 168,
       render: (_, assignment) => (
         <Typography.Text style={{ whiteSpace: 'nowrap' }}>
           {formatDateTime(assignment.dueDate)}
         </Typography.Text>
       ),
     },
-    { key: 'target', title: 'Giao cho', render: (_, assignment) => targetText(assignment) },
+    { key: 'target', title: 'Giao cho', width: 180, render: (_, assignment) => targetText(assignment) },
     {
       key: 'event',
       title: 'Lễ',
+      width: 260,
       render: (_, assignment) => {
         if (!assignment.eventId) return <EmptyCell text="Không gắn lễ" />
         const event = eventsById.get(assignment.eventId)
@@ -193,7 +195,7 @@ export function AssignmentsTab() {
       key: 'actions',
       title: 'Thao tác',
       align: 'center',
-      width: 128,
+      width: 152,
       render: (_, assignment) => (
         <Button onClick={() => setOpen(assignment)} aria-label={`Xem chi tiết ${assignment.title}`}>
           Xem chi tiết
@@ -283,7 +285,9 @@ export function AssignmentsTab() {
             dataSource={assignments.data.items}
             loading={assignments.isPlaceholderData}
             pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: setPage }}
-            scroll={{ x: 820 }}
+            // Fixed: an instruction is one unwrapped line, and an auto column grew to thousands of pixels to fit it.
+            tableLayout="fixed"
+            scroll={{ x: 960 }}
             rowClassName={(assignment) => (createdTitle && assignment.title === createdTitle ? 'is-picked' : '')}
           />
         </Card>

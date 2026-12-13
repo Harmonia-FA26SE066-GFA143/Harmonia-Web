@@ -146,7 +146,7 @@ export function AiUsagePage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              <figcaption style={muted}>Số lần gọi AI theo kỳ; số liệu chi tiết ở bảng dưới.</figcaption>
+              <figcaption style={{ ...muted, paddingBottom: spacing.md }}>Số lần gọi AI theo kỳ; số liệu chi tiết ở bảng dưới.</figcaption>
             </figure>
           )}
           {stats.data !== undefined && (

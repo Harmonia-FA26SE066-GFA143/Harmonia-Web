@@ -66,7 +66,7 @@ describe('DirectorProgramListPage', () => {
   it('offers the library, never a create action, when no program is published yet', async () => {
     vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(programPage())
     vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([{ id: 'c1', name: 'Ca đoàn Cecilia', isActive: true, directorId: 'u1' }])
-    renderPage(<DirectorProgramListPage />, '/director/programs')
+    renderPage(<DirectorProgramListPage />, '/director/programs', '/director/programs?when=all')
 
     expect(await screen.findByRole('heading', { name: 'Chưa có lễ nào' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Thêm lễ/ })).toBeNull()
@@ -74,10 +74,21 @@ describe('DirectorProgramListPage', () => {
     expect(await screen.findByTestId('location')).toHaveTextContent('/director/library')
   })
 
+  it('says no Mass is coming while the list is on its default range', async () => {
+    vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(programPage())
+    vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([{ id: 'c1', name: 'Ca đoàn Cecilia', isActive: true, directorId: 'u1' }])
+    renderPage(<DirectorProgramListPage />, '/director/programs')
+
+    expect(await screen.findByRole('heading', { name: 'Chưa có lễ nào sắp tới' })).toBeInTheDocument()
+    // Every date, and still nothing: the parish has no Mass at all.
+    fireEvent.click(screen.getByRole('button', { name: 'Xem tất cả lễ' }))
+    expect(await screen.findByRole('heading', { name: 'Chưa có lễ nào' })).toBeInTheDocument()
+  })
+
   it('filters through the shared bar and reads missing cells as "Chưa cập nhật"', async () => {
     vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(programPage(program))
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue(program)
-    renderPage(<DirectorProgramListPage />, '/director/programs')
+    renderPage(<DirectorProgramListPage />, '/director/programs', '/director/programs?when=all')
 
     expect(await screen.findByText('1 lễ')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xoá bộ lọc' })).toBeDisabled()
@@ -92,7 +103,7 @@ describe('DirectorProgramListPage', () => {
       .spyOn(programsApi, 'listPrograms')
       .mockResolvedValue(programPage(program, { id: 'p2', eventName: 'Lễ Bổn mạng', date: '2026-10-04', status: 'cancelled' }))
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue(null)
-    renderPage(<DirectorProgramListPage />, '/director/programs')
+    renderPage(<DirectorProgramListPage />, '/director/programs', '/director/programs?when=all')
 
     expect(await screen.findByText('Lễ Bổn mạng')).toBeInTheDocument()
     expect(screen.getByText('Đã hủy')).toBeInTheDocument()
@@ -107,7 +118,8 @@ describe('DirectorProgramListPage', () => {
     vi.spyOn(programsApi, 'getProgram').mockResolvedValue(program)
     renderPage(<DirectorProgramListPage />, '/director/programs')
 
-    fireEvent.click(await screen.findByText('Sắp tới'))
+    // The list opens on the Masses still to come, without a click.
+    await screen.findByText('Sắp tới')
     await waitFor(() =>
       expect(list).toHaveBeenLastCalledWith(
         expect.objectContaining({ fromDate: '2099-12-05' }),

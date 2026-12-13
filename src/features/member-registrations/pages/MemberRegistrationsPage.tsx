@@ -160,28 +160,28 @@ export function MemberRegistrationsPage() {
     {
       key: 'phone',
       title: 'Điện thoại',
-      width: 132,
+      width: 140,
       render: (_, item) =>
         item.phone ? <span style={{ whiteSpace: 'nowrap' }}>{item.phone}</span> : <EmptyCell text="Chưa có" />,
     },
     {
       key: 'preferredChoir',
       title: 'Ca đoàn mong muốn',
-      width: 196,
+      width: 180,
       render: (_, item) => item.preferredChoirName ?? <EmptyCell text="Chưa chọn" />,
     },
     { key: 'note', title: 'Lời nhắn', ellipsis: { showTitle: true }, render: (_, item) => item.note ?? <EmptyCell text="Không có" /> },
     {
       key: 'createdAt',
       title: 'Gửi lúc',
-      width: 144,
+      width: 168,
       render: (_, item) => <span style={{ whiteSpace: 'nowrap' }}>{when(item.createdAt)}</span>,
     },
     {
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
-      width: 272,
+      width: 304,
       fixed: 'right',
       render: (_, item) => {
         const hasDuplicates = Boolean(item.possibleDuplicates?.length)
@@ -252,7 +252,7 @@ export function MemberRegistrationsPage() {
               dataSource={registrations.data.items}
               loading={registrations.isPlaceholderData}
               pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: setPage }}
-              scroll={{ x: 1120 }}
+              scroll={{ x: 1240 }}
             />
           )}
           </Card>

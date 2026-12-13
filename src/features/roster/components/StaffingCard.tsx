@@ -438,7 +438,7 @@ export function StaffingCard({
 
   return (
     <Card
-      styles={{ title: { whiteSpace: 'normal' } }}
+      styles={{ title: { whiteSpace: 'normal', alignItems: 'baseline' } }}
       title={
         <Flex vertical>
           <CardTitle>{song ? song.title : 'Cả Thánh lễ'}</CardTitle>

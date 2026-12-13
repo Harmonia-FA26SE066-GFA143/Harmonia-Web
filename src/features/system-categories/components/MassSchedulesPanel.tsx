@@ -201,7 +201,7 @@ export function MassSchedulesPanel() {
                   key: 'actions',
                   title: ACTIONS_COLUMN_TITLE,
                   align: 'center',
-                  width: 148,
+                  width: 164,
                   fixed: 'right',
                   render: (_, schedule) => (
                     <Button

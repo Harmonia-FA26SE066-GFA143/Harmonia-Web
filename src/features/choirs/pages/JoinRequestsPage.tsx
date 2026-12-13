@@ -218,7 +218,7 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
     {
       key: 'member',
       title: 'Ca viên',
-      width: 260,
+      width: 220,
       render: (_, item) => (
         <Flex vertical gap={2}>
           <Typography.Text strong>{item.memberFullName}</Typography.Text>
@@ -229,7 +229,6 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
     {
       key: 'message',
       title: 'Lời nhắn',
-      width: 300,
       ellipsis: { showTitle: true },
       render: (_, item) => item.message ?? <EmptyCell text="Không có" />,
     },
@@ -237,7 +236,7 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
     {
       key: 'status',
       title: 'Trạng thái',
-      width: 180,
+      width: 150,
       render: (_, item) => (
         <Flex vertical gap={2} align="flex-start">
           <StatusTag color={statusLabels[item.status].color} style={{ marginInlineEnd: 0 }}>
@@ -250,7 +249,7 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
     {
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
-      width: 260,
+      width: 280,
       align: 'center',
       render: (_, item) => {
         if (item.status !== 'Pending') return <EmptyCell text="Đã xử lý" />
@@ -384,7 +383,7 @@ export function JoinRequestsPage({ area }: Readonly<{ area: string }>) {
                     dataSource={group}
                     loading={requests.isPlaceholderData}
                     pagination={false}
-                    scroll={{ x: 'max-content' }}
+                    scroll={{ x: 1080 }}
                   />
                 </section>
               )

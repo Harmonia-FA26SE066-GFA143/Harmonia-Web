@@ -140,10 +140,10 @@ body {
   transform: translateY(-1.5px);
 }
 
-/* A day holds its celebration and two events on two lines each, without scrolling inside the cell. antd sets the
+/* A day holds its celebration, two events on two lines each and "+N lễ khác", without scrolling inside the cell. antd sets the
    86px height through its own selector, so this one needs !important. */
 .priest-calendar-page .ant-picker-calendar-date-content {
-  height: 112px !important;
+  height: 136px !important;
 }
 
 /* antd pads each day 8px a side and spaces days 4px apart; at 1440 that leaves an event chip 88px, too narrow for
@@ -167,7 +167,7 @@ body {
 
 /* Printed column heads: ink on the parchment band, sentence case (Harmonia Design System, 2026-11-10). */
 .ant-table-wrapper .ant-table.ant-table .ant-table-thead > tr > th {
-  padding: 8px 12px;
+  padding: 8px 16px;
   font-weight: 600;
   font-size: 12px;
 }
@@ -1326,6 +1326,13 @@ textarea {
 
 .week-list li.is-today {
   background: var(--hm-area-rehearsal-tint);
+}
+
+/* Days already over follow the ones still to come, in quieter ink. */
+.week-list li.is-past .hm-date b,
+.week-list li.is-past .week-list__time,
+.week-list li.is-past .week-list__choirs {
+  color: var(--hm-text-muted);
 }
 
 .week-list__time {
@@ -2731,7 +2738,7 @@ body:has(.ant-drawer-open, .ant-modal-wrap:not([style*='display: none'])) #main-
 /* G3-08: seven columns beside the 360px preview; 10px sides (not 16) leave each fixed-width column room for its text. */
 /* The Director's program list only (EventTable and SubmissionTable share .hm-table-pick); `.ant-table-wrapper` raises
    the selector above Ant Design's own runtime cell rule. */
-.ct-program-table.ant-table-wrapper .ant-table-thead > tr > th,
+.ct-program-table.ant-table-wrapper .ant-table.ant-table .ant-table-thead > tr > th,
 .ct-program-table.ant-table-wrapper .ant-table-tbody > tr > td {
   padding-inline: 10px;
 }
@@ -3234,6 +3241,12 @@ body:has(.ant-drawer-open, .ant-modal-wrap:not([style*='display: none'])) #main-
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 4px;
+}
+
+/* "Nam trầm" stays on one line; the counts beside it wrap instead. */
+.hm-part-bars__head > span:first-child {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .hm-part-bars__track {
@@ -3779,13 +3792,6 @@ a.song-next__item:hover {
   border-top: 1px solid var(--hm-border-default);
   font-size: 13px;
   color: var(--hm-text-primary);
-}
-
-.song-peek__files li > span:not(.anticon) {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  line-height: 1.3;
 }
 
 .song-peek__files small {
