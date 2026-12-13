@@ -1,9 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import dayjs from 'dayjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as choirsApi from '@/features/choirs/api/choirsApi'
 import * as programsApi from '@/features/liturgical-programs/api/programsApi'
 import * as membersApi from '@/features/members/api/membersApi'
 import * as participationApi from '@/features/participation/api/participationApi'
+import * as practiceApi from '@/features/practice/api/practiceApi'
 import * as songListsApi from '@/features/song-lists/api/songListsApi'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import { instrumentSkillCategoryId } from '@/features/system-categories'
@@ -103,6 +105,7 @@ beforeEach(() => {
     { id: 'm4', fullName: 'Simon Phan Văn Đức', skills: ['Bass', 'Organ'] },
     { id: 'm5', fullName: 'Phêrô Lê Minh Tâm', skills: ['Tenor'] },
   ])
+  vi.spyOn(practiceApi, 'listPreparationProgress').mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -205,7 +208,7 @@ describe('RosterPage', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Thay ca viên' }))
     expect(await screen.findByRole('combobox', { name: 'Thay Giuse Vũ Đình Khôi (Tenor) bằng' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.queryByRole('option', { name: 'Vinhsơn Nguyễn Văn Hưng' })).toBeNull()
+    expect(screen.queryByRole('option', { name: /Vinhsơn Nguyễn Văn Hưng/ })).toBeNull()
 
     fireEvent.click(await screen.findByTitle('Giuse Nguyễn Hoàng Long'))
     await waitFor(() => expect(replace).toHaveBeenCalledWith('a1', 'm2'))
@@ -250,10 +253,10 @@ describe('RosterPage', () => {
     // The empty position is a dashed slot in words, holding the picker.
     expect(await screen.findByText('Thiếu 1')).toBeInTheDocument()
     fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' }))
-    expect(await screen.findByRole('option', { name: 'Giuse Nguyễn Hoàng Long' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Phêrô Lê Minh Tâm' })).toBeInTheDocument()
+    expect(await screen.findByRole('option', { name: /^Giuse Nguyễn Hoàng Long/ })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /^Phêrô Lê Minh Tâm · Chưa chắc/ })).toBeInTheDocument()
     // Already on the position, or declined.
-    expect(screen.queryByRole('option', { name: 'Giuse Vũ Đình Khôi' })).toBeNull()
+    expect(screen.queryByRole('option', { name: /Giuse Vũ Đình Khôi/ })).toBeNull()
     expect(screen.queryByRole('option', { name: /Vinhsơn Nguyễn Văn Hưng/ })).toBeNull()
     // Members of every serving choir, by event (BE cdfd99d scopes a Choir Director's own list).
     expect(membersApi.listAllChoirMembers).toHaveBeenCalledWith('p1')
@@ -308,6 +311,76 @@ describe('RosterPage', () => {
     expect(await screen.findByTitle('m5 (khác giới với bè)')).toBeInTheDocument()
     expect(screen.getByTitle('m5 (khác giới với bè)').closest('.ant-select-item-option')).toHaveClass('ant-select-item-option-disabled')
     expect(screen.getByTitle('m4 (chưa khai giới tính)')).toBeInTheDocument()
+  })
+
+  describe('candidate order', () => {
+    const choir = (choirId: string) => ({ choirId, name: choirId, isActive: true, isLead: choirId === 'c1' })
+    const progress = (memberId: string, rehearsalsAttended: number, assignmentsOverdue = 0) => ({
+      memberId, fullName: memberId, rehearsalsHeld: 3, rehearsalsAttended, assignmentsTotal: 2, assignmentsPassed: 0, assignmentsOverdue,
+    })
+    /** Listed worst first, so the order on screen can only come from the ranking. */
+    const people = ['busy', 'unskilled', 'unsure', 'serving', 'absent', 'overdue', 'best']
+
+    const openCandidates = async () => {
+      fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' }))
+      await screen.findByTitle('best')
+      return [...document.querySelectorAll('.ant-select-item-option')].map((option) => option.getAttribute('title'))
+    }
+
+    beforeEach(() => {
+      vi.spyOn(membersApi, 'listAllChoirMembers').mockResolvedValue(
+        people.map((id) => ({ id, fullName: id, skills: id === 'unskilled' ? [] : ['Tenor'] })),
+      )
+      vi.spyOn(participationApi, 'getParticipation').mockResolvedValue(
+        people.map((memberId) => ({
+          id: `ep-${memberId}`,
+          memberId,
+          fullName: memberId,
+          requestedAt: '2026-09-27T02:30:00Z',
+          response: memberId === 'unsure' ? ('unsure' as const) : ('confirmed' as const),
+          hasTimeConflict: memberId === 'busy',
+        })),
+      )
+      vi.spyOn(practiceApi, 'listPreparationProgress').mockResolvedValue(
+        people.map((id) => progress(id, id === 'absent' ? 1 : 3, id === 'overdue' ? 1 : 0)),
+      )
+      // "serving" holds a line elsewhere in this Mass.
+      withRoster({ ...roster, assignments: [{ ...roster.assignments[0], id: 'a9', memberId: 'serving', memberName: 'serving', skillId: 'k-bass', skillName: 'Bass', songListItemId: 'i2' }] })
+    })
+
+    it('puts the best fit first and says why', async () => {
+      vi.spyOn(choirsApi, 'listEventChoirs').mockResolvedValue([choir('c1')])
+      renderRoster()
+      await showSongs()
+
+      await waitFor(async () =>
+        expect(await openCandidates()).toEqual([
+          'best', 'overdue', 'absent', 'serving', 'unsure', 'unskilled · chưa duyệt kỹ năng này', 'busy (trùng giờ lễ khác)',
+        ]),
+      )
+      expect(screen.getByText('Chưa giữ vị trí nào · Đi tập 3/3 · 1 bài luyện quá hạn')).toBeInTheDocument()
+      expect(screen.getByText('Đang giữ 1 vị trí · Đi tập 3/3')).toBeInTheDocument()
+      expect(screen.getByText('Chưa chắc · Chưa giữ vị trí nào · Đi tập 3/3')).toBeInTheDocument()
+    })
+
+    it('leaves rehearsals out when several choirs serve: the backend counts every choir’s sessions for everyone', async () => {
+      vi.spyOn(choirsApi, 'listEventChoirs').mockResolvedValue([choir('c1'), choir('c2')])
+      renderRoster()
+      await showSongs()
+
+      await openCandidates()
+      expect(await screen.findByText('Chưa giữ vị trí nào · 1 bài luyện quá hạn')).toBeInTheDocument()
+      expect(screen.queryByText(/Đi tập/)).toBeNull()
+    })
+
+    it('still offers the members when their preparation cannot be read', async () => {
+      vi.spyOn(choirsApi, 'listEventChoirs').mockResolvedValue([choir('c1')])
+      vi.spyOn(practiceApi, 'listPreparationProgress').mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR'))
+      renderRoster()
+      await showSongs()
+
+      expect((await openCandidates()).at(-1)).toBe('busy (trùng giờ lễ khác)')
+    })
   })
 
   it('asks before replacing earlier suggestions', async () => {
