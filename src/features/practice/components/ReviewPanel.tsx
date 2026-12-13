@@ -44,14 +44,25 @@ const issueKinds: Partial<Record<ScoreIssue['kind'], (amount: number) => string>
   Stopped: (amount) => `dừng ${decimal(amount)} giây`,
 }
 
+/**
+ * Below this share of the reference the score says little: the backend leaves coverage out of it, so three correct
+ * seconds earn 100 and random notes about 40 (measured on BE 2e36915). 30 is the Web's choice, not a backend rule.
+ */
+const minCoveragePercent = 30
+
+/** A voice part worth naming; "P1", "Part 1" and "Track 1" are only numbers from the score file. */
+const partName = (name?: string | null) => (name && !/^(p|part|track)\s*\d+$/i.test(name) ? name : undefined)
+
 /** About the whole recording, so said as a warning above the stretches instead of with times. */
 const isWholeRecording = ({ kind }: ScoreIssue) => kind === 'KeyShift' || kind === 'WrongPart'
 
 /** What to check before trusting the score: singing another part (costs points), or another key (costs none). */
-function scoreWarnings({ matchedTrackName, trackName, issues = [] }: SubmissionScore): string[] {
+function scoreWarnings({ coveragePercent, matchedTrackName, trackName, issues = [] }: SubmissionScore): string[] {
   const shift = issues.find(({ kind }) => kind === 'KeyShift')?.amount
   return [
-    matchedTrackName && `Có vẻ ca viên đang hát theo bè ${matchedTrackName}, không phải bè ${trackName}.`,
+    coveragePercent < minCoveragePercent &&
+      `Điểm chưa đủ tin cậy: bản thu chỉ khớp ${coveragePercent}% bài mẫu. Hãy nghe trực tiếp, trừ khi bài chỉ giao một đoạn.`,
+    matchedTrackName && `Có vẻ ca viên đang hát theo bè ${partName(matchedTrackName) ?? 'khác'}, không phải bè ${trackName}.`,
     shift && `Cả bản thu ${shift > 0 ? 'cao' : 'thấp'} hơn bản mẫu ${decimal(Math.abs(shift))} nửa cung. Điểm không bị trừ vì lệch tông.`,
   ].filter((text): text is string => Boolean(text))
 }
@@ -60,7 +71,7 @@ function scoreWarnings({ matchedTrackName, trackName, issues = [] }: SubmissionS
 const scoreParts = (result: SubmissionScore) =>
   result.recordingKind === 'Instrument'
     ? ` · hợp âm ${result.chordScore} · nhịp ${result.rhythmScore} · chơi được ${result.coveragePercent}% bản mẫu`
-    : ` · cao độ ${result.pitchScore} · nhịp ${result.rhythmScore} · hát được ${result.coveragePercent}% giai điệu · bè ${result.trackName}`
+    : ` · cao độ ${result.pitchScore} · nhịp ${result.rhythmScore} · hát được ${result.coveragePercent}% giai điệu${partName(result.trackName) ? ` · bè ${result.trackName}` : ''}`
 
 /** "00:12–00:18: thấp 0,5 nửa cung" (BE gives semitones); an unknown kind keeps the times only. */
 const issueText = (issue: ScoreIssue) =>
@@ -73,6 +84,7 @@ const issueText = (issue: ScoreIssue) =>
 function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
   const score = useScoreSubmission()
   const result = score.data
+  const unreliable = result !== undefined && result.coveragePercent < minCoveragePercent
   const stretches = result?.issues?.filter((issue) => !isWholeRecording(issue)) ?? []
   return (
     <Flex vertical gap={spacing.xs} className={result ? 'hm-review-panel__autoscore has-result' : 'hm-review-panel__autoscore'}>
@@ -82,7 +94,12 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
           {result ? 'Đánh giá lại' : 'Đánh giá tự động'}
         </Button>
       </Flex>
-      {result && (
+      {unreliable && (
+        <Typography.Text style={{ color: colors.textMuted }}>
+          {`Điểm tham khảo: ${result.score}/100${scoreParts(result)}`}
+        </Typography.Text>
+      )}
+      {result && !unreliable && (
         <Typography.Text>
           <Typography.Text strong style={{ fontSize: typography.cardHeading.fontSize }}>
             <CountUp value={result.score} suffix="/100" />
@@ -98,7 +115,15 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
           ))}
         </ul>
       )}
-      {result?.aiComment && <Typography.Paragraph style={{ margin: 0, whiteSpace: 'pre-line' }}>Gợi ý: {result.aiComment}</Typography.Paragraph>}
+      {/* The backend's prompt addresses the member ("bạn") for the Director too (GeminiPracticeScoreCommenter.cs:43, B93). */}
+      {result?.aiComment && (
+        <Typography.Paragraph style={{ margin: 0, whiteSpace: 'pre-line' }}>
+          <Typography.Text strong>AI viết cho ca viên:</Typography.Text> {result.aiComment}
+        </Typography.Paragraph>
+      )}
+      {result && !result.aiComment && (
+        <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>Lần này không có nhận xét AI.</Typography.Text>
+      )}
       {score.isError && (
         <Typography.Text type="danger">{practiceErrorMessage(score.error, 'Không đánh giá tự động được. Vui lòng thử lại.')}</Typography.Text>
       )}
