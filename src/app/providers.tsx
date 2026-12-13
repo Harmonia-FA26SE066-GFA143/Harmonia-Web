@@ -3,6 +3,7 @@ import { App as AntApp, ConfigProvider } from 'antd'
 import viVN from 'antd/locale/vi_VN'
 import dayjs from 'dayjs'
 import 'dayjs/locale/vi'
+import updateLocale from 'dayjs/plugin/updateLocale'
 import { useState, type ReactNode } from 'react'
 import { ApiError } from '@/lib/api/errors'
 import { highlightSavedRow, isJsdomEnv, savedId } from '@/shared/motion'
@@ -12,6 +13,9 @@ import { theme } from './theme'
 
 // Vietnamese month/day names for Ant Design date pickers and dayjs formatting.
 dayjs.locale('vi')
+// The parish says "Chúa Nhật", not the civil "chủ nhật" of the locale; spelled as in rehearsalFormat.ts.
+dayjs.extend(updateLocale)
+dayjs.updateLocale('vi', { weekdays: ['Chúa Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'] })
 
 const jsdomNoMotionTheme = { ...theme, token: { ...theme.token, motion: false } }
 

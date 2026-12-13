@@ -46,7 +46,7 @@ describe('PriestProgramListPage', () => {
 
   it('shows the empty state with a create action', async () => {
     vi.spyOn(eventsApi, 'listEvents').mockResolvedValue(page([]))
-    renderPage(<PriestProgramListPage />, '/priest/programs')
+    renderPage(<PriestProgramListPage />, '/priest/programs', '/priest/programs?when=all')
 
     expect(await screen.findByRole('heading', { name: 'Chưa có lễ nào' })).toBeInTheDocument()
     // SYS-06: the empty state keeps the only create button; the header keeps the generation.

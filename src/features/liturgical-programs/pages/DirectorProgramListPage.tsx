@@ -1,5 +1,4 @@
-import { Button, Card, Flex, Segmented } from 'antd'
-import dayjs from 'dayjs'
+import { Button, Card } from 'antd'
 import { useMemo } from 'react'
 import { generatePath, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
@@ -17,14 +16,6 @@ import type { EventFilters } from '../types'
 
 const pageSize = 20
 
-type When = 'all' | 'upcoming' | 'past'
-
-/** "Sắp tới / Đã qua" (artifact ProgramsPage) as the date range GET /api/liturgical-events filters on. */
-const whenOf = (filters: EventFilters, today: string, yesterday: string): When => {
-  if (filters.fromDate === today && !filters.toDate) return 'upcoming'
-  return !filters.fromDate && filters.toDate === yesterday ? 'past' : 'all'
-}
-
 /**
  * Choir Director: liturgical programs to prepare song lists for (FE-30), on `GET /api/liturgical-events`, which
  * leaves out the Priest's drafts and filters on the server. The Director does not create programs.
@@ -32,11 +23,10 @@ const whenOf = (filters: EventFilters, today: string, yesterday: string): When =
 export function DirectorProgramListPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { filters, page } = useMemo(() => readEventListState(searchParams), [searchParams])
+  const today = vietnamToday()
+  const { filters, page } = useMemo(() => readEventListState(searchParams, today), [searchParams, today])
   const programs = usePrograms(filters, { pageNumber: page, pageSize })
 
-  const today = vietnamToday()
-  const yesterday = dayjs(today).subtract(1, 'day').format('YYYY-MM-DD')
   const total = programs.data?.totalCount ?? 0
   const filtered = hasActiveEventFilters(filters)
   // Filters and page are in the URL, so reload and the back button keep them.
@@ -55,12 +45,6 @@ export function DirectorProgramListPage() {
       },
       { replace: true },
     )
-  const changeWhen = (when: When) =>
-    changeFilters({
-      ...filters,
-      fromDate: when === 'upcoming' ? today : undefined,
-      toDate: when === 'past' ? yesterday : undefined,
-    })
   const openProgram = (id: string) => navigate(generatePath(paths.director.programDetail, { programId: id }))
   const propose = (id: string) => navigate(generatePath(paths.director.songListProposal, { programId: id }))
 
@@ -100,21 +84,6 @@ export function DirectorProgramListPage() {
           statuses={['published', 'cancelled']}
           error={programs.isError}
           style={{ marginBottom: spacing.lg }}
-          leading={
-            <Flex vertical gap={4}>
-              <span style={{ fontSize: 12, color: 'var(--hm-text-muted)' }}>Thời gian</span>
-              <Segmented<When>
-                aria-label="Khoảng thời gian"
-                value={whenOf(filters, today, yesterday)}
-                onChange={changeWhen}
-                options={[
-                  { value: 'all', label: 'Tất cả' },
-                  { value: 'upcoming', label: 'Sắp tới' },
-                  { value: 'past', label: 'Đã qua' },
-                ]}
-              />
-            </Flex>
-          }
         />
         <div className="hm-split">
           <Card styles={{ body: { padding: 0 } }}>

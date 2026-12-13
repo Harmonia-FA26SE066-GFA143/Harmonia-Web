@@ -71,7 +71,7 @@ export function SubmissionTable({
       key: 'actions',
       title: 'Thao tác',
       align: 'center',
-      width: 156,
+      width: 176,
       render: (_, submission) => {
         const open = submission.id === selectedId
         const reviewed = submission.feedbacks.length > 0
@@ -102,7 +102,7 @@ export function SubmissionTable({
       loading={loading}
       pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: onPageChange }}
       tableLayout="fixed"
-      scroll={{ x: 740 }}
+      scroll={{ x: 760 }}
       rowClassName={(submission) => (submission.id === selectedId ? 'is-picked' : '')}
       onRow={(submission) => ({
         onClick: (event) => {

@@ -8,11 +8,15 @@ export const hasActiveEventFilters = (filters: EventFilters) =>
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/
 
-/** The list state kept in the URL: `?status=&fromDate=&toDate=&page=`; values that do not fit are ignored. */
-export function readEventListState(params: URLSearchParams): { filters: EventFilters; page: number } {
+/**
+ * The list state kept in the URL: `?status=&fromDate=&toDate=&page=`; values that do not fit are ignored.
+ * A link without dates opens on the Masses from `today` on: the backend sorts oldest first, so every date at once
+ * opened months back. `when=all` keeps the choice of every date.
+ */
+export function readEventListState(params: URLSearchParams, today: string): { filters: EventFilters; page: number } {
   const status = params.get('status')
-  const fromDate = params.get('fromDate')
   const toDate = params.get('toDate')
+  const fromDate = params.get('fromDate') ?? (toDate || params.get('when') === 'all' ? null : today)
   return {
     filters: {
       status: status && status in eventStatusLabels ? (status as EventStatus) : undefined,
@@ -28,6 +32,7 @@ export function writeEventListState({ status, fromDate, toDate }: EventFilters, 
   if (status) params.set('status', status)
   if (fromDate) params.set('fromDate', fromDate)
   if (toDate) params.set('toDate', toDate)
+  if (!fromDate && !toDate) params.set('when', 'all')
   if (page > 1) params.set('page', String(page))
   return params
 }

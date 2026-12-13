@@ -6,7 +6,7 @@ import { paths } from '@/app/router/paths'
 import { usePendingNominationCount } from '@/features/director-nominations'
 import { EventStatusTag, formatProgramDate, SongListStatusTag, useEvent, useEventNames, useEvents } from '@/features/liturgical-programs'
 import { usePendingSongLists } from '@/features/song-list-review'
-import { parseUtc, vietnamToday } from '@/lib/api/dates'
+import { parseUtc, vietnamNow, vietnamToday } from '@/lib/api/dates'
 import { CountUp, StaggerGroup } from '@/shared/motion'
 import { AllDone, EmptyState, EmptyWeek, ErrorState, Icon, PageHeader, SectionSkeleton } from '@/shared/ui'
 import { colors, sections } from '@/styles/tokens'
@@ -85,7 +85,13 @@ function Section({
  */
 export function PriestDashboardPage() {
   const navigate = useNavigate()
-  const upcoming = useEvents({ fromDate: vietnamToday() }, { pageNumber: 1, pageSize: upcomingLimit })
+  // The date filter keeps all of today and the cancelled Masses; neither a Mass already begun nor a cancelled one is
+  // still to come. ponytail: read from one page of 50; a parish with 45 cancelled in a row would show fewer rows.
+  const upcoming = useEvents({ fromDate: vietnamToday() }, { pageNumber: 1, pageSize: 50 })
+  const now = vietnamNow()
+  const next = (upcoming.data?.items ?? [])
+    .filter((event) => event.status !== 'cancelled' && `${event.date}T${event.time}` > now)
+    .slice(0, upcomingLimit)
   const pending = usePendingSongLists()
   const pendingNominations = usePendingNominationCount()
   const { name, eventName } = useEventNames()
@@ -101,7 +107,7 @@ export function PriestDashboardPage() {
     <div className="director-dashboard-page">
       <PageHeader title="Tổng quan" breadcrumb={[{ title: 'Cha xứ' }, { title: 'Tổng quan' }]}
         // SYS-06: with no events the empty state keeps the only create button.
-        extra={upcoming.data !== undefined && upcoming.data.totalCount === 0 ? undefined : createButton}
+        extra={upcoming.data !== undefined && next.length === 0 ? undefined : createButton}
       />
       <div className="dash-grid">
         <StaggerGroup as="div" className="dash-main" staggerMs={55}>
@@ -126,7 +132,7 @@ export function PriestDashboardPage() {
             {upcoming.isError && (
               <ErrorState headingLevel={3} title="Không thể tải lễ sắp tới" error={upcoming.error} hasData={upcoming.data !== undefined} onRetry={() => upcoming.refetch()} retrying={upcoming.isFetching} />
             )}
-            {upcoming.data !== undefined && upcoming.data.totalCount === 0 && (
+            {upcoming.data !== undefined && next.length === 0 && (
               <EmptyState
                 headingLevel={3}
                 icon={<EmptyWeek />} title="Chưa có lễ sắp tới"
@@ -134,9 +140,9 @@ export function PriestDashboardPage() {
                 action={createButton}
               />
             )}
-            {upcoming.data !== undefined && upcoming.data.totalCount > 0 && (
-              <StaggerGroup as="ul" className="week-list priest-events" staggerMs={45} triggerKey={upcoming.data.items.length}>
-                {upcoming.data.items.map((event, index) => {
+            {next.length > 0 && (
+              <StaggerGroup as="ul" className="week-list priest-events" staggerMs={45} triggerKey={next.length}>
+                {next.map((event, index) => {
                   const title = eventName(event)
                   const date = dayjs(event.date)
                   return (

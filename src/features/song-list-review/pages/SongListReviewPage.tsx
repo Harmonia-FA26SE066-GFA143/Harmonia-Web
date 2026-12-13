@@ -161,18 +161,17 @@ function ReviewHistory({ list }: Readonly<{ list: SongList }>) {
   )
 }
 
-/** Shared-cache button for a song's attachments: disables itself cleanly when the song has 0 files. */
+/** Shared-cache button for a song's attachments; none when the song has 0 files, which the chip under its title says. */
 function SongMaterialButton({ item, onOpen }: Readonly<{ item: ProgramItem; onOpen: () => void }>) {
   const credits = useSongCredits(item.songId)
-  const empty = credits.data !== undefined && credits.data.materials === 0
+  if (credits.data?.materials === 0) return null
   return (
     <Button
       icon={<Icon name="folder-open" />}
-      disabled={empty}
       onClick={onOpen}
-      aria-label={empty ? `Chưa có bản nhạc và tài liệu của ${item.title}` : `Xem bản nhạc và tài liệu của ${item.title}`}
+      aria-label={`Xem bản nhạc và tài liệu của ${item.title}`}
     >
-      {empty ? 'Chưa có tài liệu' : 'Bản nhạc'}
+      Bản nhạc
     </Button>
   )
 }

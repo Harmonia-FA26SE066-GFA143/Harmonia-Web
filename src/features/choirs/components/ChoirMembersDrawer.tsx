@@ -227,7 +227,7 @@ export function ChoirMembersDrawer({ choir, onClose }: Readonly<ChoirMembersDraw
                   key: 'actions',
                   title: ACTIONS_COLUMN_TITLE,
                   align: 'center',
-                  width: 80,
+                  width: 108,
                   render: (_, member) => (
                     <Button
                       type="text"

@@ -11,6 +11,7 @@ import {
   type LiturgicalProgram,
   type ProgramListItem,
 } from '@/features/liturgical-programs'
+import { vietnamToday } from '@/lib/api/dates'
 import { StaffGlowDivider, StaggerGroup } from '@/shared/motion'
 import { ChantStaff, ErrorState, Icon } from '@/shared/ui'
 import { gold } from '@/styles/tokens'
@@ -89,8 +90,8 @@ export function NextMassPanel({ program, reviewCount }: Readonly<{ program: Prog
         <StaffGlowDivider tone="gold" className="next-mass__glow-divider" />
       </div>
       <div className="next-mass__body">
-        {/* The question the screen answers; "Chúa nhật" only when the Mass falls on a Sunday. */}
-        <h3 className="hm-rubric">{date.day() === 0 ? 'Chúa Nhật này đã sẵn sàng chưa?' : 'Thánh lễ này đã sẵn sàng chưa?'}</h3>
+        {/* The question the screen answers; "Chúa Nhật" only when the Mass falls on a Sunday, "tới" when today is an earlier Sunday. */}
+        <h3 className="hm-rubric">{date.day() === 0 ? `Chúa Nhật ${date.diff(dayjs(vietnamToday()), 'day') >= 7 ? 'tới' : 'này'} đã sẵn sàng chưa?` : 'Thánh lễ này đã sẵn sàng chưa?'}</h3>
         {prep.isError && (
           <ErrorState
             headingLevel={3}

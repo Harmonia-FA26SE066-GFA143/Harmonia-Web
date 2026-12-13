@@ -115,8 +115,8 @@ export function NominationsPage({ area }: Readonly<{ area: string }>) {
         // The status filter with the result count, then the table (artifact NominationsPage).
         <Flex vertical gap={spacing.lg}>
           <FilterBar resultCount={nominations.data?.totalCount} error={nominations.isError} resultNoun="đề cử" hasActiveFilters={Boolean(status)} onReset={() => changeStatus()}>
-            <Flex align="center" gap={spacing.sm}>
-              <label htmlFor="nomination-status" style={{ fontSize: typography.label.fontSize, color: colors.textMuted, whiteSpace: 'nowrap' }}>Trạng thái</label>
+            <Flex vertical gap={4}>
+              <label htmlFor="nomination-status" style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>Trạng thái</label>
               <Select
                 {...SELECT_POPUP_PROPS}
                 id="nomination-status"

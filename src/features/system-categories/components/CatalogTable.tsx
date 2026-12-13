@@ -138,7 +138,7 @@ export function CatalogTable<T extends CatalogEntry>({
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
-      width: 148,
+      width: 164,
       fixed: 'right',
       render: (_, item) => (
         <Button icon={<Icon name="edit" />} onClick={() => onEdit(item)} aria-label={`Chỉnh sửa ${item.name}`}>

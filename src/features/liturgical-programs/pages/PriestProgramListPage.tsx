@@ -21,7 +21,8 @@ const pageSize = 20
 export function PriestProgramListPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { filters, page } = useMemo(() => readEventListState(searchParams), [searchParams])
+  const today = vietnamToday()
+  const { filters, page } = useMemo(() => readEventListState(searchParams, today), [searchParams, today])
   const events = useEvents(filters, { pageNumber: page, pageSize })
 
   const { message, modal } = App.useApp()
@@ -29,7 +30,7 @@ export function PriestProgramListPage() {
   const publish = usePublishEvents()
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   // Only what the backend would publish: an upcoming draft. Rows that left the page are no longer selected.
-  const publishable = (event: LiturgicalEvent) => event.status === 'draft' && event.date >= vietnamToday()
+  const publishable = (event: LiturgicalEvent) => event.status === 'draft' && event.date >= today
   const selected = (events.data?.items ?? []).filter((event) => selectedIds.includes(event.id) && publishable(event))
 
   const confirmPublish = () =>
