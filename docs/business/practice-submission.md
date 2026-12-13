@@ -59,5 +59,7 @@ Whether a submission made before the deadline but not reviewed by then is Overdu
 ## Re-checked at BE `main@3d32604` (2026-12-13)
 
 - **Score (`886a94d`)**: weighted by the coverage (`PracticeAudioScorer.cs:572`); a song sung in another key is compared in that key and reported as `KeyShift`. `aiComment` is written for whoever asked, `aiCommentError` says why it is missing. Web shows both, and warns on `isTrackVoicePartUnknown` (`bf904ac`).
-- **Passage (`bf904ac`)** and **measure statistics (`ee471be`)**: not on the Web yet (backlog B91, B95). A score the passage was chosen on and replaced since answers 409 `PRACTICE_REFERENCE_CHANGED`, which the Web explains.
+- **Passage (`bf904ac`)**: measures counted from 1 in written order, on one attached MusicXML score; changed or cleared only while nobody has submitted (409 `PRACTICE_ASSIGNMENT_HAS_SUBMISSIONS`). A score replaced since answers 409 `PRACTICE_REFERENCE_CHANGED` when scoring; the Web explains it and asks the Choir Director to save the passage again.
+- **Voice part of each track (`bf904ac`)**: given by the Choir Director on the score; a replaced file clears it.
+- **Measure statistics (`ee471be`)**: each member's newest recording scored by the Choir Director, counts only, at least 3 members per measure. Web: consecutive measures where half of the members or more stray are listed as passages to rehearse; the half is the Web's choice.
 - The analysis of a Choir Director's scoring is now stored with the submission (`PracticeSubmissionService.cs`); the score itself is still not.

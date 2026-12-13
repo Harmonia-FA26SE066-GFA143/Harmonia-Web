@@ -27,14 +27,12 @@ Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì vớ
 
 Không còn mục nào chờ BE (đối chiếu `3d32604`, 2026-12-13).
 
-Đã xong ở `886a94d`–`3d32604`, Web đã nối: **B82**, **B84**, **B86**, **B89**, **B90**, **B92**, **B93**, **B96**–**B99**.
+Đã xong ở `886a94d`–`3d32604`, Web đã nối: **B82**, **B84**–**B86**, **B89**–**B99**. Bốn màn hình mới của Web:
 
-BE đã xong, Web chưa có màn hình (không cần BE làm thêm):
-
-- **B85**: ô đặt thứ tự ưu tiên của kỹ năng. Lưu ý BE: gửi `null` là giữ giá trị cũ, nên chưa có cách trả kỹ năng về mặc định.
-- **B91**: chọn đoạn ô nhịp khi giao bài.
-- **B94**: gán bè cho từng dòng nhạc của bản MusicXML.
-- **B95**: bản đồ đoạn hay sai.
+- **B85**: cột và ô "Thứ tự khi gợi ý phân công" trong danh mục kỹ năng. Lưu ý BE: gửi `null` là giữ giá trị cũ, nên chưa có cách trả kỹ năng về mặc định.
+- **B91**: chọn đoạn ô nhịp khi giao và sửa bài tập có bản nhạc MusicXML.
+- **B94**: nút "Gán bè" ở bản nhạc MusicXML trong Kho bài hát.
+- **B95**: tab "Đoạn hay sai" trong Luyện tập, xem theo bài hát và bè.
 
 Đã xong ở đợt 12–13/12, Web đã nối:
 

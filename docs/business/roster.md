@@ -83,3 +83,4 @@ Decided 2026-10-27 (`open-business-decisions.md`): vocal-part counts and warning
 - **One voice part per member in a song (`886a94d`)**: 409 `ROSTER_ASSIGNMENT_DUPLICATE`, also at finalization. An instrument with a voice part stays allowed. Web: the member is disabled in the list.
 - **Mandatory voice parts of a song are copied** to its requirements when the song list is saved (B84), as the owner asked on 2026-12-11.
 - **Suggestions** fill the slots together by tier (instruments, low voices, high voices, the rest), balancing the load and rotating (`RosterMatchingSolver.cs`, B85, B86). Request and answer unchanged.
+- **Priority of a skill (`bf904ac`)**: the Admin may move a skill to tier 2, 3 or 4; instruments are always first (`RosterService.cs:884-897`).
