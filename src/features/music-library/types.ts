@@ -251,12 +251,23 @@ export interface TrackVoicePart {
   skillId: string
 }
 
-/** What the forms need of a score, read from its notes.json v2; a score saved before v2 has no part and no measure. */
+/** A note of a score on the timeline of its playback; a tied note is one note. Times are in seconds. */
+export interface ScoreNote {
+  partId: string
+  /** MIDI number. */
+  pitch: number
+  start: number
+  duration: number
+}
+
+/** What the Web reads of a score's notes.json v2; a score saved before v2 has no part, no measure and no note. */
 export interface ScoreOutline {
   revision: number
   parts: { id: string; name: string }[]
   /** Written measures, counted from 1 as the backend does (ScoreTimelineReader.cs), whatever number is printed. */
   measureCount: number
+  measures: { measure: number; start: number; end: number }[]
+  notes: ScoreNote[]
 }
 
 /** Form fields of the multipart upload; the song comes from the page. Lyrics send a file or the text, never both. */

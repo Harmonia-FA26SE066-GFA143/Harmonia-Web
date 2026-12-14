@@ -249,26 +249,32 @@ describe('songsApi', () => {
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/music-materials\/m5\/score$/)
   })
 
-  it('reads the parts and the number of measures of a score from its notes, and none from a score saved before v2', async () => {
+  it('reads the parts, measures and notes of a score, and none from a score saved before v2', async () => {
     fetchMock
       .mockResolvedValueOnce(reply(200, { id: 'm5', revision: 3, notesUrl: 'https://x/notes.json' }))
       .mockResolvedValueOnce(
         reply(200, {
           tracks: [{ id: 0, name: 'P1', partId: 'P1' }, { id: 1, name: 'Organ', partId: 'P2' }],
           // Each part lists every measure; a pickup measure makes the printed numbers start at 0.
-          measures: [{ partId: 'P1', measureIndex: 0, measureNumber: '0' }, { partId: 'P1', measureIndex: 1 }, { partId: 'P2', measureIndex: 0 }, { partId: 'P2', measureIndex: 1 }],
+          measures: [
+            { partId: 'P1', measureIndex: 0, measureNumber: '0', start: 0, end: 1 }, { partId: 'P1', measureIndex: 1, start: 1, end: 5 },
+            { partId: 'P2', measureIndex: 0, start: 0, end: 1 }, { partId: 'P2', measureIndex: 1, start: 1, end: 5 },
+          ],
+          notes: [{ id: 'P1:1:0', partId: 'P1', measureIndex: 1, pitch: 64, start: 1, duration: 2, velocity: 80, track: 0 }],
         }),
       )
     await expect(getScoreOutline('m5')).resolves.toEqual({
       revision: 3,
       parts: [{ id: 'P1', name: 'P1' }, { id: 'P2', name: 'Organ' }],
       measureCount: 2,
+      measures: [{ measure: 1, start: 0, end: 1 }, { measure: 2, start: 1, end: 5 }],
+      notes: [{ partId: 'P1', pitch: 64, start: 1, duration: 2 }],
     })
 
     fetchMock
       .mockResolvedValueOnce(reply(200, { id: 'm5', revision: 1, notesUrl: 'https://x/v1.json' }))
-      .mockResolvedValueOnce(reply(200, { tracks: [{ id: 0, name: 'Soprano' }], notes: [] }))
-    await expect(getScoreOutline('m5')).resolves.toEqual({ revision: 1, parts: [], measureCount: 0 })
+      .mockResolvedValueOnce(reply(200, { tracks: [{ id: 0, name: 'Soprano' }], notes: [{ pitch: 60, start: 0, duration: 1, velocity: 80, track: 0 }] }))
+    await expect(getScoreOutline('m5')).resolves.toEqual({ revision: 1, parts: [], measureCount: 0, measures: [], notes: [] })
   })
 
   it('gets, saves and deletes timed lyrics via fetch, treating TIMED_LYRICS_NOT_FOUND as null', async () => {

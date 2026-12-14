@@ -17,6 +17,8 @@ export {
   type MaterialPlaybackBundle,
   type MidiPlaybackNote,
   type MidiPlaybackNotes,
+  type ScoreNote,
+  type ScoreOutline,
   type Song,
   type SongFilters,
   type SongMaterial,

@@ -734,7 +734,7 @@ describe('PracticePage', () => {
 
     beforeEach(() => {
       vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([score])
-      vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({ revision: 2, measureCount: 40, parts: [] })
+      vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({ revision: 2, measureCount: 40, parts: [], measures: [], notes: [] })
       vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
       vi.spyOn(practiceApi, 'listAssignmentSubmissions').mockResolvedValue(page([]))
     })
@@ -831,7 +831,7 @@ describe('PracticePage', () => {
       vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
       vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Con Bước Lên Bàn Thờ' } as never)
       vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([{ id: 'x1', kind: 'interactiveScore' as const, title: 'Bản MusicXML', fileName: 'a.mxl', fileSizeBytes: 1, fileRevision: 2, targetSkillId: null, targetSkillName: null, url: 'https://files.example/a.mxl', lyricsText: null, createdAt: '2026-10-01T00:00:00Z' }])
-      vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({ revision: 2, measureCount: 8, parts: [] })
+      vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({ revision: 2, measureCount: 8, parts: [], measures: [], notes: [] })
       vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([
         { id: 'k-alto', name: 'Nữ trầm', categoryId: vocalSkillCategoryId },
         { id: 'k-organ', name: 'Đàn organ', categoryId: instrumentSkillCategoryId },
@@ -868,6 +868,73 @@ describe('PracticePage', () => {
 
       fireEvent.click(screen.getByRole('radio', { name: 'Bảng' }))
       expect(await screen.findByText('3/4 (75%)')).toBeInTheDocument()
+    })
+
+    it('draws the notes of the voice part only, frames the weak passage and plays the score over it', async () => {
+      vi.mocked(songsApi.listMaterials).mockResolvedValue([{ id: 'x1', kind: 'interactiveScore' as const, title: 'Bản MusicXML', fileName: 'a.mxl', fileSizeBytes: 1, fileRevision: 2, targetSkillId: null, targetSkillName: null, url: 'https://files.example/a.mxl', lyricsText: null, createdAt: '2026-10-01T00:00:00Z', trackVoiceParts: [{ partId: 'P2', skillId: 'k-alto' }] }])
+      vi.mocked(songsApi.getScoreOutline).mockResolvedValue({
+        revision: 2, measureCount: 3, parts: [{ id: 'P1', name: 'Soprano' }, { id: 'P2', name: 'Alto' }],
+        measures: [{ measure: 1, start: 0, end: 4 }, { measure: 2, start: 4, end: 8 }, { measure: 3, start: 8, end: 12 }],
+        notes: [
+          { partId: 'P1', pitch: 72, start: 0, duration: 4 },
+          { partId: 'P2', pitch: 60, start: 0, duration: 2 },
+          // Tied over the bar line: drawn in both measures.
+          { partId: 'P2', pitch: 64, start: 2, duration: 4 },
+        ],
+      })
+      vi.spyOn(practiceApi, 'getMeasureStatistics').mockResolvedValue({
+        skillName: 'Nữ trầm', fileRevision: 2, minimumMemberCount: 3, measures: [stat(1, 0), stat(2, 3, { flat: 3 })],
+      })
+      const links = vi.spyOn(songsApi, 'getInteractiveScore').mockResolvedValue({ revision: 2, audioUrl: 'https://files.example/a.wav' } as never)
+      const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+      await openMap()
+
+      const map = await screen.findByRole('list', { name: 'Bản đồ ô nhịp' })
+      const notesOf = (name: RegExp) => [...within(map).getByLabelText(name).querySelectorAll<HTMLElement>('.hm-strip__note')]
+      await waitFor(() => expect(notesOf(/^Ô nhịp 1:/)).toHaveLength(2))
+      expect(notesOf(/^Ô nhịp 1:/).map(({ style }) => style.left)).toEqual(['0%', '50%'])
+      expect(notesOf(/^Ô nhịp 2:/)).toHaveLength(1)
+      expect(notesOf(/^Ô nhịp 2:/)[0]).toHaveClass('is-most')
+      expect(within(map).getByLabelText(/^Ô nhịp 2:/)).toHaveClass('is-weak-single')
+      expect(within(map).getByLabelText(/^Ô nhịp 3: chưa đủ/)).not.toHaveClass('is-weak')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Nghe mẫu Ô nhịp 2' }))
+      await waitFor(() => expect(play).toHaveBeenCalled())
+      expect(links).toHaveBeenCalledWith('x1')
+      const audio = document.querySelector('audio') as HTMLAudioElement
+      expect(audio.src).toBe('https://files.example/a.wav')
+      expect(audio.currentTime).toBe(4)
+
+      // Asked to play is not playing yet: the button waits for the sound.
+      fireEvent.play(audio)
+      expect(screen.queryByRole('button', { name: 'Tạm dừng Ô nhịp 2' })).toBeNull()
+      fireEvent.playing(audio)
+      expect(screen.getByRole('button', { name: 'Tạm dừng Ô nhịp 2' })).toBeInTheDocument()
+
+      // The passage ends at its last measure, not at the end of the song.
+      const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined)
+      vi.spyOn(audio, 'paused', 'get').mockReturnValue(false)
+      audio.currentTime = 6
+      fireEvent.timeUpdate(audio)
+      expect(pause).not.toHaveBeenCalled()
+      expect(notesOf(/^Ô nhịp 2:/)[0]).not.toHaveClass('is-ahead')
+      audio.currentTime = 8
+      fireEvent.timeUpdate(audio)
+      expect(pause).toHaveBeenCalled()
+    })
+
+    it('does not play the audio of a score replaced meanwhile', async () => {
+      vi.mocked(songsApi.listMaterials).mockResolvedValue([{ id: 'x1', kind: 'interactiveScore' as const, title: 'Bản MusicXML', fileName: 'a.mxl', fileSizeBytes: 1, fileRevision: 2, targetSkillId: null, targetSkillName: null, url: 'https://files.example/a.mxl', lyricsText: null, createdAt: '2026-10-01T00:00:00Z', trackVoiceParts: [{ partId: 'P1', skillId: 'k-alto' }] }])
+      vi.mocked(songsApi.getScoreOutline).mockResolvedValue({
+        revision: 2, measureCount: 1, parts: [{ id: 'P1', name: 'Alto' }], measures: [{ measure: 1, start: 0, end: 4 }], notes: [{ partId: 'P1', pitch: 60, start: 0, duration: 4 }],
+      })
+      vi.spyOn(practiceApi, 'getMeasureStatistics').mockResolvedValue({ skillName: 'Nữ trầm', fileRevision: 2, minimumMemberCount: 3, measures: [stat(1, 0)] })
+      vi.spyOn(songsApi, 'getInteractiveScore').mockResolvedValue({ revision: 3, audioUrl: 'https://files.example/new.wav' } as never)
+      const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+      await openMap()
+      fireEvent.click(await screen.findByRole('button', { name: 'Nghe mẫu' }))
+      expect(await screen.findByText('Không thể phát bản nhạc mẫu. Vui lòng thử lại.')).toBeInTheDocument()
+      expect(play).not.toHaveBeenCalled()
     })
 
     it('says what is missing when no measure has enough members', async () => {
