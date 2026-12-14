@@ -83,6 +83,9 @@ export interface MemberFilters {
   status?: MemberStatus
   /** Members with this skill approved. */
   skillId?: string
-  /** Members in this choir now (BE cdfd99d); a Choir Director may pick only their own choirs. */
+  /** Members in this choir now (BE cdfd99d); a Choir Director may pick only their own choirs. `NO_CHOIR`: in none. */
   choirId?: string
 }
+
+/** `MemberFilters.choirId` for members who belong to no choir (`hasChoir=false`, SearchMemberProfilesRequest.cs:23). */
+export const NO_CHOIR = 'none'

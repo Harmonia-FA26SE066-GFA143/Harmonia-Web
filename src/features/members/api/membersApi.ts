@@ -3,7 +3,7 @@ import { roleByApiName } from '@/shared/types/account'
 import type { Gender } from '@/shared/utils/personName'
 import { apiRequest } from '@/lib/api/client'
 import { toQuery, type PagedList } from '@/lib/api/paging'
-import type { ChoirMember, MemberFilters, MemberProfile, MemberProfileValues, MemberStatus } from '../types'
+import { NO_CHOIR, type ChoirMember, type MemberFilters, type MemberProfile, type MemberProfileValues, type MemberStatus } from '../types'
 
 // `/api/member-profiles` (Harmonia-BE MemberProfilesController), Choir Director only, sorted by name.
 
@@ -73,7 +73,8 @@ export async function searchMembers(filters: MemberFilters, page: MemberPage): P
       keyword: filters.search.trim(),
       status: filters.status && apiStatus[filters.status],
       skillId: filters.skillId,
-      choirId: filters.choirId,
+      choirId: filters.choirId === NO_CHOIR ? undefined : filters.choirId,
+      hasChoir: filters.choirId === NO_CHOIR ? false : undefined,
       ...page,
     })}`,
   )

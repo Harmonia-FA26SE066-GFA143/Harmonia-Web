@@ -82,6 +82,16 @@ describe('PriestProgramListPage', () => {
     expect(await screen.findByTestId('location')).toHaveTextContent('/priest/programs/e2')
   })
 
+  it('marks a late song list on its row and in the preview, and no other row', async () => {
+    const late = { ...event('e1', 'Lễ Chúa Nhật', 'published'), isSongListOverdue: true }
+    vi.spyOn(eventsApi, 'listEvents').mockResolvedValue(page([late, event('e2', 'Lễ Bổn mạng', 'published')]))
+    renderPage(<PriestProgramListPage />, '/priest/programs')
+
+    const text = 'Chưa có danh sách bài hát được duyệt (đã quá hạn)'
+    expect(await within(await screen.findByRole('table')).findAllByText(text)).toHaveLength(1)
+    expect(within(screen.getByRole('complementary', { name: /Xem trước/ })).getByText(text)).toBeInTheDocument()
+  })
+
   it('filters by status on the server and distinguishes no results', async () => {
     const list = vi
       .spyOn(eventsApi, 'listEvents')

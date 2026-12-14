@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { generatePath, Link, useNavigate } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { usePendingNominationCount } from '@/features/director-nominations'
-import { EventStatusTag, formatProgramDate, SongListStatusTag, useEvent, useEventNames, useEvents } from '@/features/liturgical-programs'
+import { EventStatusTag, formatProgramDate, overdueText, SongListStatusTag, useEvent, useEventNames, useEvents } from '@/features/liturgical-programs'
 import { usePendingSongLists } from '@/features/song-list-review'
 import { parseUtc, vietnamNow, vietnamToday } from '@/lib/api/dates'
 import { CountUp, StaggerGroup } from '@/shared/motion'
@@ -156,9 +156,9 @@ export function PriestDashboardPage() {
                         <span className="week-list__meta">
                           {[event.time, event.locationName, name('season', event)].filter(Boolean).join(' · ')}
                         </span>
-                        {event.isSongListOverdue && (
+                        {overdueText(event) && (
                           <span className="week-list__meta" style={{ color: sections.attention.ink, fontWeight: 500 }}>
-                            {event.songListStatus === 'submitted' ? 'Danh sách bài hát chờ duyệt đã quá hạn' : 'Chưa có danh sách bài hát được duyệt (đã quá hạn)'}
+                            {overdueText(event)}
                           </span>
                         )}
                       </span>

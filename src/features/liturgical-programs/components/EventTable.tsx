@@ -2,7 +2,7 @@ import { Button, Flex, Table, Typography, type TableColumnsType, type TablePagin
 import { ACTIONS_COLUMN_TITLE } from '@/shared/ui'
 import { colors, typography } from '@/styles/tokens'
 import { useEventNames } from '../hooks/useEventNames'
-import { formatProgramDate } from '../programFilters'
+import { formatProgramDate, overdueText } from '../programFilters'
 import type { LiturgicalEvent } from '../types'
 import { EventStatusTag } from './EventStatusTag'
 import { ProgramDateCell } from './ProgramDateCell'
@@ -41,6 +41,11 @@ export function EventTable({ events, onOpen, pagination = false, loading, select
           {name('season', event) && (
             <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
               {name('season', event)}
+            </Typography.Text>
+          )}
+          {overdueText(event) && (
+            <Typography.Text style={{ color: 'var(--hm-area-attention-ink)', fontSize: typography.metadata.fontSize, fontWeight: 500 }}>
+              {overdueText(event)}
             </Typography.Text>
           )}
         </Flex>
