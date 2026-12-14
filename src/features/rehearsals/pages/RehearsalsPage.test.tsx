@@ -8,6 +8,7 @@ import type { MaterialPlaybackBundle, SongMaterial } from '@/features/music-libr
 import * as songsApi from '@/features/music-library/api/songsApi'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import * as apiClient from '@/lib/api/client'
+import { vietnamToday } from '@/lib/api/dates'
 import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import { programPage } from '@/test/programs'
@@ -108,7 +109,9 @@ describe('RehearsalsPage', () => {
   })
 
   it('lays the week out as seven columns, sessions of a day by start time, and shows the picked one below', async () => {
-    const monday = dayjs().subtract((dayjs().day() + 6) % 7, 'day').startOf('day')
+    // The page reads today on the Vietnam clock; CI runs in UTC, still in last week from 00:00 to 07:00 on a Vietnam Monday.
+    const today = dayjs(vietnamToday())
+    const monday = today.subtract((today.day() + 6) % 7, 'day')
     const inWeek = (day: number, hour: number) => monday.add(day, 'day').hour(hour).toISOString()
     vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(
       page([
