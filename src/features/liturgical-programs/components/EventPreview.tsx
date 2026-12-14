@@ -5,6 +5,7 @@ import { colors, gold, spacing, typography } from '@/styles/tokens'
 import { useEventNames } from '../hooks/useEventNames'
 import { useProgram } from '../hooks/usePrograms'
 import { massTimeLabels, massTimeOf } from '../massTime'
+import { overdueText } from '../programFilters'
 import type { LiturgicalEvent } from '../types'
 import { EventStatusTag } from './EventStatusTag'
 import { SongListStatusTag } from './SongListStatusTag'
@@ -82,6 +83,7 @@ export function EventPreview({ event, onOpen, onReview }: Readonly<{ event: Litu
         <EventStatusTag status={event.status} />
       </Flex>
       <Typography.Text style={muted}>{event.locationName}</Typography.Text>
+      {overdueText(event) && <Typography.Text style={{ ...muted, color: 'var(--hm-area-attention-ink)', fontWeight: 600 }}>{overdueText(event)}</Typography.Text>}
       {event.specialRequirements && (
         <div style={{ borderTop: `1px solid ${colors.border}`, paddingTop: 12 }}>
           <p className="hm-rubric" style={{ margin: `0 0 ${spacing.xs}px` }}>Yêu cầu đặc biệt</p>

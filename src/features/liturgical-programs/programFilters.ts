@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { canEditSongList, eventStatusLabels, type EventFilters, type EventStatus, type ProgramListItem } from './types'
+import { canEditSongList, eventStatusLabels, type EventFilters, type EventStatus, type LiturgicalEvent, type ProgramListItem } from './types'
 
 export const formatProgramDate = (date: string) => dayjs(date).format('DD/MM/YYYY')
 
@@ -35,6 +35,12 @@ export function writeEventListState({ status, fromDate, toDate }: EventFilters, 
   if (!fromDate && !toDate) params.set('when', 'all')
   if (page > 1) params.set('page', String(page))
   return params
+}
+
+/** The Parish Priest's words for a late song list; the backend decides what is late (`isSongListOverdue`). */
+export function overdueText(event: Pick<LiturgicalEvent, 'isSongListOverdue' | 'songListStatus'>) {
+  if (!event.isSongListOverdue) return undefined
+  return event.songListStatus === 'submitted' ? 'Danh sách bài hát chờ duyệt đã quá hạn' : 'Chưa có danh sách bài hát được duyệt (đã quá hạn)'
 }
 
 /**

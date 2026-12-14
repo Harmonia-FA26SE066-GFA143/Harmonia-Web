@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { NO_CHOIR } from '../types'
 import { listAllChoirMembers, searchMembers, updateMember } from './membersApi'
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -165,5 +166,12 @@ describe('updateMember', () => {
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 }), { status: 200 }))
     await searchMembers({ search: '', choirId: 'c1' }, { pageNumber: 1, pageSize: 20 })
     expect(new URL(String(fetchMock.mock.calls[0][0]), 'http://localhost').searchParams.get('choirId')).toBe('c1')
+  })
+
+  it('asks for the members in no choir with hasChoir=false', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ items: [], pageNumber: 1, pageSize: 20, totalCount: 0, totalPages: 0 }), { status: 200 }))
+    await searchMembers({ search: '', choirId: NO_CHOIR }, { pageNumber: 1, pageSize: 20 })
+    const params = new URL(String(fetchMock.mock.calls[0][0]), 'http://localhost').searchParams
+    expect([params.get('hasChoir'), params.get('choirId')]).toEqual(['false', null])
   })
 })

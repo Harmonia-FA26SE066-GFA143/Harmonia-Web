@@ -4,7 +4,7 @@ import { useCatalogOptions } from '@/features/system-categories'
 import { filterAllPlaceholder, FilterBar, Icon, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import { hasActiveMemberFilters } from '../memberFilters'
-import { memberStatuses, memberStatusLabels, type MemberFilters } from '../types'
+import { memberStatuses, memberStatusLabels, NO_CHOIR, type MemberFilters } from '../types'
 
 export interface MemberFilterBarProps {
   value: MemberFilters
@@ -83,7 +83,7 @@ export function MemberFilterBar({ value, onChange, onReset, resultCount, error }
             value={value.choirId}
             onChange={(choirId) => onChange({ ...value, choirId })}
             loading={choirs.isPending}
-            options={(choirs.data ?? []).map((choir) => ({ value: choir.id, label: choir.name }))}
+            options={[{ value: NO_CHOIR, label: 'Chưa có ca đoàn' }, ...(choirs.data ?? []).map((choir) => ({ value: choir.id, label: choir.name }))]}
           />
         </Flex>
       </FilterBar>

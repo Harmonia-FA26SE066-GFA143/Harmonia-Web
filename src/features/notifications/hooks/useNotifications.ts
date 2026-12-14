@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
+import { useNotificationHub } from '@/lib/api/notificationHub'
 import {
   countUnreadNotifications,
   listNotifications,
@@ -11,11 +12,13 @@ const notificationsKey = ['notifications'] as const
 const pageSize = 10
 
 /**
- * Unread count for the header badge. ponytail: polled every minute and on window focus instead of the backend's
- * SignalR hub (`/hubs/notifications`); the notes page already listens there (`useDirectorNotesLive`), so hoist that
- * connection into the shell when notices must appear at once.
+ * Unread count for the header badge. The hub's `ReceiveNotificationAsync` push reads the count and the list again at
+ * once; the push is best effort (SignalRNotificationPublisher.cs), so the count is still polled every minute.
  */
 export function useUnreadNotificationCount() {
+  const queryClient = useQueryClient()
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: notificationsKey })
+  useNotificationHub({ ReceiveNotificationAsync: refresh }, refresh)
   const count = useQuery({
     queryKey: [...notificationsKey, 'unread-count'],
     queryFn: countUnreadNotifications,
@@ -60,6 +63,8 @@ function useRefreshOnNewNotices(unread: number | undefined) {
     // Any change, not only a rise: a notice read and a new one arriving in the same minute would cancel out, and the
     // mark-read mutations refetch the count at once, so every arrival still moves it.
     if (previous !== undefined && unread !== previous) {
+      // A notice found by the poll alone is missing from a list loaded earlier (test ST-F11-001).
+      void queryClient.invalidateQueries({ queryKey: [...notificationsKey, 'list'] })
       for (const queryKey of affectedByNotices) void queryClient.invalidateQueries({ queryKey: [...queryKey] })
     }
   }, [unread, queryClient])
