@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { createElement, type ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/api/errors'
@@ -11,7 +11,16 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from './notificationsApi'
-import { useUnreadNotificationCount } from '../hooks/useNotifications'
+import { useNotificationList, useUnreadNotificationCount } from '../hooks/useNotifications'
+
+// The hub is not reachable in a test; a push is delivered by calling the handler the hook registered.
+const hub = vi.hoisted(() => ({ handlers: {} as Record<string, (payload: unknown) => void> }))
+vi.mock('@/lib/api/notificationHub', () => ({
+  useNotificationHub: (handlers: typeof hub.handlers) => {
+    hub.handlers = handlers
+    return 'connected'
+  },
+}))
 
 const fetchMock = setupApiFetchMock()
 
@@ -110,5 +119,26 @@ describe('useUnreadNotificationCount (audit G8)', () => {
     await result.current.refetch()
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['rehearsals'] }))
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['liturgical-events'] })
+  })
+
+  it('shows a pushed notice in the count and in a list loaded before it, without waiting for the poll (ST-F11-001)', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    let ids = ['n1']
+    fetchMock.mockImplementation(async (input) =>
+      jsonResponse(
+        String(input).includes('unread-count')
+          ? ids.length
+          : { items: ids.map((id) => ({ id, title: id, content: '', createdAt: '2026-12-14T07:00:00Z', isRead: false })), pageNumber: 1, pageSize: 10, totalCount: ids.length, totalPages: 1 },
+      ),
+    )
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client: queryClient }, children)
+    const { result } = renderHook(() => ({ count: useUnreadNotificationCount(), list: useNotificationList(true) }), { wrapper })
+    const listed = () => result.current.list.data?.pages.flatMap((page) => page.items.map((item) => item.id))
+    await waitFor(() => expect(listed()).toEqual(['n1']))
+
+    ids = ['n2', 'n1']
+    act(() => hub.handlers.ReceiveNotificationAsync({}))
+    await waitFor(() => expect(listed()).toEqual(['n2', 'n1']))
+    await waitFor(() => expect(result.current.count.data).toBe(2))
   })
 })
