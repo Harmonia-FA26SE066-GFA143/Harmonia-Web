@@ -71,6 +71,7 @@ interface EventChoirDto {
   substituteDirectorId: string | null
   substituteDirectorFullName: string | null
   reason: string | null
+  rehearsalConflicts?: { jointStartTime: string; startTime: string; endTime: string }[]
 }
 
 const toEventChoir = ({

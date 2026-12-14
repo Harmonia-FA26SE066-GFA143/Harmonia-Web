@@ -6,6 +6,7 @@ import * as programsApi from '@/features/liturgical-programs/api/programsApi'
 import * as practiceApi from '@/features/practice/api/practiceApi'
 import * as rehearsalsApi from '@/features/rehearsals/api/rehearsalsApi'
 import * as songListsApi from '@/features/song-lists/api/songListsApi'
+import * as categoriesIndex from '@/features/system-categories'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import * as client from '@/lib/api/client'
 import { ApiError } from '@/lib/api/errors'
@@ -548,6 +549,40 @@ describe('SongDetailPage', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
 
     await waitFor(() => expect(update).toHaveBeenCalledWith('m2', { title: 'Audio mẫu cả ca đoàn', targetSkillId: undefined }))
+  })
+
+  it('says which voice part each part of a MusicXML score is (BE bf904ac, B94)', async () => {
+    withSong()
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([
+      ...materials,
+      material({ id: 'm9', kind: 'interactiveScore', title: 'Bản nhạc tương tác', fileName: 'satb.mxl', fileRevision: 4, targetSkillId: 'sk1' }),
+    ])
+    vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({
+      revision: 4, measureCount: 40, parts: [{ id: 'P1', name: 'P1' }, { id: 'P2', name: 'Soprano' }, { id: 'P3', name: 'Organ' }],
+    })
+    vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([
+      { id: 'k-bass', name: 'Nam trầm', categoryId: categoriesIndex.vocalSkillCategoryId },
+      { id: 'k-organ', name: 'Đàn organ', categoryId: categoriesIndex.instrumentSkillCategoryId },
+    ])
+    const update = vi.spyOn(songsApi, 'updateMaterial').mockResolvedValue()
+    renderDetail('materials')
+
+    // Only a MusicXML score has parts to map.
+    expect(await screen.findAllByRole('button', { name: /^Gán bè cho/ })).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Gán bè cho Bản nhạc tương tác' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText('Tự nhận theo tên: Nữ cao')).toBeInTheDocument()
+    fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Dòng 1: P1' }))
+    expect(await screen.findByTitle('Nam trầm')).toBeInTheDocument()
+    expect(screen.queryByTitle('Đàn organ')).toBeNull()
+    fireEvent.click(screen.getByTitle('Nam trầm'))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu bè' }))
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith('m9', {
+        title: 'Bản nhạc tương tác', targetSkillId: 'sk1', trackVoiceParts: [{ partId: 'P1', skillId: 'k-bass' }], fileRevision: 4,
+      }),
+    )
   })
 
   it('shows who has learned a material, filtered by status', async () => {

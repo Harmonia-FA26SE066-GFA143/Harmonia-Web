@@ -11,6 +11,7 @@ import type {
   MaterialValues,
   MidiPlaybackNotes,
   PlaybackInstrument,
+  ScoreOutline,
   Song,
   SongClassification,
   SongClassificationValues,
@@ -152,6 +153,22 @@ export async function getMaterialPlayback(materialId: string): Promise<MaterialP
 /** Fresh signed links of one revision of a score; call again rather than keeping them. */
 export function getInteractiveScore(materialId: string): Promise<InteractiveScore> {
   return apiRequest<InteractiveScore>(`/api/music-materials/${materialId}/score`)
+}
+
+/** The parts and the number of measures of a score, for choosing a passage or a voice part. No link is kept. */
+export async function getScoreOutline(materialId: string): Promise<ScoreOutline> {
+  const score = await getInteractiveScore(materialId)
+  const response = await fetch(score.notesUrl)
+  if (!response.ok) throw new Error(`Score notes request failed with status ${response.status}`)
+  const notes = (await response.json()) as {
+    tracks?: { name?: string; partId?: string }[]
+    measures?: { measureIndex: number }[]
+  }
+  return {
+    revision: score.revision,
+    parts: (notes.tracks ?? []).flatMap(({ partId, name }) => (partId ? [{ id: partId, name: name ?? '' }] : [])),
+    measureCount: (notes.measures ?? []).reduce((most, { measureIndex }) => Math.max(most, measureIndex + 1), 0),
+  }
 }
 
 /** Null is the normal "no timing yet" (404 TIMED_LYRICS_NOT_FOUND); a missing material is still an error. */

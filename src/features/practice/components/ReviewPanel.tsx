@@ -45,8 +45,8 @@ const issueKinds: Partial<Record<ScoreIssue['kind'], (amount: number) => string>
 }
 
 /**
- * Below this share of the reference the score says little: the backend leaves coverage out of it, so three correct
- * seconds earn 100 and random notes about 40 (measured on BE 2e36915). 30 is the Web's choice, not a backend rule.
+ * Below this share of the reference the score is low for what was not sung rather than for how it was sung (the backend
+ * weighs it by the coverage since 886a94d), so it is not shown as a result. 30 is the Web's choice, not a backend rule.
  */
 const minCoveragePercent = 30
 
@@ -56,12 +56,19 @@ const partName = (name?: string | null) => (name && !/^(p|part|track)\s*\d+$/i.t
 /** About the whole recording, so said as a warning above the stretches instead of with times. */
 const isWholeRecording = ({ kind }: ScoreIssue) => kind === 'KeyShift' || kind === 'WrongPart'
 
+/** Why this time has no AI comment (`aiCommentError`, BE 886a94d); the score itself is complete. */
+const missingComment = (code?: string | null) => {
+  if (code === 'AI_QUOTA_EXCEEDED') return 'Lần này không có nhận xét AI: đã hết lượt dùng AI.'
+  return `Lần này không có nhận xét AI${code ? ': AI đang gián đoạn, vui lòng thử lại sau' : ''}.`
+}
+
 /** What to check before trusting the score: singing another part (costs points), or another key (costs none). */
-function scoreWarnings({ coveragePercent, matchedTrackName, trackName, issues = [] }: SubmissionScore): string[] {
+function scoreWarnings({ coveragePercent, isTrackVoicePartUnknown, matchedTrackName, trackName, issues = [] }: SubmissionScore): string[] {
   const shift = issues.find(({ kind }) => kind === 'KeyShift')?.amount
   return [
     coveragePercent < minCoveragePercent &&
-      `Điểm chưa đủ tin cậy: bản thu chỉ khớp ${coveragePercent}% bài mẫu. Hãy nghe trực tiếp, trừ khi bài chỉ giao một đoạn.`,
+      `Bản thu chỉ khớp ${coveragePercent}% bài mẫu nên điểm thấp. Hãy nghe trực tiếp, nhất là khi bài chỉ giao một đoạn.`,
+    isTrackVoicePartUnknown && 'Chưa xác định được bè trong bản nhạc, nên điểm có thể không theo đúng bè của ca viên.',
     matchedTrackName && `Có vẻ ca viên đang hát theo bè ${partName(matchedTrackName) ?? 'khác'}, không phải bè ${trackName}.`,
     shift && `Cả bản thu ${shift > 0 ? 'cao' : 'thấp'} hơn bản mẫu ${decimal(Math.abs(shift))} nửa cung. Điểm không bị trừ vì lệch tông.`,
   ].filter((text): text is string => Boolean(text))
@@ -115,21 +122,20 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
           ))}
         </ul>
       )}
-      {/* The backend's prompt addresses the member ("bạn") for the Director too (GeminiPracticeScoreCommenter.cs:43, B93). */}
       {result?.aiComment && (
         <Typography.Paragraph style={{ margin: 0, whiteSpace: 'pre-line' }}>
-          <Typography.Text strong>AI viết cho ca viên:</Typography.Text> {result.aiComment}
+          <Typography.Text strong>Nhận xét của AI:</Typography.Text> {result.aiComment}
         </Typography.Paragraph>
       )}
       {result && !result.aiComment && (
-        <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>Lần này không có nhận xét AI.</Typography.Text>
+        <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>{missingComment(result.aiCommentError)}</Typography.Text>
       )}
       {score.isError && (
         <Typography.Text type="danger">{practiceErrorMessage(score.error, 'Không đánh giá tự động được. Vui lòng thử lại.')}</Typography.Text>
       )}
       {!result && !score.isError && (
         <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
-          So với bản mẫu MIDI của bài tập: giọng hát tính 70% cao độ, 30% nhịp; nhạc cụ tính 60% hợp âm, 40% nhịp. Chỉ để tham khảo, không lưu và không thay kết quả nhận xét.
+          So với bản mẫu của bài tập: giọng hát tính 70% cao độ, 30% nhịp; nhạc cụ tính 60% hợp âm, 40% nhịp; rồi nhân với phần bài đã hát hoặc chơi. Chỉ để tham khảo, không lưu và không thay kết quả nhận xét.
         </Typography.Text>
       )}
     </Flex>

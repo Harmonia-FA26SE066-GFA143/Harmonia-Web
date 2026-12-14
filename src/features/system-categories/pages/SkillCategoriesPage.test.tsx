@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import * as categoriesApi from '../api/categoriesApi'
-import type { CatalogItem, Skill } from '../types'
+import { instrumentSkillCategoryId, type CatalogItem, type Skill } from '../types'
 import { SkillCategoriesPage } from './SkillCategoriesPage'
 
 const categories: CatalogItem[] = [
@@ -120,6 +120,29 @@ describe('SkillCategoriesPage', () => {
       expect(save).toHaveBeenCalledWith(undefined, expect.objectContaining({ name: 'Guitar', categoryId: 'c-instrument', isActive: true })),
     )
     expect(await screen.findByText('Đã thêm kỹ năng.')).toBeInTheDocument()
+  })
+
+  it('sets when a suggestion fills a skill, and leaves instruments out of it (BE bf904ac, B85)', async () => {
+    vi.spyOn(categoriesApi, 'listSkills').mockResolvedValue([
+      { ...skills[0], rosterPriority: null },
+      { ...skills[2], categoryId: instrumentSkillCategoryId, rosterPriority: null },
+    ])
+    const save = vi.spyOn(categoriesApi, 'saveSkill').mockResolvedValue(skills[0])
+    renderPage(<SkillCategoriesPage />, '/admin/skill-categories')
+
+    expect(await screen.findByText('Mặc định')).toBeInTheDocument()
+    expect(screen.getByText('Trước hết')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa Organ' }))
+    let dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByLabelText('Thứ tự khi gợi ý phân công')).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉnh sửa Soprano' }))
+    dialog = await screen.findByRole('dialog')
+    await choose(dialog, 'Thứ tự khi gợi ý phân công', 'Sớm, như bè trầm')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu thay đổi' }))
+    await waitFor(() => expect(save).toHaveBeenCalledWith('s1', expect.objectContaining({ name: 'Soprano', rosterPriority: 2 })))
   })
 
   it('keeps the form enabled while saving and ignores a second submit', async () => {

@@ -75,5 +75,12 @@ Decided 2026-10-27 (`open-business-decisions.md`): vocal-part counts and warning
 
 ## Re-checked at BE `main@2e36915` (2026-12-13)
 
-- **Order of the members offered for a line (Web, owner 2026-12-13):** when the Choir Director adds or replaces a member, those with the skill approved come first, then "Sẽ tham gia" before "Chưa chắc", fewer positions in this Mass, more of its rehearsals attended, fewer overdue assignments; the reasons show under the name and members who cannot be picked come last. Rehearsals are left out when several choirs serve (backlog B98). The BE's own suggestion keeps its order.
-- **Two voice parts in one song** are accepted by the BE today, suggested or by hand (backlog B99).
+- **Order of the members offered for a line (Web, owner 2026-12-13):** when the Choir Director adds or replaces a member, those with the skill approved come first, then "Sẽ tham gia" before "Chưa chắc", fewer positions in this Mass, more of its rehearsals attended, fewer overdue assignments; the reasons show under the name and members who cannot be picked come last. Rehearsals count as the share attended of the sessions of the member's own choirs (BE `886a94d`, B98). The BE's own suggestion keeps its order.
+
+## Re-checked at BE `main@3d32604` (2026-12-13)
+
+- **Voice parts per song only (`886a94d`)**, superseding the whole-service voice parts above: a whole-service requirement answers 400 `PERSONNEL_REQUIREMENT_VOCAL_SONG_ONLY` (`EventPersonnelRequirementService.cs:51`), an assignment 409 `ROSTER_ASSIGNMENT_VOCAL_SONG_ONLY`. An old manual or locked line stops the suggestion, and any old line the finalization, with `details.assignmentId` (`RosterService.cs:52-57, 250`). Web: not offered for the whole Mass; old ones can only be taken off, with a notice.
+- **One voice part per member in a song (`886a94d`)**: 409 `ROSTER_ASSIGNMENT_DUPLICATE`, also at finalization. An instrument with a voice part stays allowed. Web: the member is disabled in the list.
+- **Mandatory voice parts of a song are copied** to its requirements when the song list is saved (B84), as the owner asked on 2026-12-11.
+- **Suggestions** fill the slots together by tier (instruments, low voices, high voices, the rest), balancing the load and rotating (`RosterMatchingSolver.cs`, B85, B86). Request and answer unchanged.
+- **Priority of a skill (`bf904ac`)**: the Admin may move a skill to tier 2, 3 or 4; instruments are always first (`RosterService.cs:884-897`).

@@ -44,6 +44,8 @@ export interface SongMaterialsPanelProps {
   extractingIds?: ReadonlySet<string>
   /** Opens the editor of the lyrics timed to an audio material. */
   onTimedLyrics?: (material: SongMaterial) => void
+  /** Says which voice part each part of a MusicXML score is. */
+  onMapParts?: (material: SongMaterial) => void
 }
 
 function formatSize(bytes: number | null): string | undefined {
@@ -111,7 +113,7 @@ function UploadButton({ kind, loading, label, hintId, onPick }: Readonly<{
   )
 }
 
-type MaterialActions = Pick<SongMaterialsPanelProps, 'onDelete' | 'onEdit' | 'onProgress' | 'onReplace' | 'onExtractLyrics' | 'extractingIds' | 'onTimedLyrics'>
+type MaterialActions = Pick<SongMaterialsPanelProps, 'onDelete' | 'onEdit' | 'onProgress' | 'onReplace' | 'onExtractLyrics' | 'extractingIds' | 'onTimedLyrics' | 'onMapParts'>
 
 function MaterialRow({
   material,
@@ -123,6 +125,7 @@ function MaterialRow({
   onExtractLyrics,
   extractingIds,
   onTimedLyrics,
+  onMapParts,
 }: Readonly<{ material: SongMaterial; readingLayout: boolean } & MaterialActions>) {
   return (
     <Flex component="li" vertical gap={spacing.sm} className="hm-material-row" style={{ padding: spacing.md, background: colors.background, borderRadius: radius.md }}>
@@ -189,6 +192,11 @@ function MaterialRow({
           {onTimedLyrics && supportsTimedLyrics(material) && (
             <Button icon={<Icon name="history" />} onClick={() => onTimedLyrics(material)} aria-label={`Soạn lời theo thời gian cho ${material.title}`}>
               Lời theo thời gian
+            </Button>
+          )}
+          {onMapParts && material.kind === 'interactiveScore' && (
+            <Button icon={<Icon name="choir" />} onClick={() => onMapParts(material)} aria-label={`Gán bè cho ${material.title}`}>
+              {material.trackVoiceParts?.length ? `Đã gán ${material.trackVoiceParts.length} bè` : 'Gán bè'}
             </Button>
           )}
           {onProgress && (

@@ -8,6 +8,7 @@ import type { MaterialPlaybackBundle, SongMaterial } from '@/features/music-libr
 import * as songsApi from '@/features/music-library/api/songsApi'
 import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import * as apiClient from '@/lib/api/client'
+import { vietnamToday } from '@/lib/api/dates'
 import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import { programPage } from '@/test/programs'
@@ -108,7 +109,9 @@ describe('RehearsalsPage', () => {
   })
 
   it('lays the week out as seven columns, sessions of a day by start time, and shows the picked one below', async () => {
-    const monday = dayjs().subtract((dayjs().day() + 6) % 7, 'day').startOf('day')
+    // The page reads today on the Vietnam clock; CI runs in UTC, still in last week from 00:00 to 07:00 on a Vietnam Monday.
+    const today = dayjs(vietnamToday())
+    const monday = today.subtract((today.day() + 6) % 7, 'day')
     const inWeek = (day: number, hour: number) => monday.add(day, 'day').hour(hour).toISOString()
     vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(
       page([
@@ -217,6 +220,18 @@ describe('RehearsalsPage', () => {
 
     expect(await screen.findByText(text)).toBeInTheDocument()
     expect(screen.getByRole('dialog')).toBe(dialog)
+  })
+
+  it('names the choir and session that clash when the backend does (BE 886a94d, B97)', async () => {
+    vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page(rehearsals))
+    const details = { choirName: 'Ca đoàn Giuse', startTime: at(2, 19), endTime: at(2, 21) }
+    vi.spyOn(rehearsalsApi, 'saveRehearsal').mockRejectedValue(new ApiError(409, { code: 'REHEARSAL_CHOIR_TIME_CONFLICT', details }))
+    renderRehearsals()
+
+    await screen.findByText('Chuẩn bị phục vụ')
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sửa buổi tập/ })[1])
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(await screen.findByText(/^Ca đoàn Giuse đã có buổi tập .* 19:00–21:00\. Vui lòng chọn giờ khác\.$/)).toBeInTheDocument()
   })
 
   it('sends the details of an edited session only when they changed, since each such save notifies the choir', async () => {

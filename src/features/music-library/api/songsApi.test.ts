@@ -10,6 +10,7 @@ import {
   getLatestLyricsExtraction,
   getLyricsExtraction,
   getMaterialPlayback,
+  getScoreOutline,
   getSong,
   getSongClassification,
   getTimedLyrics,
@@ -246,6 +247,28 @@ describe('songsApi', () => {
 
     await expect(getInteractiveScore('m5')).resolves.toEqual(score)
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/music-materials\/m5\/score$/)
+  })
+
+  it('reads the parts and the number of measures of a score from its notes, and none from a score saved before v2', async () => {
+    fetchMock
+      .mockResolvedValueOnce(reply(200, { id: 'm5', revision: 3, notesUrl: 'https://x/notes.json' }))
+      .mockResolvedValueOnce(
+        reply(200, {
+          tracks: [{ id: 0, name: 'P1', partId: 'P1' }, { id: 1, name: 'Organ', partId: 'P2' }],
+          // Each part lists every measure; a pickup measure makes the printed numbers start at 0.
+          measures: [{ partId: 'P1', measureIndex: 0, measureNumber: '0' }, { partId: 'P1', measureIndex: 1 }, { partId: 'P2', measureIndex: 0 }, { partId: 'P2', measureIndex: 1 }],
+        }),
+      )
+    await expect(getScoreOutline('m5')).resolves.toEqual({
+      revision: 3,
+      parts: [{ id: 'P1', name: 'P1' }, { id: 'P2', name: 'Organ' }],
+      measureCount: 2,
+    })
+
+    fetchMock
+      .mockResolvedValueOnce(reply(200, { id: 'm5', revision: 1, notesUrl: 'https://x/v1.json' }))
+      .mockResolvedValueOnce(reply(200, { tracks: [{ id: 0, name: 'Soprano' }], notes: [] }))
+    await expect(getScoreOutline('m5')).resolves.toEqual({ revision: 1, parts: [], measureCount: 0 })
   })
 
   it('gets, saves and deletes timed lyrics via fetch, treating TIMED_LYRICS_NOT_FOUND as null', async () => {

@@ -2,7 +2,7 @@
 
 Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì với BE, đọc trực tiếp sau khi `git pull` repo Harmonia-Web. Nội dung các file viết bằng tiếng Anh để giữ nguyên tên API, mã lỗi và trích dẫn code; file này là bản tóm tắt tiếng Việt.
 
-- Cập nhật lần cuối: 2026-12-13, đối chiếu với Harmonia-BE `main@2e36915` (Web đã theo mọi thay đổi của BE từ `5c02ca9` đến `2e36915`, kể cả những thay đổi hành vi không ghi trong changelog). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
+- Cập nhật lần cuối: 2026-12-13, đối chiếu với Harmonia-BE `main@3d32604` (Web đã theo mọi thay đổi phá vỡ của BE từ `5c02ca9` đến `3d32604`, kể cả những thay đổi hành vi không ghi trong changelog). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
 - Cách đọc trích dẫn: `File.cs:12-20` là đường dẫn và số dòng trong code BE ở commit trên; `src/...` là code Web.
 - Web làm theo BE ở mọi chỗ BE đã quy định (trường, trạng thái, ai được làm gì, mã lỗi). Chỗ BE chưa có thì ghi là cần BE bổ sung, kèm quyết định tạm của owner.
 
@@ -25,25 +25,14 @@ Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì vớ
 
 ## Cần bàn với BE (các mục còn mở hoặc đang nối phía Web)
 
-Còn mở (đối chiếu `2e36915`, 2026-12-13):
+Không còn mục nào chờ BE (đối chiếu `3d32604`, 2026-12-13).
 
-- **B84** — Khi lưu danh sách bài, chép các bè hát bắt buộc (Nam trầm, Nữ trầm, Nam cao, Nữ cao) của bài sang số người cần **của từng bài**. Hiện BE cố ý bỏ nhóm Hát (`SongListRepository.cs:99`). Chốt phần cả buổi lễ vẫn chỉ gồm nhạc cụ; bè chốt cùng các bài.
-- **B85** — Gợi ý phân công điền theo thứ tự ưu tiên kỹ năng: nhạc cụ → bè trầm (Nam trầm, Nữ trầm) → bè cao (Nam cao, Nữ cao) → Đơn ca, Đáp ca, Hỗ trợ điều phối; trong cùng mức, chỗ ít người đủ điều kiện điền trước. Đề xuất một số ưu tiên trên kỹ năng do Quản trị viên đặt.
-- **B86** (phần còn lại, làm sau) — Ghép tối ưu có trọng số thay cho điền lần lượt từng chỗ, kèm luật mỗi người một bè trong một bài. Hiện một người có thể bị xếp hai bè của cùng một bài, nên chỗ thiếu thật bị che mất. Phần xoay vòng theo kỹ năng giữa các lễ đã xong ở `43899d5`.
-- **B82** — Bản ghi minh chứng kỹ năng tới đúng 100 MB như BE công bố phải lưu được, hoặc giới hạn công bố khớp với giới hạn kho lưu trữ. Trên Azure, tệp đúng 100 MB trả `500 INTERNAL_ERROR` (giới hạn vẫn ở `MemberSkillService.cs:28`, `MemberSkillsController.cs:22`).
-- **B89–B95** (chấm bài luyện tập tự động, thử trên API đã deploy ngày 2026-12-13; số liệu ở cuối `tbd-backlog.md`):
-  - **B89**: tính độ phủ vào điểm. Hiện hát đúng 3 giây được 100 điểm, ngân một nốt được 70.
-  - **B90**: nhận ra lệch tông khi hát, như đã làm với nhạc cụ. Hiện hát đúng cả bài nhưng cao hơn 2 nửa cung chỉ được 41 điểm.
-  - **B91**: cho chọn đoạn cần tập (từ ô nhịp tới ô nhịp) khi giao bài.
-  - **B92**: `aiComment` lúc có lúc không (3 trong 4 lần thử trả `null`); nhờ xem log Gemini và trả kèm lý do.
-  - **B93**: Ca trưởng chấm bài nhưng lời AI lại nói với ca viên ("bạn"). Cần viết theo người yêu cầu chấm.
-  - **B94**: bè trong bản nhạc tên "P1" thì không so được với bè của ca viên.
-  - **B95** (làm sau B89–B91): bản đồ đoạn hay sai. Lưu kết quả chấm và đếm theo ô nhịp, theo bè xem bao nhiêu ca viên hát lệch, để Ca trưởng biết đoạn nào cần tập lại. Chỉ trả số lượng, không nêu tên.
-- **B96–B99** (kẽ hở gặp khi thử buổi tập và phân công, 2026-12-13):
-  - **B96**: thêm ca đoàn vào lễ đã có buổi tập chung thì BE không kiểm tra trùng giờ với buổi tập riêng của ca đoàn đó. Nên vẫn lưu và trả cảnh báo.
-  - **B97**: lỗi `REHEARSAL_CHOIR_TIME_CONFLICT` chưa cho biết trùng với buổi nào, của ca đoàn nào. Nhờ trả thêm `details`.
-  - **B98**: lễ có nhiều ca đoàn thì tiến độ chuẩn bị tính cả buổi tập của ca đoàn khác, nên ca viên bị coi là vắng. Chỉ nên đếm buổi của ca đoàn mình và buổi chung.
-  - **B99**: một ca viên có thể bị xếp hai bè trong cùng một bài, cả khi gợi ý lẫn khi thêm tay. Cần mỗi người một bè trong một bài; chơi đàn kèm hát vẫn được.
+Đã xong ở `886a94d`–`3d32604`, Web đã nối: **B82**, **B84**–**B86**, **B89**–**B99**. Bốn màn hình mới của Web:
+
+- **B85**: cột và ô "Thứ tự khi gợi ý phân công" trong danh mục kỹ năng. Lưu ý BE: gửi `null` là giữ giá trị cũ, nên chưa có cách trả kỹ năng về mặc định.
+- **B91**: chọn đoạn ô nhịp khi giao và sửa bài tập có bản nhạc MusicXML.
+- **B94**: nút "Gán bè" ở bản nhạc MusicXML trong Kho bài hát.
+- **B95**: tab "Đoạn hay sai" trong Luyện tập, xem theo bài hát và bè.
 
 Đã xong ở đợt 12–13/12, Web đã nối:
 

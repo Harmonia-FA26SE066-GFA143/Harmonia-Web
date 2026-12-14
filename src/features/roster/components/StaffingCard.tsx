@@ -25,7 +25,7 @@ import {
   useSavePersonnelRequirements,
   useUpdateAssignmentNote,
 } from '../hooks/useRoster'
-import { instrumentSkillCategoryId } from '@/features/system-categories'
+import { instrumentSkillCategoryId, vocalSkillCategoryId } from '@/features/system-categories'
 import { rosterErrorMessage } from '../rosterErrors'
 import {
   maxRequiredCount,
@@ -136,8 +136,13 @@ export function StaffingCard({
   // BE 2aaf868 / 782ba4c: instruments are declared and staffed for the whole service only; a song refuses a new one
   // (PERSONNEL_REQUIREMENT_INSTRUMENT_WHOLE_SERVICE_ONLY) and an instrument line on a song
   // (ROSTER_ASSIGNMENT_INSTRUMENT_WHOLE_SERVICE_ONLY). Rows saved on a song before the rule stay and keep their count.
-  const isInstrument = (skillId: string) => skills.find((skill) => skill.id === skillId)?.categoryId === instrumentSkillCategoryId
-  const freeSkills = skills.filter((skill) => !rows.some((row) => row.skillId === skill.id) && !(song && isInstrument(skill.id)))
+  // BE 886a94d turns it round for voice parts: per song only (PERSONNEL_REQUIREMENT_VOCAL_SONG_ONLY,
+  // ROSTER_ASSIGNMENT_VOCAL_SONG_ONLY). One kept for the whole Mass from before can only be taken off.
+  const categoryOf = (skillId: string) => skills.find((skill) => skill.id === skillId)?.categoryId
+  const isInstrument = (skillId: string) => categoryOf(skillId) === instrumentSkillCategoryId
+  const isVoicePart = (skillId: string) => categoryOf(skillId) === vocalSkillCategoryId
+  const misplaced = (skillId: string) => (song ? isInstrument(skillId) : isVoicePart(skillId))
+  const freeSkills = skills.filter((skill) => !rows.some((row) => row.skillId === skill.id) && !misplaced(skill.id))
   const change = (next: PersonnelRequirement[]) => setDraft(next)
   const failed = (fallback: string) => (error: Error) => message.error(rosterErrorMessage(error, fallback))
 
@@ -152,12 +157,14 @@ export function StaffingCard({
     ]
       .filter(Boolean)
       .join(' · ')
+  /** The share, as members of other choirs or who joined later have other sessions to come to (BE 886a94d, B98). */
+  const attendance = ({ rehearsals }: EligibleMember) => (rehearsals?.held ? rehearsals.attended / rehearsals.held : 0)
   /** Best fit first; each criterion only breaks the ties of the ones before it, then the list keeps its order. */
   const byFit = (skillName: string) => (a: EligibleMember, b: EligibleMember) =>
     Number(b.skills.includes(skillName)) - Number(a.skills.includes(skillName)) ||
     Number(a.unsure ?? false) - Number(b.unsure ?? false) ||
     linesHeld(a) - linesHeld(b) ||
-    (b.rehearsals?.attended ?? 0) - (a.rehearsals?.attended ?? 0) ||
+    attendance(b) - attendance(a) ||
     (a.overduePractice ?? 0) - (b.overduePractice ?? 0)
   // Members who answered Confirmed or Unsure, not on this position yet, best fit first (owner 2026-12-13). Since BE
   // 08e9a40 a member without it may be picked too, marked so (hasApprovedSkill = false on the line). Those holding it
@@ -168,12 +175,16 @@ export function StaffingCard({
       .toSorted(byFit(row.skillName))
       .map((member) => {
         const elsewhere = otherLines.some((line) => line.skillId === row.skillId && line.memberId === member.memberId)
+        // One voice part per member in a song (BE 886a94d, ROSTER_ASSIGNMENT_DUPLICATE).
+        const otherPart =
+          isVoicePart(row.skillId) && [...assignments, ...otherLines].some((line) => line.memberId === member.memberId && isVoicePart(line.skillId))
         const skillGender = skills.find((skill) => skill.id === row.skillId)?.gender
         let why: string | undefined
         if (skillGender && !member.gender) why = 'chưa khai giới tính'
         else if (skillGender && member.gender !== skillGender) why = 'khác giới với bè'
         else if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
         else if (elsewhere) why = song ? 'đã giữ cả Thánh lễ' : 'đang giữ ở bài hát, cần gỡ trước'
+        else if (otherPart) why = 'đã giữ bè khác trong bài này'
         const unskilled = member.skills.includes(row.skillName) ? '' : ' · chưa duyệt kỹ năng này'
         const title = why ? `${member.fullName} (${why})` : `${member.fullName}${unskilled}`
         const reasons = why ? '' : reasonsFor(member)
@@ -306,7 +317,8 @@ export function StaffingCard({
         const missing = shortage ? shortage.requiredCount - shortage.assignedCount : 0
         // A song asking more than the whole service has only needs the extra people.
         const gap = missing > 0 && (coveredByWholeService(row) > 0 ? `Cần thêm ${missing}` : `Thiếu ${missing}`)
-        const covered = isSaved && !shortage
+        // The backend counts no shortage on a misplaced voice part, which is not the same as being staffed.
+        const covered = isSaved && !shortage && !(isVoicePart(row.skillId) && !song)
         return (
           <Flex vertical gap={spacing.xs} align="stretch" style={{ minWidth: 0, width: '100%' }}>
             {linesOf(row.skillId).map((line) => {
@@ -331,7 +343,7 @@ export function StaffingCard({
                     getPopupContainer={SELECT_POPUP_PROPS.getPopupContainer}
                     menu={{
                       items: [
-                        { key: 'replace', label: 'Thay ca viên' },
+                        ...(isVoicePart(line.skillId) && !song ? [] : [{ key: 'replace', label: 'Thay ca viên' }]),
                         { key: 'note', label: line.note ? 'Sửa ghi chú vị trí' : 'Ghi chú vị trí' },
                         { key: 'remove', label: 'Gỡ khỏi vị trí', danger: true },
                       ],
@@ -422,10 +434,12 @@ export function StaffingCard({
                 }}
               >
                 {gap && <Typography.Text style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{gap}</Typography.Text>}
-                {editable && isSaved && song && isInstrument(row.skillId) && (
-                  <Typography.Text style={{ color: colors.textMuted }}>Nhạc cụ xếp người ở phần Cả Thánh lễ.</Typography.Text>
+                {editable && isSaved && misplaced(row.skillId) && (
+                  <Typography.Text style={{ color: colors.textMuted }}>
+                    {song ? 'Nhạc cụ xếp người ở phần Cả Thánh lễ.' : 'Bè hát xếp theo từng bài. Gỡ ca viên rồi bỏ yêu cầu này.'}
+                  </Typography.Text>
                 )}
-                {editable && isSaved && !(song && isInstrument(row.skillId)) && (
+                {editable && isSaved && !misplaced(row.skillId) && (
                   <Select
                     {...SELECT_POPUP_PROPS}
                     showSearch

@@ -1,5 +1,5 @@
 import { Form as AntForm, type FormInstance, type FormProps } from 'antd'
-import { useContext, type ReactNode } from 'react'
+import { useContext, useLayoutEffect, type ReactNode } from 'react'
 import { FormEditedContext } from './formEdited'
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -45,6 +45,9 @@ function clearEditedErrors(form: FormInstance, changed: object) {
   if (stale.length > 0) form.setFields(stale.map(({ name }) => ({ name, errors: [] })))
 }
 
+/** Instances a form has been drawn with before. */
+const drawnBefore = new WeakSet<FormInstance>()
+
 /**
  * Single Harmonia `Form` wrapper (R4.2, SYS-05, G1-01):
  * - Enforces `layout="vertical"` (prevents horizontal label clipping) and `colon={false}` (no stray `:`).
@@ -54,6 +57,9 @@ function clearEditedErrors(form: FormInstance, changed: object) {
  *   classification) or for single-intent auth forms.
  * - Enter in a date or time box only confirms the value: the browser would also submit the form, with the value not yet
  *   taken (a session was saved, and its choir told, from the start-time box). Enter in a text box still submits.
+ * - A form drawn again with the same `useForm` instance starts from its `initialValues`. Ant Design keeps the values of
+ *   the form before it, so a drawer opened for record B showed, and saved, what had been in it for record A.
+ *   (`clearOnDestroy` does the same but empties the form under StrictMode.)
  * - Zero direct `import { Form } from 'antd'` outside this module.
  */
 export function Form<Values = unknown>({
@@ -68,6 +74,10 @@ export function Form<Values = unknown>({
 }: FormProps<Values>) {
   const [instance] = AntForm.useForm<Values>(form)
   const markEdited = useContext(FormEditedContext)
+  useLayoutEffect(() => {
+    if (drawnBefore.has(instance as FormInstance)) instance.resetFields()
+    drawnBefore.add(instance as FormInstance)
+  }, [instance])
   return (
     <AntForm
       {...(props as FormProps)}

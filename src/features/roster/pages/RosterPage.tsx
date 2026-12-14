@@ -44,9 +44,6 @@ export function RosterPage() {
   const members = useAllChoirMembers(true, programId || undefined)
   // Only orders the candidates and says why: the page neither waits for it nor fails with it.
   const progress = usePreparationProgress(programId || undefined)
-  // The backend counts the sessions of every serving choir for every member (EventPreparationService.cs:94), so with
-  // several choirs a member would look absent from sessions that were never theirs: attendance is left out then.
-  const comparableRehearsals = eventChoirs.data !== undefined && eventChoirs.data.length <= 1
   // Members who answered Confirmed or Unsure can be assigned (ServiceRosterRepository); skills from their profiles.
   const eligible = useMemo(() => {
     const progressOf = new Map((progress.data ?? []).map((row) => [row.memberId, row]))
@@ -63,11 +60,11 @@ export function RosterPage() {
           skills: skillsOf.get(memberId) ?? [],
           gender: genderOf.get(memberId),
           unsure: response === 'unsure',
-          rehearsals: row && comparableRehearsals ? { held: row.rehearsalsHeld, attended: row.rehearsalsAttended } : undefined,
+          rehearsals: row ? { held: row.rehearsalsHeld, attended: row.rehearsalsAttended } : undefined,
           overduePractice: row?.assignmentsOverdue,
         }
       })
-  }, [participation.data, members.data, progress.data, comparableRehearsals])
+  }, [participation.data, members.data, progress.data])
 
   const loading = songList.isPending || participation.isPending || skills.isPending || members.isPending
   const failed = [songList, participation, skills, members].find((query) => query.isError)
@@ -97,7 +94,7 @@ export function RosterPage() {
     <PageHeader
       title="Phân công"
       breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Phân công' }]}
-      description="Bè đồng ca không cần phân công, chỉ cần xác nhận tham gia."
+      description="Nhạc công và người bắt nhịp giữ cho cả Thánh lễ; bè hát, đơn ca và đáp ca xếp theo từng bài."
       tags={tags}
       extra={actions}
     />

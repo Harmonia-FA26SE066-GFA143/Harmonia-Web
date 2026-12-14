@@ -189,6 +189,26 @@ describe('ChoirsPage', () => {
     expect(await screen.findByRole('button', { name: 'Hủy' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Lưu' })).toBeInTheDocument()
   })
+
+  it('tells the Parish Priest when an added choir rehearses at the time of a joint session (BE 886a94d, B96)', async () => {
+    const cecilia = { choirId: 'c1', name: 'Ca đoàn Cecilia', isActive: true, isLead: true, directorId: 'd1', directorName: 'Giuse An' }
+    vi.spyOn(api, 'listEventChoirs').mockResolvedValue([cecilia])
+    vi.spyOn(api, 'listChoirs').mockResolvedValue([choir(), choir({ id: 'c2', name: 'Ca đoàn Giuse' })])
+    const local = (hour: number, minute = 0) => new Date(2026, 11, 18, hour, minute).toISOString()
+    const update = vi.spyOn(api, 'updateEventChoirs').mockResolvedValue([
+      cecilia,
+      { choirId: 'c2', name: 'Ca đoàn Giuse', isActive: true, isLead: false, rehearsalConflicts: [{ jointStartTime: local(10, 15), startTime: local(10), endTime: local(11) }] },
+    ])
+    renderPage(<EventChoirsCard eventId="e1" canEdit />, '/priest/programs/e1')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa ca đoàn phục vụ' }))
+    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Ca đoàn phục vụ' }))
+    fireEvent.click(await screen.findByTitle(/^Ca đoàn Giuse/))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+
+    expect(await screen.findByText('Ca đoàn Giuse: buổi tập 10:00–11:00 ngày 18/12 trùng buổi tập chung lúc 10:15.')).toBeInTheDocument()
+    expect(update).toHaveBeenCalledWith('e1', { choirIds: ['c1', 'c2'], leadChoirId: 'c1', reason: undefined })
+  })
 })
 
 describe('JoinRequestsPage', () => {

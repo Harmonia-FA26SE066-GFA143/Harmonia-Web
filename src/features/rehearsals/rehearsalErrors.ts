@@ -1,4 +1,5 @@
-import { errorMessage } from '@/lib/api/errors'
+import { ApiError, errorMessage } from '@/lib/api/errors'
+import { formatRehearsalTime } from './rehearsalFormat'
 
 /** Refusals of `/api/rehearsals` the Choir Director can act on (Harmonia-BE RehearsalService, RehearsalSongService). */
 const messages: Record<string, string> = {
@@ -36,5 +37,11 @@ const messages: Record<string, string> = {
 
 /** The message of the error code, or of the first field error code (400 VALIDATION_FAILED), else `fallback`. */
 export function rehearsalErrorMessage(error: Error, fallback: string): string {
+  // BE 886a94d (B97): whose session it is, also one of a choir this director cannot list. Times are UTC.
+  if (error instanceof ApiError && error.code === 'REHEARSAL_CHOIR_TIME_CONFLICT') {
+    const { choirName, startTime, endTime } = (error.body as { details?: Record<string, string> }).details ?? {}
+    if (choirName && startTime && endTime)
+      return `${choirName} đã có buổi tập ${formatRehearsalTime({ startAt: startTime, endAt: endTime })}. Vui lòng chọn giờ khác.`
+  }
   return errorMessage(error, messages, fallback)
 }

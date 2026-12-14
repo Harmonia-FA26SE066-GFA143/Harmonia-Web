@@ -54,4 +54,12 @@ Whether a submission made before the deadline but not reviewed by then is Overdu
 - **Instrument recordings (`efb7e02`):** `recordingKind` = `Instrument` carries `chordScore`, with `pitchScore` and `trackName` null (`PracticeAudioScoreResponse.cs`). New issues: `WrongChord` (% of chords), `Stopped` (seconds), `KeyShift` (signed semitones, costs no points). Web shows "hợp âm" instead of "cao độ" and the key shift as a warning.
 - **Holding the own part (`2e36915`):** a singer is scored against the track named after one of their approved voice parts; `matchedTrackName` and the `WrongPart` issue say when another part fits clearly better (`PracticeAudioScorer.cs:117-149`). Web warns the Choir Director and names both parts.
 - **Rhythm (`ca7b275`):** an evenly faster or slower recording no longer loses rhythm points. No Web change.
-- **How far the score can be trusted (tried on the deployed API, 2026-12-13):** coverage is not part of it, so a few correct seconds earn 100 (backlog B89). Web shows the score as a reference only, with a warning, below 30% coverage (the Web's choice), says the AI comment is written to the member (B93), and says when there is none (B92).
+- **How far the score can be trusted (tried on the deployed API, 2026-12-13):** Web shows the score as a reference only, with a note, below 30% coverage (the Web's choice).
+
+## Re-checked at BE `main@3d32604` (2026-12-13)
+
+- **Score (`886a94d`)**: weighted by the coverage (`PracticeAudioScorer.cs:572`); a song sung in another key is compared in that key and reported as `KeyShift`. `aiComment` is written for whoever asked, `aiCommentError` says why it is missing. Web shows both, and warns on `isTrackVoicePartUnknown` (`bf904ac`).
+- **Passage (`bf904ac`)**: measures counted from 1 in written order, on one attached MusicXML score; changed or cleared only while nobody has submitted (409 `PRACTICE_ASSIGNMENT_HAS_SUBMISSIONS`). A score replaced since answers 409 `PRACTICE_REFERENCE_CHANGED` when scoring; the Web explains it and asks the Choir Director to save the passage again.
+- **Voice part of each track (`bf904ac`)**: given by the Choir Director on the score; a replaced file clears it.
+- **Measure statistics (`ee471be`)**: each member's newest recording scored by the Choir Director, counts only, at least 3 members per measure. Web: consecutive measures where half of the members or more stray are listed as passages to rehearse; the half is the Web's choice.
+- The analysis of a Choir Director's scoring is now stored with the submission (`PracticeSubmissionService.cs`); the score itself is still not.

@@ -3,8 +3,10 @@ import { toQuery, type PagedList } from '@/lib/api/paging'
 import type {
   AssignmentScope,
   AssignmentValues,
+  MeasureStatistics,
   MemberProgress,
   ParticipationStatus,
+  Passage,
   PracticeAssignment,
   PracticeKind,
   PracticeStatus,
@@ -50,6 +52,11 @@ interface PracticeAssignmentDto {
   dueDate: string
   skillIds: string[]
   memberIds: string[]
+  materialIds?: string[]
+  fromMeasure?: number | null
+  toMeasure?: number | null
+  referenceMaterialId?: string | null
+  referenceFileRevision?: number | null
 }
 
 interface PracticeFeedbackDto {
@@ -167,7 +174,8 @@ export async function reviewSubmission(id: string, review: { result: ReviewResul
 
 /**
  * Advisory automatic score of a submission against the assignment's MIDI reference, 0–100, pitch weighing 70% and
- * rhythm 30%; computed on request and never stored (`POST …/{id}/score`, BE 5dc9d03).
+ * rhythm 30%, weighted by the part sung (`POST …/{id}/score`). The score is not stored; the measures where the singer
+ * strays are, for the statistics above (BE ee471be).
  */
 export function scoreSubmission(id: string): Promise<SubmissionScore> {
   return apiRequest<SubmissionScore>(`/api/practice-submissions/${id}/score`, { method: 'POST' })
@@ -182,13 +190,15 @@ export async function commentSubmission(id: string, values: { comment: string; r
 }
 
 /** Fields an assignment keeps editable (UpdatePracticeAssignmentRequest.cs): its audience and materials are fixed. */
-export interface AssignmentEdit {
+export interface AssignmentEdit extends Partial<Passage> {
   title: string
   instruction?: string
   /** ISO time, after now (PRACTICE_DUE_DATE_IN_PAST). */
   dueDate: string
   /** Left out keeps the current kind (BE efb7e02). */
   kind?: PracticeKind
+  /** Back to the whole song; without it and without a passage, the current one stays. Refused once someone submitted. */
+  clearPassage?: boolean
 }
 
 /** Changes title, instruction, due date or kind (PUT api/practice-assignments/{id}, BE B59). */
@@ -207,6 +217,14 @@ export async function createAssignment(values: AssignmentValues): Promise<void> 
     method: 'POST',
     body: JSON.stringify({ ...values, scope: apiScope[values.scope] }),
   })
+}
+
+/**
+ * Where the members of a voice part stray in a song, over every assignment of the director's choirs on that revision of
+ * the score (BE ee471be): each member's newest recording the director had scored automatically.
+ */
+export function getMeasureStatistics(query: { songId: string; materialId: string; fileRevision: number; skillId: string }): Promise<MeasureStatistics> {
+  return apiRequest<MeasureStatistics>(`/api/practice-submissions/measure-statistics${toQuery(query)}`)
 }
 
 /** An upcoming published event the Choir Director can attach an assignment to. */

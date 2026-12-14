@@ -15,10 +15,12 @@ import { useCreateAssignment, useUpcomingEvents } from '../hooks/usePractice'
 import { practiceErrorMessage } from '../practiceErrors'
 import { formatEventOption } from '../practiceFormat'
 import { MaterialPicker } from './MaterialPicker'
-import { practiceKindLabels, practiceKindOptions, type AssignmentScope, type AssignmentValues } from '../types'
+import { enteredPassage, passageScores, type PassageValues } from '../passage'
+import { PassageFields } from './PassageFields'
+import { passageText, practiceKindLabels, practiceKindOptions, type AssignmentScope, type AssignmentValues } from '../types'
 import { CANCEL_LABEL, CREATE_ASSIGNMENT_LABEL, EmptyCell, Form, Icon, PROGRAM_NOUN, SELECT_POPUP_PROPS, voicePartName } from '@/shared/ui'
 
-interface FormValues extends Omit<AssignmentValues, 'dueDate'> {
+interface FormValues extends Omit<AssignmentValues, 'dueDate' | keyof PassageValues>, PassageValues {
   dueDate?: Dayjs
 }
 
@@ -109,6 +111,9 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
   const servingChoirs = useEventChoirs(eventId)
   const dueDate = Form.useWatch('dueDate', form)
   const materialIds = Form.useWatch('materialIds', form)
+  const scores = passageScores(materials.data, materialIds)
+  const fromMeasure = Form.useWatch('fromMeasure', form)
+  const toMeasure = Form.useWatch('toMeasure', form)
   const skillIds = Form.useWatch('skillIds', form)
   const memberIds = Form.useWatch('memberIds', form)
   const skillNames = (skills ?? []).filter((skill) => skillIds?.includes(String(skill.value))).map((skill) => skill.label)
@@ -174,7 +179,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
     if (defaultChoirId) form.setFieldValue('choirId', defaultChoirId)
   }
 
-  const handleFinish = ({ dueDate, ...values }: FormValues) => {
+  const handleFinish = ({ dueDate, fromMeasure, toMeasure, referenceMaterialId, ...values }: FormValues) => {
     if (!dueDate || create.isPending) return
     // The backend would save it and notify nobody, and an assignment cannot be withdrawn afterwards.
     if (recipients === 0) {
@@ -188,6 +193,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
     create.mutate(
       {
         ...values,
+        ...enteredPassage({ fromMeasure, toMeasure, referenceMaterialId }, scores),
         title: values.title.trim(),
         instruction: values.instruction?.trim() || undefined,
         skillIds: values.scope === 'skillGroup' ? values.skillIds : undefined,
@@ -348,6 +354,7 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
                 <MaterialPicker materials={materials.data} />
               </Form.Item>
             )}
+            <PassageFields scores={scores} />
             <Form.Item label="Hướng dẫn" name="instruction" rules={[{ max: 1000, message: 'Tối đa 1000 ký tự.' }]}>
               <Input.TextArea rows={3} showCount maxLength={1000} placeholder="Ví dụ: Nghe kỹ đoạn chuyển giọng ở câu 2 và giữ đều nhịp." />
             </Form.Item>
@@ -445,6 +452,12 @@ export function AssignmentForm({ onCancel, onCreated }: Readonly<AssignmentFormP
               <dd>{practiceKindLabels[kind]}</dd>
               <dt>Tài liệu</dt>
               <dd>{materialIds?.length ? `${materialIds.length} tài liệu gửi kèm` : 'Không gửi kèm'}</dd>
+              {scores.length > 0 && (
+                <>
+                  <dt>Đoạn tập</dt>
+                  <dd>{passageText({ fromMeasure, toMeasure }) ?? 'Cả bài'}</dd>
+                </>
+              )}
               <dt>Hạn gửi bản thu</dt>
               <dd>{dueSummary(dueDate)}</dd>
               <dt>Lễ</dt>

@@ -37,7 +37,7 @@ export interface SubmissionScore {
   /** Null for an instrument recording. */
   pitchScore: number | null
   rhythmScore: number
-  /** Share of the reference the recording reached; not part of `score`. */
+  /** Share of the reference the recording matched; `score` is weighted by it since BE 886a94d. */
   coveragePercent: number
   /** The MIDI voice part scored: the member's own when a track is named after it, else the best match. */
   trackName: string | null
@@ -51,6 +51,10 @@ export interface SubmissionScore {
   issues?: ScoreIssue[]
   /** BE d721092: 2–3 Vietnamese sentences the AI wrote from the numbers; null when the AI did not answer. */
   aiComment?: string | null
+  /** Why there is no comment, e.g. AI_QUOTA_EXCEEDED, EXTERNAL_AI_FAILED (BE 886a94d). */
+  aiCommentError?: string | null
+  /** The scored track names no voice part, so it may not be the member's own (BE bf904ac). */
+  isTrackVoicePartUnknown?: boolean
 }
 
 export interface ScoreIssue {
@@ -82,10 +86,48 @@ export interface PracticeAssignment {
   dueDate: string
   skillIds: string[]
   memberIds: string[]
+  /** Attached materials, in order. */
+  materialIds?: string[]
+  /** The passage to practise (BE bf904ac); null or absent for the whole song. */
+  fromMeasure?: number | null
+  toMeasure?: number | null
+  referenceMaterialId?: string | null
+  /** The revision of the score the passage was chosen on; a replaced file can no longer be scored. */
+  referenceFileRevision?: number | null
+}
+
+/** Measures counted from 1 in written order, both ends included, on one attached MusicXML score. */
+export interface Passage {
+  fromMeasure: number
+  toMeasure: number
+  referenceMaterialId: string
+}
+
+export const passageText = ({ fromMeasure, toMeasure }: { fromMeasure?: number | null; toMeasure?: number | null }) => {
+  if (!fromMeasure || !toMeasure) return undefined
+  return fromMeasure === toMeasure ? `Ô nhịp ${fromMeasure}` : `Ô nhịp ${fromMeasure}–${toMeasure}`
+}
+
+/** `PracticeMeasureStatisticsDto` (BE ee471be): how many members of a voice part stray at each measure. No names. */
+export interface MeasureStatistics {
+  skillName: string
+  fileRevision: number
+  /** Measures sung by fewer members are left out. */
+  minimumMemberCount: number
+  measures: MeasureStatistic[]
+}
+
+export interface MeasureStatistic {
+  measure: number
+  coveredMemberCount: number
+  affectedMemberCount: number
+  /** 0–100. */
+  errorRate: number
+  issues: Partial<Record<'flat' | 'sharp' | 'rushing' | 'dragging', number>>
 }
 
 /** Body of POST /api/practice-assignments (CreatePracticeAssignmentRequestValidator). */
-export interface AssignmentValues {
+export interface AssignmentValues extends Partial<Passage> {
   /** One of the director's choirs (D8); every scope stays inside it, and it must serve the event when one is chosen. */
   choirId: string
   title: string

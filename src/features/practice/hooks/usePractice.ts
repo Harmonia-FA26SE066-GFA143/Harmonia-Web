@@ -7,6 +7,7 @@ import {
   deleteAssignment,
   updateAssignment,
   type AssignmentEdit,
+  getMeasureStatistics,
   getSubmission,
   listAssignments,
   listAssignmentSubmissions,
@@ -101,8 +102,25 @@ export const useReviewSubmission = () =>
     reviewSubmission(id, { result, comment }),
   )
 
-/** Nothing is stored, so nothing is reloaded. */
-export const useScoreSubmission = () => useMutation({ mutationFn: (id: string) => scoreSubmission(id) })
+const measureStatisticsKey = [...practiceKey, 'measure-statistics'] as const
+
+/** The score is not stored, but the measures it found are (BE ee471be), so the map of weak passages is reloaded. */
+export function useScoreSubmission() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => scoreSubmission(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: measureStatisticsKey }),
+  })
+}
+
+/** Waits until the song, the score and the voice part are all chosen. */
+export function useMeasureStatistics(query?: Parameters<typeof getMeasureStatistics>[0]) {
+  return useQuery({
+    queryKey: [...measureStatisticsKey, query],
+    queryFn: () => getMeasureStatistics(query!),
+    enabled: Boolean(query),
+  })
+}
 
 export const useCommentSubmission = () =>
   usePracticeChange(({ id, comment, result }: { id: string; comment: string; result?: ReviewResult }) =>
