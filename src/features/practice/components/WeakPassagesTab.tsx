@@ -1,97 +1,56 @@
-import { Alert, Card, Flex, Segmented, Select, Table, Tooltip, Typography, type TableColumnsType } from 'antd'
-import { useState } from 'react'
+import { Alert, Button, Card, Flex, Segmented, Select, Table, Tooltip, Typography, type TableColumnsType } from 'antd'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { useScoreOutline, useSong, useSongMaterials, useSongs } from '@/features/music-library'
+import { useScoreOutline, useSong, useSongMaterials, useSongs, type ScoreOutline, type SongMaterial } from '@/features/music-library'
 import { useLookup, vocalSkillCategoryId } from '@/features/system-categories'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
-import { CardTitle, EmptyState, ErrorState, SectionSkeleton, SELECT_POPUP_PROPS, voicePartName } from '@/shared/ui'
+import { CardTitle, EmptyState, ErrorState, Icon, SectionSkeleton, SELECT_POPUP_PROPS, voicePartName } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import '../practice-motion.css'
 import { useMeasureStatistics } from '../hooks/usePractice'
-import { passageText, type MeasureStatistic } from '../types'
+import { useReferencePlayer } from '../hooks/useReferencePlayer'
+import { passageText, type MeasureStatistic, type MeasureStatistics } from '../types'
+import { issuesText, measureText, percent, shareSteps, stepOf, weakPassages, type WeakPassage } from '../weakPassages'
+import { NoteStrip } from './NoteStrip'
 
 const labelStyle = { color: colors.textMuted, fontSize: typography.metadata.fontSize }
 
-const issueLabels = { flat: 'hát thấp', sharp: 'hát cao', rushing: 'nhanh', dragging: 'chậm' } as const
-
-/** From this share of the members on, a measure is worth rehearsing with the whole voice part. The Web's choice. */
-const weakRate = 50
-
-const percent = (rate: number) => `${Math.round(rate)}%`
-
-/** One hue from pale to dark, always with the share in words on hover and in the table. */
-const steps = [
-  { key: 'none', text: 'Không ai lệch', holds: (rate: number) => rate === 0 },
-  { key: 'few', text: 'Dưới 25%', holds: (rate: number) => rate < 25 },
-  { key: 'some', text: '25–49%', holds: (rate: number) => rate < weakRate },
-  { key: 'half', text: '50–74%', holds: (rate: number) => rate < 75 },
-  { key: 'most', text: 'Từ 75%', holds: () => true },
-] as const
-
-const stepOf = (rate: number) => (steps.find(({ holds }) => holds(rate)) ?? steps[0]).key
-
-const issuesText = (issues: MeasureStatistic['issues']) =>
-  (Object.keys(issueLabels) as (keyof typeof issueLabels)[])
-    .filter((kind) => issues[kind])
-    .map((kind) => `${issueLabels[kind]} ${issues[kind]}`)
-    .join(', ')
-
-interface WeakPassage {
-  fromMeasure: number
-  toMeasure: number
-  /** The worst measure of the passage. */
-  rate: number
+function Legend({ minimum, notes }: Readonly<{ minimum: number; notes: boolean }>) {
+  const swatch = notes ? 'hm-strip__note' : 'hm-measure'
+  return (
+    <ul className="hm-measure-legend" aria-label="Chú giải: phần ca viên hát lệch">
+      {shareSteps.map(({ key, text }) => (
+        <li key={key}>
+          <span className={`${swatch} is-${key}`} aria-hidden />
+          {text}
+        </li>
+      ))}
+      <li>
+        <span className={`${swatch} is-unknown`} aria-hidden />
+        Chưa đủ {minimum} ca viên
+      </li>
+    </ul>
+  )
 }
 
-/** Neighbouring weak measures read as one passage, the worst first: that is what a rehearsal takes up. */
-function weakPassages(measures: MeasureStatistic[]): WeakPassage[] {
-  const passages: WeakPassage[] = []
-  for (const { measure, errorRate } of measures.toSorted((a, b) => a.measure - b.measure)) {
-    if (errorRate < weakRate) continue
-    const last = passages.at(-1)
-    if (last && last.toMeasure === measure - 1) {
-      last.toMeasure = measure
-      last.rate = Math.max(last.rate, errorRate)
-    } else passages.push({ fromMeasure: measure, toMeasure: measure, rate: errorRate })
-  }
-  return passages.toSorted((a, b) => b.rate - a.rate || a.fromMeasure - b.fromMeasure)
-}
-
+/** Plain squares, for a score whose notes cannot be drawn: saved before notes.json v2, or no part given to the voice part. */
 function MeasureMap({ measures, measureCount, minimum }: Readonly<{ measures: MeasureStatistic[]; measureCount: number; minimum: number }>) {
   const byMeasure = new Map(measures.map((item) => [item.measure, item]))
   const count = Math.max(measureCount, ...measures.map(({ measure }) => measure))
   return (
-    <>
-      <ul className="hm-measure-legend" aria-label="Chú giải: phần ca viên hát lệch">
-        {steps.map(({ key, text }) => (
-          <li key={key}>
-            <span className={`hm-measure is-${key}`} aria-hidden />
-            {text}
-          </li>
-        ))}
-        <li>
-          <span className="hm-measure is-unknown" aria-hidden />
-          Chưa đủ {minimum} ca viên
-        </li>
-      </ul>
-      <ol className="hm-measure-map" aria-label="Bản đồ ô nhịp">
-        {Array.from({ length: count }, (_, index) => index + 1).map((measure) => {
-          const item = byMeasure.get(measure)
-          const text = item
-            ? `Ô nhịp ${measure}: ${item.affectedMemberCount}/${item.coveredMemberCount} ca viên lệch (${percent(item.errorRate)})${
-                item.affectedMemberCount > 0 ? ` · ${issuesText(item.issues)}` : ''
-              }`
-            : `Ô nhịp ${measure}: chưa đủ ${minimum} ca viên hát`
-          return (
-            <Tooltip key={measure} title={text}>
-              <li className={`hm-measure is-${item ? stepOf(item.errorRate) : 'unknown'}`} aria-label={text}>
-                {measure}
-              </li>
-            </Tooltip>
-          )
-        })}
-      </ol>
-    </>
+    <ol className="hm-measure-map" aria-label="Bản đồ ô nhịp">
+      {Array.from({ length: count }, (_, index) => index + 1).map((measure) => {
+        const item = byMeasure.get(measure)
+        const text = measureText(measure, item, minimum)
+        return (
+          <Tooltip key={measure} title={text}>
+            <li className={`hm-measure is-${stepOf(item)}`} aria-label={text}>
+              {measure}
+            </li>
+          </Tooltip>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -107,6 +66,129 @@ const columns: TableColumnsType<MeasureStatistic> = [
   { key: 'issues', title: 'Lệch thế nào', render: (_, item) => issuesText(item.issues) || 'Không có' },
 ]
 
+type View = 'map' | 'table'
+
+interface WeakPassagesResultProps {
+  score: SongMaterial
+  skillId: string
+  statistics: MeasureStatistics
+  outline?: ScoreOutline
+  outlineFailed: boolean
+  view: View
+  onView: (view: View) => void
+}
+
+function WeakPassagesResult({ score, skillId, statistics, outline, outlineFailed, view, onView }: Readonly<WeakPassagesResultProps>) {
+  const { measures, minimumMemberCount: minimum } = statistics
+  const player = useReferencePlayer(score.id, score.fileRevision)
+  const weak = useMemo(() => weakPassages(measures), [measures])
+  const notes = useMemo(() => {
+    const partIds = (score.trackVoiceParts ?? []).filter((part) => part.skillId === skillId).map(({ partId }) => partId)
+    // Counts and notes must be of the same file.
+    return outline?.revision === score.fileRevision ? outline.notes.filter(({ partId }) => partIds.includes(partId)) : []
+  }, [outline, score, skillId])
+  const times = outline?.measures ?? []
+  const playable = notes.length > 0
+
+  const playPassage = ({ fromMeasure, toMeasure }: WeakPassage) => {
+    const from = times.find(({ measure }) => measure === fromMeasure)
+    const to = times.find(({ measure }) => measure === toMeasure)
+    if (!from || !to) return
+    onView('map')
+    void player.start({ measure: fromMeasure, start: from.start, end: to.end })
+  }
+
+  return (
+    <>
+      <Card title={<CardTitle>Đoạn nên tập lại</CardTitle>}>
+        {weak.length > 0 ? (
+          <ol className="hm-weak-passages">
+            {weak.slice(0, 5).map((passage) => {
+              const playing = player.state === 'playing' && player.passage === passage.fromMeasure
+              return (
+                <li key={passage.fromMeasure}>
+                  <Typography.Text strong>{passageText(passage)}</Typography.Text>
+                  <Typography.Text style={{ color: colors.textMuted }}>
+                    {passage.fromMeasure === passage.toMeasure ? '' : 'Ô nặng nhất: '}
+                    {percent(passage.rate)} ca viên hát lệch
+                  </Typography.Text>
+                  {playable && (
+                    <Button
+                      type="link"
+                      icon={<Icon name={playing ? 'pause-circle' : 'play'} />}
+                      loading={player.state === 'loading' && player.passage === passage.fromMeasure}
+                      onClick={() => (playing ? player.pause() : playPassage(passage))}
+                      aria-label={`${playing ? 'Tạm dừng' : 'Nghe mẫu'} ${passageText(passage)}`}
+                    >
+                      {playing ? 'Tạm dừng' : 'Nghe đoạn này'}
+                    </Button>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        ) : (
+          <Typography.Text>Không có ô nhịp nào từ nửa số ca viên trở lên hát lệch.</Typography.Text>
+        )}
+        {weak.length > 5 && <Typography.Text style={labelStyle}>Còn {weak.length - 5} đoạn khác, xem trên bản đồ.</Typography.Text>}
+      </Card>
+      <Card
+        title={<CardTitle>{`Từng ô nhịp · ${voicePartName(statistics.skillName)}`}</CardTitle>}
+        extra={
+          <Flex gap={spacing.sm} align="center">
+            {playable && (
+              <Button
+                icon={<Icon name={player.state === 'playing' ? 'pause-circle' : 'play'} />}
+                loading={player.state === 'loading'}
+                onClick={() => {
+                  if (player.state === 'playing') player.pause()
+                  else void (player.state === 'paused' ? player.resume() : player.start())
+                }}
+              >
+                {player.state === 'playing' ? 'Tạm dừng' : player.state === 'paused' ? 'Nghe tiếp' : 'Nghe mẫu'}
+              </Button>
+            )}
+            <Segmented<View>
+              aria-label="Cách xem"
+              value={view}
+              onChange={onView}
+              options={[
+                { value: 'map', label: 'Bản đồ' },
+                { value: 'table', label: 'Bảng' },
+              ]}
+            />
+          </Flex>
+        }
+      >
+        <audio {...player.audioProps} />
+        {outlineFailed && view === 'map' && (
+          <Alert type="info" showIcon style={{ marginBottom: spacing.md }} title="Không đọc được số ô nhịp của bản nhạc; bản đồ dừng ở ô cuối có số liệu." />
+        )}
+        {view === 'map' && <Legend minimum={minimum} notes={playable} />}
+        {view === 'map' && playable && (
+          <NoteStrip
+            notes={notes}
+            measures={times}
+            statistics={measures}
+            passages={weak}
+            minimum={minimum}
+            time={player.time}
+            focusMeasure={player.passage}
+          />
+        )}
+        {view === 'map' && !playable && <MeasureMap measures={measures} measureCount={outline?.measureCount ?? 0} minimum={minimum} />}
+        {view === 'table' && (
+          <Table<MeasureStatistic> rowKey="measure" size="small" columns={columns} dataSource={measures} pagination={{ pageSize: 20, hideOnSinglePage: true, showSizeChanger: false }} />
+        )}
+        <Typography.Paragraph style={{ ...labelStyle, margin: `${spacing.md}px 0 0` }}>
+          {playable && view === 'map' && 'Nốt cao nằm trên, nốt thấp nằm dưới. Màu tính chung cho cả ô nhịp, không phải từng nốt. Nghe mẫu phát đủ các bè của bản nhạc. '}
+          Tính trên bản thu mới nhất đã đánh giá tự động của mỗi ca viên. Ô nhịp đếm từ ô đầu tiên của bản nhạc. Số liệu chỉ để tham khảo khi chọn đoạn tập.
+        </Typography.Paragraph>
+      </Card>
+    </>
+  )
+}
+
 /**
  * Where a voice part goes wrong in a song (BE ee471be, B95), to choose what to rehearse. Counts only, never a name: the
  * newest recording of each member that the Choir Director had scored automatically, on the current MusicXML score.
@@ -117,7 +199,7 @@ export function WeakPassagesTab() {
   const [search, setSearch] = useState('')
   const [scoreId, setScoreId] = useState<string>()
   const [skillId, setSkillId] = useState<string>()
-  const [view, setView] = useState<'map' | 'table'>('map')
+  const [view, setView] = useState<View>('map')
   const songs = useSongs({ search: useDebouncedValue(search) }, { pageNumber: 1, pageSize: 50 })
   const picked = useSong(songId ?? '', Boolean(songId))
   const materials = useSongMaterials(songId ?? '')
@@ -134,7 +216,6 @@ export function WeakPassagesTab() {
     songId && score && skillId ? { songId, materialId: score.id, fileRevision: score.fileRevision, skillId } : undefined,
   )
   const measures = statistics.data?.measures ?? []
-  const weak = weakPassages(measures)
 
   const chooseSong = (value?: string) => {
     setSearch('')
@@ -210,53 +291,17 @@ export function WeakPassagesTab() {
           description={`Cần ít nhất ${statistics.data.minimumMemberCount} ca viên cùng bè có bản thu đã được bấm Đánh giá tự động trên bản nhạc này. Nếu đã đủ, vui lòng kiểm tra phần Gán bè của bản nhạc trong Kho bài hát.`}
         />
       )}
-      {statistics.data !== undefined && measures.length > 0 && (
-        <>
-          <Card title={<CardTitle>Đoạn nên tập lại</CardTitle>}>
-            {weak.length > 0 ? (
-              <ol className="hm-weak-passages">
-                {weak.slice(0, 5).map((passage) => (
-                  <li key={passage.fromMeasure}>
-                    <Typography.Text strong>{passageText(passage)}</Typography.Text>
-                    <Typography.Text style={{ color: colors.textMuted }}>
-                      {passage.fromMeasure === passage.toMeasure ? '' : 'Ô nặng nhất: '}
-                      {percent(passage.rate)} ca viên hát lệch
-                    </Typography.Text>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <Typography.Text>Không có ô nhịp nào từ nửa số ca viên trở lên hát lệch.</Typography.Text>
-            )}
-            {weak.length > 5 && <Typography.Text style={labelStyle}>Còn {weak.length - 5} đoạn khác, xem trên bản đồ.</Typography.Text>}
-          </Card>
-          <Card
-            title={<CardTitle>{`Từng ô nhịp · ${voicePartName(statistics.data.skillName)}`}</CardTitle>}
-            extra={
-              <Segmented<'map' | 'table'>
-                aria-label="Cách xem"
-                value={view}
-                onChange={setView}
-                options={[
-                  { value: 'map', label: 'Bản đồ' },
-                  { value: 'table', label: 'Bảng' },
-                ]}
-              />
-            }
-          >
-            {outline.isError && view === 'map' && (
-              <Alert type="info" showIcon style={{ marginBottom: spacing.md }} title="Không đọc được số ô nhịp của bản nhạc; bản đồ dừng ở ô cuối có số liệu." />
-            )}
-            {view === 'map' ? (
-              <MeasureMap measures={measures} measureCount={outline.data?.measureCount ?? 0} minimum={statistics.data.minimumMemberCount} />
-            ) : (
-              <Table<MeasureStatistic> rowKey="measure" size="small" columns={columns} dataSource={measures} pagination={{ pageSize: 20, hideOnSinglePage: true, showSizeChanger: false }} />
-            )}
-            <Typography.Paragraph style={{ ...labelStyle, margin: `${spacing.md}px 0 0` }}>
-              Tính trên bản thu mới nhất đã đánh giá tự động của mỗi ca viên. Ô nhịp đếm từ ô đầu tiên của bản nhạc. Số liệu chỉ để tham khảo khi chọn đoạn tập.
-            </Typography.Paragraph>
-          </Card>
-        </>
+      {score && skillId && statistics.data !== undefined && measures.length > 0 && (
+        <WeakPassagesResult
+          key={`${score.id}-${skillId}`}
+          score={score}
+          skillId={skillId}
+          statistics={statistics.data}
+          outline={outline.data}
+          outlineFailed={outline.isError}
+          view={view}
+          onView={setView}
+        />
       )}
     </Flex>
   )

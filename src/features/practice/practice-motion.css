@@ -330,6 +330,7 @@
 
 .hm-weak-passages li {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 4px 12px;
   padding: 6px 0;
@@ -337,4 +338,121 @@
 
 .hm-weak-passages li + li {
   border-top: 1px solid var(--hm-border-default);
+}
+
+/* ============================================================================
+ * The same map drawn with the notes of the voice part, higher for a higher pitch
+ * ========================================================================== */
+
+.hm-strip {
+  --hm-strip-note: 9px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  row-gap: 12px;
+}
+
+.hm-strip__measure {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid transparent;
+  border-left: 1px solid var(--hm-border-default);
+  transition: background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-strip__measure:hover {
+  background: var(--hm-surface-reading);
+}
+
+.hm-strip__head {
+  display: flex;
+  gap: 8px;
+  padding: 2px 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--hm-text-muted);
+}
+
+.hm-strip__head strong {
+  font-weight: 600;
+  color: var(--hm-share-most);
+}
+
+/* One frame around a passage: neighbouring measures share no inner edge, and it goes on in the next row. */
+.hm-strip__measure.is-weak {
+  border-block-color: var(--hm-share-most);
+}
+
+.hm-strip__measure.is-weak-start,
+.hm-strip__measure.is-weak-single {
+  border-left: 1.5px solid var(--hm-share-most);
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+
+.hm-strip__measure.is-weak-end,
+.hm-strip__measure.is-weak-single {
+  border-right-color: var(--hm-share-most);
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+
+.hm-strip__stage {
+  position: relative;
+  height: 84px;
+  margin: 4px 0 8px;
+}
+
+.hm-strip__note {
+  height: var(--hm-strip-note, 9px);
+  border: 1px solid var(--hm-share-most);
+  border-radius: 4px;
+}
+
+.hm-strip__stage .hm-strip__note {
+  position: absolute;
+  min-width: 4px;
+}
+
+.hm-strip__note.is-none {
+  border-color: var(--hm-text-muted);
+  background: var(--hm-surface-base);
+}
+
+.hm-strip__note.is-few {
+  background: var(--hm-share-few);
+}
+
+.hm-strip__note.is-some {
+  background: var(--hm-share-some);
+}
+
+.hm-strip__note.is-half {
+  background: var(--hm-share-half);
+}
+
+.hm-strip__note.is-most {
+  background: var(--hm-share-most);
+}
+
+.hm-strip__note.is-unknown {
+  border-style: dashed;
+  border-color: var(--hm-text-muted);
+}
+
+.hm-strip__note.is-ahead {
+  opacity: 0.35;
+}
+
+.hm-strip__playhead {
+  position: absolute;
+  inset-block: -4px;
+  width: 2px;
+  background: var(--hm-text-primary);
+}
+
+.hm-measure-legend .hm-strip__note {
+  width: 22px;
 }

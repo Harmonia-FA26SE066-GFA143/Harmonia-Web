@@ -558,7 +558,7 @@ describe('SongDetailPage', () => {
       material({ id: 'm9', kind: 'interactiveScore', title: 'Bản nhạc tương tác', fileName: 'satb.mxl', fileRevision: 4, targetSkillId: 'sk1' }),
     ])
     vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({
-      revision: 4, measureCount: 40, parts: [{ id: 'P1', name: 'P1' }, { id: 'P2', name: 'Soprano' }, { id: 'P3', name: 'Organ' }],
+      revision: 4, measureCount: 40, measures: [], notes: [], parts: [{ id: 'P1', name: 'P1' }, { id: 'P2', name: 'Soprano' }, { id: 'P3', name: 'Organ' }],
     })
     vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([
       { id: 'k-bass', name: 'Nam trầm', categoryId: categoriesIndex.vocalSkillCategoryId },

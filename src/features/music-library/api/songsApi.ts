@@ -11,6 +11,7 @@ import type {
   MaterialValues,
   MidiPlaybackNotes,
   PlaybackInstrument,
+  ScoreNote,
   ScoreOutline,
   Song,
   SongClassification,
@@ -155,19 +156,27 @@ export function getInteractiveScore(materialId: string): Promise<InteractiveScor
   return apiRequest<InteractiveScore>(`/api/music-materials/${materialId}/score`)
 }
 
-/** The parts and the number of measures of a score, for choosing a passage or a voice part. No link is kept. */
+/** The parts, measures and notes of a score, for choosing or drawing a passage or a voice part. No link is kept. */
 export async function getScoreOutline(materialId: string): Promise<ScoreOutline> {
   const score = await getInteractiveScore(materialId)
   const response = await fetch(score.notesUrl)
   if (!response.ok) throw new Error(`Score notes request failed with status ${response.status}`)
   const notes = (await response.json()) as {
     tracks?: { name?: string; partId?: string }[]
-    measures?: { measureIndex: number }[]
+    measures?: { measureIndex: number; start: number; end: number }[]
+    notes?: (Omit<ScoreNote, 'partId'> & { partId?: string })[]
+  }
+  // Every part lists its measures, at the same times: the first one that has a measure gives it.
+  const measures = new Map<number, ScoreOutline['measures'][number]>()
+  for (const { measureIndex, start, end } of notes.measures ?? []) {
+    if (!measures.has(measureIndex)) measures.set(measureIndex, { measure: measureIndex + 1, start, end })
   }
   return {
     revision: score.revision,
     parts: (notes.tracks ?? []).flatMap(({ partId, name }) => (partId ? [{ id: partId, name: name ?? '' }] : [])),
-    measureCount: (notes.measures ?? []).reduce((most, { measureIndex }) => Math.max(most, measureIndex + 1), 0),
+    measureCount: [...measures.keys()].reduce((most, index) => Math.max(most, index + 1), 0),
+    measures: [...measures.values()].toSorted((a, b) => a.measure - b.measure),
+    notes: (notes.notes ?? []).flatMap(({ partId, pitch, start, duration }) => (partId ? [{ partId, pitch, start, duration }] : [])),
   }
 }
 
