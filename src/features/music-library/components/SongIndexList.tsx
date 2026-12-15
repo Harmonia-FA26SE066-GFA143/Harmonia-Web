@@ -16,6 +16,9 @@ export interface SongIndexListProps {
   total: number
   loading?: boolean
   onPageChange: (page: number) => void
+  /** The song in the quick look; a click selects (as the card grid), a double click or a modified click opens it. */
+  selectedId?: string
+  onSelect?: (song: Song) => void
 }
 
 // Rehearsal material stays in the table's count; the index names what a singer looks for first.
@@ -68,6 +71,8 @@ export function SongIndexList({
   total,
   loading,
   onPageChange,
+  selectedId,
+  onSelect,
 }: Readonly<SongIndexListProps>) {
   const { search } = useLocation()
 
@@ -88,14 +93,30 @@ export function SongIndexList({
             ].filter(Boolean)
 
             return (
-              <li key={song.id} data-row-key={song.id} className="song-index__row">
+              <li
+                key={song.id}
+                data-row-key={song.id}
+                className={`song-index__row${song.id === selectedId ? ' is-selected' : ''}`}
+                aria-current={song.id === selectedId || undefined}
+              >
                 <span aria-hidden className="song-index__number">
                   {(page - 1) * pageSize + index + 1}
                 </span>
                 <SongThumbnail url={song.sheetMusicThumbnailUrl} />
                 <div style={{ minWidth: 0 }}>
                   <Flex align="center" gap={spacing.sm} wrap>
-                    <Link to={generatePath(paths.director.songDetail, { songId: song.id })} state={songListState(search)} className="song-index__title">
+                    <Link
+                      to={generatePath(paths.director.songDetail, { songId: song.id })}
+                      state={songListState(search)}
+                      className="song-index__title"
+                      // Same as the card grid: a mouse click shows the quick look, a double click opens the song. The
+                      // keyboard (Enter, `detail` 0) and a modified click keep the link's own behaviour.
+                      onClick={(event) => {
+                        if (!onSelect || event.detail === 0 || event.detail > 1 || event.metaKey || event.ctrlKey || event.shiftKey) return
+                        event.preventDefault()
+                        onSelect(song)
+                      }}
+                    >
                       {song.title}
                     </Link>
                     {song.isClassified === false && (

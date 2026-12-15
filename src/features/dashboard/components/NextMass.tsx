@@ -102,11 +102,7 @@ export function NextMassPanel({ program, reviewCount }: Readonly<{ program: Prog
             retrying={prep.isFetching}
           />
         )}
-        <ol className="prep-timeline" aria-label="Các mục chuẩn bị" aria-busy={prep.isPending || undefined}>
-          {steps.map((step) => (
-            <TimelineStep key={step.key} step={step} />
-          ))}
-        </ol>
+        {/* The one next action above the items, so it stays above the fold on a 1366×768 laptop (critique 2026-12-15). */}
         {next ? (
           <Button type="primary" block href={next.to} onClick={(event) => { event.preventDefault(); navigate(next.to) }}>
             {next.action}
@@ -119,6 +115,12 @@ export function NextMassPanel({ program, reviewCount }: Readonly<{ program: Prog
             </span>
           )
         )}
+        {/* Independent items, not a sequence (DESIGN.md): an unordered list. */}
+        <ul className="prep-timeline" aria-label="Các mục chuẩn bị" aria-busy={prep.isPending || undefined}>
+          {steps.map((step) => (
+            <TimelineStep key={step.key} step={step} />
+          ))}
+        </ul>
         <Link to={generatePath(paths.director.programDetail, { programId: program.id })} className="next-mass__more">
           Xem lễ <Icon name="arrow-right" />
         </Link>

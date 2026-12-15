@@ -135,7 +135,21 @@ export function ProgramTable({ programs, selectedId, onSelect, onOpen, onPropose
       rowClassName={(program) =>
         [program.id === selectedId && 'is-picked', program.status === 'cancelled' && 'is-cancelled'].filter(Boolean).join(' ')
       }
-      onRow={(program) => ({ onClick: () => program.status !== 'cancelled' && onSelect(program) })}
+      // The preview is chosen by keyboard too (Tab to the row, Enter or Space), not by the mouse only.
+      onRow={(program) =>
+        program.status === 'cancelled'
+          ? {}
+          : {
+              onClick: () => onSelect(program),
+              tabIndex: 0,
+              'aria-selected': program.id === selectedId,
+              onKeyDown: (event) => {
+                if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+                event.preventDefault()
+                onSelect(program)
+              },
+            }
+      }
       // The sum of the column widths; below it (never on the desktop widths in scope) the table scrolls inside its card.
       tableLayout="fixed"
       scroll={{ x: 892 }}

@@ -50,7 +50,8 @@ export function MusicLibraryPage() {
   // The picked card, else the first one of the page.
   const selectedIndex = Math.max(0, items.findIndex((song) => song.id === selectedId))
   const selected = items[selectedIndex] as Song | undefined
-  const showPeek = viewMode === 'grid' && total > 0
+  // Both views stand beside the quick look (DESIGN.md, music library).
+  const showPeek = total > 0
   const nextProgram = useNextProgram()
   const nextList = useSongList(nextProgram?.id ?? '', { enabled: Boolean(nextProgram) })
   const filtered = hasActiveSongFilters(query)
@@ -153,7 +154,7 @@ export function MusicLibraryPage() {
                 />
               ) : (
                 <div className="song-layout__sheet">
-                  <SongIndexList songs={songs.data.items} page={page} pageSize={pageSize} total={total} loading={songs.isPlaceholderData} onPageChange={setPage} />
+                  <SongIndexList songs={songs.data.items} page={page} pageSize={pageSize} total={total} loading={songs.isPlaceholderData} selectedId={selected?.id} onSelect={selectSong} onPageChange={setPage} />
                 </div>
               )}
             </AnimatedSwap>

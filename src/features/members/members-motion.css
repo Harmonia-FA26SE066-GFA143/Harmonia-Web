@@ -34,20 +34,13 @@
   }
 }
 
-.hm-voice-rhythm__seg--soprano {
-  background: var(--hm-area-liturgy-cloth);
-}
-
-.hm-voice-rhythm__seg--alto {
-  background: var(--hm-area-rehearsal-cloth);
-}
-
-.hm-voice-rhythm__seg--tenor {
-  background: var(--hm-area-practice-cloth);
-}
-
+/* One neutral ink for every voice part, told apart by the 2px gaps: area cloths belong to their area's data only
+   ("The Cloth Means Place Rule", DESIGN.md). The counts and names are in the strip above. */
+.hm-voice-rhythm__seg--soprano,
+.hm-voice-rhythm__seg--alto,
+.hm-voice-rhythm__seg--tenor,
 .hm-voice-rhythm__seg--bass {
-  background: var(--hm-area-roster-cloth);
+  background: var(--hm-text-muted);
 }
 
 .hm-voice-rhythm__seg--unassigned {

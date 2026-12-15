@@ -159,8 +159,10 @@ describe('RehearsalsPage', () => {
     expect(await screen.findByText('Chuẩn bị phục vụ')).toBeInTheDocument()
     expect(list).toHaveBeenCalledWith({ eventId: 'p1' }, { pageNumber: 1, pageSize: 20 })
     expect(await screen.findByRole('link', { name: 'Lễ Bổn mạng' })).toBeInTheDocument()
-    // An older program is not in the upcoming list: a plain link instead of its name.
-    expect(screen.getByRole('link', { name: 'Xem lễ' })).toBeInTheDocument()
+    // Beside the filter, a link to the filtered program; in the table, a program not loaded is a plain link.
+    const programLinks = screen.getAllByRole('link', { name: 'Xem lễ' })
+    expect(programLinks.map((link) => link.getAttribute('href'))).toContain('/director/programs/p1')
+    expect(programLinks).toHaveLength(2)
     // FilterBar: one reset button, active while a filter is on, and the result count.
     expect(screen.getByRole('button', { name: 'Xoá bộ lọc' })).toBeEnabled()
     expect(screen.getByText('3 buổi tập')).toBeInTheDocument()

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { generatePath, Link } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { parseUtc } from '@/lib/api/dates'
@@ -36,6 +36,8 @@ function History({ song }: Readonly<{ song: Song }>) {
  * (GET /api/practice-assignments `songId`). GET /api/reports/song-usage is Priest/Admin only (403), so it is never called.
  */
 export function SongUsagePanel({ song }: Readonly<{ song: Song }>) {
+  // Read once when the panel opens (render stays pure); a deadline passing while it is open shows on the next visit.
+  const [now] = useState(Date.now)
   const nextProgram = useNextProgram()
   const nextList = useSongList(nextProgram?.id ?? '', { enabled: Boolean(nextProgram) })
   const nextItem = nextList.data?.items.find((item) => item.songId === song.id)
@@ -62,6 +64,12 @@ export function SongUsagePanel({ song }: Readonly<{ song: Song }>) {
             </span>
             <SongListStatusTag status={nextProgram.songListStatus} />
           </Link>
+          {/* Members practise from these files; a song for the next Mass without any says so (critique 2026-12-15). */}
+          {song.materialCounts && Object.values(song.materialCounts).every((count) => count === 0) && (
+            <p className="song-usage__warning" role="status">
+              Bài chưa có tài liệu nào (bản nhạc, lời, audio mẫu). Ca viên cần tài liệu để tập cho lễ này.
+            </p>
+          )}
         </Group>
       )}
 
@@ -98,7 +106,10 @@ export function SongUsagePanel({ song }: Readonly<{ song: Song }>) {
               <li key={assignment.id}>
                 <Link className="song-usage__item" to={`${paths.director.practice}?tab=assignments`}>
                   <span>{assignment.title}</span>
-                  <small>Hạn {dayjs(parseUtc(assignment.dueDate)).format('DD/MM/YYYY')}</small>
+                  <small>
+                    Hạn {dayjs(parseUtc(assignment.dueDate)).format('DD/MM/YYYY')}
+                    {parseUtc(assignment.dueDate).getTime() < now && ' · đã hết hạn'}
+                  </small>
                   <Icon name="arrow-right" className="song-usage__arrow" />
                 </Link>
               </li>

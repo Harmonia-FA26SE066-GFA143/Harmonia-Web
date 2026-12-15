@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 import { generatePath, Link, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
-import { formatProgramDate, useUpcomingPrograms } from '@/features/liturgical-programs'
+import { formatProgramDate, useProgramsById, useUpcomingPrograms } from '@/features/liturgical-programs'
 import { vietnamToday } from '@/lib/api/dates'
 import {
   CANCEL_LABEL,
@@ -61,7 +61,18 @@ export function RehearsalsPage() {
   // `null` = create; a rehearsal = edit; `undefined` = closed.
   const [editing, setEditing] = useState<Rehearsal | null>()
 
-  const programMap = useMemo(() => new Map((programs.data ?? []).map((program) => [program.id, program])), [programs.data])
+  // Past (or not yet published) programs are outside the upcoming list: read the ones the filter or the rows name, so
+  // they show by name instead of an id or a bare link.
+  const upcomingIds = new Set((programs.data ?? []).map((program) => program.id))
+  const otherIds = programs.isSuccess
+    ? [...new Set([filters.eventId, ...[...(rehearsals.data?.items ?? []), ...(weekRehearsals.data?.items ?? [])].map((rehearsal) => rehearsal.eventId)])]
+        .filter((id): id is string => id !== undefined && !upcomingIds.has(id))
+    : []
+  const otherPrograms = useProgramsById(otherIds)
+  const programMap = useMemo(
+    () => new Map([...(programs.data ?? []), ...otherPrograms].map((program) => [program.id, program])),
+    [programs.data, otherPrograms],
+  )
   const activeProgram = filters.eventId ? programMap.get(filters.eventId) : undefined
   // The session shown under the week: the one picked, else today's, else the next to come, else the first.
   // No choir filter: every session names its choir(s) on its card (owner 2026-11-24).
@@ -249,24 +260,6 @@ export function RehearsalsPage() {
           </>
         }
       />
-      {activeProgram && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: spacing.md }}
-          title={
-            <Flex wrap align="center" justify="space-between" gap={spacing.sm}>
-              <Typography.Text>
-                Đang xem lịch tập cho lễ:{' '}
-                <strong>{activeProgram.eventName}</strong> · {formatProgramDate(activeProgram.date)}
-              </Typography.Text>
-              <Link to={generatePath(paths.director.programDetail, { programId: activeProgram.id })}>
-                Xem chi tiết lễ
-              </Link>
-            </Flex>
-          }
-        />
-      )}
       {programs.isError && (
         <Alert
           type="warning"
@@ -298,12 +291,16 @@ export function RehearsalsPage() {
                 placeholder={filterAllPlaceholder('lễ')}
                 value={filters.eventId}
                 onChange={(eventId?: string) => changeFilters({ ...filters, eventId })}
-                options={(programs.data ?? []).map((program) => ({
+                options={[...(programs.data ?? []), ...(activeProgram && !upcomingIds.has(activeProgram.id) ? [activeProgram] : [])].map((program) => ({
                   value: program.id,
                   label: `${program.eventName} · ${formatProgramDate(program.date)}`,
                 }))}
                 style={{ width: 360, maxWidth: '100%' }}
               />
+              {/* The filter names the program; the link is all a separate banner added (same pattern as Phân công). */}
+              {activeProgram && (
+                <Link to={generatePath(paths.director.programDetail, { programId: activeProgram.id })}>Xem lễ</Link>
+              )}
           </FilterBar>
           <AnimatedSwap swapKey={view} direction={view === 'list' ? 'right' : 'left'}>
             <Flex vertical gap={spacing.lg}>

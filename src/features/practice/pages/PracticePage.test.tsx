@@ -568,9 +568,9 @@ describe('PracticePage', () => {
     expect(chips).toHaveTextContent('Đã xác nhận: 1/2 đã mời')
     expect(chips).toHaveTextContent('Đạt đủ bài tập: 1/2 được giao')
     expect(chips).toHaveTextContent('Quá hạn: 1 ca viên')
-    // The program context is a liturgy banner, not an info alert, and clears the context in place.
-    const banner = screen.getByRole('region', { name: 'Lễ đang chọn' })
-    expect(within(banner).getByRole('button', { name: 'Xem tất cả các lễ' })).toBeInTheDocument()
+    // The Lễ filter already names the program: no separate banner, and the header leads back to it.
+    expect(screen.queryByRole('region', { name: 'Lễ đang chọn' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Về chi tiết lễ' })).toBeInTheDocument()
   })
 
   it('lists the assignments given and opens the submissions of one', async () => {

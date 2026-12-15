@@ -448,7 +448,8 @@ export function StaffingCard({
                     popupMatchSelectWidth={400}
                     value={null}
                     aria-label={song ? `Thêm ca viên cho ${row.skillName}` : `Thêm ca viên cho ${row.skillName} (cả Thánh lễ)`}
-                    placeholder={options.some((option) => !option.disabled) ? 'Chọn ca viên' : 'Không còn ca viên phù hợp'}
+                    // A covered position may still take extra people; say so, or the empty field reads as a missing one.
+                    placeholder={!options.some((option) => !option.disabled) ? 'Không còn ca viên phù hợp' : covered ? 'Thêm người (đã đủ)' : 'Chọn ca viên'}
                     notFoundContent="Chưa có ca viên phù hợp đã phản hồi Sẽ tham gia hoặc Chưa chắc"
                     options={options}
                     onChange={(memberId: string) =>

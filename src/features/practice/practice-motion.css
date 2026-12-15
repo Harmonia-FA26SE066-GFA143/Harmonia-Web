@@ -12,14 +12,6 @@
   min-width: 0;
 }
 
-.hm-context-banner {
-  border-inline-start: 3px solid var(--hm-gilt);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), var(--hm-shadow-sm);
-  transition:
-    border-color var(--hm-dur-base) var(--hm-ease),
-    box-shadow var(--hm-dur-base) var(--hm-ease);
-}
-
 .ctb-tab-count {
   display: inline-flex;
   align-items: center;

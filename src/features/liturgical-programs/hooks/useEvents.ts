@@ -49,7 +49,7 @@ export function useEvent(id: string) {
 }
 
 export function usePreparationStatus(id: string) {
-  return useQuery({ queryKey: [...eventsKey, 'preparation', id], queryFn: () => getPreparationStatus(id) })
+  return useQuery({ queryKey: [...eventsKey, 'preparation', id], queryFn: () => getPreparationStatus(id), enabled: Boolean(id) })
 }
 
 /** Every change reloads lists and the event: status, dates and location names come from the backend. */
