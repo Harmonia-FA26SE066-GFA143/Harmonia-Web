@@ -152,6 +152,7 @@ function ProgramDetail({
   const planner = choirs.data ? isPlanningDirector(choirs.data) : true
   // B65: a cancelled program is read from `GET /api/liturgical-events/{id}`; nothing on it can be prepared any more.
   const cancelled = data.status === 'cancelled'
+  const listApproved = data.songListStatus === 'approved'
   const readOnly = isSongListClosed(data) || !planner
   const canActOnList = !readOnly && (!data.songListStatus || canEditSongList(data.songListStatus))
   const openProposal = () => navigate(generatePath(paths.director.songListProposal, { programId: data.id }))
@@ -195,6 +196,9 @@ function ProgramDetail({
       {!cancelled && <LeadChoirNotice eventId={data.id} />}
       <div className="hm-split ct-detail">
         <div className="ct-main">
+          {/* What is still missing comes first (PRODUCT.md principle 1): once the list is approved, the work left is
+              in the hub, so it opens the page; before that, the list itself is the open item and stays on top. */}
+          {!cancelled && listApproved && <DirectorPreparationHub program={data} />}
           <ConfigProvider theme={readingTheme}>
             <section className="hm-sheet-section ct-reading" aria-labelledby="program-songs">
               <div className="hm-sheet-section__head">
@@ -237,7 +241,7 @@ function ProgramDetail({
               </div>
             </section>
           </ConfigProvider>
-          {!cancelled && <DirectorPreparationHub program={data} />}
+          {!cancelled && !listApproved && <DirectorPreparationHub program={data} />}
         </div>
         <aside className="ct-aside" aria-label="Chuẩn bị và ca đoàn phục vụ">
           <StaggerGroup as="div" staggerMs={60} style={{ display: 'flex', flexDirection: 'column', gap: spacing.lg }}>

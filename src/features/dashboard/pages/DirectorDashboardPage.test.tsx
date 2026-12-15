@@ -251,10 +251,12 @@ describe('DirectorDashboardPage', () => {
     vi.spyOn(eventsApi, 'getPreparationStatus').mockResolvedValue(status())
     renderPage(<DirectorDashboardPage />, '/director')
 
-    expect(await screen.findByText('Bạn đã xử lý hết. Không còn việc nào đang chờ.')).toBeInTheDocument()
+    // The next Mass still has open items, so the list never claims "đã xử lý hết" (critique 2026-12-15).
+    expect(await screen.findByText(/Không có việc nào chờ duyệt hay chờ nghe. Thánh lễ kế tiếp còn \d+ mục chưa xong/)).toBeInTheDocument()
+    expect(screen.queryByText('Bạn đã xử lý hết. Không còn việc nào đang chờ.')).toBeNull()
   })
 
-  it('confirms when nothing waits, and shows the season of today', async () => {
+  it('says nothing waits but points at the next Mass while its items are open, and shows the season of today', async () => {
     counts(0, 0)
     const today = vietnamToday()
     vi.spyOn(liturgicalDaysApi, 'listLiturgicalDays').mockResolvedValue([
@@ -264,7 +266,7 @@ describe('DirectorDashboardPage', () => {
     vi.spyOn(eventsApi, 'getPreparationStatus').mockResolvedValue(status({ isSongListOverdue: false }))
     renderPage(<DirectorDashboardPage />, '/director')
 
-    expect(await screen.findByText('Bạn đã xử lý hết. Không còn việc nào đang chờ.')).toBeInTheDocument()
+    expect(await screen.findByText(/Không có việc nào chờ duyệt hay chờ nghe. Thánh lễ kế tiếp còn \d+ mục chưa xong/)).toBeInTheDocument()
     expect(await screen.findByRole('region', { name: 'Mùa phụng vụ hôm nay' })).toHaveTextContent('Mùa Vọng')
     expect(screen.getByText('Không có bản thu nào chờ nghe.')).toBeInTheDocument()
   })

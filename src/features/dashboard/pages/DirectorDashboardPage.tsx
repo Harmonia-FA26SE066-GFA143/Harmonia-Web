@@ -3,8 +3,8 @@ import dayjs from 'dayjs'
 import type { ReactNode } from 'react'
 import { generatePath, Link, useNavigate } from 'react-router'
 import { paths } from '@/app/router/paths'
-import { NoChoirNotice } from '@/features/choirs'
-import { formatProgramDate, useNextProgram, useUpcomingPrograms, type LiturgicalProgram, type ProgramListItem } from '@/features/liturgical-programs'
+import { NoChoirNotice, usePendingJoinRequestCount } from '@/features/choirs'
+import { formatProgramDate, useNextProgram, usePreparationStatus, useUpcomingPrograms, type LiturgicalProgram, type ProgramListItem } from '@/features/liturgical-programs'
 import { useSubmissions } from '@/features/practice'
 import { usePendingSkills } from '@/features/skill-approval'
 import { useSongList } from '@/features/song-lists'
@@ -14,6 +14,7 @@ import { AllDone, EmptyState, ErrorState, Icon, PageHeader, PRACTICE_AREA_LABEL,
 import { colors, spacing, typography } from '@/styles/tokens'
 import '../dashboard-motion.css'
 import { NextMassPanel, UpcomingStrip } from '../components/NextMass'
+import { preparationSteps } from '../components/preparationSteps'
 import { TodaySeason } from '../components/TodaySeason'
 import { WeekRehearsals } from '../components/WeekRehearsals'
 
@@ -42,6 +43,7 @@ const areas = {
   program: { label: PROGRAM_NOUN, tone: 'liturgy' },
   practice: { label: PRACTICE_AREA_LABEL, tone: 'practice' },
   skill: { label: 'Kỹ năng', tone: 'attention' },
+  members: { label: 'Ca viên', tone: 'attention' },
 } as const
 
 interface Task {
@@ -224,7 +226,17 @@ export function DirectorDashboardPage() {
       action: <Link to={paths.director.practice} style={{ fontWeight: 500 }}>Nghe và nhận xét <Icon name="arrow-right" /></Link>,
     })
   }
-  // Skills and recordings first: what folds into "và N việc khác" is then song lists, which that link leads to.
+  // The same count as the navigation badge, so the two never disagree.
+  const joinRequestCount = usePendingJoinRequestCount() ?? 0
+  if (joinRequestCount > 0) {
+    tasks.push({
+      key: 'join-requests',
+      area: 'members',
+      text: `Trả lời ${joinRequestCount} yêu cầu vào ca đoàn`,
+      action: <Link to={paths.director.joinRequests} style={{ fontWeight: 500 }}>Xem yêu cầu <Icon name="arrow-right" /></Link>,
+    })
+  }
+  // Skills, recordings and requests first: what folds into "và N việc khác" is then song lists, which that link leads to.
   tasks.push(...songListTasks)
   const countsLoaded = !skills.isPending && !submissions.isPending
 
@@ -232,6 +244,14 @@ export function DirectorDashboardPage() {
   const next = useNextProgram()
   const later = next ? upcoming.filter((program) => `${program.date}T${program.time}` > `${next.date}T${next.time}`) : []
   const waiting = tasks.length
+  // The next Mass's open items (same query as its panel): "nothing waiting" is only said when none is left (P1, critique
+  // 2026-12-15: the list said "đã xử lý hết" beside "Chưa mời", "Thiếu 1 Đàn piano", "Chưa có buổi tập").
+  const nextPrep = usePreparationStatus(next?.id ?? '')
+  const openSteps = next && nextPrep.data
+    ? preparationSteps({ program: next, status: nextPrep.data, failed: false }).filter((step) => step.state !== 'done').length
+    : 0
+  // Only with the next Mass's items read (or no next Mass) is "nothing left" known.
+  const allDone = openSteps === 0 && (!next || nextPrep.data !== undefined)
 
   return (
     <div className="director-dashboard-page">
@@ -253,7 +273,13 @@ export function DirectorDashboardPage() {
                   retrying={programs.isFetching}
                 />
               )}
-              {programs.data !== undefined && countsLoaded && waiting === 0 && (
+              {programs.data !== undefined && countsLoaded && waiting === 0 && !allDone && (
+                <Typography.Paragraph role="status" style={{ padding: `${spacing.md}px ${spacing.lg}px`, margin: 0 }}>
+                  Không có việc nào chờ duyệt hay chờ nghe.
+                  {openSteps > 0 && ` Thánh lễ kế tiếp còn ${openSteps} mục chưa xong, xem khung bên phải.`}
+                </Typography.Paragraph>
+              )}
+              {programs.data !== undefined && countsLoaded && waiting === 0 && allDone && (
                 <Flex vertical align="center" gap={spacing.sm} role="status" style={{ padding: spacing.lg }}>
                   <AllDone width={140} />
                   <Typography.Text>Bạn đã xử lý hết. Không còn việc nào đang chờ.</Typography.Text>

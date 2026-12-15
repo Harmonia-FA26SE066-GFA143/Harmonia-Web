@@ -342,7 +342,8 @@ describe('DirectorProgramDetailPage', () => {
     const { unmount } = renderDetail()
 
     await waitFor(() => expect(status).toHaveBeenCalled())
-    expect(await screen.findByText('Chưa có lịch')).toBeInTheDocument()
+    // One word for one state across the hub and the side panel (critique 2026-12-15).
+    expect((await screen.findAllByText('Chưa có buổi tập')).length).toBeGreaterThan(0)
     expect(screen.queryByText('Không thiếu người')).toBeNull()
     unmount()
 

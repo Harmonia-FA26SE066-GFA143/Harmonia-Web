@@ -71,7 +71,8 @@ describe('MusicLibraryPage', () => {
     vi.spyOn(songsApi, 'listSongs').mockResolvedValue(page(songs))
     renderPage(<MusicLibraryPage />, '/director/library')
 
-    expect(await screen.findByText('Con Bước Lên Bàn Thờ')).toBeInTheDocument()
+    // The index stands beside the quick look now, which names the selected song too.
+    expect((await screen.findAllByText('Con Bước Lên Bàn Thờ'))[0]).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Con Bước Lên Bàn Thờ' }).closest('li')).toHaveTextContent('Lm. Kim Long')
     expect(screen.getByText('2 bài hát')).toBeInTheDocument()
   })
@@ -92,7 +93,8 @@ describe('MusicLibraryPage', () => {
     const resets = screen.getAllByRole('button', { name: 'Xoá bộ lọc' })
     expect(resets).toHaveLength(2)
     fireEvent.click(resets[0])
-    expect(await screen.findByText('Con Bước Lên Bàn Thờ')).toBeInTheDocument()
+    // The index stands beside the quick look now, which names the selected song too.
+    expect((await screen.findAllByText('Con Bước Lên Bàn Thờ'))[0]).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Tìm bài hát' })).toHaveValue('')
   })
 
@@ -139,7 +141,7 @@ describe('MusicLibraryPage', () => {
     })
     renderPage(<MusicLibraryPage />, '/director/library', '/director/library?classified=no&missingMaterial=sampleAudio')
 
-    expect(await screen.findByText('Kinh Hoà Bình')).toBeInTheDocument()
+    expect((await screen.findAllByText('Kinh Hoà Bình'))[0]).toBeInTheDocument()
     expect(screen.getByText('Chưa phân loại', { selector: '.ant-tag' })).toBeInTheDocument()
     // Materials in words, as the "Thiếu tài liệu" filter names them.
     const index = within(screen.getByRole('region', { name: 'Mục lục bài hát' }))
@@ -276,7 +278,7 @@ describe('MusicLibraryPage', () => {
     vi.spyOn(songsApi, 'listSongs').mockResolvedValue(page([longTitleSong]))
     renderPage(<MusicLibraryPage />, '/director/library')
 
-    expect(await screen.findByText('Bài Ca Tạ Ơn Thiên Chúa Đấng Tối Cao Ngự Trị Trên Các Tầng Trời và Ban Muôn Hồng Ân')).toBeInTheDocument()
+    expect((await screen.findAllByText('Bài Ca Tạ Ơn Thiên Chúa Đấng Tối Cao Ngự Trị Trên Các Tầng Trời và Ban Muôn Hồng Ân'))[0]).toBeInTheDocument()
     expect(screen.getByText('Chưa ghi tác giả · Giọng C · Nhịp 4/4')).toBeInTheDocument()
     const index = screen.getByRole('region', { name: 'Mục lục bài hát' })
     expect(within(index).getByText('Bản nhạc')).toBeInTheDocument()

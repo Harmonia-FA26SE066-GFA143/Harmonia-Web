@@ -212,7 +212,7 @@ function ParticipationStep({ programId, prep, onNavigate }: Readonly<{ programId
     : 0
   const confirmedCount = prep?.participation.confirmed ?? 0
   let tag: ReactNode = <StatusTag color="gold" style={{ marginInlineEnd: 0 }}>Chờ phản hồi</StatusTag>
-  if (totalInvited === 0) tag = <StatusTag mark="draft" style={{ marginInlineEnd: 0 }}>Chưa gửi</StatusTag>
+  if (totalInvited === 0) tag = <StatusTag mark="draft" style={{ marginInlineEnd: 0 }}>Chưa mời</StatusTag>
   else if (confirmedCount > 0) tag = <StatusTag color="green" style={{ marginInlineEnd: 0 }}>{confirmedCount} sẽ tham gia</StatusTag>
 
   return (
@@ -268,7 +268,7 @@ function RehearsalStep({ programId, prep, onNavigate }: Readonly<{ programId: st
       title="Buổi tập và điểm danh"
       tag={
         rehearsalsTotal === 0 ? (
-          <StatusTag mark="draft" style={{ marginInlineEnd: 0 }}>Chưa có lịch</StatusTag>
+          <StatusTag mark="draft" style={{ marginInlineEnd: 0 }}>Chưa có buổi tập</StatusTag>
         ) : (
           <StatusTag color="processing" style={{ marginInlineEnd: 0 }}>
             {rehearsalsHeld}/{rehearsalsTotal} buổi đã tập
@@ -380,11 +380,15 @@ function RosterStep({
   onNavigate,
 }: Readonly<{ programId: string; songListApproved: boolean; prep?: PrepData; onNavigate: (to: string) => void }>) {
   const rosterFinalized = prep?.rosterFinalized ?? false
+  // `rosterFinalized` absent = no roster yet (same reading as preparationOverview.ts, the side panel's words).
+  const noRoster = prep !== undefined && prep.rosterFinalized === undefined
   const activeAssignments = prep?.rosterActiveAssignments ?? 0
   const shortages = prep?.rosterShortages ?? []
   let tag: ReactNode = <StatusTag color="processing" style={{ marginInlineEnd: 0 }}>Đang phân công</StatusTag>
   if (!songListApproved) tag = <StatusTag mark="draft" style={{ marginInlineEnd: 0 }}>Chờ duyệt bài hát</StatusTag>
-  else if (rosterFinalized) tag = <StatusTag color="green" style={{ marginInlineEnd: 0 }}>Đã chốt phân công</StatusTag>
+  else if (noRoster) tag = <StatusTag mark="draft" style={{ marginInlineEnd: 0 }}>Chưa phân công</StatusTag>
+  else if (shortages.length > 0) tag = <StatusTag color="gold" style={{ marginInlineEnd: 0 }}>Thiếu {shortages.length} vị trí</StatusTag>
+  else if (rosterFinalized) tag = <StatusTag color="green" style={{ marginInlineEnd: 0 }}>Đã chốt</StatusTag>
 
   return (
     <StepCard
@@ -410,7 +414,7 @@ function RosterStep({
       ) : (
         <Flex vertical gap={2}>
           <Typography.Text>
-            {rosterFinalized ? 'Đã chốt' : 'Đang phân công'} ·{' '}
+            {noRoster ? 'Chưa phân công' : rosterFinalized ? 'Đã chốt' : 'Đang phân công'} ·{' '}
             <strong>{activeAssignments}</strong> lượt ca viên
           </Typography.Text>
           {shortages.length > 0 && (
@@ -441,12 +445,8 @@ export function DirectorPreparationHub({ program }: Readonly<DirectorPreparation
       <SongListReviewAlert status={program.songListStatus} decidedAt={decidedAt} reviewNotes={reviewNotes} />
 
       <Card
-        title={<CardTitle>Các bước chuẩn bị phục vụ</CardTitle>}
-        extra={
-          <Typography.Text style={muted}>
-            Giữ nhịp chuẩn bị toàn diện cho ca đoàn
-          </Typography.Text>
-        }
+        // Independent items, not steps in order (DESIGN.md), and no filler subtitle (critique 2026-12-15).
+        title={<CardTitle>Việc cần làm cho lễ này</CardTitle>}
       >
         {prepStatus.isPending && <SectionSkeleton rows={4} label="Đang tải tình hình chuẩn bị" />}
         {prepStatus.isError && (
