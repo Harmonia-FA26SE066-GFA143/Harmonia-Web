@@ -1,4 +1,4 @@
-import { Button, Flex, Tabs, Typography } from 'antd'
+import { Button, Tabs, Typography } from 'antd'
 import { generatePath, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { formatProgramDate } from '@/features/liturgical-programs'
@@ -14,7 +14,7 @@ import {
   PRACTICE_WEAK_PASSAGES_TAB_LABEL,
   PROGRAM_NOUN,
 } from '@/shared/ui'
-import { spacing } from '@/styles/tokens'
+import { colors, spacing } from '@/styles/tokens'
 import '../practice-motion.css'
 import { AssignmentsTab } from '../components/AssignmentsTab'
 import { ProgressTab } from '../components/ProgressTab'
@@ -32,7 +32,7 @@ import { useSubmissions, useUpcomingEvents } from '../hooks/usePractice'
 export function PracticePage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const programId = params.get('programId') ?? params.get('eventId')
   const defaultTab = programId ? 'progress' : 'review'
   const [tab, setTab] = useUrlTab(['review', 'assignments', 'assign', 'progress', 'weak'], defaultTab)
@@ -42,13 +42,6 @@ export function PracticePage() {
   const waiting = useSubmissions('submitted', { pageNumber: 1, pageSize: 20 })
   const waitingCount = waiting.data?.totalCount
   const activeEvent = programId ? (events.data ?? []).find((event) => event.id === programId) : undefined
-
-  const clearEventContext = () => {
-    const next = new URLSearchParams(params)
-    next.delete('programId')
-    next.delete('eventId')
-    setParams(next, { replace: true })
-  }
 
   const assignmentParams = new URLSearchParams(params)
   assignmentParams.delete('tab')
@@ -86,18 +79,6 @@ export function PracticePage() {
           </>
         }
       />
-      {activeEvent && (
-        <Flex wrap align="center" justify="space-between" gap={spacing.sm} className="hm-context-banner" role="region" aria-label="Lễ đang chọn">
-          <Typography.Text>
-            Đang chuẩn bị luyện tập cho lễ:{' '}
-            <strong>{activeEvent.title || PROGRAM_NOUN}</strong> · {formatProgramDate(activeEvent.eventDate)} ({activeEvent.locationName})
-            {tab === 'review' && ' — Mục Chờ nghe hiển thị bản thu của mọi bài tập.'}
-          </Typography.Text>
-          <Button type="link" size="small" onClick={clearEventContext} style={{ padding: 0 }} aria-label="Xem tất cả các lễ">
-            Xem tất cả lễ
-          </Button>
-        </Flex>
-      )}
       <Tabs
         destroyOnHidden
         className="hm-practice-tabs"
@@ -114,6 +95,13 @@ export function PracticePage() {
             ),
             children: (
               <div className="hm-swap">
+                {/* The Lễ filter of Bài tập đã giao and Tiến độ shows `?programId=`; only Chờ nghe has none, so say so. */}
+                {activeEvent && (
+                  <Typography.Paragraph style={{ color: colors.textMuted, marginBottom: spacing.sm }}>
+                    Chờ nghe hiển thị bản thu của mọi bài tập, không riêng lễ {activeEvent.title || PROGRAM_NOUN} ·{' '}
+                    {formatProgramDate(activeEvent.eventDate)}.
+                  </Typography.Paragraph>
+                )}
                 <SubmissionList defaultStatus="submitted" />
               </div>
             ),

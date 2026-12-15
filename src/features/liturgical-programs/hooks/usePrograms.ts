@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
 import { vietnamNow, vietnamToday } from '@/lib/api/dates'
 import { getProgram, getSongCredits, listPrograms } from '../api/programsApi'
 import type { EventPage } from '../api/eventsApi'
@@ -64,6 +64,14 @@ export function usePickedProgram(requestedId: string | null) {
 /** An empty id loads nothing (a caller with no program yet). */
 export function useProgram(id: string) {
   return useQuery({ queryKey: [...programsKey, id], queryFn: () => getProgram(id), enabled: Boolean(id) })
+}
+
+/** Several programs by id (same cache as `useProgram`), e.g. past ones a list names but the upcoming pickers lack. */
+export function useProgramsById(ids: readonly string[]) {
+  return useQueries({
+    queries: ids.map((id) => ({ queryKey: [...programsKey, id], queryFn: () => getProgram(id) })),
+    combine: (results) => results.flatMap((result) => (result.data ? [result.data] : [])),
+  })
 }
 
 /** Composer, lyricist and material count of a listed song; they rarely change while a list is read. */

@@ -23,7 +23,7 @@ import '../practice-motion.css'
 import { useAssignments, useDeleteAssignment, useUpcomingEvents } from '../hooks/usePractice'
 import { practiceErrorMessage } from '../practiceErrors'
 import { AssignmentEditDrawer } from './AssignmentEditDrawer'
-import { formatDateTime } from '@/lib/api/dates'
+import { formatDateTime, parseUtc } from '@/lib/api/dates'
 import { formatEventOption } from '../practiceFormat'
 import { passageText, practiceKindLabels, type PracticeAssignment } from '../types'
 import { SubmissionList } from './SubmissionList'
@@ -174,9 +174,12 @@ export function AssignmentsTab() {
       title: 'Hạn gửi',
       width: 168,
       render: (_, assignment) => (
-        <Typography.Text style={{ whiteSpace: 'nowrap' }}>
-          {formatDateTime(assignment.dueDate)}
-        </Typography.Text>
+        <Flex vertical align="start" gap={2}>
+          <Typography.Text style={{ whiteSpace: 'nowrap' }}>{formatDateTime(assignment.dueDate)}</Typography.Text>
+          {/* The deadline itself, in words; not a struck tag (struck means cancelled, DESIGN.md). Who sent late is per
+              member (Tiến độ chuẩn bị, Chờ nghe). */}
+          {parseUtc(assignment.dueDate).getTime() < Date.now() && <Typography.Text style={muted}>Đã hết hạn</Typography.Text>}
+        </Flex>
       ),
     },
     { key: 'target', title: 'Giao cho', width: 180, render: (_, assignment) => targetText(assignment) },

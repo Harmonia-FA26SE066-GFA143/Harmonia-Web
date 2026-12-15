@@ -12,7 +12,7 @@ import { SessionState } from './RehearsalWeek'
 
 export interface RehearsalTableProps {
   rehearsals: Rehearsal[]
-  /** Upcoming programs by id; an older program is shown as a link only. */
+  /** Programs by id: the upcoming ones plus the older ones its rows name; one not loaded (yet) shows as a link only. */
   programs: Map<string, LiturgicalProgram>
   pagination: TablePaginationConfig
   loading?: boolean
@@ -100,22 +100,34 @@ export function RehearsalTable({
     {
       key: 'songs',
       title: 'Bài hát tập',
-      render: (_, rehearsal) =>
-        rehearsal.songs.length === 0 ? (
-          none
-        ) : (
-          <ol className="ctb-songs ctb-songs--compact">
-            {rehearsal.songs.map((song, index) => (
-              <li key={song.songId}>
-                <span className="ctb-songs__index" aria-hidden>{index + 1}.</span>
-                <span>
-                  <Link to={generatePath(paths.director.songDetail, { songId: song.songId })}>{song.songTitle}</Link>
-                  {song.note && <Typography.Text style={{ color: colors.textMuted }}> · {song.note}</Typography.Text>}
-                </span>
-              </li>
-            ))}
-          </ol>
-        ),
+      // A list to scan: the count and the first two titles; the whole list (with notes) on hover or focus. The week
+      // view's detail and the practice room show every song in full.
+      render: (_, rehearsal) => {
+        const { songs } = rehearsal
+        if (songs.length === 0) return none
+        const shown = songs.slice(0, 2).map((song) => song.songTitle).join(', ')
+        const more = songs.length > 2 ? ` +${songs.length - 2}` : ''
+        return (
+          <Tooltip
+            title={
+              // Native numbering takes the tooltip's light text; the page's song-list classes are dark on it.
+              <ol style={{ margin: 0, paddingInlineStart: 20 }}>
+                {songs.map((song) => (
+                  <li key={song.songId}>
+                    {song.songTitle}
+                    {song.note && ` · ${song.note}`}
+                  </li>
+                ))}
+              </ol>
+            }
+          >
+            <Typography.Text tabIndex={0} aria-label={`${songs.length} bài: ${songs.map((song) => song.songTitle).join(', ')}`}>
+              <span style={{ fontWeight: 600 }}>{songs.length} bài</span> · {shown}
+              {more && <span style={{ color: colors.textMuted }}>{more}</span>}
+            </Typography.Text>
+          </Tooltip>
+        )
+      },
     },
     {
       key: 'actions',

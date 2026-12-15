@@ -84,8 +84,9 @@ function resolveStaffingStatus(params: {
   declaredCount: number
   linesLength: number
   shortCount: number
+  songsWithoutReqs: number
 }): { text: string; style?: CSSProperties } {
-  const { reqsPending, reqsError, declaredCount, linesLength, shortCount } = params
+  const { reqsPending, reqsError, declaredCount, linesLength, shortCount, songsWithoutReqs } = params
   if (shortCount > 0) {
     return {
       text: `${shortCount} vị trí còn thiếu`,
@@ -95,6 +96,8 @@ function resolveStaffingStatus(params: {
   if (reqsPending) return { text: 'Đang kiểm tra yêu cầu…', style: { color: colors.textMuted } }
   if (reqsError) return { text: UNKNOWN_METRIC_LABEL, style: { color: colors.textMuted } }
   if (declaredCount === 0 && linesLength === 0) return { text: 'Chưa thêm vị trí cần phân công', style: { color: colors.textMuted } }
+  // Choral singing needs no line (BE d1ca63e), so a song without positions is valid; say it rather than "all staffed".
+  if (songsWithoutReqs > 0) return { text: `Đủ người ở các vị trí đã thêm · ${songsWithoutReqs} bài chưa thêm số người cần` }
   return { text: 'Đủ người cho mọi vị trí cần phân công' }
 }
 
@@ -286,6 +289,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     declaredCount,
     linesLength: lines.length,
     shortCount: shortages.data.length,
+    songsWithoutReqs: songRequirements.filter((query) => query.data?.length === 0).length,
   })
 
   const hasSuggestion = lines.some((line) => line.source === 'suggested')
@@ -365,11 +369,13 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
             aria-label="Bài hát"
             value={songId}
             onChange={switchSong}
-            options={songs.map((song) => {
+            options={songs.map((song, index) => {
               const short = shortages.data.filter((item) => item.songListItemId === song.id).length
-              return { value: song.id, label: [song.liturgicalPart, song.title, short && `thiếu ${short}`].filter(Boolean).join(' · ') }
+              // songRequirements follows `songs` (approved, as here). No positions is valid (choral singing needs none).
+              const none = songRequirements[index]?.data?.length === 0 && 'chưa có vị trí'
+              return { value: song.id, label: [song.liturgicalPart, song.title, short && `thiếu ${short}`, none].filter(Boolean).join(' · ') }
             })}
-            style={{ minWidth: 280 }}
+            style={{ minWidth: 360 }}
           />
         )}
         <span className="ctb-filters__end" style={staffingStatusStyle}>

@@ -8,7 +8,8 @@
  * 1. Musical Motifs (StaffGlowDivider & LiveWaveformEq)
  * ========================================================================== */
 
-.hm-staff-glow-divider {
+/* :where() keeps this at zero specificity: each page's own margin and width win, whichever CSS chunk loads last. */
+:where(.hm-staff-glow-divider) {
   --hm-staff-color: color-mix(in srgb, var(--hm-gilt) 55%, transparent);
   --hm-staff-punctum: var(--hm-gilt);
   --hm-staff-sheen: color-mix(in srgb, var(--hm-gilt-soft) 95%, white);

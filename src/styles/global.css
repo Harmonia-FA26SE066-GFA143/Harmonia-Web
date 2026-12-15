@@ -3009,26 +3009,6 @@ body:has(.ant-drawer-open, .ant-modal-wrap:not([style*='display: none'])) #main-
   grid-template-columns: minmax(0, 1fr) 360px;
 }
 
-/* Practice: the program the page is narrowed to, in the liturgy area's colours (not an info alert). */
-.hm-context-banner {
-  margin-bottom: 16px;
-  padding: 10px 16px;
-  background: var(--hm-surface-reading);
-  border: 1px solid var(--hm-area-liturgy-border);
-  border-radius: var(--hm-radius-md);
-}
-
-.hm-context-banner > .ant-typography::before {
-  content: '';
-  display: inline-block;
-  margin-inline-end: 8px;
-  vertical-align: middle;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--hm-area-liturgy-ink);
-}
-
 /* Tiến độ chuẩn bị: three summary chips beside the program picker. */
 .hm-progress-chips {
   display: flex;
