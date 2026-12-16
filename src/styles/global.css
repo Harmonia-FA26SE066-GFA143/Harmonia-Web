@@ -2899,7 +2899,7 @@ body:has(.ant-drawer-open, .ant-modal-wrap:not([style*='display: none'])) #main-
 /* Phân công: one column per required skill (artifact RosterPage). */
 .hm-roster-cols {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;
 }
 
@@ -2929,6 +2929,230 @@ body:has(.ant-drawer-open, .ant-modal-wrap:not([style*='display: none'])) #main-
 
 .hm-roster-count.is-short {
   color: var(--hm-area-attention-ink);
+}
+
+.hm-roster-count.is-over {
+  color: var(--hm-warning);
+}
+
+/* Duyệt bè & kỹ năng: person-first master-detail queue (members on the left, one member's declarations on the right). */
+.hm-waiting-sub {
+  font-weight: 400;
+  color: var(--hm-text-muted);
+}
+
+.hm-skill-review {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.hm-skill-members {
+  position: sticky;
+  top: calc(var(--hm-header-height) + var(--hm-subnav-height) + 16px);
+  max-height: calc(100vh - var(--hm-header-height) - var(--hm-subnav-height) - 32px);
+  overflow-y: auto;
+  background: var(--hm-surface-base);
+  border: 1px solid var(--hm-border-default);
+  border-radius: var(--hm-radius-lg);
+  box-shadow: var(--hm-shadow-sm);
+}
+
+.hm-skill-members__list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hm-skill-member {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--hm-radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-skill-member:hover {
+  background: var(--hm-surface-soft);
+}
+
+.hm-skill-member:focus-visible {
+  outline: 2px solid var(--hm-action-focus);
+  outline-offset: -2px;
+}
+
+.hm-skill-member[aria-pressed='true'] {
+  background: var(--hm-surface-selected);
+  border-color: var(--hm-action-primary);
+}
+
+.hm-skill-member__avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hm-action-primary);
+  background: var(--hm-area-liturgy-tint);
+  border: 1px solid var(--hm-area-liturgy-border);
+}
+
+.hm-skill-member__avatar.is-large {
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+}
+
+.hm-skill-member__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.hm-skill-member__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hm-skill-member__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hm-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hm-skill-member__count {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hm-action-primary);
+}
+
+.hm-skill-member__skills {
+  font-size: 13px;
+  color: var(--hm-text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hm-skill-member__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--hm-text-muted);
+}
+
+.hm-skill-member__evidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--hm-area-practice-ink);
+  font-weight: 500;
+}
+
+.hm-skill-detail__head {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hm-skill-detail__selectbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: var(--hm-surface-reading);
+  border: 1px solid var(--hm-border-default);
+  border-radius: var(--hm-radius-md);
+}
+
+.hm-skill-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hm-skill-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--hm-surface-base);
+  border: 1px solid var(--hm-border-default);
+  border-radius: var(--hm-radius-md);
+  transition:
+    opacity var(--hm-dur-fast) var(--hm-ease),
+    border-color var(--hm-dur-fast) var(--hm-ease),
+    background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-skill-item.is-unchecked {
+  background: var(--hm-surface-soft);
+  opacity: 0.72;
+}
+
+.hm-skill-item__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hm-skill-item__evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hm-border-hairline);
+}
+
+.hm-skill-item__evidence-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hm-text-muted);
+}
+
+@media (max-width: 960px) {
+  .hm-skill-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hm-skill-members {
+    position: static;
+    max-height: none;
+  }
 }
 
 /* Chấm bài: the queue beside the review panel (artifact PracticeReviewPage). */
@@ -3587,7 +3811,8 @@ a.song-next__item:hover {
 
 /* No first page yet: a plain sheet with one mark and the words, no lift (nothing to read under it). */
 .song-card__page.is-blank,
-.song-peek__sheet.is-blank {
+.song-peek__sheet.is-blank,
+.song-score-fallback.is-blank {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3608,7 +3833,8 @@ a.song-next__item:hover {
 
 /* Score exists (PDF / MEI) without a raster thumbnail: an ivory octavo leaf with restrained ruled staves. */
 .song-card__page.is-manuscript,
-.song-peek__sheet.is-manuscript {
+.song-peek__sheet.is-manuscript,
+.song-score-fallback.is-manuscript {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -3619,6 +3845,35 @@ a.song-next__item:hover {
   border: 1px solid var(--hm-border-default);
   border-top: 2px solid var(--hm-gilt);
   box-shadow: var(--hm-shadow-sm);
+}
+
+.song-card__page.is-photo,
+.song-peek__sheet.is-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 160 / 220;
+  overflow: hidden;
+}
+
+.song-score-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.song-score-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0;
+  transition: opacity var(--hm-dur-fast) var(--hm-ease);
+}
+
+.is-photo.is-loaded .song-score-img {
+  opacity: 1;
 }
 
 .song-card:hover .song-card__page.is-manuscript,
@@ -4585,7 +4840,7 @@ a.song-usage__next:hover {
 }
 
 .hm-auth__body {
-  padding: 84px 32px 32px;
+  padding: 64px 32px 24px;
 }
 
 .hm-auth__icon {
@@ -4618,12 +4873,12 @@ h1.ant-typography.hm-auth__title {
 }
 
 .hm-auth__content {
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
 .hm-auth__foot {
-  margin-top: 32px;
-  padding-top: 16px;
+  margin-top: 24px;
+  padding-top: 14px;
   border-top: 1px solid var(--hm-auth-hairline);
   font-size: 13px;
   text-align: center;
@@ -4741,6 +4996,24 @@ h1.ant-typography.hm-auth__title {
   .hm-auth__pair {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Keep the footer above a 900px desktop fold when a sign-in feedback alert expands the form. */
+.hm-auth:not(.hm-auth--compact):has(.ant-alert) .hm-auth__body {
+  padding: 44px 32px 18px;
+}
+
+.hm-auth:not(.hm-auth--compact):has(.ant-alert) .hm-auth__content {
+  margin-top: 16px;
+}
+
+.hm-auth:not(.hm-auth--compact):has(.ant-alert) .hm-auth__foot {
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+.hm-auth:not(.hm-auth--compact):has(.ant-alert) .ant-form-item {
+  margin-bottom: 16px;
 }
 
 /* On 1366x768 desktop screens, tighten the arch dome and vertical rhythm so /login + footer fit above the fold. */

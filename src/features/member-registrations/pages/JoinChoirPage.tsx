@@ -5,7 +5,7 @@ import { paths } from '@/app/router/paths'
 import { AuthCard } from '@/features/auth'
 import { ApiError, errorMessage } from '@/lib/api/errors'
 import { Form, Icon, SELECT_POPUP_PROPS } from '@/shared/ui'
-import { genderOptions, saintNameRules } from '@/shared/utils/personName'
+import { genderOptions, phoneRules, saintNameRules } from '@/shared/utils/personName'
 import { spacing } from '@/styles/tokens'
 import { listPublicChoirs, submitRegistration, type RegistrationValues } from '../api/memberRegistrationsApi'
 
@@ -83,6 +83,7 @@ export function JoinChoirPage() {
         layout="vertical"
         requiredMark={true}
         scrollToFirstError
+        noValidate
         onFinish={(values) => {
           if (!submit.isPending) submit.mutate(trimmed(values))
         }}
@@ -99,7 +100,7 @@ export function JoinChoirPage() {
           <Form.Item name="gender" label="Giới tính" rules={[{ required: true, message: 'Vui lòng chọn giới tính.' }]}>
             <Radio.Group optionType="button" options={genderOptions} />
           </Form.Item>
-          <Form.Item name="phone" label="Số điện thoại" rules={[{ max: 20, message: 'Vui lòng nhập tối đa 20 ký tự.' }]}>
+          <Form.Item name="phone" label="Số điện thoại" rules={phoneRules}>
             <Input type="tel" autoComplete="tel" placeholder="Ví dụ: 0901 234 567" />
           </Form.Item>
         </div>

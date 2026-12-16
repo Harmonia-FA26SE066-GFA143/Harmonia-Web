@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isJsdomEnv } from '@/shared/motion'
 
 /** The part of Google Identity Services (https://developers.google.com/identity/gsi/web) used here. */
 interface GoogleIdentity {
@@ -18,15 +19,31 @@ declare global {
 
 const scriptUrl = 'https://accounts.google.com/gsi/client'
 let loading: Promise<GoogleIdentity> | undefined
+// Keep GSI initialized at most once per (window.google, clientId) across SPA remounts so re-initializing never
+// tears down in-flight button iframes (`Cannot read properties of undefined (reading 'P')`).
+const initializedClient = new WeakMap<GoogleIdentity, string>()
+let activeCredentialHandler: ((idToken: string) => void) | undefined
+
+function readyGoogleIdentity(): GoogleIdentity | undefined {
+  return window.google?.accounts?.id ? window.google : undefined
+}
 
 /** Loads the Google Identity Services script once per page; a failed load can be tried again. */
 function loadGoogleIdentity(): Promise<GoogleIdentity> {
-  if (window.google) return Promise.resolve(window.google)
+  const existing = readyGoogleIdentity()
+  if (existing) return Promise.resolve(existing)
   loading ??= new Promise<GoogleIdentity>((resolve, reject) => {
     const script = document.createElement('script')
     script.src = scriptUrl
     script.async = true
-    script.onload = () => (window.google ? resolve(window.google) : reject(new Error('Google Identity Services missing')))
+    script.onload = () => {
+      const loaded = readyGoogleIdentity()
+      if (loaded) resolve(loaded)
+      else {
+        loading = undefined
+        reject(new Error('Google Identity Services missing'))
+      }
+    }
     script.onerror = () => {
       loading = undefined
       script.remove()
@@ -62,20 +79,28 @@ export function GoogleSignInButton({ clientId, onCredential, disabled = false, w
   useEffect(() => {
     let active = true
     let observer: ResizeObserver | undefined
+    let rafId = 0
+    const dispatchCredential = (idToken: string) => handler.current(idToken)
+    activeCredentialHandler = dispatchCredential
+
     loadGoogleIdentity()
       .then((google) => {
         const el = container.current
         if (!active || !el) return
         const id = google.accounts.id
-        id.initialize({
-          client_id: clientId,
-          callback: ({ credential }) => credential && handler.current(credential),
-        })
+        if (initializedClient.get(google) !== clientId) {
+          id.initialize({
+            client_id: clientId,
+            callback: ({ credential }) => credential && activeCredentialHandler?.(credential),
+          })
+          initializedClient.set(google, clientId)
+        }
         let lastWidth = 0
-        // GIS takes 200–400px. Narrower than 200 the button is left out rather than overflowing; it is drawn again
-        // only when the whole-pixel width changes, after clearing the old one so resizing never stacks iframes.
+        // GIS takes 200–400px. Prefer untransformed `clientWidth` over `getBoundingClientRect().width` so entrance
+        // scale animations (StaggerGroup) do not trigger a spurious second renderButton that breaks GSI's iframe.
         const render = () => {
-          const availableWidth = Math.floor(el.getBoundingClientRect().width || el.clientWidth)
+          if (!active) return
+          const availableWidth = Math.floor(el.clientWidth || el.getBoundingClientRect().width)
           if (availableWidth > 0 && availableWidth < 200) {
             el.replaceChildren()
             lastWidth = 0
@@ -98,7 +123,18 @@ export function GoogleSignInButton({ clientId, onCredential, disabled = false, w
         }
         render()
         if (typeof ResizeObserver !== 'undefined') {
-          observer = new ResizeObserver(render)
+          const scheduleRender = () => {
+            if (isJsdomEnv()) {
+              render()
+              return
+            }
+            if (rafId !== 0) cancelAnimationFrame(rafId)
+            rafId = requestAnimationFrame(() => {
+              rafId = 0
+              render()
+            })
+          }
+          observer = new ResizeObserver(scheduleRender)
           observer.observe(el)
         }
       })
@@ -107,7 +143,9 @@ export function GoogleSignInButton({ clientId, onCredential, disabled = false, w
       })
     return () => {
       active = false
+      if (rafId !== 0) cancelAnimationFrame(rafId)
       observer?.disconnect()
+      if (activeCredentialHandler === dispatchCredential) activeCredentialHandler = undefined
     }
   }, [clientId, width])
 
@@ -117,7 +155,15 @@ export function GoogleSignInButton({ clientId, onCredential, disabled = false, w
       aria-busy={disabled}
       aria-disabled={disabled}
       inert={disabled}
-      style={{ display: 'flex', justifyContent: 'center', width: '100%', minHeight: 44, opacity: disabled ? 0.6 : 1 }}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
+        height: 44,
+        colorScheme: 'light',
+        opacity: disabled ? 0.6 : 1,
+      }}
     />
   )
 }

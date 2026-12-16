@@ -85,6 +85,26 @@ describe('JoinChoirPage', () => {
 
     expect(await screen.findByText('Mục cần kiểm tra lại: Email, Họ tên, Giới tính.')).toBeInTheDocument()
   })
+
+  it('disables native browser tooltips and rejects invalid phone formats', async () => {
+    const submit = vi.spyOn(api, 'submitRegistration').mockResolvedValue(undefined)
+    renderPage(<JoinChoirPage />, '/join')
+    expect(document.querySelector('form')).toHaveAttribute('novalidate')
+
+    fill('Họ tên', 'An Nguyễn')
+    fill('Email', 'an@giaoxu.org')
+    fill('Số điện thoại', 'not-a-phone-abc!@#')
+    fireEvent.click(screen.getByRole('radio', { name: 'Nữ' }))
+    send()
+
+    expect(await screen.findByText('Vui lòng nhập số điện thoại hợp lệ (ví dụ: 0901 234 567).')).toBeInTheDocument()
+    expect(submit).not.toHaveBeenCalled()
+
+    fill('Số điện thoại', '+84 901 234 567')
+    send()
+    await waitFor(() => expect(submit).toHaveBeenCalled())
+    expect(submit.mock.calls[0][0]).toMatchObject({ phone: '+84 901 234 567' })
+  })
 })
 
 const row: api.MemberRegistration = { id: 'r1', fullName: 'An Nguyễn', email: 'an@giaoxu.org', phone: null, saintName: null, note: 'Ca đoàn Cecilia', createdAt: '2026-11-09T08:00:00Z' }

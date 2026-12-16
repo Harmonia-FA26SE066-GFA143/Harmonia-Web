@@ -566,4 +566,18 @@ describe('RosterPage', () => {
     expect(await screen.findByRole('heading', { name: 'Không tìm thấy lễ' })).toBeInTheDocument()
     expect(getRoster).not.toHaveBeenCalled()
   })
+
+  it('labels an over-staffed position (e.g. 2/1) as Dư 1 người instead of Đủ người', async () => {
+    const twoOrganists = [
+      { id: 'a1', memberId: 'm4', memberName: 'Simon Phan Văn Đức', skillId: 'k-organ', skillName: 'Organ', songListItemId: null, source: 'manual' as const },
+      { id: 'a2', memberId: 'm2', memberName: 'Giuse Nguyễn Hoàng Long', skillId: 'k-organ', skillName: 'Organ', songListItemId: null, source: 'manual' as const },
+    ]
+    withRoster({ ...roster, assignments: twoOrganists }, [], [organ])
+    renderRoster()
+
+    expect(await screen.findByText('2/1')).toBeInTheDocument()
+    expect(screen.getByText('Dư 1 người')).toBeInTheDocument()
+    expect(screen.queryByText('Đủ người')).toBeNull()
+    expect(screen.getByText('Thêm người (đã dư 1)')).toBeInTheDocument()
+  })
 })

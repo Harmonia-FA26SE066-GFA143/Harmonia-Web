@@ -84,8 +84,8 @@
 
 @keyframes landing-header-in {
   from {
-    opacity: 0.01;
-    transform: translate3d(0, -10px, 0);
+    opacity: 0.35;
+    transform: translate3d(0, -6px, 0);
   }
 }
 
@@ -99,7 +99,7 @@
 }
 
 .landing-hero__lead-reveal {
-  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 140ms backwards;
+  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 40ms backwards;
 }
 
 .landing-hero__window {
@@ -134,25 +134,25 @@
   width: 100%;
   max-width: 184px;
   margin-bottom: 14px;
-  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 160ms backwards;
+  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 50ms backwards;
 }
 
 .landing-hero__window-heading {
   position: relative;
   z-index: 2;
-  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 200ms backwards;
+  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 80ms backwards;
 }
 
 .landing-hero__window-cta {
   position: relative;
   z-index: 2;
-  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 270ms backwards;
+  animation: landing-stage-in var(--hm-dur-reveal) var(--hm-ease) 110ms backwards;
 }
 
 @keyframes landing-stage-in {
   from {
-    opacity: 0.01;
-    transform: translate3d(0, 14px, 0);
+    opacity: 0.25;
+    transform: translate3d(0, 10px, 0);
   }
 }
 

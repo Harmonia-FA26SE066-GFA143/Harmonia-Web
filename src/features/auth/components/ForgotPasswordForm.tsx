@@ -1,5 +1,5 @@
 import { Alert, Button, Flex, Input } from 'antd'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { spacing } from '@/styles/tokens'
 import type { PasswordResetRequestValues } from '../types'
 import { Form } from '@/shared/ui'
@@ -15,6 +15,7 @@ export interface ForgotPasswordFormProps {
 export function ForgotPasswordForm({ onSubmit, submitting = false, failed = false, rateLimited = false }: Readonly<ForgotPasswordFormProps>) {
   const [form] = Form.useForm<PasswordResetRequestValues>()
   const alertRef = useRef<HTMLDivElement>(null)
+  const [emailHasValue, setEmailHasValue] = useState(false)
 
   useEffect(() => {
     if (failed) alertRef.current?.focus()
@@ -37,13 +38,22 @@ export function ForgotPasswordForm({ onSubmit, submitting = false, failed = fals
           />
         </div>
       )}
-      <Form<PasswordResetRequestValues> form={form} layout="vertical" requiredMark={false} onFinish={(values) => !submitting && onSubmit(values)}>
+      <Form<PasswordResetRequestValues>
+        form={form}
+        layout="vertical"
+        requiredMark={false}
+        onValuesChange={(_, values) => setEmailHasValue(Boolean(values.email?.trim()))}
+        onFinish={(values) => !submitting && onSubmit(values)}
+        noValidate
+      >
         <Form.Item
           label="Email"
           name="email"
+          validateTrigger={emailHasValue ? 'onBlur' : false}
           rules={[
             { required: true, message: 'Vui lòng nhập email.' },
             { type: 'email', message: 'Email không hợp lệ.' },
+            { max: 254, message: 'Email tối đa 254 ký tự.' },
           ]}
         >
           <Input type="email" autoComplete="email" placeholder="ten@giaoxu.org" autoFocus />

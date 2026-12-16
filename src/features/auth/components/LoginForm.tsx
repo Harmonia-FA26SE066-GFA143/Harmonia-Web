@@ -1,5 +1,5 @@
 import { Alert, Button, Divider, Flex, Input, Typography } from 'antd'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { paths } from '@/app/router/paths'
 import { useContactEmail } from '@/features/settings'
@@ -110,6 +110,9 @@ function FeedbackAlert({ feedback }: Readonly<{ feedback: LoginFeedback }>) {
 
 export function LoginForm({ onSubmit, submitting = false, feedback, alternative }: Readonly<LoginFormProps>) {
   const alertBox = useRef<HTMLDivElement>(null)
+  // Avoid blur-validating an empty auto-focused field: leaving it to click "Quên mật khẩu?" or Google sign-in
+  // would insert an error line mid-click and shift the target downward.
+  const [emailHasValue, setEmailHasValue] = useState(false)
   // A failed attempt moves the focus to its message (the form was inert under the rose). The note shown on arrival
   // after a session ended leaves the focus in the email field.
   useEffect(() => {
@@ -124,10 +127,17 @@ export function LoginForm({ onSubmit, submitting = false, feedback, alternative 
       )}
       {/* Not `disabled` while submitting: that would drop the focus of the field in use. The button's loading state and
           the page's pending guard stop a second submit. `noValidate` leaves the messages to Ant Design, in Vietnamese. */}
-      <Form<SignInValues> layout="vertical" requiredMark={false} onFinish={onSubmit} noValidate>
+      <Form<SignInValues>
+        layout="vertical"
+        requiredMark={false}
+        onFinish={onSubmit}
+        onValuesChange={(_, values) => setEmailHasValue(Boolean(values.email?.trim()))}
+        noValidate
+      >
         <Form.Item
           label="Email"
           name="email"
+          validateTrigger={emailHasValue ? 'onBlur' : false}
           rules={[
             { required: true, message: 'Vui lòng nhập email.' },
             { type: 'email', message: 'Email không hợp lệ.' },
@@ -138,13 +148,16 @@ export function LoginForm({ onSubmit, submitting = false, feedback, alternative 
         <Form.Item
           label="Mật khẩu"
           name="password"
+          validateTrigger={false}
           rules={[{ required: true, message: 'Vui lòng nhập mật khẩu.' }]}
           style={{ marginBottom: spacing.sm }}
         >
           <Input.Password autoComplete="current-password" placeholder="Nhập mật khẩu" />
         </Form.Item>
         <Flex justify="flex-end" style={{ marginBottom: spacing.lg }}>
-          <Link to={paths.forgotPassword}>Quên mật khẩu?</Link>
+          <Link to={paths.forgotPassword} onMouseDown={(event) => event.preventDefault()}>
+            Quên mật khẩu?
+          </Link>
         </Flex>
         <Button type="primary" htmlType="submit" block loading={submitting}>
           Đăng nhập

@@ -260,28 +260,39 @@ export function StaffingCard({
   }
 
   const coveredByWholeService = (row: PersonnelRequirement) => wholeServiceCounts?.get(row.skillId) ?? 0
+  const excessOf = (row: PersonnelRequirement) => {
+    const assigned = linesOf(row.skillId).length
+    if (assigned === 0) return 0
+    return Math.max(0, assigned + coveredByWholeService(row) - row.requiredCount)
+  }
 
   const columns: TableColumnsType<PersonnelRequirement> = [
     {
       key: 'skill',
       title: 'Kỹ năng',
       width: 150,
-      render: (_, row) => (
-        <Flex vertical>
-          <Flex align="baseline" justify="space-between" gap={spacing.sm}>
-            <p className="hm-rubric" style={{ margin: 0 }}>{voicePartName(row.skillName)}</p>
-            <span
-              className={`hm-roster-count${linesOf(row.skillId).length < row.requiredCount ? ' is-short' : ''}`}
-              aria-label={`Đã có ${linesOf(row.skillId).length} trên ${row.requiredCount} người`}
-            >
-              {linesOf(row.skillId).length}/{row.requiredCount}
-            </span>
+      render: (_, row) => {
+        const assigned = linesOf(row.skillId).length
+        const isShort = assigned + coveredByWholeService(row) < row.requiredCount
+        const over = excessOf(row)
+        const countClass = `hm-roster-count${isShort ? ' is-short' : over > 0 ? ' is-over' : ''}`
+        return (
+          <Flex vertical>
+            <Flex align="baseline" justify="space-between" gap={spacing.sm}>
+              <p className="hm-rubric" style={{ margin: 0 }}>{voicePartName(row.skillName)}</p>
+              <span
+                className={countClass}
+                aria-label={`Đã có ${assigned} trên ${row.requiredCount} người${over > 0 ? ` (dư ${over} người)` : ''}`}
+              >
+                {assigned}/{row.requiredCount}
+              </span>
+            </Flex>
+            {coveredByWholeService(row) > 0 && (
+              <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>Cả Thánh lễ: {coveredByWholeService(row)} người</Typography.Text>
+            )}
           </Flex>
-          {coveredByWholeService(row) > 0 && (
-            <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>Cả Thánh lễ: {coveredByWholeService(row)} người</Typography.Text>
-          )}
-        </Flex>
-      ),
+        )
+      },
     },
     {
       key: 'count',
@@ -319,6 +330,7 @@ export function StaffingCard({
         const gap = missing > 0 && (coveredByWholeService(row) > 0 ? `Cần thêm ${missing}` : `Thiếu ${missing}`)
         // The backend counts no shortage on a misplaced voice part, which is not the same as being staffed.
         const covered = isSaved && !shortage && !(isVoicePart(row.skillId) && !song)
+        const over = excessOf(row)
         return (
           <Flex vertical gap={spacing.xs} align="stretch" style={{ minWidth: 0, width: '100%' }}>
             {linesOf(row.skillId).map((line) => {
@@ -420,53 +432,65 @@ export function StaffingCard({
               )
             })}
             {/* The empty position is the thing to act on (brief §12.7): a dashed slot in words, never red. */}
-            {(gap || (editable && isSaved)) && (
-              <span
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  width: '100%',
-                  minWidth: 0,
-                  gap: spacing.sm,
-                  padding: gap ? `${spacing.xs}px ${spacing.xs}px ${spacing.xs}px ${spacing.sm}px` : 0,
-                  border: gap ? `1px dashed ${colors.textMuted}` : undefined,
-                  borderRadius: radius.md,
-                }}
-              >
-                {gap && <Typography.Text style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{gap}</Typography.Text>}
-                {editable && isSaved && misplaced(row.skillId) && (
-                  <Typography.Text style={{ color: colors.textMuted }}>
-                    {song ? 'Nhạc cụ xếp người ở phần Cả Thánh lễ.' : 'Bè hát xếp theo từng bài. Gỡ ca viên rồi bỏ yêu cầu này.'}
-                  </Typography.Text>
-                )}
-                {editable && isSaved && !misplaced(row.skillId) && (
-                  <Select
-                    {...SELECT_POPUP_PROPS}
-                    showSearch
-                    optionFilterProp="title"
-                    optionRender={renderCandidate}
-                    popupMatchSelectWidth={400}
-                    value={null}
-                    aria-label={song ? `Thêm ca viên cho ${row.skillName}` : `Thêm ca viên cho ${row.skillName} (cả Thánh lễ)`}
-                    // A covered position may still take extra people; say so, or the empty field reads as a missing one.
-                    placeholder={!options.some((option) => !option.disabled) ? 'Không còn ca viên phù hợp' : covered ? 'Thêm người (đã đủ)' : 'Chọn ca viên'}
-                    notFoundContent="Chưa có ca viên phù hợp đã phản hồi Sẽ tham gia hoặc Chưa chắc"
-                    options={options}
-                    onChange={(memberId: string) =>
-                      !add.isPending &&
-                      add.mutate(
-                        { songListItemId: song?.id, skillId: row.skillId, memberId },
-                        { onError: failed('Không thể phân công ca viên. Vui lòng thử lại.') },
-                      )
-                    }
-                    style={{ minWidth: 0, flex: 1 }}
-                  />
-                )}
-              </span>
-            )}
+            {(gap || (editable && isSaved)) && (() => {
+              const addPlaceholder = !options.some((option) => !option.disabled)
+                ? 'Không còn ca viên phù hợp'
+                : over > 0
+                  ? `Thêm người (đã dư ${over})`
+                  : covered
+                    ? 'Thêm người (đã đủ)'
+                    : 'Chọn ca viên'
+              return (
+                <span
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'stretch',
+                    width: '100%',
+                    minWidth: 0,
+                    gap: spacing.xs,
+                    padding: gap ? `${spacing.xs}px ${spacing.sm}px ${spacing.sm}px` : 0,
+                    border: gap ? `1px dashed ${colors.textMuted}` : undefined,
+                    borderRadius: radius.md,
+                  }}
+                >
+                  {gap && <Typography.Text style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{gap}</Typography.Text>}
+                  {editable && isSaved && misplaced(row.skillId) && (
+                    <Typography.Text style={{ color: colors.textMuted }}>
+                      {song ? 'Nhạc cụ xếp người ở phần Cả Thánh lễ.' : 'Bè hát xếp theo từng bài. Gỡ ca viên rồi bỏ yêu cầu này.'}
+                    </Typography.Text>
+                  )}
+                  {editable && isSaved && !misplaced(row.skillId) && (
+                    <span title={addPlaceholder} style={{ width: '100%', minWidth: 0 }}>
+                      <Select
+                        {...SELECT_POPUP_PROPS}
+                        showSearch
+                        optionFilterProp="title"
+                        optionRender={renderCandidate}
+                        popupMatchSelectWidth={400}
+                        value={null}
+                        aria-label={song ? `Thêm ca viên cho ${row.skillName}` : `Thêm ca viên cho ${row.skillName} (cả Thánh lễ)`}
+                        // A covered position may still take extra people; say so, or the empty field reads as a missing one.
+                        placeholder={addPlaceholder}
+                        notFoundContent="Chưa có ca viên phù hợp đã phản hồi Sẽ tham gia hoặc Chưa chắc"
+                        options={options}
+                        onChange={(memberId: string) =>
+                          !add.isPending &&
+                          add.mutate(
+                            { songListItemId: song?.id, skillId: row.skillId, memberId },
+                            { onError: failed('Không thể phân công ca viên. Vui lòng thử lại.') },
+                          )
+                        }
+                        style={{ width: '100%', minWidth: 0 }}
+                      />
+                    </span>
+                  )}
+                </span>
+              )
+            })()}
             {covered && (
-              <StatusTag color="green" style={{ marginInlineEnd: 0, alignSelf: 'flex-start' }}>
-                {coveredByWholeService(row) >= row.requiredCount ? 'Đủ (cả Thánh lễ)' : 'Đủ người'}
+              <StatusTag color={over > 0 ? 'gold' : 'green'} style={{ marginInlineEnd: 0, alignSelf: 'flex-start' }}>
+                {over > 0 ? `Dư ${over} người` : coveredByWholeService(row) >= row.requiredCount ? 'Đủ (cả Thánh lễ)' : 'Đủ người'}
               </StatusTag>
             )}
             {editable && !isSaved && <Typography.Text style={muted}>Lưu yêu cầu trước khi phân công.</Typography.Text>}
