@@ -480,6 +480,8 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
             programId={programId}
             assignments={wholeServiceLines}
             otherLines={songLines}
+            allAssignments={lines}
+            songs={songs}
             shortages={shortages.data.filter((item) => item.songListItemId === null)}
             eligible={eligible}
             lineCounts={lineCounts}
@@ -495,6 +497,8 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
               song={pickedSong}
               assignments={songLines.filter((line) => line.songListItemId === pickedSong.id)}
               otherLines={wholeServiceLines}
+              allAssignments={lines}
+              songs={songs}
               shortages={shortages.data.filter((item) => item.songListItemId === pickedSong.id)}
               wholeServiceCounts={wholeServiceCounts}
               eligible={eligible}

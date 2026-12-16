@@ -53,6 +53,10 @@ export interface StaffingCardProps {
    * (ROSTER_ASSIGNMENT_DUPLICATE), so those members are shown but cannot be picked.
    */
   otherLines: RosterAssignment[]
+  /** All active lines in this Mass, used to list where a member already serves before confirming another assignment. */
+  allAssignments: RosterAssignment[]
+  /** Approved songs of this Mass, used to name song assignments in confirmation dialogs. */
+  songs: RosterSong[]
   /** Shortages of this song or of the whole service, computed by the backend. */
   shortages: RosterShortage[]
   /** Song cards: whole-service people per skill; a song needing no more than these is covered. */
@@ -87,6 +91,23 @@ const renderCandidate = ({ data }: { data: Candidate }) => (
   </Flex>
 )
 
+function describeSong(song: RosterSong): string {
+  return song.liturgicalPart ? `${song.liturgicalPart} — “${song.title}”` : `“${song.title}”`
+}
+
+function describeAssignment(line: RosterAssignment, songs: RosterSong[]): string {
+  const matched = line.songListItemId ? songs.find((item) => item.id === line.songListItemId) : undefined
+  const where = line.songListItemId === null
+    ? 'Cả Thánh lễ'
+    : matched
+      ? describeSong(matched)
+      : line.songTitle
+        ? `“${line.songTitle}”`
+        : 'Bài hát khác'
+  const roleNote = line.note ? ` (${line.note})` : ''
+  return `${voicePartName(line.skillName)} · ${where}${roleNote}`
+}
+
 /**
  * Personnel requirements of one song (FE-35), or the whole-service roles (BE d1ca63e), with the members on each
  * position (FE-38). Requirements are edited as a set and saved together (PUT replaces them); lines are added,
@@ -98,6 +119,8 @@ export function StaffingCard({
   song,
   assignments,
   otherLines,
+  allAssignments,
+  songs,
   shortages,
   wholeServiceCounts,
   eligible,
@@ -229,23 +252,101 @@ export function StaffingCard({
     if (focusMemberId) requestAnimationFrame(() => chips.current.get(chipKey(skillId, focusMemberId))?.focus())
   }
 
+  const targetLabel = (skillName: string) => `${voicePartName(skillName)} (${song ? describeSong(song) : 'Cả Thánh lễ'})`
+
+  const confirmExistingAssignments = (params: {
+    memberName: string
+    existing: RosterAssignment[]
+    summary: ReactNode
+    okText: string
+    onConfirm: () => Promise<void>
+    onCancel?: () => void
+  }) => {
+    modal.confirm({
+      title: 'Xác nhận thay đổi phân công?',
+      content: (
+        <Flex vertical gap={spacing.xs}>
+          <Typography.Text>
+            <Typography.Text strong>{params.memberName}</Typography.Text> hiện đã được phân công cho:
+          </Typography.Text>
+          <ul style={{ margin: 0, paddingInlineStart: 20 }}>
+            {params.existing.map((item) => (
+              <li key={item.id}>{describeAssignment(item, songs)}</li>
+            ))}
+          </ul>
+          <Typography.Text style={muted}>{params.summary}</Typography.Text>
+        </Flex>
+      ),
+      okText: params.okText,
+      cancelText: CANCEL_LABEL,
+      focusable: { autoFocusButton: 'cancel' },
+      onOk: params.onConfirm,
+      onCancel: params.onCancel,
+    })
+  }
+
+  const handleAdd = (row: Pick<PersonnelRequirement, 'skillId' | 'skillName'>, memberId: string) => {
+    if (add.isPending) return
+    const executeAdd = () =>
+      add
+        .mutateAsync({ songListItemId: song?.id, skillId: row.skillId, memberId })
+        .catch((error: Error) => {
+          failed('Không thể phân công ca viên. Vui lòng thử lại.')(error)
+        })
+    const existing = allAssignments.filter((item) => item.memberId === memberId)
+    if (existing.length === 0) {
+      void executeAdd()
+      return
+    }
+    const memberName = eligible.find((member) => member.memberId === memberId)?.fullName ?? existing[0].memberName
+    confirmExistingAssignments({
+      memberName,
+      existing,
+      summary: (
+        <>
+          Nếu xác nhận, ca viên sẽ được phân công thêm vào <Typography.Text strong>{targetLabel(row.skillName)}</Typography.Text> và vẫn giữ các phần đã phân công trên.
+        </>
+      ),
+      okText: 'Xác nhận phân công',
+      onConfirm: executeAdd,
+    })
+  }
+
   const handleReplace = (line: RosterAssignment, memberId: string) => {
     if (replace.isPending) return
-    replace.mutate(
-      { assignmentId: line.id, memberId },
-      {
-        onSuccess: () => {
+    const executeReplace = () =>
+      replace
+        .mutateAsync({ assignmentId: line.id, memberId })
+        .then(() => {
           const kept = line.note ? `; ca viên mới giữ ghi chú vị trí “${line.note}”` : ''
           // BE e86d351: the member who lost a line they were told about is told it changed; the new one still needs a notice.
           message.success(`Đã thay ca viên${kept}.${line.notifiedAt ? ` ${line.memberName} sẽ nhận thông báo thay đổi; nhớ gửi thông báo cho ca viên mới.` : ''}`)
           endReplace(line.skillId, memberId)
-        },
-        onError: (error) => {
+        })
+        .catch((error: Error) => {
           failed('Không thể thay ca viên. Vui lòng thử lại.')(error)
           endReplace(line.skillId, line.memberId)
-        },
-      },
-    )
+        })
+    const existing = allAssignments.filter((item) => item.memberId === memberId && item.id !== line.id)
+    if (existing.length === 0) {
+      void executeReplace()
+      return
+    }
+    setReplacing(undefined)
+    const memberName = eligible.find((member) => member.memberId === memberId)?.fullName ?? existing[0].memberName
+    confirmExistingAssignments({
+      memberName,
+      existing,
+      summary: (
+        <>
+          Nếu xác nhận, <Typography.Text strong>{memberName}</Typography.Text> sẽ thay <Typography.Text strong>{line.memberName}</Typography.Text> ở{' '}
+          <Typography.Text strong>{targetLabel(line.skillName)}</Typography.Text> và vẫn giữ các phần đã phân công trên.
+        </>
+      ),
+      okText: 'Xác nhận thay',
+      onConfirm: executeReplace,
+      onCancel: () => endReplace(line.skillId, line.memberId),
+    })
   }
 
   const handleNote = () => {
@@ -477,13 +578,7 @@ export function StaffingCard({
                         placeholder={addPlaceholder}
                         notFoundContent="Chưa có ca viên phù hợp đã phản hồi Sẽ tham gia hoặc Chưa chắc"
                         options={options}
-                        onChange={(memberId: string) =>
-                          !add.isPending &&
-                          add.mutate(
-                            { songListItemId: song?.id, skillId: row.skillId, memberId },
-                            { onError: failed('Không thể phân công ca viên. Vui lòng thử lại.') },
-                          )
-                        }
+                        onChange={(memberId: string) => handleAdd(row, memberId)}
                         style={{ width: '100%', minWidth: 0 }}
                       />
                     </span>

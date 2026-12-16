@@ -614,4 +614,105 @@ describe('RosterPage', () => {
     expect(await screen.findByText('Đáp ca · Thánh Vịnh 95 · 1 lượt')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Giuse Vũ Đình Khôi, Tenor/ })).toBeInTheDocument()
   })
+
+  it('asks for confirmation naming existing assignments when adding a member already assigned elsewhere in the Mass', async () => {
+    const organist = {
+      id: 'a2',
+      memberId: 'm4',
+      memberName: 'Simon Phan Văn Đức',
+      skillId: 'k-organ',
+      skillName: 'Organ',
+      songListItemId: null,
+      note: 'Đàn chính',
+      source: 'manual' as const,
+    }
+    withRoster({ ...roster, assignments: [...roster.assignments, organist] }, [tenorShort], [organ])
+    const add = vi.spyOn(rosterApi, 'addAssignment').mockResolvedValue()
+    renderRoster()
+    await showSongs()
+
+    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' }))
+    fireEvent.click(await screen.findByTitle('Simon Phan Văn Đức · chưa duyệt kỹ năng này'))
+
+    const confirm = await confirmDialog('Xác nhận thay đổi phân công?')
+    expect(within(confirm).getByText('Organ · Cả Thánh lễ (Đàn chính)')).toBeInTheDocument()
+    expect(add).not.toHaveBeenCalled()
+
+    // Cancelling keeps the roster unchanged.
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Hủy' }))
+    await waitFor(() => expect(screen.queryByText('Xác nhận thay đổi phân công?')).toBeNull())
+    expect(add).not.toHaveBeenCalled()
+
+    // Confirming adds the new assignment while keeping existing ones per backend contract.
+    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' }))
+    fireEvent.click(await screen.findByTitle('Simon Phan Văn Đức · chưa duyệt kỹ năng này'))
+    const confirmAgain = await confirmDialog('Xác nhận thay đổi phân công?')
+    fireEvent.click(within(confirmAgain).getByRole('button', { name: 'Xác nhận phân công' }))
+
+    await waitFor(() =>
+      expect(add).toHaveBeenCalledWith({ eventId: 'p1', songListItemId: 'i1', skillId: 'k-tenor', memberId: 'm4' }),
+    )
+  })
+
+  it('lists previous song assignments when adding a member assigned to another song in the same Mass', async () => {
+    vi.spyOn(songListsApi, 'getSongList').mockResolvedValue({
+      id: 'l1',
+      eventId: 'p1',
+      version: 1,
+      status: 'approved',
+      items: [
+        { id: 'i1', songId: 's1', songTitle: 'Con Bước Lên Bàn Thờ', slotId: 'k1', slotName: 'Ca nhập lễ', displayOrder: 1 },
+        { id: 'i2', songId: 's2', songTitle: 'Thánh Vịnh 95', slotId: 'k2', slotName: 'Đáp ca', displayOrder: 2 },
+      ],
+      reviews: [],
+    })
+    vi.spyOn(rosterApi, 'getRoster').mockResolvedValue(roster)
+    vi.spyOn(rosterApi, 'getShortages').mockResolvedValue([
+      { songListItemId: 'i2', songTitle: 'Thánh Vịnh 95', skillId: 'k-tenor', skillName: 'Tenor', requiredCount: 1, assignedCount: 0 },
+    ])
+    vi.spyOn(rosterApi, 'getEventRequirements').mockResolvedValue([])
+    vi.spyOn(rosterApi, 'getPersonnelRequirements').mockResolvedValue([{ skillId: 'k-tenor', skillName: 'Tenor', requiredCount: 1 }])
+    const add = vi.spyOn(rosterApi, 'addAssignment').mockResolvedValue()
+    renderRoster()
+    await showSongs()
+
+    // Auto-selects song i2 because it has a shortage; m1 already sings Tenor in i1.
+    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' }))
+    fireEvent.click(await screen.findByTitle('Giuse Vũ Đình Khôi'))
+
+    const confirm = await confirmDialog('Xác nhận thay đổi phân công?')
+    expect(within(confirm).getByText('Nam cao · Ca nhập lễ — “Con Bước Lên Bàn Thờ”')).toBeInTheDocument()
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Xác nhận phân công' }))
+
+    await waitFor(() =>
+      expect(add).toHaveBeenCalledWith({ eventId: 'p1', songListItemId: 'i2', skillId: 'k-tenor', memberId: 'm1' }),
+    )
+  })
+
+  it('asks for confirmation naming existing assignments when replacing with a member already assigned elsewhere', async () => {
+    const organist = {
+      id: 'a2',
+      memberId: 'm4',
+      memberName: 'Simon Phan Văn Đức',
+      skillId: 'k-organ',
+      skillName: 'Organ',
+      songListItemId: null,
+      source: 'manual' as const,
+    }
+    withRoster({ ...roster, assignments: [...roster.assignments, organist] }, [tenorShort], [organ])
+    const replace = vi.spyOn(rosterApi, 'replaceAssignment').mockResolvedValue()
+    renderRoster()
+    await showSongs()
+
+    fireEvent.click(await screen.findByRole('button', { name: /Giuse Vũ Đình Khôi, Tenor/ }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Thay ca viên' }))
+    fireEvent.click(await screen.findByTitle('Simon Phan Văn Đức · chưa duyệt kỹ năng này'))
+
+    const confirm = await confirmDialog('Xác nhận thay đổi phân công?')
+    expect(within(confirm).getByText('Organ · Cả Thánh lễ')).toBeInTheDocument()
+    expect(replace).not.toHaveBeenCalled()
+
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Xác nhận thay' }))
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('a1', 'm4'))
+  })
 })
