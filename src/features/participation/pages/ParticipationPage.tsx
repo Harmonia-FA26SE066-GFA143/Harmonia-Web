@@ -339,9 +339,17 @@ export function ParticipationPage() {
                       Gửi thêm cho ca viên chưa được mời
                     </Button>
                     {counts.none > 0 && canWrite && (
-                      <Button icon={<Icon name="notification" />} onClick={handleRemind} loading={remind.isPending}>
-                        Nhắc ca viên chưa phản hồi
-                      </Button>
+                      <Popconfirm
+                        title={`Nhắc ${counts.none} ca viên chưa phản hồi?`}
+                        description="Hệ thống gửi thông báo nhắc xác nhận tham gia cho các ca viên chưa trả lời (bỏ qua người vừa được nhắc gần đây)."
+                        okText="Gửi lời nhắc"
+                        cancelText={CANCEL_LABEL}
+                        onConfirm={handleRemind}
+                      >
+                        <Button icon={<Icon name="notification" />} loading={remind.isPending}>
+                          Nhắc ca viên chưa phản hồi
+                        </Button>
+                      </Popconfirm>
                     )}
                     {counts.none > 0 && canConfirmAll && (
                       <Popconfirm

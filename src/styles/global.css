@@ -21,7 +21,7 @@
   --hm-dark-bar-ghost-hover-bg: color-mix(in srgb, var(--hm-text-on-brand) 12%, transparent);
   --hm-auth-hairline: rgb(255 255 255 / 0.18);
   --hm-auth-control-edge: rgb(255 255 255 / 0.4);
-  --hm-auth-error: #ffb3bd;
+  --hm-auth-error: #ffd0d6;
 }
 
 html,
@@ -4900,6 +4900,18 @@ h1.ant-typography.hm-auth__title {
 
 .hm-auth__window .ant-form-item-explain-error {
   color: var(--hm-auth-error);
+  font-weight: 500;
+  padding-top: 4px;
+  line-height: 1.45;
+}
+
+/* Prevent Ant Design's negative margin-offset (-24px) from pulling the submit button over validation errors inside compact/tight auth forms. */
+.hm-auth__window .ant-form-item-with-help .ant-form-item-margin-offset {
+  margin-bottom: 0 !important;
+}
+
+.hm-auth__window .ant-form-item-with-help {
+  margin-bottom: 14px;
 }
 
 .hm-auth__window .ant-divider-horizontal.ant-divider-with-text::before,

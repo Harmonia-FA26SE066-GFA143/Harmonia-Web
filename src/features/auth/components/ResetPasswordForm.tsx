@@ -125,7 +125,7 @@ export function ResetPasswordForm({
         >
           <Input.Password autoComplete="new-password" placeholder="Nhập lại mật khẩu mới" />
         </Form.Item>
-        <Button type="primary" htmlType="submit" block loading={submitting}>
+        <Button type="primary" htmlType="submit" block loading={submitting} style={{ marginTop: spacing.xs }}>
           {submitText}
         </Button>
       </Form>

@@ -8,6 +8,33 @@
   margin-bottom: 16px;
 }
 
+/* Draw the active tab underline directly on the active tab instead of relying on rc-tabs' JS ink-bar,
+   which can stay stuck on the previous tab after viewport resizes or rapid tab switches. */
+.hm-practice-tabs > .ant-tabs-nav .ant-tabs-ink-bar {
+  display: none;
+}
+
+.hm-practice-tabs > .ant-tabs-nav .ant-tabs-tab {
+  position: relative;
+}
+
+.hm-practice-tabs > .ant-tabs-nav .ant-tabs-tab::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--hm-action-primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-practice-tabs > .ant-tabs-nav .ant-tabs-tab-active::after {
+  transform: scaleX(1);
+}
+
 .hm-practice-tab-stage {
   min-width: 0;
 }

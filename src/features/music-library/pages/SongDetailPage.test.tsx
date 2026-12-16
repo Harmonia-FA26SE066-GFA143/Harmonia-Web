@@ -16,6 +16,14 @@ import { readLyricsDraft, saveLyricsDraft } from '../lyricsDraft'
 import type { Song, SongClassification, SongMaterial } from '../types'
 import { SongDetailPage } from './SongDetailPage'
 
+vi.mock('@/features/rehearsals/components/ScorePracticeSection', () => ({
+  ScorePracticeSection: ({ title, material }: { title: string; material?: { id: string } }) => (
+    <div data-testid="interactive-score-preview">
+      {title} · {material?.id}
+    </div>
+  ),
+}))
+
 const song: Song = {
   id: 's1',
   title: 'Con Bước Lên Bàn Thờ',
@@ -831,4 +839,17 @@ describe('SongDetailPage', () => {
     fireEvent.mouseDown(select)
     await waitFor(() => expect(dialog.querySelector('.ant-select-dropdown')).not.toBeNull())
   }, 30_000)
+
+  it('opens an interactive MusicXML score preview drawer directly from the materials list', async () => {
+    withSong()
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([
+      ...materials,
+      material({ id: 'm-score', kind: 'interactiveScore', title: 'Bản tương tác piano', fileName: 'piano.mxl' }),
+    ])
+    renderDetail('materials')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem bản nhạc tương tác Bản tương tác piano' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Bản tương tác piano' })
+    expect(await within(dialog).findByTestId('interactive-score-preview')).toHaveTextContent('Bản tương tác piano · m-score')
+  })
 })

@@ -1,13 +1,14 @@
-import { App, Button, Typography } from 'antd'
+import { Alert, App, Button, Typography } from 'antd'
 import dayjs from 'dayjs'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
+import { LazyScorePracticeSection } from '@/features/rehearsals'
 import { parseUtc } from '@/lib/api/dates'
 import { ApiError, requestFailureMessage } from '@/lib/api/errors'
 import { useBackgroundTasks } from '@/shared/tasks/BackgroundTasks'
 import { StaffGlowDivider } from '@/shared/motion'
-import { CREATE_ASSIGNMENT_LABEL, EmptyState, ErrorState, Icon, LostLeaf, PageHeader, PageSkeleton, SectionSkeleton } from '@/shared/ui'
+import { CREATE_ASSIGNMENT_LABEL, EmptyState, ErrorState, Icon, LostLeaf, PageHeader, PageSkeleton, SectionSkeleton, ViewDrawer } from '@/shared/ui'
 import { colors } from '@/styles/tokens'
 import { LearningProgressDrawer } from '../components/LearningProgressDrawer'
 import { SongClassificationPanel } from '../components/SongClassificationPanel'
@@ -92,6 +93,7 @@ export function SongDetailPage() {
   const [replacing, setReplacing] = useState<SongMaterial>()
   const [progressOf, setProgressOf] = useState<SongMaterial>()
   const [timing, setTiming] = useState<SongMaterial>()
+  const [previewingScore, setPreviewingScore] = useState<SongMaterial>()
   const [editing, setEditing] = useState(false)
   const [classifying, setClassifying] = useState(false)
   const [titleError, setTitleError] = useState<string>()
@@ -440,6 +442,7 @@ export function SongDetailPage() {
                 onProgress={setProgressOf}
                 onTimedLyrics={setTiming}
                 onMapParts={setMapping}
+                onPreviewScore={setPreviewingScore}
               />
             )}
           </div>
@@ -508,6 +511,31 @@ export function SongDetailPage() {
       <TrackVoicePartsDrawer material={mapping} saving={updateMaterial.isPending} onSubmit={handleMapParts} onCancel={() => setMapping(undefined)} />
       <LearningProgressDrawer material={progressOf} onClose={() => setProgressOf(undefined)} />
       <TimedLyricsDrawer material={timing} materials={materials.data ?? []} onClose={() => setTiming(undefined)} />
+      <ViewDrawer
+        open={Boolean(previewingScore)}
+        title={previewingScore?.title ?? 'Bản nhạc tương tác'}
+        size={960}
+        onClose={() => setPreviewingScore(undefined)}
+        destroyOnHidden
+      >
+        {previewingScore && (
+          <Suspense fallback={<SectionSkeleton rows={6} label="Đang tải bản nhạc tương tác" />}>
+            <LazyScorePracticeSection
+              title={previewingScore.title}
+              material={previewingScore}
+              onStale={() => void materials.refetch()}
+              fallback={
+                <Alert
+                  type="info"
+                  showIcon
+                  title="Không thể hiển thị bản nhạc tương tác lúc này."
+                  description="Bạn vẫn có thể tải tệp MusicXML xuống hoặc thử mở lại sau."
+                />
+              }
+            />
+          </Suspense>
+        )}
+      </ViewDrawer>
       {classification.data && (
         <SongClassificationDrawer
           open={classifying}

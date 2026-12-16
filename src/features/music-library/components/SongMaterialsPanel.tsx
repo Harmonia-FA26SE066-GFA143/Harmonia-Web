@@ -46,6 +46,8 @@ export interface SongMaterialsPanelProps {
   onTimedLyrics?: (material: SongMaterial) => void
   /** Says which voice part each part of a MusicXML score is. */
   onMapParts?: (material: SongMaterial) => void
+  /** Opens the interactive MusicXML score player directly from the song materials list. */
+  onPreviewScore?: (material: SongMaterial) => void
 }
 
 function formatSize(bytes: number | null): string | undefined {
@@ -73,7 +75,7 @@ const kindIcons: Record<MaterialKind, IconName> = {
   lyrics: 'lyrics',
   sampleAudio: 'audio',
   rehearsalMaterial: 'folder-open',
-  interactiveScore: 'play',
+  interactiveScore: 'song',
 }
 
 function UploadButton({ kind, loading, label, hintId, onPick }: Readonly<{
@@ -113,7 +115,10 @@ function UploadButton({ kind, loading, label, hintId, onPick }: Readonly<{
   )
 }
 
-type MaterialActions = Pick<SongMaterialsPanelProps, 'onDelete' | 'onEdit' | 'onProgress' | 'onReplace' | 'onExtractLyrics' | 'extractingIds' | 'onTimedLyrics' | 'onMapParts'>
+type MaterialActions = Pick<
+  SongMaterialsPanelProps,
+  'onDelete' | 'onEdit' | 'onProgress' | 'onReplace' | 'onExtractLyrics' | 'extractingIds' | 'onTimedLyrics' | 'onMapParts' | 'onPreviewScore'
+>
 
 function MaterialRow({
   material,
@@ -126,6 +131,7 @@ function MaterialRow({
   extractingIds,
   onTimedLyrics,
   onMapParts,
+  onPreviewScore,
 }: Readonly<{ material: SongMaterial; readingLayout: boolean } & MaterialActions>) {
   return (
     <Flex component="li" vertical gap={spacing.sm} className="hm-material-row" style={{ padding: spacing.md, background: colors.background, borderRadius: radius.md }}>
@@ -179,6 +185,15 @@ function MaterialRow({
                 Xem/Tải xuống
               </Button>
             ))}
+          {onPreviewScore && material.kind === 'interactiveScore' && (
+            <Button
+              icon={<Icon name="play" />}
+              onClick={() => onPreviewScore(material)}
+              aria-label={`Xem bản nhạc tương tác ${material.title}`}
+            >
+              Xem bản nhạc
+            </Button>
+          )}
           {onExtractLyrics && material.kind === 'sheetMusic' && material.url && (
             <Button
               icon={<Icon name="liturgy-tip" />}

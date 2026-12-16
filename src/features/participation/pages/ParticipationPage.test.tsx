@@ -361,4 +361,23 @@ describe('ParticipationPage', () => {
     const expected = dayjs('2026-09-27T20:00:00Z').format('DD/MM')
     expect(await screen.findByText(new RegExp(`Lời mời gửi ngày ${expected}`))).toBeInTheDocument()
   })
+
+  it('asks for confirmation before sending participation reminders to unanswered members', async () => {
+    vi.spyOn(participationApi, 'getParticipation').mockResolvedValue([
+      asked('m1', 'Maria Nguyễn Thu Hướng', { response: 'confirmed', respondedAt: requestedAt }),
+      asked('m3', 'Anna Đặng Thị Mai'),
+    ])
+    const remind = vi.spyOn(participationApi, 'remindParticipation').mockResolvedValue({ remindedCount: 1, pendingCount: 1 })
+    renderParticipation('/director/participation?programId=p2')
+
+    fireEvent.click(await screen.findByRole('button', { name: /Nhắc ca viên chưa phản hồi/ }))
+    expect(await screen.findByText('Nhắc 1 ca viên chưa phản hồi?')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(remind).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: /Nhắc ca viên chưa phản hồi/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Gửi lời nhắc' }))
+    await waitFor(() => expect(remind).toHaveBeenCalledWith('p2'))
+    expect(await screen.findByText('Đã nhắc 1 ca viên chưa phản hồi.')).toBeInTheDocument()
+  })
 })
