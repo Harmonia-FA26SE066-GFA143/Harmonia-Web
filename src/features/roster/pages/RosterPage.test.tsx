@@ -580,4 +580,38 @@ describe('RosterPage', () => {
     expect(screen.queryByText('Đủ người')).toBeNull()
     expect(screen.getByText('Thêm người (đã dư 1)')).toBeInTheDocument()
   })
+
+  it('shows the whole-service vs per-song assignment breakdown and opens the staffed song when switching to Theo bài hát', async () => {
+    vi.spyOn(songListsApi, 'getSongList').mockResolvedValue({
+      id: 'l1',
+      eventId: 'p1',
+      version: 1,
+      status: 'approved',
+      items: [
+        { id: 'i-empty', songId: 's0', songTitle: 'Khúc Ca Lên Đền', slotId: 'k0', slotName: 'Nhập lễ', displayOrder: 1 },
+        { id: 'i-psalm', songId: 's1', songTitle: 'Thánh Vịnh 95', slotId: 'k1', slotName: 'Đáp ca', displayOrder: 2 },
+      ],
+      reviews: [],
+    })
+    vi.spyOn(rosterApi, 'getRoster').mockResolvedValue({
+      id: 'r1',
+      status: 'finalized',
+      assignments: [
+        { id: 'a1', memberId: 'm4', memberName: 'Simon Phan Văn Đức', skillId: 'k-organ', skillName: 'Organ', songListItemId: null, source: 'manual' },
+        { id: 'a2', memberId: 'm2', memberName: 'Giuse Nguyễn Hoàng Long', skillId: 'k-tenor', skillName: 'Tenor', songListItemId: null, source: 'manual' },
+        { id: 'a3', memberId: 'm1', memberName: 'Giuse Vũ Đình Khôi', skillId: 'k-tenor', skillName: 'Tenor', songListItemId: 'i-psalm', source: 'manual' },
+      ],
+    })
+    vi.spyOn(rosterApi, 'getShortages').mockResolvedValue([])
+    vi.spyOn(rosterApi, 'getEventRequirements').mockResolvedValue([organ])
+    vi.spyOn(rosterApi, 'getPersonnelRequirements').mockImplementation(async (songListItemId) =>
+      songListItemId === 'i-psalm' ? [{ skillId: 'k-tenor', skillName: 'Tenor', requiredCount: 1 }] : [],
+    )
+    renderRoster()
+
+    expect(await screen.findByText('Đã xếp 3 lượt (2 cả lễ · 1 theo bài)')).toBeInTheDocument()
+    await showSongs()
+    expect(await screen.findByText('Đáp ca · Thánh Vịnh 95 · 1 lượt')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Giuse Vũ Đình Khôi, Tenor/ })).toBeInTheDocument()
+  })
 })

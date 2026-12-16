@@ -164,6 +164,21 @@ describe('MembersPage', () => {
     expect(screen.queryByRole('button', { name: 'Chỉnh sửa hồ sơ Nguyễn Thị Lan' })).toBeNull()
     expect(within(screen.getByRole('table')).queryByText('Chưa phân bè')).toBeNull()
   })
+
+  it('rejects an invalid phone format in the member profile edit drawer', async () => {
+    vi.spyOn(api, 'searchMembers').mockResolvedValue(page([member()]))
+    vi.spyOn(api, 'listAllChoirMembers').mockResolvedValue([])
+    const update = vi.spyOn(api, 'updateMember').mockResolvedValue()
+    renderPage(<MembersPage />, '/m')
+
+    fireEvent.click(await screen.findByRole('button', { name: /Chỉnh sửa hồ sơ Nguyễn Thị Lan/ }))
+    const form = within(await screen.findByRole('dialog', { name: 'Chỉnh sửa hồ sơ' }))
+    fireEvent.change(form.getByLabelText('Số điện thoại'), { target: { value: 'abc-not-a-phone' } })
+    fireEvent.click(form.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    expect(await form.findByText('Vui lòng nhập số điện thoại hợp lệ (ví dụ: 0901 234 567).')).toBeInTheDocument()
+    expect(update).not.toHaveBeenCalled()
+  })
 })
 
 void strip

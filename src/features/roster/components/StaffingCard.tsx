@@ -128,6 +128,9 @@ export function StaffingCard({
   const editable = !locked
   const saved = requirements.data ?? []
   const rows = draft ?? saved
+  const orphanLines = requirements.isSuccess
+    ? assignments.filter((line) => !rows.some((row) => row.skillId === line.skillId))
+    : []
   const dirty = draft !== undefined && JSON.stringify(draft) !== JSON.stringify(saved)
   useEffect(() => {
     onDirtyChange?.(dirty)
@@ -579,6 +582,27 @@ export function StaffingCard({
             </div>
           ) : (
             <Typography.Text style={muted}>{song ? 'Chưa thêm số người cần.' : 'Chưa thêm vị trí nào cho cả Thánh lễ.'}</Typography.Text>
+          )}
+          {orphanLines.length > 0 && (
+            <Flex vertical gap={spacing.xs} role="region" aria-label="Phân công chưa có yêu cầu số người">
+              <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>
+                Lượt đã phân công chưa khai yêu cầu số người:
+              </Typography.Text>
+              <Flex wrap gap={spacing.xs}>
+                {orphanLines.map((line) => (
+                  <Tag
+                    key={line.id}
+                    closable={!locked}
+                    onClose={(event) => {
+                      event.preventDefault()
+                      handleRemove(line)
+                    }}
+                  >
+                    {line.memberName} · {voicePartName(line.skillName)}
+                  </Tag>
+                ))}
+              </Flex>
+            </Flex>
           )}
           {editable && (
             <Flex wrap gap={spacing.sm}>

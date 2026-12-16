@@ -6,7 +6,7 @@ import { dateOnlyFieldProps } from '@/shared/utils/dateField'
 import { colors, component, spacing } from '@/styles/tokens'
 import { memberStatuses, memberStatusLabels, type MemberProfile, type MemberProfileValues } from '../types'
 import { CANCEL_LABEL, EDIT_MEMBER_ACTION, Form, FormDrawer, SELECT_POPUP_PROPS } from '@/shared/ui'
-import { genderOptions, personName, saintNameRules } from '@/shared/utils/personName'
+import { genderOptions, personName, phoneRules, saintNameRules } from '@/shared/utils/personName'
 import { VoicePartTags } from './SkillTags'
 
 export interface MemberFormDrawerProps {
@@ -90,7 +90,7 @@ export function MemberFormDrawer({ member, saving = false, onSubmit, onCancel }:
         </Form.Item>
       </div>
       <div className="hm-form-row-2">
-        <Form.Item label="Số điện thoại" name="phone" rules={[{ max: 20, message: 'Số điện thoại tối đa 20 ký tự.' }]}>
+        <Form.Item label="Số điện thoại" name="phone" rules={phoneRules}>
           <Input type="tel" autoComplete="off" placeholder="Ví dụ: 0901 234 567" />
         </Form.Item>
         <Form.Item label="Trạng thái" name="status" rules={[{ required: true, message: 'Vui lòng chọn trạng thái.' }]}>

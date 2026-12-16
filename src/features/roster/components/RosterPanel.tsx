@@ -171,6 +171,20 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
   const lines = current?.assignments ?? []
   const wholeServiceLines = lines.filter((line) => line.songListItemId === null)
   const songLines = lines.filter((line) => line.songListItemId !== null)
+  const knownSongIds = new Set(songs.map((song) => song.id))
+  const unlinkedSongLines = approved ? songLines.filter((line) => line.songListItemId && !knownSongIds.has(line.songListItemId)) : []
+  const defaultSongId =
+    songs.find((song) => shortages.data.some((item) => item.songListItemId === song.id))?.id ??
+    songs.find((song) => songLines.some((line) => line.songListItemId === song.id))?.id ??
+    songs.find((_, index) => (songRequirements[index]?.data?.length ?? 0) > 0)?.id ??
+    songs[0]?.id
+  const assignmentSummary = (() => {
+    if (lines.length === 0) return undefined
+    if (wholeServiceLines.length > 0 && songLines.length > 0) {
+      return `Đã xếp ${lines.length} lượt (${wholeServiceLines.length} cả lễ · ${songLines.length} theo bài)`
+    }
+    return `Đã xếp ${lines.length} lượt (${songLines.length > 0 ? 'theo bài' : 'cả lễ'})`
+  })()
   const lineCounts = new Map<string, number>()
   for (const line of lines) lineCounts.set(line.memberId, (lineCounts.get(line.memberId) ?? 0) + 1)
   // BE 886a94d: voice parts are staffed per song. One kept for the whole Mass from before covers no song and stops the
@@ -357,7 +371,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         <Segmented
           aria-label="Phạm vi phân công"
           value={scope}
-          onChange={(value) => switchSong(value === 'service' ? undefined : (songId ?? songs[0]?.id))}
+          onChange={(value) => switchSong(value === 'service' ? undefined : (songId ?? defaultSongId))}
           options={[
             { label: 'Cả Thánh lễ', value: 'service' },
             { label: 'Theo bài hát', value: 'song', disabled: !approved || songs.length === 0 },
@@ -371,16 +385,26 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
             onChange={switchSong}
             options={songs.map((song, index) => {
               const short = shortages.data.filter((item) => item.songListItemId === song.id).length
+              const assigned = songLines.filter((line) => line.songListItemId === song.id).length
               // songRequirements follows `songs` (approved, as here). No positions is valid (choral singing needs none).
-              const none = songRequirements[index]?.data?.length === 0 && 'chưa có vị trí'
-              return { value: song.id, label: [song.liturgicalPart, song.title, short && `thiếu ${short}`, none].filter(Boolean).join(' · ') }
+              const none = assigned === 0 && songRequirements[index]?.data?.length === 0 && 'chưa có vị trí'
+              return {
+                value: song.id,
+                label: [song.liturgicalPart, song.title, short && `thiếu ${short}`, assigned > 0 && `${assigned} lượt`, none].filter(Boolean).join(' · '),
+              }
             })}
             style={{ minWidth: 360 }}
           />
         )}
-        <span className="ctb-filters__end" style={staffingStatusStyle}>
-          {staffingStatus}
-        </span>
+        <Flex align="center" gap={spacing.sm} wrap className="ctb-filters__end">
+          {assignmentSummary && (
+            <Typography.Text style={{ color: colors.textPrimary, fontSize: typography.metadata.fontSize, fontWeight: 500 }}>
+              {assignmentSummary}
+            </Typography.Text>
+          )}
+          {assignmentSummary && <span aria-hidden>·</span>}
+          <span style={staffingStatusStyle}>{staffingStatus}</span>
+        </Flex>
       </div>
       {shortages.data.length > 0 && (
         <Flex wrap align="center" gap={spacing.xs} role="region" aria-label="Các vị trí còn thiếu">
@@ -482,6 +506,14 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
           )
         )}
       </AnimatedSwap>
+      {unlinkedSongLines.length > 0 && (
+        <Alert
+          type="warning"
+          showIcon
+          title={`Có ${unlinkedSongLines.length} lượt phân công không còn gắn với bài hát nào trong danh sách đã duyệt.`}
+          description={unlinkedSongLines.map((line) => `${line.memberName} (${voicePartName(line.skillName)})`).join(', ')}
+        />
+      )}
       {!approved && songListNotice}
       <NotifyDrawer
         open={notifying}
