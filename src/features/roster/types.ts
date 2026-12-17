@@ -42,6 +42,8 @@ export interface RosterAssignment {
   skillName: string
   /** null: a whole-service line (organ, conductor), for every song. */
   songListItemId: string | null
+  /** Fallback song title from the backend DTO when the song is not in the current list. */
+  songTitle?: string
   /** The role, e.g. "Người dẫn truyện" in the Passion; ≤ 200 characters. */
   note?: string
   /** Suggested by the backend (FE-36) or added by the Choir Director (FE-38). */

@@ -53,6 +53,10 @@ export interface StaffingCardProps {
    * (ROSTER_ASSIGNMENT_DUPLICATE), so those members are shown but cannot be picked.
    */
   otherLines: RosterAssignment[]
+  /** All active lines in this Mass, used to list where a member already serves before confirming another assignment. */
+  allAssignments: RosterAssignment[]
+  /** Approved songs of this Mass, used to name song assignments in confirmation dialogs. */
+  songs: RosterSong[]
   /** Shortages of this song or of the whole service, computed by the backend. */
   shortages: RosterShortage[]
   /** Song cards: whole-service people per skill; a song needing no more than these is covered. */
@@ -87,6 +91,23 @@ const renderCandidate = ({ data }: { data: Candidate }) => (
   </Flex>
 )
 
+function describeSong(song: RosterSong): string {
+  return song.liturgicalPart ? `${song.liturgicalPart} — “${song.title}”` : `“${song.title}”`
+}
+
+function describeAssignment(line: RosterAssignment, songs: RosterSong[]): string {
+  const matched = line.songListItemId ? songs.find((item) => item.id === line.songListItemId) : undefined
+  const where = line.songListItemId === null
+    ? 'Cả Thánh lễ'
+    : matched
+      ? describeSong(matched)
+      : line.songTitle
+        ? `“${line.songTitle}”`
+        : 'Bài hát khác'
+  const roleNote = line.note ? ` (${line.note})` : ''
+  return `${voicePartName(line.skillName)} · ${where}${roleNote}`
+}
+
 /**
  * Personnel requirements of one song (FE-35), or the whole-service roles (BE d1ca63e), with the members on each
  * position (FE-38). Requirements are edited as a set and saved together (PUT replaces them); lines are added,
@@ -98,6 +119,8 @@ export function StaffingCard({
   song,
   assignments,
   otherLines,
+  allAssignments,
+  songs,
   shortages,
   wholeServiceCounts,
   eligible,
@@ -128,6 +151,9 @@ export function StaffingCard({
   const editable = !locked
   const saved = requirements.data ?? []
   const rows = draft ?? saved
+  const orphanLines = requirements.isSuccess
+    ? assignments.filter((line) => !rows.some((row) => row.skillId === line.skillId))
+    : []
   const dirty = draft !== undefined && JSON.stringify(draft) !== JSON.stringify(saved)
   useEffect(() => {
     onDirtyChange?.(dirty)
@@ -226,23 +252,101 @@ export function StaffingCard({
     if (focusMemberId) requestAnimationFrame(() => chips.current.get(chipKey(skillId, focusMemberId))?.focus())
   }
 
+  const targetLabel = (skillName: string) => `${voicePartName(skillName)} (${song ? describeSong(song) : 'Cả Thánh lễ'})`
+
+  const confirmExistingAssignments = (params: {
+    memberName: string
+    existing: RosterAssignment[]
+    summary: ReactNode
+    okText: string
+    onConfirm: () => Promise<void>
+    onCancel?: () => void
+  }) => {
+    modal.confirm({
+      title: 'Xác nhận thay đổi phân công?',
+      content: (
+        <Flex vertical gap={spacing.xs}>
+          <Typography.Text>
+            <Typography.Text strong>{params.memberName}</Typography.Text> hiện đã được phân công cho:
+          </Typography.Text>
+          <ul style={{ margin: 0, paddingInlineStart: 20 }}>
+            {params.existing.map((item) => (
+              <li key={item.id}>{describeAssignment(item, songs)}</li>
+            ))}
+          </ul>
+          <Typography.Text style={muted}>{params.summary}</Typography.Text>
+        </Flex>
+      ),
+      okText: params.okText,
+      cancelText: CANCEL_LABEL,
+      focusable: { autoFocusButton: 'cancel' },
+      onOk: params.onConfirm,
+      onCancel: params.onCancel,
+    })
+  }
+
+  const handleAdd = (row: Pick<PersonnelRequirement, 'skillId' | 'skillName'>, memberId: string) => {
+    if (add.isPending) return
+    const executeAdd = () =>
+      add
+        .mutateAsync({ songListItemId: song?.id, skillId: row.skillId, memberId })
+        .catch((error: Error) => {
+          failed('Không thể phân công ca viên. Vui lòng thử lại.')(error)
+        })
+    const existing = allAssignments.filter((item) => item.memberId === memberId)
+    if (existing.length === 0) {
+      void executeAdd()
+      return
+    }
+    const memberName = eligible.find((member) => member.memberId === memberId)?.fullName ?? existing[0].memberName
+    confirmExistingAssignments({
+      memberName,
+      existing,
+      summary: (
+        <>
+          Nếu xác nhận, ca viên sẽ được phân công thêm vào <Typography.Text strong>{targetLabel(row.skillName)}</Typography.Text> và vẫn giữ các phần đã phân công trên.
+        </>
+      ),
+      okText: 'Xác nhận phân công',
+      onConfirm: executeAdd,
+    })
+  }
+
   const handleReplace = (line: RosterAssignment, memberId: string) => {
     if (replace.isPending) return
-    replace.mutate(
-      { assignmentId: line.id, memberId },
-      {
-        onSuccess: () => {
+    const executeReplace = () =>
+      replace
+        .mutateAsync({ assignmentId: line.id, memberId })
+        .then(() => {
           const kept = line.note ? `; ca viên mới giữ ghi chú vị trí “${line.note}”` : ''
           // BE e86d351: the member who lost a line they were told about is told it changed; the new one still needs a notice.
           message.success(`Đã thay ca viên${kept}.${line.notifiedAt ? ` ${line.memberName} sẽ nhận thông báo thay đổi; nhớ gửi thông báo cho ca viên mới.` : ''}`)
           endReplace(line.skillId, memberId)
-        },
-        onError: (error) => {
+        })
+        .catch((error: Error) => {
           failed('Không thể thay ca viên. Vui lòng thử lại.')(error)
           endReplace(line.skillId, line.memberId)
-        },
-      },
-    )
+        })
+    const existing = allAssignments.filter((item) => item.memberId === memberId && item.id !== line.id)
+    if (existing.length === 0) {
+      void executeReplace()
+      return
+    }
+    setReplacing(undefined)
+    const memberName = eligible.find((member) => member.memberId === memberId)?.fullName ?? existing[0].memberName
+    confirmExistingAssignments({
+      memberName,
+      existing,
+      summary: (
+        <>
+          Nếu xác nhận, <Typography.Text strong>{memberName}</Typography.Text> sẽ thay <Typography.Text strong>{line.memberName}</Typography.Text> ở{' '}
+          <Typography.Text strong>{targetLabel(line.skillName)}</Typography.Text> và vẫn giữ các phần đã phân công trên.
+        </>
+      ),
+      okText: 'Xác nhận thay',
+      onConfirm: executeReplace,
+      onCancel: () => endReplace(line.skillId, line.memberId),
+    })
   }
 
   const handleNote = () => {
@@ -260,28 +364,39 @@ export function StaffingCard({
   }
 
   const coveredByWholeService = (row: PersonnelRequirement) => wholeServiceCounts?.get(row.skillId) ?? 0
+  const excessOf = (row: PersonnelRequirement) => {
+    const assigned = linesOf(row.skillId).length
+    if (assigned === 0) return 0
+    return Math.max(0, assigned + coveredByWholeService(row) - row.requiredCount)
+  }
 
   const columns: TableColumnsType<PersonnelRequirement> = [
     {
       key: 'skill',
       title: 'Kỹ năng',
       width: 150,
-      render: (_, row) => (
-        <Flex vertical>
-          <Flex align="baseline" justify="space-between" gap={spacing.sm}>
-            <p className="hm-rubric" style={{ margin: 0 }}>{voicePartName(row.skillName)}</p>
-            <span
-              className={`hm-roster-count${linesOf(row.skillId).length < row.requiredCount ? ' is-short' : ''}`}
-              aria-label={`Đã có ${linesOf(row.skillId).length} trên ${row.requiredCount} người`}
-            >
-              {linesOf(row.skillId).length}/{row.requiredCount}
-            </span>
+      render: (_, row) => {
+        const assigned = linesOf(row.skillId).length
+        const isShort = assigned + coveredByWholeService(row) < row.requiredCount
+        const over = excessOf(row)
+        const countClass = `hm-roster-count${isShort ? ' is-short' : over > 0 ? ' is-over' : ''}`
+        return (
+          <Flex vertical>
+            <Flex align="baseline" justify="space-between" gap={spacing.sm}>
+              <p className="hm-rubric" style={{ margin: 0 }}>{voicePartName(row.skillName)}</p>
+              <span
+                className={countClass}
+                aria-label={`Đã có ${assigned} trên ${row.requiredCount} người${over > 0 ? ` (dư ${over} người)` : ''}`}
+              >
+                {assigned}/{row.requiredCount}
+              </span>
+            </Flex>
+            {coveredByWholeService(row) > 0 && (
+              <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>Cả Thánh lễ: {coveredByWholeService(row)} người</Typography.Text>
+            )}
           </Flex>
-          {coveredByWholeService(row) > 0 && (
-            <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>Cả Thánh lễ: {coveredByWholeService(row)} người</Typography.Text>
-          )}
-        </Flex>
-      ),
+        )
+      },
     },
     {
       key: 'count',
@@ -319,6 +434,7 @@ export function StaffingCard({
         const gap = missing > 0 && (coveredByWholeService(row) > 0 ? `Cần thêm ${missing}` : `Thiếu ${missing}`)
         // The backend counts no shortage on a misplaced voice part, which is not the same as being staffed.
         const covered = isSaved && !shortage && !(isVoicePart(row.skillId) && !song)
+        const over = excessOf(row)
         return (
           <Flex vertical gap={spacing.xs} align="stretch" style={{ minWidth: 0, width: '100%' }}>
             {linesOf(row.skillId).map((line) => {
@@ -420,53 +536,59 @@ export function StaffingCard({
               )
             })}
             {/* The empty position is the thing to act on (brief §12.7): a dashed slot in words, never red. */}
-            {(gap || (editable && isSaved)) && (
-              <span
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  width: '100%',
-                  minWidth: 0,
-                  gap: spacing.sm,
-                  padding: gap ? `${spacing.xs}px ${spacing.xs}px ${spacing.xs}px ${spacing.sm}px` : 0,
-                  border: gap ? `1px dashed ${colors.textMuted}` : undefined,
-                  borderRadius: radius.md,
-                }}
-              >
-                {gap && <Typography.Text style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{gap}</Typography.Text>}
-                {editable && isSaved && misplaced(row.skillId) && (
-                  <Typography.Text style={{ color: colors.textMuted }}>
-                    {song ? 'Nhạc cụ xếp người ở phần Cả Thánh lễ.' : 'Bè hát xếp theo từng bài. Gỡ ca viên rồi bỏ yêu cầu này.'}
-                  </Typography.Text>
-                )}
-                {editable && isSaved && !misplaced(row.skillId) && (
-                  <Select
-                    {...SELECT_POPUP_PROPS}
-                    showSearch
-                    optionFilterProp="title"
-                    optionRender={renderCandidate}
-                    popupMatchSelectWidth={400}
-                    value={null}
-                    aria-label={song ? `Thêm ca viên cho ${row.skillName}` : `Thêm ca viên cho ${row.skillName} (cả Thánh lễ)`}
-                    // A covered position may still take extra people; say so, or the empty field reads as a missing one.
-                    placeholder={!options.some((option) => !option.disabled) ? 'Không còn ca viên phù hợp' : covered ? 'Thêm người (đã đủ)' : 'Chọn ca viên'}
-                    notFoundContent="Chưa có ca viên phù hợp đã phản hồi Sẽ tham gia hoặc Chưa chắc"
-                    options={options}
-                    onChange={(memberId: string) =>
-                      !add.isPending &&
-                      add.mutate(
-                        { songListItemId: song?.id, skillId: row.skillId, memberId },
-                        { onError: failed('Không thể phân công ca viên. Vui lòng thử lại.') },
-                      )
-                    }
-                    style={{ minWidth: 0, flex: 1 }}
-                  />
-                )}
-              </span>
-            )}
+            {(gap || (editable && isSaved)) && (() => {
+              const addPlaceholder = !options.some((option) => !option.disabled)
+                ? 'Không còn ca viên phù hợp'
+                : over > 0
+                  ? `Thêm người (đã dư ${over})`
+                  : covered
+                    ? 'Thêm người (đã đủ)'
+                    : 'Chọn ca viên'
+              return (
+                <span
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'stretch',
+                    width: '100%',
+                    minWidth: 0,
+                    gap: spacing.xs,
+                    padding: gap ? `${spacing.xs}px ${spacing.sm}px ${spacing.sm}px` : 0,
+                    border: gap ? `1px dashed ${colors.textMuted}` : undefined,
+                    borderRadius: radius.md,
+                  }}
+                >
+                  {gap && <Typography.Text style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{gap}</Typography.Text>}
+                  {editable && isSaved && misplaced(row.skillId) && (
+                    <Typography.Text style={{ color: colors.textMuted }}>
+                      {song ? 'Nhạc cụ xếp người ở phần Cả Thánh lễ.' : 'Bè hát xếp theo từng bài. Gỡ ca viên rồi bỏ yêu cầu này.'}
+                    </Typography.Text>
+                  )}
+                  {editable && isSaved && !misplaced(row.skillId) && (
+                    <span title={addPlaceholder} style={{ width: '100%', minWidth: 0 }}>
+                      <Select
+                        {...SELECT_POPUP_PROPS}
+                        showSearch
+                        optionFilterProp="title"
+                        optionRender={renderCandidate}
+                        popupMatchSelectWidth={400}
+                        value={null}
+                        aria-label={song ? `Thêm ca viên cho ${row.skillName}` : `Thêm ca viên cho ${row.skillName} (cả Thánh lễ)`}
+                        // A covered position may still take extra people; say so, or the empty field reads as a missing one.
+                        placeholder={addPlaceholder}
+                        notFoundContent="Chưa có ca viên phù hợp đã phản hồi Sẽ tham gia hoặc Chưa chắc"
+                        options={options}
+                        onChange={(memberId: string) => handleAdd(row, memberId)}
+                        style={{ width: '100%', minWidth: 0 }}
+                      />
+                    </span>
+                  )}
+                </span>
+              )
+            })()}
             {covered && (
-              <StatusTag color="green" style={{ marginInlineEnd: 0, alignSelf: 'flex-start' }}>
-                {coveredByWholeService(row) >= row.requiredCount ? 'Đủ (cả Thánh lễ)' : 'Đủ người'}
+              <StatusTag color={over > 0 ? 'gold' : 'green'} style={{ marginInlineEnd: 0, alignSelf: 'flex-start' }}>
+                {over > 0 ? `Dư ${over} người` : coveredByWholeService(row) >= row.requiredCount ? 'Đủ (cả Thánh lễ)' : 'Đủ người'}
               </StatusTag>
             )}
             {editable && !isSaved && <Typography.Text style={muted}>Lưu yêu cầu trước khi phân công.</Typography.Text>}
@@ -555,6 +677,27 @@ export function StaffingCard({
             </div>
           ) : (
             <Typography.Text style={muted}>{song ? 'Chưa thêm số người cần.' : 'Chưa thêm vị trí nào cho cả Thánh lễ.'}</Typography.Text>
+          )}
+          {orphanLines.length > 0 && (
+            <Flex vertical gap={spacing.xs} role="region" aria-label="Phân công chưa có yêu cầu số người">
+              <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>
+                Lượt đã phân công chưa khai yêu cầu số người:
+              </Typography.Text>
+              <Flex wrap gap={spacing.xs}>
+                {orphanLines.map((line) => (
+                  <Tag
+                    key={line.id}
+                    closable={!locked}
+                    onClose={(event) => {
+                      event.preventDefault()
+                      handleRemove(line)
+                    }}
+                  >
+                    {line.memberName} · {voicePartName(line.skillName)}
+                  </Tag>
+                ))}
+              </Flex>
+            </Flex>
           )}
           {editable && (
             <Flex wrap gap={spacing.sm}>

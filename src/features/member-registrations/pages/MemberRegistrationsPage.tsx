@@ -117,7 +117,6 @@ export function MemberRegistrationsPage() {
     })
 
   const handleDelete = (item: MemberRegistration) => {
-    rejectForm.resetFields()
     setRejecting(item)
   }
 
@@ -139,7 +138,7 @@ export function MemberRegistrationsPage() {
     {
       key: 'person',
       title: 'Người đăng ký',
-      width: 308,
+      width: 260,
       render: (_, item) => (
         <Flex align="center" gap={12}>
           <Avatar aria-hidden style={{ flexShrink: 0, background: colors.softSurface, color: colors.textBody, fontWeight: 600 }}>
@@ -160,33 +159,33 @@ export function MemberRegistrationsPage() {
     {
       key: 'phone',
       title: 'Điện thoại',
-      width: 140,
+      width: 124,
       render: (_, item) =>
         item.phone ? <span style={{ whiteSpace: 'nowrap' }}>{item.phone}</span> : <EmptyCell text="Chưa có" />,
     },
     {
       key: 'preferredChoir',
       title: 'Ca đoàn mong muốn',
-      width: 180,
+      width: 156,
       render: (_, item) => item.preferredChoirName ?? <EmptyCell text="Chưa chọn" />,
     },
     { key: 'note', title: 'Lời nhắn', ellipsis: { showTitle: true }, render: (_, item) => item.note ?? <EmptyCell text="Không có" /> },
     {
       key: 'createdAt',
       title: 'Gửi lúc',
-      width: 168,
+      width: 148,
       render: (_, item) => <span style={{ whiteSpace: 'nowrap' }}>{when(item.createdAt)}</span>,
     },
     {
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
-      width: 304,
+      width: 264,
       fixed: 'right',
       render: (_, item) => {
         const hasDuplicates = Boolean(item.possibleDuplicates?.length)
         return (
-          <Flex justify="center" gap={6}>
+          <Flex justify="center" gap={4}>
             <Button onClick={() => setViewing(item)} aria-label={`Xem yêu cầu của ${item.fullName}`}>Xem</Button>
             <Button
               type={hasDuplicates ? 'default' : 'primary'}
@@ -252,7 +251,7 @@ export function MemberRegistrationsPage() {
               dataSource={registrations.data.items}
               loading={registrations.isPlaceholderData}
               pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: setPage }}
-              scroll={{ x: 1240 }}
+              scroll={{ x: 1100 }}
             />
           )}
           </Card>
@@ -329,7 +328,7 @@ export function MemberRegistrationsPage() {
         <Typography.Paragraph style={{ color: colors.textMuted }}>
           Yêu cầu sẽ rời danh sách và không tạo tài khoản nào. Lý do được gửi qua email tới {rejecting?.email}.
         </Typography.Paragraph>
-        <Form form={rejectForm} layout="vertical" onFinish={submitReject}>
+        <Form form={rejectForm} layout="vertical" onFinish={submitReject} clearOnDestroy>
           <Form.Item
             name="reason"
             label="Lý do từ chối"
@@ -339,7 +338,7 @@ export function MemberRegistrationsPage() {
             ]}
             style={{ marginBottom: 28 }}
           >
-            <Input.TextArea rows={3} showCount maxLength={500} />
+            <Input.TextArea rows={3} showCount maxLength={500} placeholder="Nhập lý do gửi tới người đăng ký…" />
           </Form.Item>
         </Form>
       </Modal>

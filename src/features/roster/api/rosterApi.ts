@@ -69,6 +69,7 @@ const toAssignment = (dto: RosterAssignmentDto): RosterAssignment => ({
   skillId: dto.skillId,
   skillName: dto.skillName,
   songListItemId: dto.songListItemId,
+  songTitle: dto.songTitle ?? undefined,
   note: dto.note ?? undefined,
   source: dto.source === 'Suggested' ? 'suggested' : 'manual',
   hasRehearsalConflict: dto.hasRehearsalConflict ?? false,

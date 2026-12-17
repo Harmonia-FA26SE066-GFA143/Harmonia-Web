@@ -36,13 +36,13 @@
 }
 
 .hm-auth__verse {
-  animation: hm-auth-verse-in var(--hm-dur-reveal) var(--hm-ease) 160ms backwards;
+  animation: hm-auth-verse-in var(--hm-dur-reveal) var(--hm-ease) 60ms backwards;
 }
 
 @keyframes hm-auth-verse-in {
   from {
-    opacity: 0.01;
-    transform: translate3d(0, 14px, 0);
+    opacity: 0.25;
+    transform: translate3d(0, 10px, 0);
   }
 }
 

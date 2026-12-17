@@ -16,6 +16,14 @@ import { readLyricsDraft, saveLyricsDraft } from '../lyricsDraft'
 import type { Song, SongClassification, SongMaterial } from '../types'
 import { SongDetailPage } from './SongDetailPage'
 
+vi.mock('@/features/rehearsals/components/ScorePracticeSection', () => ({
+  ScorePracticeSection: ({ title, material }: { title: string; material?: { id: string } }) => (
+    <div data-testid="interactive-score-preview">
+      {title} · {material?.id}
+    </div>
+  ),
+}))
+
 const song: Song = {
   id: 's1',
   title: 'Con Bước Lên Bàn Thờ',
@@ -831,4 +839,50 @@ describe('SongDetailPage', () => {
     fireEvent.mouseDown(select)
     await waitFor(() => expect(dialog.querySelector('.ant-select-dropdown')).not.toBeNull())
   }, 30_000)
+
+  it('opens an interactive MusicXML score preview drawer directly from the materials list', async () => {
+    withSong()
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([
+      ...materials,
+      material({ id: 'm-score', kind: 'interactiveScore', title: 'Bản tương tác piano', fileName: 'piano.mxl' }),
+    ])
+    renderDetail('materials')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem bản nhạc tương tác Bản tương tác piano' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Bản tương tác piano' })
+    expect(await within(dialog).findByTestId('interactive-score-preview')).toHaveTextContent('Bản tương tác piano · m-score')
+  })
+
+  it('shows inline validation errors when submitting typed lyrics with empty required fields', async () => {
+    withSong()
+    const upload = vi.spyOn(songsApi, 'uploadMaterial')
+    renderDetail('materials')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Gõ lời' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Thêm lời bài hát' })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Tiêu đề' }), { target: { value: '' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu lời bài hát' }))
+
+    expect(await within(dialog).findByText('Vui lòng nhập tiêu đề tài liệu.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Vui lòng nhập lời bài hát.')).toBeInTheDocument()
+    expect(upload).not.toHaveBeenCalled()
+  })
+
+  it('blurs the tooltipped Replace button before opening the drawer so Tooltip onBlur never triggers flushSync during commit', async () => {
+    withSong()
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderDetail('materials')
+
+    const replaceButton = await screen.findByRole('button', { name: 'Thay tệp Audio mẫu bè Tenor' })
+    replaceButton.focus()
+    expect(replaceButton).toHaveFocus()
+    fireEvent.click(replaceButton)
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Thay tệp: Audio mẫu bè Tenor')).toBeInTheDocument()
+    expect(replaceButton).not.toHaveFocus()
+    expect(
+      errorSpy.mock.calls.some((args) => args.some((arg) => typeof arg === 'string' && arg.includes('flushSync'))),
+    ).toBe(false)
+  })
 })

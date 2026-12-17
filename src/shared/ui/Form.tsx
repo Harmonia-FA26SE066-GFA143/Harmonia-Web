@@ -67,6 +67,7 @@ export function Form<Values = unknown>({
   layout = 'vertical',
   colon = false,
   validateTrigger = 'onBlur',
+  noValidate = true,
   onValuesChange,
   onKeyDown,
   children,
@@ -85,6 +86,7 @@ export function Form<Values = unknown>({
       layout={layout}
       colon={colon}
       validateTrigger={validateTrigger}
+      noValidate={noValidate}
       onKeyDown={(event) => {
         if (event.key === 'Enter' && (event.target as HTMLElement).closest('.ant-picker')) event.preventDefault()
         onKeyDown?.(event)

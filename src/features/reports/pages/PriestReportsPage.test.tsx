@@ -94,4 +94,55 @@ describe('PriestReportsPage', () => {
     expect(getReport).toHaveBeenCalledWith('songUsage', { seasonId: 's5' }, { pageNumber: 1, pageSize: 20 })
     expect(await screen.findByRole('heading', { name: 'Không tìm thấy kết quả phù hợp' })).toBeInTheDocument()
   })
+
+  it('counts only songs actually sung (timesUsed > 0) in the summary and top chart, ignoring unused library rows', async () => {
+    vi.spyOn(reportsApi, 'getReport').mockImplementation(async (kind) => {
+      if (kind === 'serviceHistory') {
+        return {
+          items: [{ id: 'e1', programId: 'e1', cells: { title: 'Lễ Mùa Vọng', membersServed: 12 } }],
+          pageNumber: 1,
+          pageSize: 100,
+          totalCount: 1,
+          totalPages: 1,
+        }
+      }
+      return {
+        items: [
+          { id: 's1', cells: { title: 'Trời Cao Hãy Đổ Sương Xuống', composer: 'Kim Long', timesUsed: 3 } },
+          { id: 's2', cells: { title: 'Mùa Đông Năm Ấy', composer: 'Hoài Đức', timesUsed: 1 } },
+          { id: 's3', cells: { title: 'Kinh Hòa Bình', composer: 'Kim Long', timesUsed: 0 } },
+          { id: 's4', cells: { title: 'Cao Cung Lên', composer: 'Nguyễn Khắc Xuyên', timesUsed: 0 } },
+        ],
+        pageNumber: 1,
+        pageSize: 100,
+        totalCount: 4,
+        totalPages: 1,
+      }
+    })
+    renderPage(<PriestReportsPage />, '/priest/reports', '/priest/reports?seasonId=s1')
+
+    expect(await screen.findByText('2 bài hát')).toBeInTheDocument()
+    expect(screen.queryByText('4 bài hát')).toBeNull()
+    expect(screen.getByText('Trời Cao Hãy Đổ Sương Xuống: 3 lần')).toBeInTheDocument()
+    expect(screen.getByText('Mùa Đông Năm Ấy: 1 lần')).toBeInTheDocument()
+    expect(screen.queryByText(/Kinh Hòa Bình: 0 lần/)).toBeNull()
+  })
+
+  it('shows empty song summary and chart when every returned song has 0 uses in the filtered scope', async () => {
+    vi.spyOn(reportsApi, 'getReport').mockImplementation(async (kind) => {
+      if (kind === 'serviceHistory') return empty
+      return {
+        items: [{ id: 's3', cells: { title: 'Kinh Hòa Bình', timesUsed: 0 } }],
+        pageNumber: 1,
+        pageSize: 100,
+        totalCount: 42,
+        totalPages: 1,
+      }
+    })
+    renderPage(<PriestReportsPage />, '/priest/reports', '/priest/reports?month=2026-01')
+
+    expect(await screen.findByText('Chưa có bài hát nào được hát trong khoảng này.')).toBeInTheDocument()
+    expect(screen.getByText('Chưa có bài hát nào được dùng trong khoảng này.')).toBeInTheDocument()
+    expect(screen.queryByText('42 bài hát')).toBeNull()
+  })
 })

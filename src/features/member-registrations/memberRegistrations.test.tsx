@@ -85,6 +85,26 @@ describe('JoinChoirPage', () => {
 
     expect(await screen.findByText('Mục cần kiểm tra lại: Email, Họ tên, Giới tính.')).toBeInTheDocument()
   })
+
+  it('disables native browser tooltips and rejects invalid phone formats', async () => {
+    const submit = vi.spyOn(api, 'submitRegistration').mockResolvedValue(undefined)
+    renderPage(<JoinChoirPage />, '/join')
+    expect(document.querySelector('form')).toHaveAttribute('novalidate')
+
+    fill('Họ tên', 'An Nguyễn')
+    fill('Email', 'an@giaoxu.org')
+    fill('Số điện thoại', 'not-a-phone-abc!@#')
+    fireEvent.click(screen.getByRole('radio', { name: 'Nữ' }))
+    send()
+
+    expect(await screen.findByText('Vui lòng nhập số điện thoại hợp lệ (ví dụ: 0901 234 567).')).toBeInTheDocument()
+    expect(submit).not.toHaveBeenCalled()
+
+    fill('Số điện thoại', '+84 901 234 567')
+    send()
+    await waitFor(() => expect(submit).toHaveBeenCalled())
+    expect(submit.mock.calls[0][0]).toMatchObject({ phone: '+84 901 234 567' })
+  })
 })
 
 const row: api.MemberRegistration = { id: 'r1', fullName: 'An Nguyễn', email: 'an@giaoxu.org', phone: null, saintName: null, note: 'Ca đoàn Cecilia', createdAt: '2026-11-09T08:00:00Z' }
@@ -170,5 +190,24 @@ describe('MemberRegistrationsPage', () => {
     await screen.findByRole('dialog', { name: 'Yêu cầu của An Nguyễn' })
     const footer = document.querySelector('.ant-drawer-footer') as HTMLElement
     expect(within(footer).getAllByRole('button').map((button) => button.textContent)).toEqual(['Đóng', 'Từ chối', 'Chấp nhận'])
+  })
+
+  it('resets the reject reason cleanly when reopening the reject modal without triggering disconnected-form warnings', async () => {
+    vi.spyOn(api, 'listRegistrations').mockResolvedValue(page([row]))
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderPage(<MemberRegistrationsPage />, '/admin/member-registrations')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Từ chối yêu cầu của An Nguyễn' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Lý do từ chối'), { target: { value: 'Lý do nháp' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    fireEvent.click(screen.getByRole('button', { name: 'Từ chối yêu cầu của An Nguyễn' }))
+    const reopened = await screen.findByRole('dialog')
+    expect(within(reopened).getByLabelText('Lý do từ chối')).toHaveValue('')
+    expect(
+      errorSpy.mock.calls.some((args) => args.some((arg) => typeof arg === 'string' && arg.includes('useForm is not connected'))),
+    ).toBe(false)
   })
 })

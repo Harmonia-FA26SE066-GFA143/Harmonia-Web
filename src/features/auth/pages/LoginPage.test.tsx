@@ -179,4 +179,24 @@ describe('LoginPage', () => {
     expect(screen.queryByRole('button', { name: 'Đăng nhập bằng Google' })).toBeNull()
     vi.unstubAllGlobals()
   })
+
+  it('keeps GSI initialized once across remounts and delivers credentials to the latest page', async () => {
+    Object.assign(env, { googleClientId: 'web-client-id' })
+    const google = fakeGoogle()
+    const signIn = vi.spyOn(authApi, 'signInWithGoogle').mockResolvedValue({ role: 'director', mustChangePassword: false })
+
+    const first = renderPage(<LoginPage />, '/login')
+    expect(await screen.findByRole('button', { name: 'Đăng nhập bằng Google' })).toBeInTheDocument()
+    expect(google.initialize).toHaveBeenCalledTimes(1)
+    first.unmount()
+
+    renderPage(<LoginPage />, '/login')
+    expect(await screen.findByRole('button', { name: 'Đăng nhập bằng Google' })).toBeInTheDocument()
+    expect(google.initialize).toHaveBeenCalledTimes(1)
+    expect(google.renderButton).toHaveBeenCalledTimes(2)
+
+    google.signInAs('remount-token')
+    await waitFor(() => expect(signIn).toHaveBeenCalledWith('remount-token', expect.anything()))
+    expect(await screen.findByTestId('location')).toHaveTextContent('/director')
+  })
 })

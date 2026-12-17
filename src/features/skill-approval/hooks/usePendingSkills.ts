@@ -31,6 +31,15 @@ export const useApproveSkill = () => useReview((id: string) => approveSkill(id))
 
 export const useRejectSkill = () => useReview(({ id, reason }: { id: string; reason: string }) => rejectSkill(id, reason))
 
+/** Rejects several declarations of one member with the same reason; each is decided on its own. */
+export const useRejectSkills = () =>
+  useReview(async ({ ids, reason }: { ids: string[]; reason: string }) => {
+    const outcomes = await Promise.allSettled(ids.map((id) => rejectSkill(id, reason)))
+    const rejected = outcomes.filter((outcome) => outcome.status === 'fulfilled').length
+    const failed = outcomes.length - rejected
+    return { rejected, failed }
+  })
+
 /**
  * Revoking also removes the member's lines for that skill on upcoming rosters and reopens a finalized one
  * (MemberSkillService.cs:341-352), so the roster and preparation screens reload too.

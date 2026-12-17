@@ -57,7 +57,7 @@ export function AuthCard({ title, description, icon, children, footer, compact =
       <SignInImage scene={scene} />
       <section className="hm-auth__window">
         <div className="hm-auth__body">
-          <StaggerGroup as="div" className="hm-auth__body-stagger" staggerMs={45} delayMs={50}>
+          <StaggerGroup as="div" className="hm-auth__body-stagger" staggerMs={24} delayMs={0}>
             {icon && (
               <span aria-hidden className="hm-auth__icon">
                 {icon}

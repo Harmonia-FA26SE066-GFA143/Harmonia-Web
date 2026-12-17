@@ -46,6 +46,8 @@ export interface SongMaterialsPanelProps {
   onTimedLyrics?: (material: SongMaterial) => void
   /** Says which voice part each part of a MusicXML score is. */
   onMapParts?: (material: SongMaterial) => void
+  /** Opens the interactive MusicXML score player directly from the song materials list. */
+  onPreviewScore?: (material: SongMaterial) => void
 }
 
 function formatSize(bytes: number | null): string | undefined {
@@ -73,7 +75,7 @@ const kindIcons: Record<MaterialKind, IconName> = {
   lyrics: 'lyrics',
   sampleAudio: 'audio',
   rehearsalMaterial: 'folder-open',
-  interactiveScore: 'play',
+  interactiveScore: 'song',
 }
 
 function UploadButton({ kind, loading, label, hintId, onPick }: Readonly<{
@@ -113,7 +115,10 @@ function UploadButton({ kind, loading, label, hintId, onPick }: Readonly<{
   )
 }
 
-type MaterialActions = Pick<SongMaterialsPanelProps, 'onDelete' | 'onEdit' | 'onProgress' | 'onReplace' | 'onExtractLyrics' | 'extractingIds' | 'onTimedLyrics' | 'onMapParts'>
+type MaterialActions = Pick<
+  SongMaterialsPanelProps,
+  'onDelete' | 'onEdit' | 'onProgress' | 'onReplace' | 'onExtractLyrics' | 'extractingIds' | 'onTimedLyrics' | 'onMapParts' | 'onPreviewScore'
+>
 
 function MaterialRow({
   material,
@@ -126,6 +131,7 @@ function MaterialRow({
   extractingIds,
   onTimedLyrics,
   onMapParts,
+  onPreviewScore,
 }: Readonly<{ material: SongMaterial; readingLayout: boolean } & MaterialActions>) {
   return (
     <Flex component="li" vertical gap={spacing.sm} className="hm-material-row" style={{ padding: spacing.md, background: colors.background, borderRadius: radius.md }}>
@@ -179,6 +185,15 @@ function MaterialRow({
                 Xem/Tải xuống
               </Button>
             ))}
+          {onPreviewScore && material.kind === 'interactiveScore' && (
+            <Button
+              icon={<Icon name="play" />}
+              onClick={() => onPreviewScore(material)}
+              aria-label={`Xem bản nhạc tương tác ${material.title}`}
+            >
+              Xem bản nhạc
+            </Button>
+          )}
           {onExtractLyrics && material.kind === 'sheetMusic' && material.url && (
             <Button
               icon={<Icon name="liturgy-tip" />}
@@ -204,16 +219,34 @@ function MaterialRow({
               Tiến độ học
             </Button>
           )}
-          {/* Icon-only actions: the tooltip shows on hover and keyboard focus what the aria-label says. */}
+          {/* Icon-only actions: the tooltip shows on hover and keyboard focus what the aria-label says.
+              Blur before opening a drawer/modal so focus moving into the dialog does not fire Tooltip's
+              onBlur -> flushSync inside React's commit lifecycle. */}
           {/* Typed lyrics have no file to replace; they are edited as text. */}
           {onReplace && material.lyricsText === null && (
             <Tooltip title="Thay tệp" trigger={['hover', 'focus']}>
-              <Button type="text" icon={<Icon name="swap" />} onClick={() => onReplace(material)} aria-label={`Thay tệp ${material.title}`} />
+              <Button
+                type="text"
+                icon={<Icon name="swap" />}
+                onClick={(event) => {
+                  event.currentTarget.blur()
+                  onReplace(material)
+                }}
+                aria-label={`Thay tệp ${material.title}`}
+              />
             </Tooltip>
           )}
           {onEdit && (
             <Tooltip title="Sửa tài liệu" trigger={['hover', 'focus']}>
-              <Button type="text" icon={<Icon name="edit" />} onClick={() => onEdit(material)} aria-label={`Sửa ${material.title}`} />
+              <Button
+                type="text"
+                icon={<Icon name="edit" />}
+                onClick={(event) => {
+                  event.currentTarget.blur()
+                  onEdit(material)
+                }}
+                aria-label={`Sửa ${material.title}`}
+              />
             </Tooltip>
           )}
           {onDelete && (
@@ -222,7 +255,10 @@ function MaterialRow({
                 type="text"
                 danger
                 icon={<Icon name="delete" />}
-                onClick={() => onDelete(material)}
+                onClick={(event) => {
+                  event.currentTarget.blur()
+                  onDelete(material)
+                }}
                 aria-label={`Xoá ${material.title}`}
               />
             </Tooltip>

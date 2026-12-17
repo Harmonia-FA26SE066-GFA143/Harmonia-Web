@@ -42,7 +42,7 @@ function ManuscriptScorePage({
   )
 }
 
-/** Page 1 of the score on parchment; a ruled score leaf when a PDF/MEI exists without thumbnail, or blank when none. */
+/** Page 1 of the score on parchment; a ruled score leaf while the thumbnail loads or when missing/broken, or blank when none. */
 export function ScorePage({
   url,
   hasScore = false,
@@ -51,7 +51,9 @@ export function ScorePage({
   className = 'song-card__page',
 }: Readonly<{ url?: string | null; hasScore?: boolean; interactive?: boolean; keySignature?: string | null; className?: string }>) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
   const failed = Boolean(url && failedUrl === url)
+  const loaded = Boolean(url && loadedUrl === url)
   if (!url || failed) {
     return hasScore ? (
       <ManuscriptScorePage className={className} interactive={interactive} keySignature={keySignature} />
@@ -59,7 +61,29 @@ export function ScorePage({
       <BlankScorePage className={className} />
     )
   }
-  return <img className={className} src={url} alt="" width={160} height={220} loading="lazy" onError={() => url && setFailedUrl(url)} />
+  return (
+    <span className={`${className} is-photo${loaded ? ' is-loaded' : ''}`}>
+      {!loaded &&
+        (hasScore ? (
+          <ManuscriptScorePage className="song-score-fallback" interactive={interactive} keySignature={keySignature} />
+        ) : (
+          <BlankScorePage className="song-score-fallback" />
+        ))}
+      <img
+        className="song-score-img"
+        src={url}
+        alt=""
+        width={160}
+        height={220}
+        decoding="async"
+        onLoad={(event) => {
+          if (event.currentTarget.naturalWidth > 0 && event.currentTarget.naturalHeight > 0) setLoadedUrl(url)
+          else setFailedUrl(url)
+        }}
+        onError={() => setFailedUrl(url)}
+      />
+    </span>
+  )
 }
 
 export interface SongCardGridProps {

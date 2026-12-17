@@ -4,7 +4,7 @@ import { roleLabels } from '@/shared/types/account'
 import { spacing } from '@/styles/tokens'
 import type { Profile, ProfileUpdateValues } from '../types'
 import { CANCEL_LABEL, Form, Icon, LeaveGuard, MISSING_FIELD_LABEL } from '@/shared/ui'
-import { genderLabel, genderOptions, saintNameRules } from '@/shared/utils/personName'
+import { genderLabel, genderOptions, phoneRules, saintNameRules } from '@/shared/utils/personName'
 
 export interface ProfileDetailsProps {
   profile: Profile
@@ -87,7 +87,7 @@ export function ProfileDetails({ profile, editing, saving = false, onEdit, onCan
               <Form.Item label="Giới tính" name="gender">
                 <Radio.Group optionType="button" options={genderOptions} />
               </Form.Item>
-              <Form.Item label="Số điện thoại" name="phone" rules={[{ max: 20, message: 'Số điện thoại tối đa 20 ký tự.' }]}>
+              <Form.Item label="Số điện thoại" name="phone" rules={phoneRules}>
                 <Input type="tel" autoComplete="tel" placeholder="Ví dụ: 0901 234 567" />
               </Form.Item>
             </div>

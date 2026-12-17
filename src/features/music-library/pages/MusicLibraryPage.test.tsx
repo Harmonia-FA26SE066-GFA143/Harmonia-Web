@@ -345,4 +345,38 @@ describe('MusicLibraryPage', () => {
     expect(within(peek).getByText('2 tệp')).toBeInTheDocument()
     expect(within(peek).getByRole('link', { name: /Giao bài tập/ })).toHaveAttribute('href', '/director/practice/new?songId=s1')
   })
+
+  it('shows the ruled manuscript fallback while a score thumbnail loads or fails, avoiding a blank white frame', async () => {
+    localStorage.clear()
+    const withThumb: Song = {
+      ...song('s-thumb', 'Mừng Các Thánh'),
+      sheetMusicThumbnailUrl: 'https://cdn.example.test/score-21.png',
+      materialCounts: { sheetMusic: 1, lyrics: 0, sampleAudio: 0, rehearsalMaterial: 0, interactiveScore: 0 },
+    }
+    vi.spyOn(songsApi, 'listSongs').mockResolvedValue(page([withThumb]))
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([])
+    renderPage(<MusicLibraryPage />, '/director/library')
+
+    const card = await screen.findByRole('button', { name: /Mừng Các Thánh/ })
+    expect(card).toHaveTextContent('Tổng phổ')
+    const img = card.querySelector('img') as HTMLImageElement
+    expect(img).toHaveAttribute('src', 'https://cdn.example.test/score-21.png')
+
+    fireEvent.error(img)
+    expect(card.querySelector('img')).toBeNull()
+    expect(card).toHaveTextContent('Tổng phổ')
+  })
+
+  it('shows inline required validation when submitting the Add Song drawer empty', async () => {
+    vi.spyOn(songsApi, 'listSongs').mockResolvedValue(page(songs))
+    const create = vi.spyOn(songsApi, 'createSong')
+    renderPage(<MusicLibraryPage />, '/director/library')
+
+    fireEvent.click(await screen.findByRole('button', { name: /Thêm bài hát/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Thêm bài hát' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu bài hát' }))
+
+    expect(await within(dialog).findByText('Vui lòng nhập tên bài hát.')).toBeInTheDocument()
+    expect(create).not.toHaveBeenCalled()
+  })
 })

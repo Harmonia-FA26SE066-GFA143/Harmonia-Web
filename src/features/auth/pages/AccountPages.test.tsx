@@ -34,6 +34,17 @@ describe('ForgotPasswordPage', () => {
     expect(await screen.findByRole('heading', { name: 'Yêu cầu đã được gửi' })).toBeInTheDocument()
     expect(screen.getByText(/Nếu email đã được đăng ký/)).toBeInTheDocument()
   })
+
+  it('rejects emails longer than 254 characters without calling the server', async () => {
+    const request = vi.spyOn(authApi, 'requestPasswordReset').mockResolvedValue()
+    renderPage(<ForgotPasswordPage />, '/forgot-password')
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: `${'a'.repeat(250)}@example.com` } })
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }))
+
+    expect(await screen.findByText('Email tối đa 254 ký tự.')).toBeInTheDocument()
+    expect(request).not.toHaveBeenCalled()
+  })
 })
 
 describe('ResetPasswordPage', () => {

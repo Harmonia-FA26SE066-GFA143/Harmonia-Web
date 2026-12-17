@@ -29,8 +29,12 @@ export function ServiceLede({ filters, scope }: Readonly<{ filters: ReportFilter
   const average = held.length ? Math.round(held.reduce((sum, row) => sum + Number(row.cells.membersServed ?? 0), 0) / held.length) : 0
   const used = songs.data.items
     .map((row) => ({ id: row.id, title: String(row.cells.title), composer: row.cells.composer, times: Number(row.cells.timesUsed ?? 0) }))
+    .filter((song) => song.times > 0)
     .toSorted((a, b) => b.times - a.times)
   const top = used.slice(0, shownSongs)
+  // `GET /api/reports/song-usage` sorts by `timesUsed` descending and still lists unused library songs (`timesUsed = 0`).
+  // Only when every row on the first page (100 rows) was used and more pages exist can the true count exceed `used.length`.
+  const hasMoreUsedSongs = used.length > 0 && used.length === songs.data.items.length && songs.data.totalCount > songs.data.items.length
 
   return (
     <div className="priest-lede">
@@ -55,7 +59,13 @@ export function ServiceLede({ filters, scope }: Readonly<{ filters: ReportFilter
             )}
           </Typography.Text>
           <Typography.Text style={{ color: colors.textPrimary }}>
-            <b>{songs.data.totalCount} bài hát</b> khác nhau đã được hát.
+            {used.length > 0 ? (
+              <>
+                <b>{hasMoreUsedSongs ? `Ít nhất ${used.length}` : used.length} bài hát</b> khác nhau đã được hát.
+              </>
+            ) : (
+              'Chưa có bài hát nào được hát trong khoảng này.'
+            )}
           </Typography.Text>
         </Flex>
         </div>

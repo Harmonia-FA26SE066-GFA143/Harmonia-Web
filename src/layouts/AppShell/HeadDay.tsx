@@ -34,7 +34,15 @@ function NextMass({ surface }: Readonly<{ surface: 'priest' | 'director' }>) {
   )
 
   return (
-    <Popover trigger={['hover', 'focus']} placement="bottomRight" getPopupContainer={getPopupContainer} content={detailContent}>
+    <Popover
+      trigger={['hover', 'focus']}
+      placement="left"
+      mouseEnterDelay={0.2}
+      mouseLeaveDelay={0}
+      styles={{ root: { pointerEvents: 'none' } }}
+      getPopupContainer={getPopupContainer}
+      content={detailContent}
+    >
       <Link
         to={to}
         className="hm-head-day__mass"

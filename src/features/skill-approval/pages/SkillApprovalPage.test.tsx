@@ -28,7 +28,7 @@ describe('SkillApprovalPage', () => {
     expect(await screen.findByRole('heading', { name: 'Không có kỹ năng nào chờ duyệt' })).toBeInTheDocument()
   })
 
-  it('approves only after the confirmation', async () => {
+  it('approves a single-skill member only after confirmation', async () => {
     vi.spyOn(api, 'listPendingSkills').mockResolvedValue(page([tenor]))
     const approve = vi.spyOn(api, 'approveSkill').mockResolvedValue()
     renderApproval()
@@ -41,17 +41,36 @@ describe('SkillApprovalPage', () => {
     expect(await screen.findByText('Đã duyệt Nam cao của Giuse Vũ Đình Khôi.')).toBeInTheDocument()
   })
 
-  it('groups declarations by member and approves all of one member at once, saying which could not be approved', async () => {
+  it('lists pending members on the left, switches the detail pane by person, and approves all or selected skills of one member', async () => {
     const bass = { ...tenor, id: 's2', skillName: 'Bass' }
     const anna = { ...tenor, id: 's3', memberId: 'm2', memberName: 'Anna Mai', skillName: 'Soprano' }
     vi.spyOn(api, 'listPendingSkills').mockResolvedValue(page([tenor, anna, bass]))
     const approveMany = vi.spyOn(api, 'approveSkills').mockResolvedValue({ approved: 1, failed: [{ id: 's2', code: 'MEMBER_SKILL_ALREADY_REVIEWED' }] })
     renderApproval()
 
-    // The other member's group is separate and has no "all" button for a single declaration.
-    expect(within(await screen.findByRole('region', { name: 'Anna Mai' })).queryByRole('button', { name: /Duyệt cả/ })).toBeNull()
-    const khoi = screen.getByRole('region', { name: 'Giuse Vũ Đình Khôi' })
-    expect(within(khoi).getAllByRole('row')).toHaveLength(3)
+    // Waiting strip counts members first, with total declarations alongside.
+    expect(await screen.findByText(/ca viên chờ duyệt/)).toHaveTextContent('2 ca viên chờ duyệt · 3 kỹ năng khai báo')
+
+    const memberList = screen.getByRole('navigation', { name: 'Danh sách ca viên chờ duyệt' })
+    expect(within(memberList).getByRole('button', { name: /Giuse Vũ Đình Khôi/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(memberList).getByRole('button', { name: /Anna Mai/ })).toHaveAttribute('aria-pressed', 'false')
+
+    // Switch to Anna Mai on the right pane, then back to Khôi.
+    fireEvent.click(within(memberList).getByRole('button', { name: /Anna Mai/ }))
+    const annaPane = await screen.findByRole('region', { name: 'Anna Mai' })
+    expect(within(annaPane).getByRole('button', { name: 'Duyệt Nữ cao của Anna Mai' })).toBeInTheDocument()
+    expect(within(annaPane).queryByRole('button', { name: /Duyệt cả/ })).toBeNull()
+
+    fireEvent.click(within(memberList).getByRole('button', { name: /Giuse Vũ Đình Khôi/ }))
+    const khoi = await screen.findByRole('region', { name: 'Giuse Vũ Đình Khôi' })
+    expect(within(khoi).getAllByRole('listitem')).toHaveLength(2)
+
+    // Unchecking one skill narrows the person-level approval button to 1/2, re-checking restores both.
+    const bassCheckbox = within(khoi).getByRole('checkbox', { name: 'Chọn Nam trầm của Giuse Vũ Đình Khôi' })
+    fireEvent.click(bassCheckbox)
+    expect(within(khoi).getByRole('button', { name: 'Duyệt 1 kỹ năng đã chọn của Giuse Vũ Đình Khôi' })).toBeInTheDocument()
+    fireEvent.click(bassCheckbox)
+
     fireEvent.click(within(khoi).getByRole('button', { name: 'Duyệt cả 2 kỹ năng của Giuse Vũ Đình Khôi' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Duyệt 2 kỹ năng' }))
 
@@ -75,6 +94,23 @@ describe('SkillApprovalPage', () => {
     await waitFor(() => expect(reject.mock.calls[0]).toEqual(['s1', 'Chưa đúng bè']))
   })
 
+  it('rejects all declarations of a member together with one reason', async () => {
+    const bass = { ...tenor, id: 's2', skillName: 'Bass' }
+    vi.spyOn(api, 'listPendingSkills').mockResolvedValue(page([tenor, bass]))
+    const reject = vi.spyOn(api, 'rejectSkill').mockResolvedValue()
+    renderApproval()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Từ chối cả 2 kỹ năng của Giuse Vũ Đình Khôi' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Lý do từ chối'), { target: { value: 'Cần bổ sung bản thu âm rõ hơn' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Từ chối cả 2 kỹ năng' }))
+
+    await waitFor(() => expect(reject).toHaveBeenCalledTimes(2))
+    expect(reject).toHaveBeenCalledWith('s1', 'Cần bổ sung bản thu âm rõ hơn')
+    expect(reject).toHaveBeenCalledWith('s2', 'Cần bổ sung bản thu âm rõ hơn')
+    expect(await screen.findByText('Đã từ chối 2 kỹ năng của Giuse Vũ Đình Khôi.')).toBeInTheDocument()
+  })
+
   it('explains a declaration another Choir Director already decided', async () => {
     vi.spyOn(api, 'listPendingSkills').mockResolvedValue(page([tenor]))
     vi.spyOn(api, 'approveSkill').mockRejectedValue(new ApiError(409, { code: 'MEMBER_SKILL_ALREADY_REVIEWED' }))
@@ -86,14 +122,13 @@ describe('SkillApprovalPage', () => {
     expect(await screen.findByText(/đã được Ca trưởng khác xử lý/)).toBeInTheDocument()
   })
 
-  it('uses ACTIONS_COLUMN_TITLE and EmptyCell for missing evidence, with no level column (BE d497b1d)', async () => {
+  it('shows EmptyCell for missing evidence and never shows a level column (BE d497b1d)', async () => {
     vi.spyOn(api, 'listPendingSkills').mockResolvedValue(page([{ ...tenor, evidence: undefined }]))
     renderApproval()
 
-    const table = await screen.findByRole('table')
-    expect(within(table).getByRole('columnheader', { name: 'Thao tác' })).toBeInTheDocument()
-    expect(within(table).queryByRole('columnheader', { name: 'Trình độ' })).toBeNull()
-    expect(within(table).getByText('Không đính kèm')).toBeInTheDocument()
+    const detail = await screen.findByRole('region', { name: 'Giuse Vũ Đình Khôi' })
+    expect(within(detail).queryByText('Trình độ')).toBeNull()
+    expect(within(detail).getByText('Không đính kèm')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Từ chối Nam cao của Giuse Vũ Đình Khôi' }))
     const dialog = await screen.findByRole('dialog')

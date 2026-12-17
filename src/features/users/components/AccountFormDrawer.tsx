@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { roleLabels } from '@/shared/types/account'
 import { assignableRoles, roleDescriptions } from '../roles'
 import type { Account, CreateAccountValues, UpdateAccountValues } from '../types'
-import { genderOptions, saintNameRules, type Gender } from '@/shared/utils/personName'
+import { genderOptions, phoneRules, saintNameRules, type Gender } from '@/shared/utils/personName'
 import { CANCEL_LABEL, Form, FormDrawer, SELECT_POPUP_PROPS } from '@/shared/ui'
 import { colors, component, typography } from '@/styles/tokens'
 import { useChoirs } from '@/features/choirs'
@@ -164,7 +164,7 @@ export function AccountFormDrawer({ open, account, saving = false, emailError, o
           <Form.Item
             label="Số điện thoại"
             name="phone"
-            rules={[{ max: 20, message: 'Số điện thoại tối đa 20 ký tự.' }]}
+            rules={phoneRules}
           >
             <Input type="tel" autoComplete="off" placeholder="Ví dụ: 0901 234 567" />
           </Form.Item>

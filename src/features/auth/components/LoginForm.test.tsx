@@ -49,4 +49,17 @@ describe('LoginForm', () => {
       'mailto:harmoniafall26@gmail.com',
     )
   })
+
+  it('does not insert an empty-email error on blur before submit so clicking Quên mật khẩu? never shifts', async () => {
+    renderPage(<LoginForm onSubmit={vi.fn()} />)
+
+    const email = screen.getByLabelText('Email')
+    fireEvent.blur(email)
+    await waitFor(() => expect(screen.queryByText('Vui lòng nhập email.')).toBeNull())
+
+    const forgotLink = screen.getByRole('link', { name: 'Quên mật khẩu?' })
+    const mouseDown = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    forgotLink.dispatchEvent(mouseDown)
+    expect(mouseDown.defaultPrevented).toBe(true)
+  })
 })
