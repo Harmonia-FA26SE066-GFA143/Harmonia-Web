@@ -1,6 +1,6 @@
 # Practice Assignments and Submissions
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31` , 2026-11-07 at `main@d550665` 2026-11-16 at `main@69c9d47` (creation only) and 2026-11-25 at `main@1040339` (edit, withdraw, cancel), and 2026-12-03 at `main@48b3a5d`, 2026-12-11 at `main@3df4043`, and 2026-12-13 at `main@2e36915`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31` , 2026-11-07 at `main@d550665` 2026-11-16 at `main@69c9d47` (creation only) and 2026-11-25 at `main@1040339` (edit, withdraw, cancel), and 2026-12-03 at `main@48b3a5d`, 2026-12-11 at `main@3df4043`, and 2026-12-13 at `main@2e36915`, and 2026-12-17 at `main@075a8e0`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 FE-08–FE-13, FE-41–FE-44, LI-03, LI-05
 
@@ -63,3 +63,9 @@ Whether a submission made before the deadline but not reviewed by then is Overdu
 - **Voice part of each track (`bf904ac`)**: given by the Choir Director on the score; a replaced file clears it.
 - **Measure statistics (`ee471be`)**: each member's newest recording scored by the Choir Director, counts only, at least 3 members per measure. Web: consecutive measures where half of the members or more stray are listed as passages to rehearse; the half is the Web's choice.
 - The analysis of a Choir Director's scoring is now stored with the submission (`PracticeSubmissionService.cs`); the score itself is still not.
+
+## Re-checked at BE `main@075a8e0` (2026-12-17)
+
+- **AI comment**: one neutral overview for the Choir Director and the member, no times and no list of issues (`GeminiPracticeScoreCommenter.cs:44`); the times stay in `issues`. Superseded: "`aiComment` is written for whoever asked" above.
+- **Recordings** up to 100 MB, on submission and on the member's own scoring (`PracticeAssignmentService.cs:30`, `PracticeAssignmentsController.cs`); both are mobile flows.
+- **Coverage of a passage**: the reference is cut to the assigned measures before scoring (`PracticeAudioScorer.cs:146-155`), so `coveragePercent` is of the passage. The Web's warning below 30% says "phần được chấm".
