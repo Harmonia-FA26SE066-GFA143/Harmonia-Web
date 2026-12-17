@@ -37,11 +37,10 @@ export function ProgramTable({ programs, selectedId, onSelect, onOpen, onPropose
     {
       key: 'name',
       title: 'Lễ',
-      // Every column has a width and the layout is fixed, so the sum (892) is the table's floor: it fits the list card
-      // beside the preview (916px at 1366, 974px at 1440/1920) and wider cards share the rest in proportion. Earlier
-      // floors (`minWidth`) let tags and padding push the table to 1023px and cut the action column (G3-08).
-      // The name, type and due text wrap by words; tags keep one line.
-      width: 216,
+      // Every column has a width and the layout is fixed, so the sum (800) is the table's floor: it fits the list card
+      // beside the 360px preview down to ~1200px (and 1366/1440/1920 with room for scrollbars), sharing extra space in
+      // proportion. The name, type and due text wrap by words; tags keep one line.
+      width: 196,
       render: (_, program) => (
         <Flex align="center" gap={12}>
           <span className="hm-date" aria-hidden>
@@ -60,32 +59,32 @@ export function ProgramTable({ programs, selectedId, onSelect, onOpen, onPropose
     {
       key: 'season',
       title: 'Mùa',
-      width: 132,
+      width: 118,
       render: (_, program) => (program.seasonName ? <SeasonChip seasonName={program.seasonName} size="small" /> : <EmptyCell />),
     },
     {
       key: 'type',
       title: 'Loại lễ',
-      width: 96,
+      width: 88,
       render: (_, program) => program.massTypeName ?? program.ceremonyTypeName ?? <EmptyCell />,
     },
     {
       key: 'status',
       title: 'Trạng thái lễ',
-      width: 104,
+      width: 96,
       render: (_, program) => <EventStatusTag status={program.status} />,
     },
     {
       key: 'songList',
       title: 'Danh sách bài hát',
       // The longest tag, "Yêu cầu chỉnh sửa", on one line.
-      width: 148,
+      width: 136,
       render: (_, program) => program.songListStatus ? <SongListStatusTag status={program.songListStatus} /> : <StatusTag mark="draft" style={{ marginInlineEnd: 0 }}>Chưa đề xuất</StatusTag>,
     },
     {
       key: 'due',
       title: 'Hạn đề xuất',
-      width: 100,
+      width: 90,
       render: (_, program) => {
         const due = dueText(program, today)
         if (!due) return <EmptyCell />
@@ -100,7 +99,8 @@ export function ProgramTable({ programs, selectedId, onSelect, onOpen, onPropose
       key: 'actions',
       title: ACTIONS_COLUMN_TITLE,
       align: 'center',
-      width: 96,
+      width: 76,
+      fixed: 'right',
       render: (_, program) => {
         // The Choir Director's detail reads published events only (GET /api/schedule/events/{id}).
         if (program.status === 'cancelled') return null
@@ -152,7 +152,7 @@ export function ProgramTable({ programs, selectedId, onSelect, onOpen, onPropose
       }
       // The sum of the column widths; below it (never on the desktop widths in scope) the table scrolls inside its card.
       tableLayout="fixed"
-      scroll={{ x: 892 }}
+      scroll={{ x: 800 }}
     />
   )
 }

@@ -852,4 +852,19 @@ describe('SongDetailPage', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Bản tương tác piano' })
     expect(await within(dialog).findByTestId('interactive-score-preview')).toHaveTextContent('Bản tương tác piano · m-score')
   })
+
+  it('shows inline validation errors when submitting typed lyrics with empty required fields', async () => {
+    withSong()
+    const upload = vi.spyOn(songsApi, 'uploadMaterial')
+    renderDetail('materials')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Gõ lời' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Thêm lời bài hát' })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Tiêu đề' }), { target: { value: '' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu lời bài hát' }))
+
+    expect(await within(dialog).findByText('Vui lòng nhập tiêu đề tài liệu.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Vui lòng nhập lời bài hát.')).toBeInTheDocument()
+    expect(upload).not.toHaveBeenCalled()
+  })
 })

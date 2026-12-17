@@ -366,4 +366,17 @@ describe('MusicLibraryPage', () => {
     expect(card.querySelector('img')).toBeNull()
     expect(card).toHaveTextContent('Tổng phổ')
   })
+
+  it('shows inline required validation when submitting the Add Song drawer empty', async () => {
+    vi.spyOn(songsApi, 'listSongs').mockResolvedValue(page(songs))
+    const create = vi.spyOn(songsApi, 'createSong')
+    renderPage(<MusicLibraryPage />, '/director/library')
+
+    fireEvent.click(await screen.findByRole('button', { name: /Thêm bài hát/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Thêm bài hát' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu bài hát' }))
+
+    expect(await within(dialog).findByText('Vui lòng nhập tên bài hát.')).toBeInTheDocument()
+    expect(create).not.toHaveBeenCalled()
+  })
 })

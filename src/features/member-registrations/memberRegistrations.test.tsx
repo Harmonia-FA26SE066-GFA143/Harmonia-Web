@@ -191,4 +191,23 @@ describe('MemberRegistrationsPage', () => {
     const footer = document.querySelector('.ant-drawer-footer') as HTMLElement
     expect(within(footer).getAllByRole('button').map((button) => button.textContent)).toEqual(['Đóng', 'Từ chối', 'Chấp nhận'])
   })
+
+  it('resets the reject reason cleanly when reopening the reject modal without triggering disconnected-form warnings', async () => {
+    vi.spyOn(api, 'listRegistrations').mockResolvedValue(page([row]))
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderPage(<MemberRegistrationsPage />, '/admin/member-registrations')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Từ chối yêu cầu của An Nguyễn' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Lý do từ chối'), { target: { value: 'Lý do nháp' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    fireEvent.click(screen.getByRole('button', { name: 'Từ chối yêu cầu của An Nguyễn' }))
+    const reopened = await screen.findByRole('dialog')
+    expect(within(reopened).getByLabelText('Lý do từ chối')).toHaveValue('')
+    expect(
+      errorSpy.mock.calls.some((args) => args.some((arg) => typeof arg === 'string' && arg.includes('useForm is not connected'))),
+    ).toBe(false)
+  })
 })

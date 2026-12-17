@@ -477,9 +477,10 @@ textarea.ant-input {
   line-height: 1.45;
 }
 
-/* The count ("0 / 1000") hangs under the textarea's right edge, on the help text's first line: the help text keeps
-   clear of it instead of running under it (critique 2026-12-15, NominationFormDrawer and ~24 forms alike). */
-.ant-form-item:has(.ant-input-textarea-show-count) .ant-form-item-extra {
+/* The count ("0 / 1000") hangs under the textarea's right edge, on the help/error text's first line: keep both clear
+   of it instead of running under it (critique 2026-12-15, NominationFormDrawer and ~24 forms alike). */
+.ant-form-item:has(.ant-input-textarea-show-count) .ant-form-item-extra,
+.ant-form-item:has(.ant-input-textarea-show-count) .ant-form-item-explain {
   padding-inline-end: 96px;
 }
 
