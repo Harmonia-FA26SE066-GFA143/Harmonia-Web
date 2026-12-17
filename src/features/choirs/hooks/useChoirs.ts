@@ -48,11 +48,18 @@ export function useMembersOfChoirs(choirIds: string[]) {
 
 /** Idle without an event id. */
 export function useEventChoirs(eventId: string | undefined) {
-  return useQuery({
-    queryKey: [...choirsKey, 'event', eventId],
-    queryFn: () => listEventChoirs(eventId!),
-    enabled: Boolean(eventId),
-  })
+  return useQuery(eventChoirsQuery(eventId))
+}
+
+const eventChoirsQuery = (eventId: string | undefined) => ({
+  queryKey: [...choirsKey, 'event', eventId],
+  queryFn: () => listEventChoirs(eventId!),
+  enabled: Boolean(eventId),
+})
+
+/** The choirs of several events, in the order given; shares the cache of `useEventChoirs`. */
+export function useEventChoirsOf(eventIds: (string | undefined)[]) {
+  return useQueries({ queries: eventIds.map(eventChoirsQuery), combine: (results) => results.map((result) => result.data) })
 }
 
 /**

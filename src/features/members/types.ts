@@ -11,6 +11,8 @@ export interface ChoirMember {
   id: string
   fullName: string
   skills: string[]
+  /** Ids of the same approved skills, for comparing with a position as the backend does (`MemberSkills.SkillId`). */
+  skillIds?: string[]
   /** The account's role now: a profile is kept after its account stops being a Choir Member (BE 9b1f587, B46). */
   roleName?: ApiRoleName
   /** Choirs the member belongs to now (MemberProfileSummaryDto.Choirs); one active choir at most since 2026-11-18. */

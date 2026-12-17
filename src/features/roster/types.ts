@@ -89,7 +89,8 @@ export interface ServiceRoster {
 export interface EligibleMember {
   memberId: string
   fullName: string
-  skills: string[]
+  /** Approved skills, by id: two skills may share a name (BE `RosterAssignmentProfile.cs:15` compares ids). */
+  skillIds: string[]
   /** From the member's profile; a voice part with a gender takes that gender only (MEMBER_SKILL_GENDER_*, BE 136d692). */
   gender?: Gender
   /** Serves another event starting near this one; the backend refuses the line (ROSTER_MEMBER_TIME_CONFLICT). */

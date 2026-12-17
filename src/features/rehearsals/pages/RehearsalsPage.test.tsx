@@ -406,6 +406,21 @@ describe('RehearsalsPage', () => {
       expect(serving).toHaveBeenCalledWith('p1')
     })
 
+    it('checks every joint session at that time, not only the first (RehearsalRepository.GetChoirConflictsAsync)', async () => {
+      vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([cecilia])
+      vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(
+        page([
+          { ...busy, id: 'b1', choirId: undefined, isJoint: true, eventId: 'p9' },
+          { ...busy, id: 'b2', choirId: undefined, isJoint: true, eventId: 'p1' },
+        ]),
+      )
+      vi.spyOn(choirsApi, 'listEventChoirs').mockImplementation(async (eventId) =>
+        eventId === 'p1' ? [{ choirId: 'c1', name: 'Ca đoàn Cecilia', isActive: true, isLead: true }] : [{ choirId: 'c2', name: 'Ca đoàn Phaolô', isActive: true, isLead: true }],
+      )
+      const dialog = await openNew('20:00', '22:00')
+      expect(await within(dialog).findByText(/^Ca đoàn đã có buổi tập chung .*19:00–21:00 \(Nhà thờ\)\./)).toBeInTheDocument()
+    })
+
     it('says nothing about another choir or a joint session of other choirs', async () => {
       vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([cecilia])
       const list = vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(
