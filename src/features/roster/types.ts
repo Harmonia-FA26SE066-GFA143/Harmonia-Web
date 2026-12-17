@@ -50,6 +50,8 @@ export interface RosterAssignment {
   source: 'suggested' | 'manual'
   /** The member's choir has a rehearsal at the time of the event (BE 69c9d47); the line stays, the Director is warned. */
   hasRehearsalConflict?: boolean
+  /** The member sings and plays at the same time (BE 075a8e0); the line stays, the Director is warned. */
+  hasRoleConflict?: boolean
   /** False when the Director picked a member without this skill approved (BE 08e9a40); a warning, the line stays. */
   hasApprovedSkill?: boolean
   /** When the member was last told about this line (UTC); absent = not told yet, or an older backend. */

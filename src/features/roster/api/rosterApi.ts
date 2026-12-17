@@ -39,6 +39,8 @@ export interface RosterAssignmentDto {
   source: 'Suggested' | 'Manual'
   /** 69c9d47: the member's choir rehearses at the time of this event (`RosterAssignmentDto.cs:26`). A warning only. */
   hasRehearsalConflict?: boolean
+  /** 075a8e0: the member sings and plays at the same time; manual only, a warning (`RosterAssignmentDto.cs:32`). */
+  hasRoleConflict?: boolean
   /** 08e9a40: false when the Director hand-picked a member without this skill approved (`RosterAssignmentDto.cs:29`). */
   hasApprovedSkill?: boolean
   /** 5c02ca9: when the member was last told about this line; null = not told yet (`RosterAssignmentDto.cs:26`). */
@@ -73,6 +75,7 @@ const toAssignment = (dto: RosterAssignmentDto): RosterAssignment => ({
   note: dto.note ?? undefined,
   source: dto.source === 'Suggested' ? 'suggested' : 'manual',
   hasRehearsalConflict: dto.hasRehearsalConflict ?? false,
+  hasRoleConflict: dto.hasRoleConflict ?? false,
   // Absent from an older backend, which only accepted approved skills.
   hasApprovedSkill: dto.hasApprovedSkill ?? true,
   notifiedAt: dto.notifiedAt ?? undefined,

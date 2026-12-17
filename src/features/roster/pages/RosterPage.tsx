@@ -94,7 +94,7 @@ export function RosterPage() {
     <PageHeader
       title="Phân công"
       breadcrumb={[{ title: 'Ca trưởng' }, { title: 'Phân công' }]}
-      description="Nhạc công và người bắt nhịp giữ cho cả Thánh lễ; bè hát, đơn ca và đáp ca xếp theo từng bài."
+      description="Bè hát, nhạc cụ, đơn ca và đáp ca xếp cho cả Thánh lễ hoặc theo từng bài."
       tags={tags}
       extra={actions}
     />

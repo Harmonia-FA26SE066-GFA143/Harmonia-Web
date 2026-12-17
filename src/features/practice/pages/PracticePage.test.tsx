@@ -179,7 +179,7 @@ describe('PracticePage', () => {
     const dialog = within(await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / }))
     fireEvent.click(await dialog.findByRole('button', { name: 'Đánh giá tự động' }))
 
-    expect(await dialog.findByText(/^Bản thu chỉ khớp 6% bài mẫu nên điểm thấp\./)).toBeInTheDocument()
+    expect(await dialog.findByText(/^Bản thu chỉ khớp 6% phần được chấm nên điểm thấp\./)).toBeInTheDocument()
     expect(dialog.getByText(/^Điểm tham khảo: 2\/100 · cao độ 40 · nhịp 11/)).toBeInTheDocument()
     expect(dialog.queryByText('2/100')).toBeNull()
     expect(dialog.getByText('Chưa xác định được bè trong bản nhạc, nên điểm có thể không theo đúng bè của ca viên.')).toBeInTheDocument()
