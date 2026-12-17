@@ -867,4 +867,22 @@ describe('SongDetailPage', () => {
     expect(await within(dialog).findByText('Vui lòng nhập lời bài hát.')).toBeInTheDocument()
     expect(upload).not.toHaveBeenCalled()
   })
+
+  it('blurs the tooltipped Replace button before opening the drawer so Tooltip onBlur never triggers flushSync during commit', async () => {
+    withSong()
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderDetail('materials')
+
+    const replaceButton = await screen.findByRole('button', { name: 'Thay tệp Audio mẫu bè Tenor' })
+    replaceButton.focus()
+    expect(replaceButton).toHaveFocus()
+    fireEvent.click(replaceButton)
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Thay tệp: Audio mẫu bè Tenor')).toBeInTheDocument()
+    expect(replaceButton).not.toHaveFocus()
+    expect(
+      errorSpy.mock.calls.some((args) => args.some((arg) => typeof arg === 'string' && arg.includes('flushSync'))),
+    ).toBe(false)
+  })
 })

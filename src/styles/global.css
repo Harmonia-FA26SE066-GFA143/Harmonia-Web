@@ -6456,6 +6456,14 @@ h2.ant-typography.landing-close__title {
   outline-offset: 2px;
 }
 
+/* Solid radio buttons switch text color immediately so unchecking never flashes white-on-white mid-transition. */
+.ant-radio-group-solid .ant-radio-button-wrapper {
+  transition:
+    background-color var(--hm-dur-instant) var(--hm-ease),
+    border-color var(--hm-dur-instant) var(--hm-ease),
+    box-shadow var(--hm-dur-instant) var(--hm-ease);
+}
+
 .ant-switch:focus-visible {
   outline: 2px solid var(--hm-action-focus);
   outline-offset: 2px;

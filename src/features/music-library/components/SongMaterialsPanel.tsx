@@ -219,16 +219,34 @@ function MaterialRow({
               Tiến độ học
             </Button>
           )}
-          {/* Icon-only actions: the tooltip shows on hover and keyboard focus what the aria-label says. */}
+          {/* Icon-only actions: the tooltip shows on hover and keyboard focus what the aria-label says.
+              Blur before opening a drawer/modal so focus moving into the dialog does not fire Tooltip's
+              onBlur -> flushSync inside React's commit lifecycle. */}
           {/* Typed lyrics have no file to replace; they are edited as text. */}
           {onReplace && material.lyricsText === null && (
             <Tooltip title="Thay tệp" trigger={['hover', 'focus']}>
-              <Button type="text" icon={<Icon name="swap" />} onClick={() => onReplace(material)} aria-label={`Thay tệp ${material.title}`} />
+              <Button
+                type="text"
+                icon={<Icon name="swap" />}
+                onClick={(event) => {
+                  event.currentTarget.blur()
+                  onReplace(material)
+                }}
+                aria-label={`Thay tệp ${material.title}`}
+              />
             </Tooltip>
           )}
           {onEdit && (
             <Tooltip title="Sửa tài liệu" trigger={['hover', 'focus']}>
-              <Button type="text" icon={<Icon name="edit" />} onClick={() => onEdit(material)} aria-label={`Sửa ${material.title}`} />
+              <Button
+                type="text"
+                icon={<Icon name="edit" />}
+                onClick={(event) => {
+                  event.currentTarget.blur()
+                  onEdit(material)
+                }}
+                aria-label={`Sửa ${material.title}`}
+              />
             </Tooltip>
           )}
           {onDelete && (
@@ -237,7 +255,10 @@ function MaterialRow({
                 type="text"
                 danger
                 icon={<Icon name="delete" />}
-                onClick={() => onDelete(material)}
+                onClick={(event) => {
+                  event.currentTarget.blur()
+                  onDelete(material)
+                }}
                 aria-label={`Xoá ${material.title}`}
               />
             </Tooltip>
