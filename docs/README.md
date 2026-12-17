@@ -2,7 +2,7 @@
 
 Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì với BE, đọc trực tiếp sau khi `git pull` repo Harmonia-Web. Nội dung các file viết bằng tiếng Anh để giữ nguyên tên API, mã lỗi và trích dẫn code; file này là bản tóm tắt tiếng Việt.
 
-- Cập nhật lần cuối: 2026-12-13, đối chiếu với Harmonia-BE `main@3d32604` (Web đã theo mọi thay đổi phá vỡ của BE từ `5c02ca9` đến `3d32604`, kể cả những thay đổi hành vi không ghi trong changelog). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
+- Cập nhật lần cuối: 2026-12-17, đối chiếu với Harmonia-BE `main@075a8e0` (Web đã theo mọi thay đổi phá vỡ của BE từ `5c02ca9` đến `075a8e0`, kể cả những thay đổi hành vi không ghi trong changelog). Thay đổi hợp đồng phía BE ghi ở `docs/api-changelog.md` của repo BE.
 - Cách đọc trích dẫn: `File.cs:12-20` là đường dẫn và số dòng trong code BE ở commit trên; `src/...` là code Web.
 - Web làm theo BE ở mọi chỗ BE đã quy định (trường, trạng thái, ai được làm gì, mã lỗi). Chỗ BE chưa có thì ghi là cần BE bổ sung, kèm quyết định tạm của owner.
 
@@ -25,7 +25,13 @@ Thư mục này giúp nhóm BE biết Web đang làm gì và cần bàn gì vớ
 
 ## Cần bàn với BE (các mục còn mở hoặc đang nối phía Web)
 
-Không còn mục nào chờ BE (đối chiếu `3d32604`, 2026-12-13).
+Không còn mục nào chờ BE (đối chiếu `075a8e0`, 2026-12-17). Owner quyết ngày 2026-12-17: **BE giờ chỉ sửa các tính năng đã có, Web không gửi thêm đề xuất mới**; `tbd-backlog.md` không thêm mục mới.
+
+Đợt 14–16/12 (`8e0dfb6`–`075a8e0`), Web đã theo (PR #368):
+
+- **Phân công:** bè hát và nhạc cụ khai và xếp được ở cả phần Cả Thánh lễ lẫn từng bài. Web làm mờ ca viên đã hát bè khác hoặc chơi nhạc cụ khác ở vị trí chồng nhau, có câu báo cho `ROSTER_ASSIGNMENT_VOCAL_CONFLICT` và `ROSTER_ASSIGNMENT_INSTRUMENT_CONFLICT`, cảnh báo "vừa đàn vừa hát" theo `hasRoleConflict`, tính số người của bài trừ người thực tế xếp cả lễ, và sắp ca viên theo tải như BE (một vị trí cả lễ tính bằng số bài đã duyệt). Nút "Chốt nhạc công" đổi thành "Chốt phần Cả Thánh lễ".
+- **Owner quyết thêm cho Web (2026-12-17):** bè có giới tính chỉ hiện ca viên cùng giới; người xếp cả lễ hiện tên ở từng bài có cùng kỹ năng.
+- **Luyện tập:** bản thu tối đa 100 MB (Mobile); nhận xét AI viết trung lập cho cả hai bên; độ phủ tính trên đoạn được giao, câu cảnh báo của Web đổi thành "phần được chấm".
 
 Đã xong ở `886a94d`–`3d32604`, Web đã nối: **B82**, **B84**–**B86**, **B89**–**B99**. Bốn màn hình mới của Web:
 
@@ -54,7 +60,6 @@ Các mục trước đó: B57, B72–B75, B77–B81, B83, B87, B88 đã xong và
 
 Các việc BE cần xem (không phải mục backlog, chi tiết ở cuối `tbd-backlog.md`):
 
-- Tài liệu lệch code: `docs/api.md:2265` và changelog 2026-12-13 ghi `KeyShift.amount` là "số cung", nhưng code tính theo **nửa cung** (`PracticeAudioScorer.Chords.cs:173-193`). Web làm theo code; nhờ BE sửa tài liệu.
 - Trước khi deploy `efb7e02` cần chạy migration thêm cột `PracticeAssignments.Kind`.
 - `POST api/event-participations/confirm-all` không kiểm tra sự kiện đã qua (có chủ ý, để demo). Owner quyết ngày 2026-12-04: giữ như vậy; Web vẫn hiện nút "Xác nhận hộ" sau lễ, kèm nhắc "chỉ nên dùng khi chạy thử". BE không cần đổi.
 - Quy ước giờ (owner 2026-12-04, chi tiết ở `api-conventions.md`): ngày + giờ của sự kiện là giờ giáo xứ, Web đọc là `+07:00` trước khi so với `DateTime` (giờ kết thúc buổi tập, hạn nộp bài).
@@ -62,7 +67,7 @@ Các việc BE cần xem (không phải mục backlog, chi tiết ở cuối `tb
 - Trên API đã deploy, ngày phụng vụ nào cũng còn `color = null`; cần Cha xứ đồng bộ lại năm 2026 thì Web mới hiện màu theo ngày.
 - Trích lời bằng AI: BE đã tăng thời gian chờ và ghi lỗi Gemini vào log (`e6cf8dd`); Web chưa thử lại trên API đã deploy.
 
-Owner đã chốt ngày 2026-10-27 (ghi ở `open-business-decisions.md`): giữ thứ tự gợi ý bài như BE; giữ cho khai bè S/A/T/B ở vai cả buổi lễ (sẽ thay bằng quyết định 2026-12-11 khi BE làm B84); đề nghị BE chặn phân công trùng giờ (B40, BE đã làm). Owner chốt thêm ngày 2026-12-11: thứ tự điền nhạc cụ → bè trầm → bè cao → đơn ca/đáp ca/điều phối, bè hát theo từng bài, xoay vòng giữa các bài và các lễ (B84–B86).
+Owner đã chốt ngày 2026-10-27 (ghi ở `open-business-decisions.md`): giữ thứ tự gợi ý bài như BE; giữ cho khai bè S/A/T/B ở vai cả buổi lễ (sẽ thay bằng quyết định 2026-12-11 khi BE làm B84); đề nghị BE chặn phân công trùng giờ (B40, BE đã làm). Owner chốt thêm ngày 2026-12-11: thứ tự điền nhạc cụ → bè trầm → bè cao → đơn ca/đáp ca/điều phối, bè hát theo từng bài, xoay vòng giữa các bài và các lễ (B84–B86). Phần "bè hát theo từng bài" đã được BE `075a8e0` thay: bè và nhạc cụ xếp được ở cả hai phần.
 
 - Đã xong ở `e86d351` và `5c02ca9` (2026-12-03 đến 04), Web đã nối hết:
   - B72 buổi tập phải kết thúc trước giờ lễ (`REHEARSAL_AFTER_EVENT`, cả khi dời lễ sớm hơn); B73 sửa buổi tập không dời giờ bắt đầu về quá khứ; B74 hủy được đề cử đang/đã đào tạo; B75 `hasOpenNomination`; B77 bài quá hạn sửa được tiêu đề; B78 họ tên bắt buộc; B79 tên người đề xuất danh sách bài; B57 `details.assignmentId` khi chốt lỗi.

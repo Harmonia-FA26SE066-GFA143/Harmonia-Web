@@ -49,8 +49,8 @@ export interface StaffingCardProps {
   /** Active lines of this song, or of the whole service. */
   assignments: RosterAssignment[]
   /**
-   * Active lines of the other tier: a member holds a skill either for the whole service or for songs, not both
-   * (ROSTER_ASSIGNMENT_DUPLICATE), so those members are shown but cannot be picked.
+   * Active lines of the other tier. A whole-service line overlaps every song (BE 075a8e0, RosterAssignmentPolicy.cs):
+   * the same skill there is ROSTER_ASSIGNMENT_DUPLICATE, another voice part or instrument a VOCAL / INSTRUMENT conflict.
    */
   otherLines: RosterAssignment[]
   /** All active lines in this Mass, used to list where a member already serves before confirming another assignment. */
@@ -59,10 +59,8 @@ export interface StaffingCardProps {
   songs: RosterSong[]
   /** Shortages of this song or of the whole service, computed by the backend. */
   shortages: RosterShortage[]
-  /** Song cards: whole-service people per skill; a song needing no more than these is covered. */
-  wholeServiceCounts?: Map<string, number>
   eligible: EligibleMember[]
-  /** Positions each member holds in the whole Mass, every song included. */
+  /** Each member's load in the whole Mass: one per song line, one per approved song for a whole-service line. */
   lineCounts: Map<string, number>
   skills: { id: string; name: string; categoryId?: string; gender?: Gender | null }[]
   /** Changes are closed (the Mass has begun, or the program is past, cancelled or another choir's): read-only. */
@@ -122,7 +120,6 @@ export function StaffingCard({
   allAssignments,
   songs,
   shortages,
-  wholeServiceCounts,
   eligible,
   lineCounts,
   skills,
@@ -159,16 +156,12 @@ export function StaffingCard({
     onDirtyChange?.(dirty)
     return () => onDirtyChange?.(false)
   }, [dirty, onDirtyChange])
-  // BE 2aaf868 / 782ba4c: instruments are declared and staffed for the whole service only; a song refuses a new one
-  // (PERSONNEL_REQUIREMENT_INSTRUMENT_WHOLE_SERVICE_ONLY) and an instrument line on a song
-  // (ROSTER_ASSIGNMENT_INSTRUMENT_WHOLE_SERVICE_ONLY). Rows saved on a song before the rule stay and keep their count.
-  // BE 886a94d turns it round for voice parts: per song only (PERSONNEL_REQUIREMENT_VOCAL_SONG_ONLY,
-  // ROSTER_ASSIGNMENT_VOCAL_SONG_ONLY). One kept for the whole Mass from before can only be taken off.
+  // BE 075a8e0: voice parts and instruments both go per song or for the whole service.
   const categoryOf = (skillId: string) => skills.find((skill) => skill.id === skillId)?.categoryId
-  const isInstrument = (skillId: string) => categoryOf(skillId) === instrumentSkillCategoryId
-  const isVoicePart = (skillId: string) => categoryOf(skillId) === vocalSkillCategoryId
-  const misplaced = (skillId: string) => (song ? isInstrument(skillId) : isVoicePart(skillId))
-  const freeSkills = skills.filter((skill) => !rows.some((row) => row.skillId === skill.id) && !misplaced(skill.id))
+  /** Singing and playing are the musical roles: one of each kind per member where two lines overlap. */
+  const kindOf = (skillId: string) =>
+    ({ [vocalSkillCategoryId]: 'vocal', [instrumentSkillCategoryId]: 'instrument' } as const)[categoryOf(skillId) ?? '']
+  const freeSkills = skills.filter((skill) => !rows.some((row) => row.skillId === skill.id))
   const change = (next: PersonnelRequirement[]) => setDraft(next)
   const failed = (fallback: string) => (error: Error) => message.error(rosterErrorMessage(error, fallback))
 
@@ -177,14 +170,17 @@ export function StaffingCard({
   const reasonsFor = (member: EligibleMember) =>
     [
       member.unsure && 'Chưa chắc',
-      linesHeld(member) ? `Đang giữ ${linesHeld(member)} vị trí` : 'Chưa giữ vị trí nào',
+      linesHeld(member) ? `Đang giữ ${linesHeld(member)} lượt bài` : 'Chưa giữ vị trí nào',
       member.rehearsals && member.rehearsals.held > 0 && `Đi tập ${member.rehearsals.attended}/${member.rehearsals.held}`,
       member.overduePractice && `${member.overduePractice} bài luyện quá hạn`,
     ]
       .filter(Boolean)
       .join(' · ')
-  /** The share, as members of other choirs or who joined later have other sessions to come to (BE 886a94d, B98). */
-  const attendance = ({ rehearsals }: EligibleMember) => (rehearsals?.held ? rehearsals.attended / rehearsals.held : 0)
+  /**
+   * The share, as members of other choirs or who joined later have other sessions to come to (BE 886a94d, B98). No session
+   * held yet, or no figures, is no absence: such a member ranks with full attendance, not below one who came to 1 of 3.
+   */
+  const attendance = ({ rehearsals }: EligibleMember) => (rehearsals?.held ? rehearsals.attended / rehearsals.held : 1)
   /** Best fit first; each criterion only breaks the ties of the ones before it, then the list keeps its order. */
   const byFit = (skillName: string) => (a: EligibleMember, b: EligibleMember) =>
     Number(b.skills.includes(skillName)) - Number(a.skills.includes(skillName)) ||
@@ -195,28 +191,34 @@ export function StaffingCard({
   // Members who answered Confirmed or Unsure, not on this position yet, best fit first (owner 2026-12-13). Since BE
   // 08e9a40 a member without it may be picked too, marked so (hasApprovedSkill = false on the line). Those holding it
   // in the other tier are listed last and disabled, so the Director sees why they cannot be picked.
-  const candidates = (row: Pick<PersonnelRequirement, 'skillId' | 'skillName'>): Candidate[] =>
-    eligible
-      .filter((member) => !linesOf(row.skillId).some((line) => line.memberId === member.memberId))
+  // A voice part with a gender lists members of that gender only (owner 2026-12-17); the backend refuses the others
+  // (MEMBER_SKILL_GENDER_MISMATCH / _REQUIRED, RosterService.cs:599-600).
+  const candidates = (row: Pick<PersonnelRequirement, 'skillId' | 'skillName'>): Candidate[] => {
+    const skillGender = skills.find((skill) => skill.id === row.skillId)?.gender
+    return eligible
+      // On a song, members already named above for the whole service are not offered again.
+      .filter((member) => ![...linesOf(row.skillId), ...wholeServiceLinesOf(row.skillId)].some((line) => line.memberId === member.memberId))
+      .filter((member) => !skillGender || member.gender === skillGender)
       .toSorted(byFit(row.skillName))
       .map((member) => {
         const elsewhere = otherLines.some((line) => line.skillId === row.skillId && line.memberId === member.memberId)
-        // One voice part per member in a song (BE 886a94d, ROSTER_ASSIGNMENT_DUPLICATE).
-        const otherPart =
-          isVoicePart(row.skillId) && [...assignments, ...otherLines].some((line) => line.memberId === member.memberId && isVoicePart(line.skillId))
-        const skillGender = skills.find((skill) => skill.id === row.skillId)?.gender
+        // Lines of this card and of the other tier all overlap this position (BE 075a8e0, RosterAssignmentPolicy.Conflict).
+        const kind = kindOf(row.skillId)
+        const overlapping = [...assignments, ...otherLines].filter((line) => line.memberId === member.memberId && line.skillId !== row.skillId)
+        const otherPart = kind && overlapping.some((line) => kindOf(line.skillId) === kind)
+        // Singing while playing may be picked by hand; the backend then marks both lines (hasRoleConflict).
+        const bothRoles = kind && overlapping.some((line) => kindOf(line.skillId) && kindOf(line.skillId) !== kind)
         let why: string | undefined
-        if (skillGender && !member.gender) why = 'chưa khai giới tính'
-        else if (skillGender && member.gender !== skillGender) why = 'khác giới với bè'
-        else if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
-        else if (elsewhere) why = song ? 'đã giữ cả Thánh lễ' : 'đang giữ ở bài hát, cần gỡ trước'
-        else if (otherPart) why = 'đã giữ bè khác trong bài này'
-        const unskilled = member.skills.includes(row.skillName) ? '' : ' · chưa duyệt kỹ năng này'
+        if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
+        else if (elsewhere) why = 'đang giữ ở bài hát, cần gỡ trước'
+        else if (otherPart) why = kind === 'vocal' ? 'đã hát bè khác cùng lúc' : 'đã chơi nhạc cụ khác cùng lúc'
+        const unskilled = `${member.skills.includes(row.skillName) ? '' : ' · chưa duyệt kỹ năng này'}${bothRoles ? ' · sẽ vừa đàn vừa hát' : ''}`
         const title = why ? `${member.fullName} (${why})` : `${member.fullName}${unskilled}`
         const reasons = why ? '' : reasonsFor(member)
         return { value: member.memberId, title, label: reasons ? `${title} · ${reasons}` : title, reasons, disabled: Boolean(why) }
       })
       .toSorted((a, b) => Number(a.disabled) - Number(b.disabled))
+  }
 
   const handleSave = () =>
     save.mutate(rows, {
@@ -363,7 +365,9 @@ export function StaffingCard({
     )
   }
 
-  const coveredByWholeService = (row: PersonnelRequirement) => wholeServiceCounts?.get(row.skillId) ?? 0
+  // Song cards: the members staffed for the whole service serve this song too (owner 2026-12-17: show them by name).
+  const wholeServiceLinesOf = (skillId: string) => (song ? otherLines.filter((line) => line.skillId === skillId) : [])
+  const coveredByWholeService = (row: PersonnelRequirement) => wholeServiceLinesOf(row.skillId).length
   const excessOf = (row: PersonnelRequirement) => {
     const assigned = linesOf(row.skillId).length
     if (assigned === 0) return 0
@@ -376,8 +380,8 @@ export function StaffingCard({
       title: 'Kỹ năng',
       width: 150,
       render: (_, row) => {
-        const assigned = linesOf(row.skillId).length
-        const isShort = assigned + coveredByWholeService(row) < row.requiredCount
+        const assigned = linesOf(row.skillId).length + coveredByWholeService(row)
+        const isShort = assigned < row.requiredCount
         const over = excessOf(row)
         const countClass = `hm-roster-count${isShort ? ' is-short' : over > 0 ? ' is-over' : ''}`
         return (
@@ -391,9 +395,6 @@ export function StaffingCard({
                 {assigned}/{row.requiredCount}
               </span>
             </Flex>
-            {coveredByWholeService(row) > 0 && (
-              <Typography.Text style={{ ...muted, fontSize: typography.metadata.fontSize }}>Cả Thánh lễ: {coveredByWholeService(row)} người</Typography.Text>
-            )}
           </Flex>
         )
       },
@@ -432,15 +433,23 @@ export function StaffingCard({
         const missing = shortage ? shortage.requiredCount - shortage.assignedCount : 0
         // A song asking more than the whole service has only needs the extra people.
         const gap = missing > 0 && (coveredByWholeService(row) > 0 ? `Cần thêm ${missing}` : `Thiếu ${missing}`)
-        // The backend counts no shortage on a misplaced voice part, which is not the same as being staffed.
-        const covered = isSaved && !shortage && !(isVoicePart(row.skillId) && !song)
+        const covered = isSaved && !shortage
         const over = excessOf(row)
         return (
           <Flex vertical gap={spacing.xs} align="stretch" style={{ minWidth: 0, width: '100%' }}>
+            {wholeServiceLinesOf(row.skillId).map((line) => (
+              <Tag
+                key={line.id}
+                title={`${line.memberName} đã được xếp ${voicePartName(line.skillName)} cho cả Thánh lễ. Đổi người ở phần Cả Thánh lễ.`}
+                style={{ marginInlineEnd: 0, alignSelf: 'flex-start', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}
+              >
+                {line.memberName} · cả Thánh lễ
+              </Tag>
+            ))}
             {linesOf(row.skillId).map((line) => {
               const label = line.note ? `${line.memberName} · ${line.note}` : line.memberName
               // 69c9d47: the member's choir rehearses at this time. A warning in words, never a block.
-              const rehearsing = `${line.hasRehearsalConflict ? ' (trùng buổi tập)' : ''}${line.hasApprovedSkill === false ? ' (chưa duyệt kỹ năng)' : ''}`
+              const rehearsing = `${line.hasRehearsalConflict ? ' (trùng buổi tập)' : ''}${line.hasApprovedSkill === false ? ' (chưa duyệt kỹ năng)' : ''}${line.hasRoleConflict ? ' (vừa đàn vừa hát)' : ''}`
               if (locked) {
                 return (
                   <Tag key={line.id} style={{ marginInlineEnd: 0, alignSelf: 'flex-start', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -459,7 +468,7 @@ export function StaffingCard({
                     getPopupContainer={SELECT_POPUP_PROPS.getPopupContainer}
                     menu={{
                       items: [
-                        ...(isVoicePart(line.skillId) && !song ? [] : [{ key: 'replace', label: 'Thay ca viên' }]),
+                        { key: 'replace', label: 'Thay ca viên' },
                         { key: 'note', label: line.note ? 'Sửa ghi chú vị trí' : 'Ghi chú vị trí' },
                         { key: 'remove', label: 'Gỡ khỏi vị trí', danger: true },
                       ],
@@ -501,6 +510,9 @@ export function StaffingCard({
                         )}
                         {line.hasApprovedSkill === false && (
                           <Typography.Text style={{ color: 'var(--hm-area-attention-ink)', fontWeight: 600 }}> · chưa duyệt kỹ năng</Typography.Text>
+                        )}
+                        {line.hasRoleConflict && (
+                          <Typography.Text style={{ color: 'var(--hm-area-attention-ink)', fontWeight: 600 }}> · vừa đàn vừa hát</Typography.Text>
                         )}
                       </span>
                       <Icon name="chevron-down" className="hm-dropdown-chevron" />
@@ -559,12 +571,7 @@ export function StaffingCard({
                   }}
                 >
                   {gap && <Typography.Text style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{gap}</Typography.Text>}
-                  {editable && isSaved && misplaced(row.skillId) && (
-                    <Typography.Text style={{ color: colors.textMuted }}>
-                      {song ? 'Nhạc cụ xếp người ở phần Cả Thánh lễ.' : 'Bè hát xếp theo từng bài. Gỡ ca viên rồi bỏ yêu cầu này.'}
-                    </Typography.Text>
-                  )}
-                  {editable && isSaved && !misplaced(row.skillId) && (
+                  {editable && isSaved && (
                     <span title={addPlaceholder} style={{ width: '100%', minWidth: 0 }}>
                       <Select
                         {...SELECT_POPUP_PROPS}

@@ -90,3 +90,10 @@ When implementation depends on something neither the BE nor an owner decision se
 - **Members offered for a roster line** are ranked by the Web (`business/roster.md`).
 - **Automatic practice score:** a warning when the recording matches too little of the reference; the fixes to the score itself are asked of the BE (B89 to B95).
 - **Rehearsal clash:** the form warns while the time is being picked; the BE still decides (B96, B97).
+
+## Owner decisions 2026-12-17
+
+- **No new requests to the BE:** the BE now only fixes the features that exist; `tbd-backlog.md` takes no new row.
+- **Roster, voice parts with a gender:** only members of that gender are offered; members without a gender are not listed.
+- **Roster, whole-service members on songs:** a member staffed for the whole service is named on each song needing that skill, counted there, and changed in the whole-service part only.
+- Superseded by BE `075a8e0`: "Voice parts per song" of 2026-12-11; voice parts and instruments now go in both tiers (`business/roster.md`).

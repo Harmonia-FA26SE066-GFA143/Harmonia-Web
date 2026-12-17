@@ -1,6 +1,6 @@
 # Service Roster
 
-Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-27 at `main@d1ca63e`, 2026-10-31 at `main@d394db4` , 2026-11-01 at `main@90af733` 2026-11-16 at `main@69c9d47` and 2026-11-25 at `main@1040339` (member drop-out), and 2026-12-03 at `main@48b3a5d`, and 2026-12-11 at `main@3df4043` and `main@822b0d7`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
+Cleaned 2026-10-20 against Harmonia-BE `main@a6af23e`; re-checked 2026-10-25 at `main@42e604e`, 2026-10-26 at `main@43dfe31`, 2026-10-27 at `main@d1ca63e`, 2026-10-31 at `main@d394db4` , 2026-11-01 at `main@90af733` 2026-11-16 at `main@69c9d47` and 2026-11-25 at `main@1040339` (member drop-out), and 2026-12-03 at `main@48b3a5d`, and 2026-12-11 at `main@3df4043` and `main@822b0d7`, and 2026-12-17 at `main@075a8e0`. Where the BE covers a behavior it decides (owner decision 2026-10-07); owner decisions stay only where the BE says nothing.
 
 ## EXPLICIT — Report 1 §2, FE-35–FE-40
 
@@ -84,3 +84,13 @@ Decided 2026-10-27 (`open-business-decisions.md`): vocal-part counts and warning
 - **Mandatory voice parts of a song are copied** to its requirements when the song list is saved (B84), as the owner asked on 2026-12-11.
 - **Suggestions** fill the slots together by tier (instruments, low voices, high voices, the rest), balancing the load and rotating (`RosterMatchingSolver.cs`, B85, B86). Request and answer unchanged.
 - **Priority of a skill (`bf904ac`)**: the Admin may move a skill to tier 2, 3 or 4; instruments are always first (`RosterService.cs:884-897`).
+
+## Re-checked at BE `main@075a8e0` (2026-12-17)
+
+- **Both tiers for voice parts and instruments** (BE changelog 2026-12-15), superseding "Instruments for the whole service only" (`3df4043`) and "Voice parts per song only" (`886a94d`) above. New songs keep their library needs per song, voice parts and instruments (`SongListRepository.cs:95-108`).
+- **Overlap**: two lines of one member overlap in one song, or when one is for the whole service. Same skill: 409 `ROSTER_ASSIGNMENT_DUPLICATE`; another voice part: `ROSTER_ASSIGNMENT_VOCAL_CONFLICT`; another instrument: `ROSTER_ASSIGNMENT_INSTRUMENT_CONFLICT`; on add, replace and finalization, with `details.assignmentId` at finalization (`RosterAssignmentPolicy.cs:14-21`, `RosterService.cs:213, 583`). Web: the member is disabled with the reason.
+- **Singing while playing** is allowed by hand, never suggested; both lines carry `hasRoleConflict` (`RosterAssignmentPolicy.cs:24-30`, `RosterService.cs:669`). Web: "sẽ vừa đàn vừa hát" in the list, "vừa đàn vừa hát" on the line.
+- **A song's shortage** is its need less the members actually staffed for the whole service with that skill (`RosterService.cs:367-373`). Superseded: "Counted on the whole-service requirement" in the BE contract above.
+- **Load** in suggestions: a whole-service line weighs the number of approved songs, a song line one (`RosterService.cs:832, 858`). The Web ranks the members it offers by the same load ("Đang giữ N lượt bài").
+- **Whole-service finalization** needs at least one whole-service requirement, voice parts included (`RosterService.cs:218`). Web button: "Chốt phần Cả Thánh lễ".
+- **Owner decisions 2026-12-17 (Web only):** a voice part with a gender lists only members of that gender, those without a gender left out (the BE refuses them, `MEMBER_SKILL_GENDER_MISMATCH` / `_REQUIRED`); members staffed for the whole service are named on every song needing that skill, counted there, and changed only in the whole-service part. Superseded: "such members are listed disabled" in the `3df4043` section.

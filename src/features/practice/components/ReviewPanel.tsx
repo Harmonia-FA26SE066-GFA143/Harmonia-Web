@@ -67,7 +67,8 @@ function scoreWarnings({ coveragePercent, isTrackVoicePartUnknown, matchedTrackN
   const shift = issues.find(({ kind }) => kind === 'KeyShift')?.amount
   return [
     coveragePercent < minCoveragePercent &&
-      `Bản thu chỉ khớp ${coveragePercent}% bài mẫu nên điểm thấp. Hãy nghe trực tiếp, nhất là khi bài chỉ giao một đoạn.`,
+      // Of the assigned passage when there is one: the backend scores only its notes (PracticeAudioScorer.cs:146-155).
+      `Bản thu chỉ khớp ${coveragePercent}% phần được chấm nên điểm thấp. Hãy nghe trực tiếp.`,
     isTrackVoicePartUnknown && 'Chưa xác định được bè trong bản nhạc, nên điểm có thể không theo đúng bè của ca viên.',
     matchedTrackName && `Có vẻ ca viên đang hát theo bè ${partName(matchedTrackName) ?? 'khác'}, không phải bè ${trackName}.`,
     shift && `Cả bản thu ${shift > 0 ? 'cao' : 'thấp'} hơn bản mẫu ${decimal(Math.abs(shift))} nửa cung. Điểm không bị trừ vì lệch tông.`,

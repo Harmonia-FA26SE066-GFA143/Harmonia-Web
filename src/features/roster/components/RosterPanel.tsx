@@ -15,7 +15,6 @@ import {
   useSongRequirements,
   useSuggestRoster,
 } from '../hooks/useRoster'
-import { vocalSkillCategoryId } from '@/features/system-categories'
 import { ApiError } from '@/lib/api/errors'
 import { AnimatedSwap } from '@/shared/motion'
 import { rosterErrorMessage } from '../rosterErrors'
@@ -185,15 +184,14 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     }
     return `Đã xếp ${lines.length} lượt (${songLines.length > 0 ? 'theo bài' : 'cả lễ'})`
   })()
+  // The load the backend balances (BE 075a8e0, RosterService.FillByRules): a whole-service line serves every approved song.
+  const wholeServiceWeight = Math.max(1, approved ? songs.length : 0)
   const lineCounts = new Map<string, number>()
-  for (const line of lines) lineCounts.set(line.memberId, (lineCounts.get(line.memberId) ?? 0) + 1)
-  // BE 886a94d: voice parts are staffed per song. One kept for the whole Mass from before covers no song and stops the
-  // suggestion and the finalization until it is taken off.
-  const isVoicePart = (skillId: string) => skills.find((skill) => skill.id === skillId)?.categoryId === vocalSkillCategoryId
-  const wholeServiceRoles = (wholeService.data ?? []).filter((row) => !isVoicePart(row.skillId))
-  const misplacedVoiceLines = wholeServiceLines.filter((line) => isVoicePart(line.skillId))
-  const misplacedVoiceParts = wholeServiceRoles.length < (wholeService.data?.length ?? 0) || misplacedVoiceLines.length > 0
-  const wholeServiceCounts = new Map(wholeServiceRoles.map((row) => [row.skillId, row.requiredCount]))
+  for (const line of lines) {
+    const weight = line.songListItemId === null ? wholeServiceWeight : 1
+    lineCounts.set(line.memberId, (lineCounts.get(line.memberId) ?? 0) + weight)
+  }
+  const wholeServiceRoles = wholeService.data ?? []
   // Before the full finalization only the whole-service lines may be announced.
   const announceable = uniqueMembers(locked ? lines : wholeServiceLines, songs)
   const unnotified = announceable.filter((member) => !member.notified)
@@ -214,7 +212,7 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     lines.some((line) => line.source === 'suggested')
       ? modal.confirm({
           title: 'Gợi ý lại phân công?',
-          content: 'Các dòng gợi ý trước sẽ được thay bằng gợi ý mới; các dòng bạn tự thêm và các dòng nhạc công đã chốt được giữ nguyên.',
+          content: 'Các dòng gợi ý trước sẽ được thay bằng gợi ý mới; các dòng bạn tự thêm và các dòng Cả Thánh lễ đã chốt được giữ nguyên.',
           okText: 'Gợi ý lại',
           cancelText: CANCEL_LABEL,
           onOk: runSuggestion,
@@ -250,15 +248,15 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
     if (!current) return
     const short = shortages.data.filter((item) => item.songListItemId === null).length
     modal.confirm({
-      title: 'Chốt nhạc công?',
-      content: `${short ? `Cả Thánh lễ còn ${short} vị trí thiếu người. ` : ''}Sau khi chốt, bạn gửi được thông báo cho nhạc công ngay, trước khi danh sách bài được duyệt. Vị trí cho cả Thánh lễ vẫn sửa được tới trước giờ lễ; gợi ý lại không đổi các vị trí đã chốt.`,
-      okText: 'Chốt nhạc công',
+      title: 'Chốt phần Cả Thánh lễ?',
+      content: `${short ? `Cả Thánh lễ còn ${short} vị trí thiếu người. ` : ''}Sau khi chốt, bạn gửi được thông báo cho người phục vụ cả Thánh lễ ngay, trước khi danh sách bài được duyệt. Vị trí cho cả Thánh lễ vẫn sửa được tới trước giờ lễ; gợi ý lại không đổi các vị trí đã chốt.`,
+      okText: 'Chốt phần Cả Thánh lễ',
       cancelText: CANCEL_LABEL,
       onOk: () =>
         finalizeWholeService
           .mutateAsync(current.id)
-          .then(() => message.success('Đã chốt nhạc công.'))
-          .catch(finalizeFailed('Không thể chốt nhạc công. Vui lòng thử lại.')),
+          .then(() => message.success('Đã chốt phần Cả Thánh lễ.'))
+          .catch(finalizeFailed('Không thể chốt phần Cả Thánh lễ. Vui lòng thử lại.')),
     })
   }
 
@@ -327,11 +325,11 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
           onClick={handleFinalizeWholeService}
           disabled={!current || readOnly || locked || wholeServiceLocked || wholeServiceLines.length === 0}
         >
-          Chốt nhạc công
+          Chốt phần Cả Thánh lễ
         </Button>
       )}
       <Tooltip
-        title={locked || wholeServiceLocked ? undefined : 'Chốt phân công (hoặc chốt nhạc công) trước khi gửi thông báo.'}
+        title={locked || wholeServiceLocked ? undefined : 'Chốt phân công (hoặc chốt phần Cả Thánh lễ) trước khi gửi thông báo.'}
         trigger={['hover', 'focus']}
       >
         <Button
@@ -432,16 +430,6 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         </Flex>
       )}
       {children}
-      {misplacedVoiceParts && !editLocked && (
-        <Alert
-          type="warning"
-          showIcon
-          title="Bè hát nay xếp theo từng bài, không giữ cho cả Thánh lễ."
-          description={`Ở phần Cả Thánh lễ, hãy gỡ ca viên khỏi bè hát, bỏ yêu cầu đó rồi lưu; sau đó khai bè ở từng bài.${
-            misplacedVoiceLines.length > 0 ? ' Chưa gỡ ca viên thì chưa chốt phân công được.' : ''
-          }`}
-        />
-      )}
       {locked && (
         <Alert
           type="success"
@@ -470,8 +458,8 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
         <Alert
           type="info"
           showIcon
-          title={`Đã chốt nhạc công lúc ${formatDateTime(current.wholeServiceFinalizedAt)}.`}
-          description="Gửi thông báo được cho nhạc công ngay. Vị trí cho cả Thánh lễ và phần theo bài vẫn sửa được tới trước giờ lễ."
+          title={`Đã chốt phần Cả Thánh lễ lúc ${formatDateTime(current.wholeServiceFinalizedAt)}.`}
+          description="Gửi thông báo được cho người phục vụ cả Thánh lễ ngay. Vị trí cho cả Thánh lễ và phần theo bài vẫn sửa được tới trước giờ lễ."
         />
       )}
       <AnimatedSwap swapKey={`${scope}:${pickedSong?.id ?? 'service'}`} direction="up">
@@ -500,7 +488,6 @@ export function RosterPanel({ programId, approved, songs, songListNotice, eligib
               allAssignments={lines}
               songs={songs}
               shortages={shortages.data.filter((item) => item.songListItemId === pickedSong.id)}
-              wholeServiceCounts={wholeServiceCounts}
               eligible={eligible}
               lineCounts={lineCounts}
               skills={skills}
