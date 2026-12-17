@@ -1,7 +1,7 @@
 import { Alert, App, Button, Checkbox, DatePicker, Flex, Input, Select, TimePicker, type RefSelectProps } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useRef, useState, type Ref } from 'react'
-import { choirNotServingMessage, isPlanningDirector, useChoirs, useEventChoirs } from '@/features/choirs'
+import { choirNotServingMessage, isPlanningDirector, useChoirs, useEventChoirs, useEventChoirsOf } from '@/features/choirs'
 import { formatProgramDate, type LiturgicalProgram } from '@/features/liturgical-programs'
 import { useSongs } from '@/features/music-library'
 import { useCatalogOptions } from '@/features/system-categories'
@@ -258,16 +258,15 @@ function ClashNotice({ rehearsal }: Readonly<{ rehearsal?: Rehearsal }>) {
     start && end && !unchanged
       ? (around.data?.items ?? []).filter((item) => item.id !== rehearsal?.id && start.isBefore(item.endAt) && end.isAfter(item.startAt))
       : []
-  // ponytail: only the first joint session at that time is looked at; check each if two can ever overlap again.
-  const joint = overlapping.find((item) => item.isJoint)
+  // Every joint session at that time, as RehearsalRepository.GetChoirConflictsAsync checks each.
+  const joints = overlapping.filter((item) => item.isJoint)
   const choirs = useChoirs()
   const gathered = useEventChoirs(isJoint ? eventId : undefined)
-  const jointServing = useEventChoirs(joint?.eventId)
+  const jointServing = useEventChoirsOf(joints.map((item) => item.eventId))
   const choirIds = isJoint ? (gathered.data ?? []).map((choir) => choir.choirId) : [ownChoirId]
 
   const own = overlapping.find((item) => item.choirId && choirIds.includes(item.choirId))
-  const jointClashes = jointServing.data?.some((choir) => choirIds.includes(choir.choirId))
-  const clash = own ?? (jointClashes ? joint : undefined)
+  const clash = own ?? joints.find((_, index) => jointServing[index]?.some((choir) => choirIds.includes(choir.choirId)))
   if (!clash) return null
   const choirName = choirs.data?.find((choir) => choir.id === clash.choirId)?.name ?? 'Ca đoàn'
   return (

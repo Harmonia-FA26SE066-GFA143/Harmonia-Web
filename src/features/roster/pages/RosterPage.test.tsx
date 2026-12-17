@@ -99,11 +99,11 @@ beforeEach(() => {
     asked('m5', 'Phêrô Lê Minh Tâm', 'unsure'),
   ])
   vi.spyOn(membersApi, 'listAllChoirMembers').mockResolvedValue([
-    { id: 'm1', fullName: 'Giuse Vũ Đình Khôi', skills: ['Tenor'] },
-    { id: 'm2', fullName: 'Giuse Nguyễn Hoàng Long', skills: ['Tenor'] },
-    { id: 'm3', fullName: 'Vinhsơn Nguyễn Văn Hưng', skills: ['Tenor'] },
-    { id: 'm4', fullName: 'Simon Phan Văn Đức', skills: ['Bass', 'Organ'] },
-    { id: 'm5', fullName: 'Phêrô Lê Minh Tâm', skills: ['Tenor'] },
+    { id: 'm1', fullName: 'Giuse Vũ Đình Khôi', skills: ['Tenor'], skillIds: ['k-tenor'] },
+    { id: 'm2', fullName: 'Giuse Nguyễn Hoàng Long', skills: ['Tenor'], skillIds: ['k-tenor'] },
+    { id: 'm3', fullName: 'Vinhsơn Nguyễn Văn Hưng', skills: ['Tenor'], skillIds: ['k-tenor'] },
+    { id: 'm4', fullName: 'Simon Phan Văn Đức', skills: ['Bass', 'Organ'], skillIds: ['k-bass', 'k-organ'] },
+    { id: 'm5', fullName: 'Phêrô Lê Minh Tâm', skills: ['Tenor'], skillIds: ['k-tenor'] },
   ])
   vi.spyOn(practiceApi, 'listPreparationProgress').mockResolvedValue([])
 })
@@ -298,9 +298,9 @@ describe('RosterPage', () => {
   it('lists only members of the gender of a voice part (BE 136d692, owner 2026-12-17)', async () => {
     vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([{ id: 'k-tenor', name: 'Tenor', gender: 'Male' }])
     vi.spyOn(membersApi, 'listAllChoirMembers').mockResolvedValue([
-      { id: 'm2', fullName: 'Giuse Nguyễn Hoàng Long', skills: ['Tenor'], gender: 'Male' },
-      { id: 'm5', fullName: 'Maria Lê Minh Tâm', skills: ['Tenor'], gender: 'Female' },
-      { id: 'm4', fullName: 'Simon Phan Văn Đức', skills: ['Tenor'] },
+      { id: 'm2', fullName: 'Giuse Nguyễn Hoàng Long', skills: ['Tenor'], skillIds: ['k-tenor'], gender: 'Male' },
+      { id: 'm5', fullName: 'Maria Lê Minh Tâm', skills: ['Tenor'], skillIds: ['k-tenor'], gender: 'Female' },
+      { id: 'm4', fullName: 'Simon Phan Văn Đức', skills: ['Tenor'], skillIds: ['k-tenor'] },
     ])
     vi.spyOn(participationApi, 'getParticipation').mockResolvedValue(
       ['m2', 'm5', 'm4'].map((memberId) => ({ id: `ep-${memberId}`, memberId, fullName: memberId, requestedAt: '2026-09-27T02:30:00Z', response: 'confirmed' as const })),
@@ -372,6 +372,31 @@ describe('RosterPage', () => {
     })
   })
 
+  it('compares approved skills by id, as two skills may share a name (RosterAssignmentProfile.cs:15)', async () => {
+    vi.spyOn(membersApi, 'listAllChoirMembers').mockResolvedValue([
+      { id: 'm2', fullName: 'Giuse Nguyễn Hoàng Long', skills: ['Tenor'], skillIds: ['k-tenor-old'] },
+    ])
+    withRoster(roster)
+    renderRoster()
+    await showSongs()
+    fireEvent.mouseDown(await screen.findByRole('combobox', { name: 'Thêm ca viên cho Tenor' }))
+    expect(await screen.findByTitle('Giuse Nguyễn Hoàng Long · chưa duyệt kỹ năng này')).toBeInTheDocument()
+  })
+
+  it('counts a member once on a song when two whole-service voice parts of theirs overlap from before the rule', async () => {
+    vi.spyOn(categoriesApi, 'listLookup').mockResolvedValue([
+      { id: 'k-tenor', name: 'Tenor', categoryId: vocalSkillCategoryId },
+      { id: 'k-bass', name: 'Bass', categoryId: vocalSkillCategoryId },
+    ])
+    const whole = { ...roster.assignments[0], memberId: 'm4', memberName: 'Simon Phan Văn Đức', songListItemId: null }
+    withRoster({ ...roster, assignments: [...roster.assignments, { ...whole, id: 'w1', skillId: 'k-bass', skillName: 'Bass' }, { ...whole, id: 'w2' }] })
+    renderRoster()
+    await showSongs()
+    // Bass comes first by name, so the Tenor line from before does not fill the song, as the backend counts it.
+    expect(await screen.findByLabelText('Đã có 1 trên 2 người')).toBeInTheDocument()
+    expect(screen.queryByText('Simon Phan Văn Đức · cả Thánh lễ')).toBeNull()
+  })
+
   describe('candidate order', () => {
     const choir = (choirId: string) => ({ choirId, name: choirId, isActive: true, isLead: choirId === 'c1' })
     const progress = (memberId: string, rehearsalsAttended: number, assignmentsOverdue = 0) => ({
@@ -388,7 +413,7 @@ describe('RosterPage', () => {
 
     beforeEach(() => {
       vi.spyOn(membersApi, 'listAllChoirMembers').mockResolvedValue(
-        people.map((id) => ({ id, fullName: id, skills: id === 'unskilled' ? [] : ['Tenor'] })),
+        people.map((id) => ({ id, fullName: id, skills: id === 'unskilled' ? [] : ['Tenor'], skillIds: id === 'unskilled' ? [] : ['k-tenor'] })),
       )
       vi.spyOn(participationApi, 'getParticipation').mockResolvedValue(
         people.map((memberId) => ({

@@ -40,6 +40,7 @@ const toChoirMember = (dto: MemberProfileSummaryDto): ChoirMember => ({
   choirs: dto.choirs ?? [],
   fullName: dto.fullName,
   skills: skillNames(dto),
+  skillIds: dto.approvedSkills.map((skill) => skill.skillId),
   roleName: dto.roleName,
   gender: dto.gender ?? undefined,
 })

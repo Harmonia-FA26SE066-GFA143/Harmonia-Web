@@ -47,7 +47,7 @@ export function RosterPage() {
   // Members who answered Confirmed or Unsure can be assigned (ServiceRosterRepository); skills from their profiles.
   const eligible = useMemo(() => {
     const progressOf = new Map((progress.data ?? []).map((row) => [row.memberId, row]))
-    const skillsOf = new Map((members.data ?? []).map((member) => [member.id, member.skills]))
+    const skillsOf = new Map((members.data ?? []).map((member) => [member.id, member.skillIds ?? []]))
     const genderOf = new Map((members.data ?? []).map((member) => [member.id, member.gender]))
     return (participation.data ?? [])
       .filter((request) => request.response === 'confirmed' || request.response === 'unsure')
@@ -57,7 +57,7 @@ export function RosterPage() {
           memberId,
           fullName,
           hasTimeConflict,
-          skills: skillsOf.get(memberId) ?? [],
+          skillIds: skillsOf.get(memberId) ?? [],
           gender: genderOf.get(memberId),
           unsure: response === 'unsure',
           rehearsals: row ? { held: row.rehearsalsHeld, attended: row.rehearsalsAttended } : undefined,

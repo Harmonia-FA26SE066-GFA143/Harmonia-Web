@@ -182,8 +182,8 @@ export function StaffingCard({
    */
   const attendance = ({ rehearsals }: EligibleMember) => (rehearsals?.held ? rehearsals.attended / rehearsals.held : 1)
   /** Best fit first; each criterion only breaks the ties of the ones before it, then the list keeps its order. */
-  const byFit = (skillName: string) => (a: EligibleMember, b: EligibleMember) =>
-    Number(b.skills.includes(skillName)) - Number(a.skills.includes(skillName)) ||
+  const byFit = (skillId: string) => (a: EligibleMember, b: EligibleMember) =>
+    Number(b.skillIds.includes(skillId)) - Number(a.skillIds.includes(skillId)) ||
     Number(a.unsure ?? false) - Number(b.unsure ?? false) ||
     linesHeld(a) - linesHeld(b) ||
     attendance(b) - attendance(a) ||
@@ -199,7 +199,7 @@ export function StaffingCard({
       // On a song, members already named above for the whole service are not offered again.
       .filter((member) => ![...linesOf(row.skillId), ...wholeServiceLinesOf(row.skillId)].some((line) => line.memberId === member.memberId))
       .filter((member) => !skillGender || member.gender === skillGender)
-      .toSorted(byFit(row.skillName))
+      .toSorted(byFit(row.skillId))
       .map((member) => {
         const elsewhere = otherLines.some((line) => line.skillId === row.skillId && line.memberId === member.memberId)
         // Lines of this card and of the other tier all overlap this position (BE 075a8e0, RosterAssignmentPolicy.Conflict).
@@ -212,7 +212,7 @@ export function StaffingCard({
         if (member.hasTimeConflict) why = 'trùng giờ lễ khác'
         else if (elsewhere) why = 'đang giữ ở bài hát, cần gỡ trước'
         else if (otherPart) why = kind === 'vocal' ? 'đã hát bè khác cùng lúc' : 'đã chơi nhạc cụ khác cùng lúc'
-        const unskilled = `${member.skills.includes(row.skillName) ? '' : ' · chưa duyệt kỹ năng này'}${bothRoles ? ' · sẽ vừa đàn vừa hát' : ''}`
+        const unskilled = `${member.skillIds.includes(row.skillId) ? '' : ' · chưa duyệt kỹ năng này'}${bothRoles ? ' · sẽ vừa đàn vừa hát' : ''}`
         const title = why ? `${member.fullName} (${why})` : `${member.fullName}${unskilled}`
         const reasons = why ? '' : reasonsFor(member)
         return { value: member.memberId, title, label: reasons ? `${title} · ${reasons}` : title, reasons, disabled: Boolean(why) }
@@ -366,7 +366,19 @@ export function StaffingCard({
   }
 
   // Song cards: the members staffed for the whole service serve this song too (owner 2026-12-17: show them by name).
-  const wholeServiceLinesOf = (skillId: string) => (song ? otherLines.filter((line) => line.skillId === skillId) : [])
+  // As the backend counts them (RosterService.CountedAssignments): a member's overlapping lines once, in skill-name
+  // order, so a second voice part or instrument kept from before the rule does not fill this song.
+  const countedWholeService = (() => {
+    const kept: RosterAssignment[] = []
+    for (const line of otherLines.toSorted((a, b) => (a.skillName < b.skillName ? -1 : a.skillName > b.skillName ? 1 : 0))) {
+      const overlaps = kept.some(
+        (other) => other.memberId === line.memberId && (other.skillId === line.skillId || (kindOf(other.skillId) !== undefined && kindOf(other.skillId) === kindOf(line.skillId))),
+      )
+      if (!overlaps) kept.push(line)
+    }
+    return kept
+  })()
+  const wholeServiceLinesOf = (skillId: string) => (song ? countedWholeService.filter((line) => line.skillId === skillId) : [])
   const coveredByWholeService = (row: PersonnelRequirement) => wholeServiceLinesOf(row.skillId).length
   const excessOf = (row: PersonnelRequirement) => {
     const assigned = linesOf(row.skillId).length
