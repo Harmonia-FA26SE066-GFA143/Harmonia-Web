@@ -151,6 +151,11 @@ export async function getMaterialPlayback(materialId: string): Promise<MaterialP
   return { playback, notes }
 }
 
+/** A fresh signed link to the audio rendered from a MIDI file, without its note data. */
+export async function getPlaybackAudioUrl(materialId: string): Promise<string> {
+  return (await apiRequest<PlaybackDto>(`/api/music-materials/${materialId}/playback`)).audioUrl
+}
+
 /** Fresh signed links of one revision of a score; call again rather than keeping them. */
 export function getInteractiveScore(materialId: string): Promise<InteractiveScore> {
   return apiRequest<InteractiveScore>(`/api/music-materials/${materialId}/score`)

@@ -8,7 +8,7 @@ import { CardTitle, EmptyState, ErrorState, Icon, SectionSkeleton, SELECT_POPUP_
 import { colors, spacing, typography } from '@/styles/tokens'
 import '../practice-motion.css'
 import { useMeasureStatistics } from '../hooks/usePractice'
-import { useReferencePlayer } from '../hooks/useReferencePlayer'
+import { referenceAudioUrl, useReferencePlayer } from '../hooks/useReferencePlayer'
 import { passageText, type MeasureStatistic, type MeasureStatistics } from '../types'
 import { issuesText, measureText, percent, shareSteps, stepOf, weakPassages, type WeakPassage } from '../weakPassages'
 import { NoteStrip } from './NoteStrip'
@@ -80,7 +80,7 @@ interface WeakPassagesResultProps {
 
 function WeakPassagesResult({ score, skillId, statistics, outline, outlineFailed, view, onView }: Readonly<WeakPassagesResultProps>) {
   const { measures, minimumMemberCount: minimum } = statistics
-  const player = useReferencePlayer(score.id, score.fileRevision)
+  const player = useReferencePlayer(() => referenceAudioUrl(score, score.fileRevision))
   const weak = useMemo(() => weakPassages(measures), [measures])
   const notes = useMemo(() => {
     const partIds = (score.trackVoiceParts ?? []).filter((part) => part.skillId === skillId).map(({ partId }) => partId)

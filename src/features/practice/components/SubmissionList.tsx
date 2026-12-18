@@ -1,16 +1,17 @@
-import { Card, Flex, Segmented } from 'antd'
+import { Card, Flex, Select } from 'antd'
 import { useState } from 'react'
 import { AnimatedSwap } from '@/shared/motion'
-import { EmptyState, ErrorState, SectionSkeleton } from '@/shared/ui'
-import { spacing } from '@/styles/tokens'
+import { useSongTitles } from '@/features/music-library'
+import { EmptyState, ErrorState, SectionSkeleton, SELECT_POPUP_PROPS } from '@/shared/ui'
+import { colors, spacing, typography } from '@/styles/tokens'
 import '../practice-motion.css'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import type { PracticeFilters } from '../api/practiceApi'
-import { useSubmissions } from '../hooks/usePractice'
+import { useAllAssignments, useSubmissions } from '../hooks/usePractice'
 import { PracticeFilterFields } from './PracticeFilterFields'
-import { practiceStatusLabels, practiceStatuses, type PracticeStatus } from '../types'
+import { passageText, practiceStatusLabels, practiceStatuses, type PracticeStatus, type PracticeSubmission } from '../types'
 import { ReviewPanel } from './ReviewPanel'
-import { SubmissionTable } from './SubmissionTable'
+import { SubmissionTable, type SongLabel } from './SubmissionTable'
 
 const pageSize = 20
 
@@ -43,8 +44,27 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
   })
   const total = submissions.data?.totalCount ?? 0
   const items = submissions.data?.items ?? []
+  // A submission carries its assignment only: the song and the passage come from the assignment (cached once).
+  const assignments = useAllAssignments()
+  const assignmentOf = (submission?: Pick<PracticeSubmission, 'assignmentId'>) =>
+    submission ? assignments.data?.items.find((assignment) => assignment.id === submission.assignmentId) : undefined
+  const songTitles = useSongTitles(items.flatMap((item) => assignmentOf(item)?.songId ?? []))
+  const songOf = (submission: PracticeSubmission): SongLabel => {
+    if (assignments.isPending) return { text: 'Đang tải bài hát…', known: false }
+    const assignment = assignmentOf(submission)
+    // Not among the director's assignments, or the list failed: the song cannot be told.
+    if (!assignment) return { text: 'Không đọc được bài hát', known: false }
+    if (!assignment.songId) return { text: 'Chưa gắn bài hát', known: false }
+    const title = songTitles.get(assignment.songId)
+    if (title === undefined) return { text: 'Đang tải bài hát…', known: false }
+    if (title === null) return { text: 'Không đọc được tên bài hát', known: false }
+    const passage = passageText(assignment)
+    return { text: passage ? `${title} · ${passage}` : title, known: true }
+  }
   // The panel shows the picked submission, else the first of the queue.
   const shown = open && items.some((item) => item.id === open.id) ? open : items[0] && { id: items[0].id }
+  const shownItem = items.find((item) => item.id === shown?.id)
+  const filterId = assignmentId ? `submissions-${assignmentId}` : 'submissions'
   // After a decision the next one in the queue is picked; the reloaded queue may no longer hold the one just decided.
   const pickNext = () => {
     const index = items.findIndex((item) => item.id === shown?.id)
@@ -54,21 +74,27 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
 
   return (
     <Flex vertical gap={spacing.md}>
-      <Segmented<PracticeStatus | 'all'>
-        aria-label="Lọc bản thu theo trạng thái"
-        value={status}
-        onChange={(value) => {
-          setStatus(value)
-          setPage(1)
-        }}
-        options={[
-          ...practiceStatuses.map((value) => ({ value, label: practiceStatusLabels[value] })),
-          { value: 'all', label: 'Tất cả' },
-        ]}
-        style={{ alignSelf: 'flex-start', maxWidth: '100%', overflowX: 'auto' }}
-      />
-      <PracticeFilterFields
-        id={assignmentId ? `submissions-${assignmentId}` : 'submissions'}
+      <Flex gap={spacing.md} wrap align="flex-end">
+        <Flex vertical gap={4} style={{ width: 200, maxWidth: '100%' }}>
+          <label htmlFor={`${filterId}-status`} style={{ fontSize: typography.metadata.fontSize, color: colors.textMuted }}>
+            Trạng thái
+          </label>
+          <Select<PracticeStatus | 'all'>
+            {...SELECT_POPUP_PROPS}
+            id={`${filterId}-status`}
+            value={status}
+            onChange={(value) => {
+              setStatus(value)
+              setPage(1)
+            }}
+            options={[
+              ...practiceStatuses.map((value) => ({ value, label: practiceStatusLabels[value] })),
+              { value: 'all', label: 'Tất cả' },
+            ]}
+          />
+        </Flex>
+        <PracticeFilterFields
+        id={filterId}
         keywordLabel="Tên ca viên nộp"
         scoped={!assignmentId}
         value={filters}
@@ -76,7 +102,8 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
           setFilters(next)
           setPage(1)
         }}
-      />
+        />
+      </Flex>
       {submissions.isPending && <SectionSkeleton rows={6} label="Đang tải bản thu" />}
       {submissions.isError && (
         <ErrorState title="Không thể tải bản thu" error={submissions.error} hasData={submissions.data !== undefined} onRetry={() => submissions.refetch()} retrying={submissions.isFetching} />
@@ -91,6 +118,7 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
         <div className={stacked ? 'hm-split hm-split--review is-stacked' : 'hm-split hm-split--review'}>
           <Card styles={{ body: { padding: 0 } }} className="hm-review-queue-card">
             <SubmissionTable
+              songOf={songOf}
               selectedId={shown?.id}
               submissions={submissions.data.items}
               page={page}
@@ -105,6 +133,9 @@ export function SubmissionList({ assignmentId, defaultStatus, stacked = false }:
             <ReviewPanel
               key={`${shown?.id ?? 'none'}:${opening}`}
               submissionId={shown?.id}
+              assignment={assignmentOf(shownItem)}
+              assignmentPending={assignments.isPending}
+              song={shownItem && songOf(shownItem)}
               onDone={pickNext}
             />
           </AnimatedSwap>

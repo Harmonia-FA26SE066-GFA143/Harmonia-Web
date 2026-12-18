@@ -1,14 +1,16 @@
 import { Alert, App, Button, Flex, Input, Radio, Typography } from 'antd'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CountUp } from '@/shared/motion'
-import { ErrorState, Form, LeaveGuard, SectionSkeleton } from '@/shared/ui'
+import { ErrorState, Form, Icon, LeaveGuard, SectionSkeleton } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import '../practice-motion.css'
 import { useCommentSubmission, useReviewSubmission, useScoreSubmission, useSubmission } from '../hooks/usePractice'
 import { practiceErrorMessage } from '../practiceErrors'
 import { formatDateTime } from '@/lib/api/dates'
 import { formatDuration } from '../practiceFormat'
-import { practiceStatusLabels, type ReviewResult, type ScoreIssue, type SubmissionScore } from '../types'
+import { practiceKindLabels, practiceStatusLabels, type PracticeAssignment, type ReviewResult, type ScoreIssue, type SubmissionScore } from '../types'
+import { ReviewCompare } from './ReviewCompare'
+import type { SongLabel } from './SubmissionTable'
 
 export interface ReviewPanelProps {
   /** The submission shown; the panel says to pick one without it. */
@@ -16,6 +18,12 @@ export interface ReviewPanelProps {
   /** A first review started from the row: "Cần sửa" preselected, the comment starting at the moment heard. */
   initialResult?: ReviewResult
   initialComment?: string
+  /** The assignment of the submission, for its song, passage and reference; absent while it loads. */
+  assignment?: PracticeAssignment
+  /** The assignments are still loading. */
+  assignmentPending?: boolean
+  /** What the member practised, "Trời Cao · Ô nhịp 9–16". */
+  song?: SongLabel
   /** After a decision: the queue selects the next submission. */
   onDone: () => void
 }
@@ -78,8 +86,16 @@ function scoreWarnings({ coveragePercent, isTrackVoicePartUnknown, matchedTrackN
 /** The scores behind the total, by what was recorded (an older backend sends no kind and scored singing only). */
 const scoreParts = (result: SubmissionScore) =>
   result.recordingKind === 'Instrument'
-    ? ` · hợp âm ${result.chordScore} · nhịp ${result.rhythmScore} · chơi được ${result.coveragePercent}% bản mẫu`
-    : ` · cao độ ${result.pitchScore} · nhịp ${result.rhythmScore} · hát được ${result.coveragePercent}% giai điệu${partName(result.trackName) ? ` · bè ${result.trackName}` : ''}`
+    ? [
+        { label: 'Hợp âm', value: String(result.chordScore ?? '–') },
+        { label: 'Nhịp', value: String(result.rhythmScore) },
+        { label: 'Chơi được', value: `${result.coveragePercent}%` },
+      ]
+    : [
+        { label: 'Cao độ', value: String(result.pitchScore ?? '–') },
+        { label: 'Nhịp', value: String(result.rhythmScore) },
+        { label: 'Hát được', value: `${result.coveragePercent}%` },
+      ]
 
 /** "00:12–00:18: thấp 0,5 nửa cung" (BE gives semitones); an unknown kind keeps the times only. */
 const issueText = (issue: ScoreIssue) =>
@@ -89,11 +105,9 @@ const issueText = (issue: ScoreIssue) =>
  * Advisory score against the assignment's MIDI reference (BE 5dc9d03), asked for on demand since the server analyses
  * the audio each time; it is not stored and does not decide the result.
  */
-function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
-  const score = useScoreSubmission()
+function AutoScore({ submissionId, score }: Readonly<{ submissionId: string; score: ReturnType<typeof useScoreSubmission> }>) {
   const result = score.data
   const unreliable = result !== undefined && result.coveragePercent < minCoveragePercent
-  const stretches = result?.issues?.filter((issue) => !isWholeRecording(issue)) ?? []
   return (
     <Flex vertical gap={spacing.xs} className={result ? 'hm-review-panel__autoscore has-result' : 'hm-review-panel__autoscore'}>
       <Flex align="center" justify="space-between" gap={spacing.sm} wrap>
@@ -102,27 +116,26 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
           {result ? 'Đánh giá lại' : 'Đánh giá tự động'}
         </Button>
       </Flex>
-      {unreliable && (
-        <Typography.Text style={{ color: colors.textMuted }}>
-          {`Điểm tham khảo: ${result.score}/100${scoreParts(result)}`}
-        </Typography.Text>
+      {result && (
+        <div className="hm-score-tiles">
+          <span className="hm-score-tile is-total">
+            {unreliable ? 'Điểm tham khảo' : 'Điểm'}
+            <strong style={unreliable ? { color: colors.textMuted } : undefined}>
+              {unreliable ? `${result.score}/100` : <CountUp value={result.score} suffix="/100" />}
+            </strong>
+          </span>
+          {scoreParts(result).map(({ label, value }) => (
+            <span key={label} className="hm-score-tile">
+              {label}
+              <strong>{value}</strong>
+            </span>
+          ))}
+        </div>
       )}
-      {result && !unreliable && (
-        <Typography.Text>
-          <Typography.Text strong style={{ fontSize: typography.cardHeading.fontSize }}>
-            <CountUp value={result.score} suffix="/100" />
-          </Typography.Text>
-          {scoreParts(result)}
-        </Typography.Text>
+      {result && partName(result.trackName) && (
+        <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>Chấm theo bè {result.trackName}</Typography.Text>
       )}
       {result && scoreWarnings(result).map((text) => <Alert key={text} type="warning" showIcon title={text} />)}
-      {stretches.length > 0 && (
-        <ul aria-label="Đoạn lệch so với bản mẫu" style={{ margin: 0, paddingInlineStart: spacing.lg }}>
-          {stretches.map((issue) => (
-            <li key={`${issue.startSeconds}-${issue.kind}`}>{issueText(issue)}</li>
-          ))}
-        </ul>
-      )}
       {result?.aiComment && (
         <Typography.Paragraph style={{ margin: 0, whiteSpace: 'pre-line' }}>
           <Typography.Text strong>Nhận xét của AI:</Typography.Text> {result.aiComment}
@@ -148,7 +161,7 @@ function AutoScore({ submissionId }: Readonly<{ submissionId: string }>) {
  * chỉnh sửa", a comment required for the latter (POST …/feedback); later comments may change the result on the
  * member's newest attempt (POST …/comments). Earlier reviews stay as history.
  */
-export function ReviewPanel({ submissionId, initialResult, initialComment, onDone }: Readonly<ReviewPanelProps>) {
+export function ReviewPanel({ submissionId, initialResult, initialComment, assignment, assignmentPending = false, song, onDone }: Readonly<ReviewPanelProps>) {
   const { message } = App.useApp()
   const [form] = Form.useForm<FormValues>()
   // A comment typed and not sent yet: leaving the page asks first (form-input audit #14).
@@ -157,6 +170,9 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
   const [decided, setDecided] = useState<string>()
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const submission = useSubmission(submissionId)
+  const score = useScoreSubmission()
+  // One array per score: the wave redraws its tinted stretches only when the score changes.
+  const stretches = useMemo(() => score.data?.issues?.filter((issue) => !isWholeRecording(issue)) ?? [], [score.data])
   const review = useReviewSubmission()
   const comment = useCommentSubmission()
   const data = submission.data
@@ -225,19 +241,26 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, onDon
           </LeaveGuard>
           <div className="hm-review-panel__head">
             <h2 className="hm-review-panel__name">{data.memberName}</h2>
+            <p className="hm-review-panel__song" style={song?.known === false ? { color: colors.textMuted, fontWeight: 400 } : undefined}>
+              <Icon name="song" /> {song?.text ?? 'Đang tải bài hát…'}
+            </p>
             <Typography.Paragraph style={{ color: colors.textMuted, margin: 0 }}>
-              {data.assignmentTitle} · lần {data.attemptNo}, gửi lúc {formatDateTime(data.submittedAt)} ·{' '}
-              {formatDuration(data.durationSeconds)}
+              Bài tập “{data.assignmentTitle}”{assignment?.kind && assignment.kind !== 'Any' ? ` (${practiceKindLabels[assignment.kind].toLowerCase()})` : ''} · lần {data.attemptNo}, gửi lúc{' '}
+              {formatDateTime(data.submittedAt)} · hạn {formatDateTime(data.assignmentDueDate)}
             </Typography.Paragraph>
           </div>
           <Flex vertical gap={spacing.md} className="hm-review-panel__body">
-            <div className="hm-review-panel__audio">
-              {/* A sung recording has no transcript; the empty captions track only marks that none exists. */}
-              <audio controls src={data.audioUrl} style={{ width: '100%' }} aria-label={`Bản thu của ${data.memberName}`}>
-                <track kind="captions" />
-              </audio>
-            </div>
-            <AutoScore submissionId={data.id} />
+            <ReviewCompare
+              audioUrl={data.audioUrl}
+              memberName={data.memberName}
+              durationSeconds={data.durationSeconds}
+              stretches={stretches}
+              scored={score.data !== undefined}
+              describe={issueText}
+              assignment={assignment}
+              assignmentPending={assignmentPending}
+            />
+            <AutoScore submissionId={data.id} score={score} />
             {data.feedbacks.length > 0 && (
               <div>
                 <p className="hm-rubric">Nhận xét trước đó</p>

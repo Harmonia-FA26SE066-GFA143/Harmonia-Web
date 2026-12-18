@@ -1,13 +1,21 @@
 import { Button, Flex, Table, Typography, type TableColumnsType } from 'antd'
 import { formatDateTime } from '@/lib/api/dates'
+import { Icon } from '@/shared/ui'
 import { colors, spacing, typography } from '@/styles/tokens'
 import type { PracticeSubmission } from '../types'
-import { InlinePlayer } from './InlinePlayer'
 import { PracticeStatusTag } from './PracticeStatusTag'
+
+/** What a member practised, "Trời Cao · Ô nhịp 9–16", or why it is not known (`known` false, shown muted). */
+export interface SongLabel {
+  text: string
+  known: boolean
+}
 
 export interface SubmissionTableProps {
   submissions: PracticeSubmission[]
-  /** The row shown in the review panel beside the table. */
+  /** From the submission's assignment: the backend gives no song on a submission. */
+  songOf: (submission: PracticeSubmission) => SongLabel
+  /** The row shown in the review panel beside the list. */
   selectedId?: string
   /** Server-side paging of GET /api/practice-submissions. */
   page: number
@@ -21,74 +29,39 @@ export interface SubmissionTableProps {
 const muted = { color: colors.textMuted, fontSize: typography.metadata.fontSize }
 
 /**
- * The review queue: each member's newest attempt, oldest first, across every assignment (FE-42). Audio first (brief
- * §12.8): the recording plays in its row, and a first review is one click, "Đạt", or "Cần chỉnh sửa" with a comment.
+ * The review queue: each member's newest attempt across every assignment (FE-42), as a narrow list beside the review
+ * panel. Each row names the member, the song and the passage; it is listened to in the panel, not in the row.
  */
-export function SubmissionTable({
-  submissions,
-  page,
-  pageSize,
-  total,
-  loading,
-  onPageChange,
-  onOpen,
-  selectedId,
-}: Readonly<SubmissionTableProps>) {
+export function SubmissionTable({ submissions, songOf, page, pageSize, total, loading, onPageChange, onOpen, selectedId }: Readonly<SubmissionTableProps>) {
   const columns: TableColumnsType<PracticeSubmission> = [
     {
-      key: 'member',
-      title: 'Ca viên',
-      render: (_, submission) => (
-        <Flex vertical gap={2} style={{ minWidth: 0 }}>
-          <Typography.Text strong>{submission.memberName}</Typography.Text>
-          <Typography.Text style={muted}>
-            {submission.assignmentTitle} · hạn {formatDateTime(submission.assignmentDueDate)}
-          </Typography.Text>
-        </Flex>
-      ),
-    },
-    {
-      key: 'recording',
+      key: 'submission',
       title: 'Bản thu',
-      width: 204,
-      render: (_, submission) => (
-        <Flex vertical gap={spacing.xs}>
-          <InlinePlayer submission={submission} />
-          <Typography.Text style={muted}>
-            Lần {submission.attemptNo} · gửi {formatDateTime(submission.submittedAt)}
-          </Typography.Text>
-        </Flex>
-      ),
-    },
-    {
-      key: 'status',
-      title: 'Trạng thái',
-      dataIndex: 'status',
-      width: 122,
-      render: (status: PracticeSubmission['status']) => <PracticeStatusTag status={status} />,
-    },
-    {
-      key: 'actions',
-      title: 'Thao tác',
-      align: 'center',
-      width: 176,
       render: (_, submission) => {
         const open = submission.id === selectedId
-        const reviewed = submission.feedbacks.length > 0
-        // The open row says so in words, not only by its tint.
-        let label = reviewed ? 'Xem nhận xét' : 'Nghe và nhận xét'
-        if (open) label = reviewed ? 'Đang xem' : 'Đang nghe'
+        const song = songOf(submission)
         return (
-          <Button
-            type={open ? 'primary' : 'default'}
-            ghost={open}
-            style={{ paddingInline: 12 }}
-            onClick={() => onOpen(submission)}
-            aria-current={open ? 'true' : undefined}
-            aria-label={reviewed ? `Xem nhận xét bản thu của ${submission.memberName}` : `Nghe và nhận xét bản thu của ${submission.memberName}`}
-          >
-            {label}
-          </Button>
+          <Flex vertical gap={2} style={{ minWidth: 0 }}>
+            <Flex justify="space-between" align="center" gap={spacing.sm}>
+              {/* The name opens the review: the row is clickable too, the button gives the keyboard a way in. */}
+              <Button
+                type="link"
+                className="hm-review-queue__open"
+                onClick={() => onOpen(submission)}
+                aria-current={open ? 'true' : undefined}
+                aria-label={`${submission.feedbacks.length > 0 ? 'Xem nhận xét' : 'Nghe và nhận xét'} bản thu của ${submission.memberName}`}
+              >
+                {submission.memberName}
+              </Button>
+              <PracticeStatusTag status={submission.status} />
+            </Flex>
+            <Typography.Text className="hm-review-queue__song" style={song.known ? undefined : muted} ellipsis={{ tooltip: song.text }}>
+              <Icon name="song" /> {song.text}
+            </Typography.Text>
+            <Typography.Text style={muted} ellipsis>
+              {submission.assignmentTitle} · lần {submission.attemptNo} · gửi {formatDateTime(submission.submittedAt)}
+            </Typography.Text>
+          </Flex>
         )
       },
     },
@@ -100,13 +73,12 @@ export function SubmissionTable({
       columns={columns}
       dataSource={submissions}
       loading={loading}
-      pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: onPageChange }}
+      pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, simple: true, onChange: onPageChange }}
       tableLayout="fixed"
-      scroll={{ x: 760 }}
       rowClassName={(submission) => (submission.id === selectedId ? 'is-picked' : '')}
       onRow={(submission) => ({
         onClick: (event) => {
-          if ((event.target as Element | null)?.closest('button, a, audio, input, [role="slider"]')) return
+          if ((event.target as Element | null)?.closest('button, a')) return
           onOpen(submission)
         },
       })}

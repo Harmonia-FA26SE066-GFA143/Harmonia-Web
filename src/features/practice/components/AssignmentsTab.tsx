@@ -2,7 +2,7 @@ import { Alert, App, Button, Card, Flex, Select, Table, Typography, type TableCo
 import { useMemo, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { useAllChoirMembers } from '@/features/members'
-import { useSong, useSongs } from '@/features/music-library'
+import { useSong, useSongs, useSongTitles } from '@/features/music-library'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { useLookup } from '@/features/system-categories'
 import {
@@ -153,6 +153,7 @@ export function AssignmentsTab() {
   const events = useUpcomingEvents()
   const eventsById = useMemo(() => new Map((events.data ?? []).map((event) => [event.id, event])), [events.data])
   const total = assignments.data?.totalCount ?? 0
+  const songTitles = useSongTitles((assignments.data?.items ?? []).flatMap((assignment) => assignment.songId ?? []))
 
   const columns: TableColumnsType<PracticeAssignment> = [
     {
@@ -161,6 +162,7 @@ export function AssignmentsTab() {
       render: (_, assignment) => (
         <Flex vertical gap={2}>
           <Typography.Text strong>{assignment.title}</Typography.Text>
+          {assignment.kind && assignment.kind !== 'Any' && <Typography.Text style={muted}>{practiceKindLabels[assignment.kind]}</Typography.Text>}
           {assignment.instruction && (
             <Typography.Text style={muted} ellipsis={{ tooltip: assignment.instruction }}>
               {assignment.instruction}
@@ -168,6 +170,24 @@ export function AssignmentsTab() {
           )}
         </Flex>
       ),
+    },
+    {
+      key: 'song',
+      title: 'Bài hát',
+      width: 220,
+      render: (_, assignment) => {
+        if (!assignment.songId) return <EmptyCell text="Không gắn bài hát" />
+        return (
+          <Flex vertical gap={2}>
+            {songTitles.get(assignment.songId) === null ? (
+              <Typography.Text style={muted}>Không đọc được tên bài hát</Typography.Text>
+            ) : (
+              <Typography.Text ellipsis={{ tooltip: true }}>{songTitles.get(assignment.songId) ?? 'Đang tải…'}</Typography.Text>
+            )}
+            <Typography.Text style={muted}>{passageText(assignment) ?? 'Cả bài'}</Typography.Text>
+          </Flex>
+        )
+      },
     },
     {
       key: 'due',
@@ -182,11 +202,11 @@ export function AssignmentsTab() {
         </Flex>
       ),
     },
-    { key: 'target', title: 'Giao cho', width: 180, render: (_, assignment) => targetText(assignment) },
+    { key: 'target', title: 'Giao cho', width: 160, render: (_, assignment) => targetText(assignment) },
     {
       key: 'event',
       title: 'Lễ',
-      width: 260,
+      width: 230,
       render: (_, assignment) => {
         if (!assignment.eventId) return <EmptyCell text="Không gắn lễ" />
         const event = eventsById.get(assignment.eventId)
@@ -290,7 +310,7 @@ export function AssignmentsTab() {
             pagination={{ current: page, pageSize, total, hideOnSinglePage: true, showSizeChanger: false, onChange: setPage }}
             // Fixed: an instruction is one unwrapped line, and an auto column grew to thousands of pixels to fit it.
             tableLayout="fixed"
-            scroll={{ x: 960 }}
+            scroll={{ x: 1120 }}
             rowClassName={(assignment) => (createdTitle && assignment.title === createdTitle ? 'is-picked' : '')}
           />
         </Card>

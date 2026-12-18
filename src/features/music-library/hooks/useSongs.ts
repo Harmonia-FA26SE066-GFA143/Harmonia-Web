@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createSong,
   deleteMaterial,
@@ -46,6 +46,24 @@ export function useSongs(filters: SongFilters, page: SongPage) {
 
 export function useSong(id: string, enabled = true) {
   return useQuery({ queryKey: [...songsKey, 'song', id], queryFn: () => getSong(id), enabled })
+}
+
+/**
+ * Titles of several songs by id, sharing the cache of `useSong`: absent while loading, null when the song cannot be
+ * read (gone, or the request failed).
+ */
+export function useSongTitles(ids: string[]) {
+  const unique = [...new Set(ids)]
+  return useQueries({
+    queries: unique.map((id) => ({ queryKey: [...songsKey, 'song', id], queryFn: () => getSong(id) })),
+    combine: (results) =>
+      new Map(
+        results.flatMap((result, index) => {
+          if (result.isPending) return []
+          return [[unique[index], result.data ? result.data.title : null] as const]
+        }),
+      ),
+  })
 }
 
 export function useSongClassification(id: string) {
