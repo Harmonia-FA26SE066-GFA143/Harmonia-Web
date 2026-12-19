@@ -1,12 +1,22 @@
 import { App } from 'antd'
 import { useEffect, useRef, useState } from 'react'
-import { getInteractiveScore } from '@/features/music-library'
+import { getInteractiveScore, getPlaybackAudioUrl, isMidiFile, type SongMaterial } from '@/features/music-library'
+import { claimPlayback } from '../practiceFormat'
+
+/** The rendered audio of a score or MIDI file. A score of another revision than `revision` is refused. */
+export async function referenceAudioUrl(material: Pick<SongMaterial, 'id' | 'kind' | 'fileName'>, revision?: number) {
+  if (material.kind !== 'interactiveScore' && isMidiFile(material.fileName)) return getPlaybackAudioUrl(material.id)
+  const score = await getInteractiveScore(material.id)
+  // The notes on screen are of one revision: the audio of another would run beside them.
+  if (revision !== undefined && score.revision !== revision) throw new Error('The score was replaced')
+  return score.audioUrl
+}
 
 /**
- * Plays the rendered audio of a score, whole or one passage, and gives its position for the playhead. The signed link
- * expires, so it is read on the first play. Put `audioProps` on an `<audio>`: leaving the page then stops it.
+ * Plays reference audio, whole or one passage, and gives its position for a playhead. The signed link expires, so
+ * `loadUrl` is called on the first play. Put `audioProps` on an `<audio>`: leaving the page then stops it.
  */
-export function useReferencePlayer(materialId: string, revision: number) {
+export function useReferencePlayer(loadUrl: () => Promise<string>) {
   const { message } = App.useApp()
   const audio = useRef<HTMLAudioElement>(null)
   const stopAt = useRef(Infinity)
@@ -49,10 +59,7 @@ export function useReferencePlayer(materialId: string, revision: number) {
     if (!hasLink) {
       setState('loading')
       try {
-        const score = await getInteractiveScore(materialId)
-        // The notes on screen are of one revision: the audio of another would run beside them.
-        if (score.revision !== revision) throw new Error('The score was replaced')
-        element.src = score.audioUrl
+        element.src = await loadUrl()
       } catch {
         return fail()
       }
@@ -66,7 +73,7 @@ export function useReferencePlayer(materialId: string, revision: number) {
   const resume = async () => {
     const element = audio.current
     if (!element) return
-    document.querySelectorAll('audio').forEach((other) => other !== element && other.pause())
+    claimPlayback(element)
     try {
       await element.play()
     } catch (cause) {

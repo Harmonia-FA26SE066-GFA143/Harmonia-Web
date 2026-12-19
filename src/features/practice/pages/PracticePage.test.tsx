@@ -14,6 +14,7 @@ import { programPage } from '@/test/programs'
 import * as practiceApi from '../api/practiceApi'
 import type { PracticeSubmission } from '../types'
 import { PracticePage } from './PracticePage'
+
 import { AssignmentCreatePage } from './AssignmentCreatePage'
 
 const renderPractice = (initialEntry = '/director/practice') => {
@@ -59,7 +60,13 @@ beforeEach(() => {
     { id: 'k-bass', name: 'Bass' },
   ])
   vi.spyOn(membersApi, 'listAllChoirMembers').mockResolvedValue([])
+  vi.spyOn(practiceApi, 'listAssignments').mockResolvedValue({ items: [], pageNumber: 1, pageSize: 100, totalCount: 0, totalPages: 0 })
 })
+
+const pickStatus = async (container: HTMLElement | typeof screen, label: string) => {
+  fireEvent.mouseDown(within(container as HTMLElement).getByRole('combobox', { name: 'Trạng thái' }))
+  fireEvent.click(await screen.findByTitle(label))
+}
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -80,20 +87,47 @@ describe('PracticePage', () => {
     expect(await screen.findByText('Giuse Vũ Đình Khôi')).toBeInTheDocument()
     expect(list).toHaveBeenCalledWith('submitted', { pageNumber: 1, pageSize: 20 }, { choirId: undefined, skillId: undefined, keyword: '' })
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Cần tập thêm' }))
+    await pickStatus(document.body, 'Cần tập thêm')
     await waitFor(() => expect(list).toHaveBeenCalledWith('needsRevision', { pageNumber: 1, pageSize: 20 }, { choirId: undefined, skillId: undefined, keyword: '' }))
   })
 
-  it('plays a recording in its row with a fresh signed URL', async () => {
-    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission({ audioUrl: 'https://files.example/old.mp3' })]))
-    const fresh = vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission({ audioUrl: 'https://files.example/fresh.mp3' }))
-    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  it('names the song and the passage of each recording, and plays the stretches the score found', async () => {
+    // Over 15 minutes: the plain player comes at once, as jsdom can draw no wave.
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission({ audioUrl: 'https://files.example/old.mp3', durationSeconds: 1000 })]))
+    const fresh = vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission({ audioUrl: 'https://files.example/fresh.mp3', durationSeconds: 1000 }))
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue({
+      items: [{ id: 'as-1', songId: 's1', title: 'Tập bè Tenor', scope: 'all', dueDate: '2026-10-20T12:00:00Z', skillIds: [], memberIds: [], fromMeasure: 9, toMeasure: 16 }],
+      pageNumber: 1, pageSize: 100, totalCount: 1, totalPages: 1,
+    })
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([])
+    vi.spyOn(practiceApi, 'scoreSubmission').mockResolvedValue({
+      score: 82, pitchScore: 85, rhythmScore: 75, coveragePercent: 90, trackName: 'Tenor',
+      issues: [{ startSeconds: 12.4, endSeconds: 17.2, kind: 'Flat', amount: 0.5 }],
+    })
     renderPractice()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Nghe bản thu của Giuse Vũ Đình Khôi' }))
-    await waitFor(() => expect(play).toHaveBeenCalled())
+    // Beside the member in the queue and at the head of the review: what was practised.
+    const panel = within(await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    expect(await panel.findByText(/Trời Cao · Ô nhịp 9–16/)).toBeInTheDocument()
+    expect(screen.getAllByText(/Trời Cao · Ô nhịp 9–16/)).toHaveLength(2)
     expect(fresh).toHaveBeenCalledWith('sub-1')
-    expect(document.querySelector('audio')?.src).toBe('https://files.example/fresh.mp3')
+    // No MIDI or MusicXML among the song's materials: nothing to compare with, said so.
+    expect(await panel.findByText('Bài tập chưa có bản MIDI hoặc MusicXML làm bản mẫu.')).toBeInTheDocument()
+
+    // The plain player: a stretch still plays from its start.
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    fireEvent.click(panel.getByRole('button', { name: 'Đánh giá tự động' }))
+    const stretch = await panel.findByRole('button', { name: '00:12–00:18: thấp 0,5 nửa cung' })
+    const audio = await waitFor(() => {
+      const element = document.querySelector<HTMLAudioElement>('audio[aria-label="Bản thu của Giuse Vũ Đình Khôi"]')
+      expect(element).not.toBeNull()
+      return element as HTMLAudioElement
+    })
+    expect(audio.src).toBe('https://files.example/fresh.mp3')
+    fireEvent.click(stretch)
+    expect(audio.currentTime).toBe(12.4)
+    expect(play).toHaveBeenCalled()
   })
 
   it('opens one clear review action and records an "Đạt" decision', async () => {
@@ -131,6 +165,135 @@ describe('PracticePage', () => {
     )
   })
 
+  it('plays the assignment\'s reference, its passage only, picked as the backend picks it', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue({
+      items: [{ id: 'as-1', songId: 's1', title: 'Tập bè Tenor', scope: 'all', dueDate: '2026-10-20T12:00:00Z', skillIds: [], memberIds: [], materialIds: ['pdf', 'x1'], fromMeasure: 2, toMeasure: 3 }],
+      pageNumber: 1, pageSize: 100, totalCount: 1, totalPages: 1,
+    })
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    const material = (id: string, kind: 'sheetMusic' | 'interactiveScore', fileName: string) => ({ id, kind, title: fileName, fileName, fileSizeBytes: 1, fileRevision: 2, targetSkillId: null, targetSkillName: null, url: 'https://files.example/' + fileName, lyricsText: null, createdAt: '2026-10-01T00:00:00Z' })
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([material('pdf', 'sheetMusic', 'a.pdf'), material('x1', 'interactiveScore', 'a.mxl')])
+    vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({
+      revision: 2, measureCount: 3, parts: [], notes: [],
+      measures: [{ measure: 1, start: 0, end: 4 }, { measure: 2, start: 4, end: 8 }, { measure: 3, start: 8, end: 12 }],
+    })
+    const links = vi.spyOn(songsApi, 'getInteractiveScore').mockResolvedValue({ revision: 2, audioUrl: 'https://files.example/a.wav' } as never)
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    renderPractice()
+
+    const panel = within(await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    expect(await panel.findByText('Bản mẫu · a.mxl · Ô nhịp 2–3')).toBeInTheDocument()
+    fireEvent.click(await panel.findByRole('button', { name: 'Phát bản mẫu Ô nhịp 2–3' }))
+    await waitFor(() => expect(links).toHaveBeenCalledWith('x1'))
+    const audio = await waitFor(() => {
+      const element = document.querySelector<HTMLAudioElement>('audio[src="https://files.example/a.wav"]')
+      expect(element).not.toBeNull()
+      return element as HTMLAudioElement
+    })
+    expect(audio.currentTime).toBe(4)
+  })
+
+  const assignmentPage = (items: object[]) => ({ items, pageNumber: 1, pageSize: 100, totalCount: items.length, totalPages: 1 }) as never
+  const asg = (fields: object) => ({ id: 'as-1', title: 'Tập bè Tenor', scope: 'all', dueDate: '2026-10-20T12:00:00Z', skillIds: [], memberIds: [], ...fields })
+  const material = (id: string, kind: 'sheetMusic' | 'interactiveScore' | 'sampleAudio', fileName: string, fileRevision = 2) => ({ id, kind, title: fileName, fileName, fileSizeBytes: 1, fileRevision, targetSkillId: null, targetSkillName: null, url: 'https://files.example/' + fileName, lyricsText: null, createdAt: '2026-10-01T00:00:00Z' })
+  const openPanel = async () => within(await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+
+  it('says what is not known of the song: none attached, the song unreadable, the assignment unknown', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([
+      submission(),
+      submission({ id: 'sub-2', assignmentId: 'as-2', memberName: 'Anna Mai' }),
+      submission({ id: 'sub-3', assignmentId: 'gone', memberName: 'Phêrô Tâm' }),
+    ]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({}), asg({ id: 'as-2', songId: 's9' })]))
+    // A 4xx is not retried, so the answer comes at once.
+    vi.spyOn(songsApi, 'getSong').mockRejectedValue(new ApiError(403, undefined))
+    renderPractice()
+
+    const panel = await openPanel()
+    expect(await panel.findByText('Chưa gắn bài hát')).toBeInTheDocument()
+    expect(panel.getByText('Bài tập không gắn bài hát nên không có bản mẫu để so.')).toBeInTheDocument()
+    expect(await screen.findByText('Không đọc được tên bài hát')).toBeInTheDocument()
+    expect(screen.getByText('Không đọc được bài hát')).toBeInTheDocument()
+  })
+
+  it('says the song is loading rather than missing while the assignments load', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.mocked(practiceApi.listAssignments).mockReturnValue(new Promise(() => undefined))
+    renderPractice()
+    const panel = await openPanel()
+    expect(await panel.findAllByText('Đang tải bài hát…')).not.toHaveLength(0)
+    expect(panel.getByText('Đang tìm bản mẫu…')).toBeInTheDocument()
+    expect(screen.queryByText('Chưa gắn bài hát')).toBeNull()
+  })
+
+  it('plays the whole reference when the score was replaced after the passage was chosen', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 's1', materialIds: ['x1'], fromMeasure: 2, toMeasure: 3, referenceMaterialId: 'x1', referenceFileRevision: 1 })]))
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([material('x1', 'interactiveScore', 'a.mxl', 2)])
+    const outline = vi.spyOn(songsApi, 'getScoreOutline')
+    vi.spyOn(songsApi, 'getInteractiveScore').mockResolvedValue({ revision: 2, audioUrl: 'https://files.example/a.wav' } as never)
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    renderPractice()
+
+    const panel = await openPanel()
+    expect(await panel.findByText('Bản mẫu · a.mxl · cả bài (bản nhạc đã được thay sau khi chọn đoạn tập)')).toBeInTheDocument()
+    fireEvent.click(panel.getByRole('button', { name: 'Phát bản mẫu' }))
+    const audio = await waitFor(() => {
+      const element = document.querySelector<HTMLAudioElement>('audio[src="https://files.example/a.wav"]')
+      expect(element).not.toBeNull()
+      return element as HTMLAudioElement
+    })
+    expect(audio.currentTime).toBe(0)
+    expect(outline).not.toHaveBeenCalled()
+  })
+
+  it('plays the whole reference, and says so, when the measures of the passage cannot be read', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 's1', materialIds: ['x1'], fromMeasure: 40, toMeasure: 42 })]))
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([material('x1', 'interactiveScore', 'a.mxl')])
+    vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({ revision: 2, measureCount: 1, parts: [], notes: [], measures: [{ measure: 1, start: 0, end: 4 }] })
+    renderPractice()
+
+    const panel = await openPanel()
+    expect(await panel.findByText('Bản mẫu · a.mxl · cả bài (không đọc được ô nhịp 40–42)')).toBeInTheDocument()
+    expect(panel.getByRole('button', { name: 'Phát bản mẫu' })).toBeInTheDocument()
+  })
+
+  it('takes the reference the assignment names, a MIDI file played from its rendered audio', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 's1', materialIds: ['m1', 'm2'], referenceMaterialId: 'm2' })]))
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([material('m1', 'sampleAudio', 'alto.mid'), material('m2', 'sampleAudio', 'tenor.mid')])
+    const playback = vi.spyOn(songsApi, 'getPlaybackAudioUrl').mockResolvedValue('https://files.example/tenor.wav')
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    renderPractice()
+
+    const panel = await openPanel()
+    expect(await panel.findByText('Bản mẫu · tenor.mid · cả bài')).toBeInTheDocument()
+    fireEvent.click(panel.getByRole('button', { name: 'Phát bản mẫu' }))
+    await waitFor(() => expect(playback).toHaveBeenCalledWith('m2'))
+  })
+
+  it('says when the assignment has no MIDI or MusicXML to compare with, an audio file being no reference', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 's1', materialIds: ['a1'] })]))
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([material('a1', 'sampleAudio', 'mau.mp3')])
+    renderPractice()
+    const panel = await openPanel()
+    expect(await panel.findByText('Bài tập chưa có bản MIDI hoặc MusicXML làm bản mẫu.')).toBeInTheDocument()
+  })
+
   it('scores a submission automatically on request, for reference only', async () => {
     vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
     vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
@@ -155,9 +318,11 @@ describe('PracticePage', () => {
 
     await waitFor(() => expect(score).toHaveBeenCalledWith('sub-1'))
     expect(await within(dialog).findByText('82/100')).toBeInTheDocument()
-    expect(within(dialog).getByText(/cao độ 85 · nhịp 75 · hát được 90% giai điệu · bè Tenor/)).toBeInTheDocument()
+    const tiles = [...dialog.querySelectorAll('.hm-score-tile')].map((tile) => tile.textContent)
+    expect(tiles.slice(1)).toEqual(['Cao độ85', 'Nhịp75', 'Hát được90%'])
+    expect(within(dialog).getByText('Chấm theo bè Tenor')).toBeInTheDocument()
     // BE d721092: the worst stretches and the AI's advice.
-    expect(within(dialog).getByText('00:12–00:18: thấp 0,5 nửa cung')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: '00:12–00:18: thấp 0,5 nửa cung' })).toBeInTheDocument()
     expect(within(dialog).getByText('Nhận xét của AI:')).toBeInTheDocument()
     expect(within(dialog).getByText(/Câu đầu hơi thấp, nên tập lại đoạn 0:12\./)).toBeInTheDocument()
     expect(within(dialog).queryByText(/chỉ khớp/)).toBeNull()
@@ -180,8 +345,8 @@ describe('PracticePage', () => {
     fireEvent.click(await dialog.findByRole('button', { name: 'Đánh giá tự động' }))
 
     expect(await dialog.findByText(/^Bản thu chỉ khớp 6% phần được chấm nên điểm thấp\./)).toBeInTheDocument()
-    expect(dialog.getByText(/^Điểm tham khảo: 2\/100 · cao độ 40 · nhịp 11/)).toBeInTheDocument()
-    expect(dialog.queryByText('2/100')).toBeNull()
+    // Shown in grey under "Điểm tham khảo", never counted up as a result.
+    expect(dialog.getByText('Điểm tham khảo').closest('.hm-score-tile')).toHaveTextContent('Điểm tham khảo2/100')
     expect(dialog.getByText('Chưa xác định được bè trong bản nhạc, nên điểm có thể không theo đúng bè của ca viên.')).toBeInTheDocument()
     expect(dialog.queryByText(/bè P1/)).toBeNull()
     expect(dialog.getByText('Lần này không có nhận xét AI: đã hết lượt dùng AI.')).toBeInTheDocument()
@@ -217,7 +382,8 @@ describe('PracticePage', () => {
     const dialog = within(await screen.findByRole('complementary', { name: /^Nghe và nhận xét bản thu của / }))
     fireEvent.click(await dialog.findByRole('button', { name: 'Đánh giá tự động' }))
 
-    expect(await dialog.findByText(/hợp âm 80 · nhịp 70 · chơi được 95% bản mẫu/)).toBeInTheDocument()
+    expect(await dialog.findByText('Hợp âm')).toBeInTheDocument()
+    expect(dialog.getByText('Chơi được').closest('.hm-score-tile')).toHaveTextContent('Chơi được95%')
     expect(dialog.queryByText(/null/)).toBeNull()
     expect(dialog.getByText('Cả bản thu thấp hơn bản mẫu 2 nửa cung. Điểm không bị trừ vì lệch tông.')).toBeInTheDocument()
     expect(dialog.getAllByRole('listitem').map((item) => item.textContent)).toEqual(
@@ -323,24 +489,22 @@ describe('PracticePage', () => {
     expect(await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Anna Đặng Thị Mai' }, { timeout: 3000 })).toBeInTheDocument()
   })
 
-  it('names the open row "Đang nghe" in words and does not switch rows when its player is used', async () => {
+  it('marks the open row, switches by the name, and keeps the decision in the fixed footer', async () => {
     const other = submission({ id: 'sub-2', memberName: 'Anna Đặng Thị Mai' })
     vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission(), other]))
     vi.spyOn(practiceApi, 'getSubmission').mockImplementation(async (id) => (id === 'sub-2' ? other : submission()))
-    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
     renderPractice()
 
     await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })
     const open = screen.getByRole('button', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })
-    expect(open).toHaveTextContent('Đang nghe')
     expect(open).toHaveAttribute('aria-current', 'true')
     expect(screen.getByRole('button', { name: 'Nghe và nhận xét bản thu của Anna Đặng Thị Mai' })).not.toHaveAttribute('aria-current')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Nghe bản thu của Anna Đặng Thị Mai' }))
-    expect(screen.getByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })).toBeInTheDocument()
     // The decision buttons sit in the panel's fixed footer, outside the scrolling body.
     const panel = screen.getByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })
     expect(within(panel).getByRole('button', { name: 'Đạt yêu cầu' }).closest('.hm-review-panel__foot')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nghe và nhận xét bản thu của Anna Đặng Thị Mai' }))
+    expect(await screen.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Anna Đặng Thị Mai' })).toBeInTheDocument()
   })
 
   it('lays the assignment form out as a workbench with the summary and send button beside it', async () => {
@@ -580,7 +744,7 @@ describe('PracticePage', () => {
     )
     const assignments = vi.spyOn(practiceApi, 'listAssignments').mockResolvedValue({
       items: [
-        { id: 'as-1', eventId: 'e1', title: 'Tập bè Tenor', scope: 'skillGroup', dueDate: '2026-10-20T12:00:00Z', skillIds: ['k-tenor'], memberIds: [] },
+        { id: 'as-1', eventId: 'e1', songId: 's1', fromMeasure: 9, toMeasure: 16, title: 'Tập bè Tenor', scope: 'skillGroup', dueDate: '2026-10-20T12:00:00Z', skillIds: ['k-tenor'], memberIds: [] },
         { id: 'as-2', eventId: 'old', title: 'Ôn Thánh Vịnh', scope: 'all', dueDate: '2026-09-20T12:00:00Z', skillIds: [], memberIds: [] },
       ],
       pageNumber: 1,
@@ -589,10 +753,15 @@ describe('PracticePage', () => {
       totalPages: 1,
     })
     const submissions = vi.spyOn(practiceApi, 'listAssignmentSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
     renderPractice()
 
     fireEvent.click(await screen.findByRole('tab', { name: 'Bài tập đã giao' }))
     expect(await screen.findByText('Tập bè Tenor')).toBeInTheDocument()
+    // The song and the passage of each assignment; one without a song says so.
+    expect(await screen.findByText('Trời Cao')).toBeInTheDocument()
+    expect(screen.getByText('Ô nhịp 9–16')).toBeInTheDocument()
+    expect(screen.getByText('Không gắn bài hát')).toBeInTheDocument()
     expect(assignments).toHaveBeenCalledWith(undefined, { pageNumber: 1, pageSize: 20 }, { songId: undefined, choirId: undefined, skillId: undefined, keyword: '' })
     expect(screen.getByText('1 kỹ năng')).toBeInTheDocument()
     expect(await screen.findByText(/Lễ Bổn mạng · 25\/10\/2026/)).toBeInTheDocument()
@@ -606,8 +775,7 @@ describe('PracticePage', () => {
     expect(within(drawer).getByRole('button', { name: 'Gỡ bài tập' })).toBeInTheDocument()
     expect(await screen.findByText('Giuse Vũ Đình Khôi')).toBeInTheDocument()
     expect(submissions).toHaveBeenCalledWith('as-1', undefined, { pageNumber: 1, pageSize: 20 }, '')
-    // The status filter comes before the status tags of the rows.
-    fireEvent.click(within(drawer).getAllByText('Chờ nghe')[0])
+    await pickStatus(drawer, 'Chờ nghe')
     await waitFor(() => expect(submissions).toHaveBeenCalledWith('as-1', 'submitted', { pageNumber: 1, pageSize: 20 }, ''))
   })
 
@@ -943,5 +1111,306 @@ describe('PracticePage', () => {
       expect(await screen.findByRole('heading', { name: 'Chưa đủ dữ liệu cho bè này' })).toBeInTheDocument()
       expect(screen.getByText(/^Cần ít nhất 3 ca viên cùng bè/)).toBeInTheDocument()
     })
+  })
+})
+
+describe('PracticePage review, second round', () => {
+  const assignmentPage = (items: object[], pageNumber = 1, totalPages = 1, pageSize = 100) => ({ items, pageNumber, pageSize, totalCount: items.length, totalPages }) as never
+  const asg = (fields: object) => ({ id: 'as-1', title: 'Tập bè Tenor', scope: 'all', dueDate: '2026-10-20T12:00:00Z', skillIds: [], memberIds: [], ...fields })
+  const scoreMaterial = { id: 'x1', kind: 'interactiveScore' as const, title: 'a.mxl', fileName: 'a.mxl', fileSizeBytes: 1, fileRevision: 2, targetSkillId: null, targetSkillName: null, url: 'https://files.example/a.mxl', lyricsText: null, createdAt: '2026-10-01T00:00:00Z' }
+  const panelOf = async (name: string) => within(await screen.findByRole('complementary', { name: `Nghe và nhận xét bản thu của ${name}` }))
+  const audioWithSource = (src: string) =>
+    waitFor(() => {
+      const element = document.querySelector<HTMLAudioElement>(`audio[src="${src}"]`)
+      expect(element).not.toBeNull()
+      return element as HTMLAudioElement
+    })
+
+  it('reads every page of the assignments and asks for a song once however many recordings use it', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([
+      submission({ assignmentId: 'as-150' }),
+      submission({ id: 'sub-2', assignmentId: 'as-150', memberName: 'Anna Mai' }),
+    ]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission({ assignmentId: 'as-150' }))
+    vi.mocked(practiceApi.listAssignments).mockImplementation(async (_event, page) =>
+      page.pageNumber === 1 ? assignmentPage([asg({})], 1, 2) : assignmentPage([asg({ id: 'as-150', songId: 's1' })], 2, 2),
+    )
+    const getSong = vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    renderPractice()
+
+    expect(await screen.findAllByText('Trời Cao')).toHaveLength(3)
+    expect(getSong).toHaveBeenCalledTimes(1)
+  })
+
+  it('names a reviewed recording "Xem nhận xét", the name being a real button the keyboard reaches', async () => {
+    const reviewed = submission({ status: 'passed', feedbacks: [{ id: 'f1', result: 'passed', comment: 'Tốt', reviewerName: 'An', reviewedAt: '2026-10-11T02:00:00Z' }] })
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([reviewed]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(reviewed)
+    renderPractice()
+    const open = await screen.findByRole('button', { name: 'Xem nhận xét bản thu của Giuse Vũ Đình Khôi' })
+    expect(open.tagName).toBe('BUTTON')
+    expect(open).toHaveTextContent('Giuse Vũ Đình Khôi')
+  })
+
+  it('asks for every status with "Tất cả" and starts again from page 1', async () => {
+    const list = vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue({ ...page([submission()]), totalCount: 45, totalPages: 3 })
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    renderPractice()
+    await screen.findByRole('complementary', { name: /Giuse Vũ Đình Khôi/ })
+    fireEvent.click(document.querySelector('.hm-review-queue .ant-pagination-next') as HTMLElement)
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith('submitted', { pageNumber: 2, pageSize: 20 }, expect.anything()))
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Trạng thái' }))
+    fireEvent.click(await screen.findByTitle('Tất cả'))
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith(undefined, { pageNumber: 1, pageSize: 20 }, expect.anything()))
+  })
+
+  it('shows the error of a recording that cannot be read, with no player', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockRejectedValue(new ApiError(404, undefined))
+    renderPractice()
+    const panel = await panelOf('Giuse Vũ Đình Khôi').catch(() => within(screen.getByRole('complementary', { name: 'Nghe và nhận xét' })))
+    expect(await panel.findByRole('heading', { name: 'Không thể tải bản thu' })).toBeInTheDocument()
+    expect(document.querySelector('.hm-recording')).toBeNull()
+  })
+
+  it('says the length is unknown when the app did not report it', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission({ durationSeconds: null })]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission({ durationSeconds: null }))
+    renderPractice()
+    expect(await (await panelOf('Giuse Vũ Đình Khôi')).findByText('Bản thu · —')).toBeInTheDocument()
+  })
+
+  it('says when the reference cannot be played, and lets it be tried again', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 's1', materialIds: ['x1'] })]))
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([scoreMaterial])
+    const links = vi.spyOn(songsApi, 'getInteractiveScore').mockRejectedValueOnce(new ApiError(503, undefined)).mockResolvedValue({ revision: 2, audioUrl: 'https://files.example/a.wav' } as never)
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    renderPractice()
+
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    fireEvent.click(await panel.findByRole('button', { name: 'Phát bản mẫu' }))
+    expect(await screen.findByText('Không thể phát bản nhạc mẫu. Vui lòng thử lại.')).toBeInTheDocument()
+    fireEvent.click(panel.getByRole('button', { name: 'Phát bản mẫu' }))
+    await audioWithSource('https://files.example/a.wav')
+    expect(links).toHaveBeenCalledTimes(2)
+  })
+
+  it('stops the reference at the end of the passage', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 's1', materialIds: ['x1'], fromMeasure: 2, toMeasure: 2 })]))
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([scoreMaterial])
+    vi.spyOn(songsApi, 'getScoreOutline').mockResolvedValue({ revision: 2, measureCount: 3, parts: [], notes: [], measures: [{ measure: 1, start: 0, end: 4 }, { measure: 2, start: 4, end: 8 }, { measure: 3, start: 8, end: 12 }] })
+    vi.spyOn(songsApi, 'getInteractiveScore').mockResolvedValue({ revision: 2, audioUrl: 'https://files.example/a.wav' } as never)
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined)
+    renderPractice()
+
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    const play = await panel.findByRole('button', { name: 'Phát bản mẫu Ô nhịp 2' })
+    // The button waits for the times of the measures.
+    await waitFor(() => expect(play).not.toHaveClass('ant-btn-loading'))
+    fireEvent.click(play)
+    const audio = await audioWithSource('https://files.example/a.wav')
+    expect(audio.currentTime).toBe(4)
+    vi.spyOn(audio, 'paused', 'get').mockReturnValue(false)
+    pause.mockClear()
+    audio.currentTime = 7
+    fireEvent.timeUpdate(audio)
+    expect(pause.mock.contexts).not.toContain(audio)
+    audio.currentTime = 8
+    fireEvent.timeUpdate(audio)
+    expect(pause.mock.contexts).toContain(audio)
+  })
+
+  it('treats 29% of the reference as too little, and lists no stretch for a wrong part or a key shift', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    vi.spyOn(practiceApi, 'scoreSubmission').mockResolvedValue({
+      score: 20, pitchScore: 60, rhythmScore: 50, coveragePercent: 29, trackName: 'Tenor', matchedTrackName: 'Bass',
+      issues: [
+        { startSeconds: 0, endSeconds: 90, kind: 'WrongPart', amount: 20 },
+        { startSeconds: 0, endSeconds: 90, kind: 'KeyShift', amount: 1 },
+        { startSeconds: 5, endSeconds: 9, kind: 'Stopped', amount: 4 },
+      ],
+    })
+    renderPractice()
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    fireEvent.click(await panel.findByRole('button', { name: 'Đánh giá tự động' }))
+    expect(await panel.findByText(/^Bản thu chỉ khớp 29%/)).toBeInTheDocument()
+    expect(panel.getByText('Điểm tham khảo')).toBeInTheDocument()
+    expect(panel.getAllByRole('button', { name: /^\d\d:\d\d–/ }).map((button) => button.textContent)).toEqual(['00:05–00:09: dừng 4 giây'])
+  })
+
+  it('starts the next recording without the stretches of the one before', async () => {
+    const other = submission({ id: 'sub-2', memberName: 'Anna Mai' })
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission(), other]))
+    vi.spyOn(practiceApi, 'getSubmission').mockImplementation(async (id) => (id === 'sub-2' ? other : submission()))
+    vi.spyOn(practiceApi, 'scoreSubmission').mockResolvedValue({ score: 80, pitchScore: 80, rhythmScore: 80, coveragePercent: 90, trackName: 'Tenor', issues: [{ startSeconds: 3, endSeconds: 6, kind: 'Flat', amount: 1 }] })
+    renderPractice()
+    const first = await panelOf('Giuse Vũ Đình Khôi')
+    fireEvent.click(await first.findByRole('button', { name: 'Đánh giá tự động' }))
+    expect(await first.findByRole('button', { name: '00:03–00:06: thấp 1 nửa cung' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nghe và nhận xét bản thu của Anna Mai' }))
+    const second = await panelOf('Anna Mai')
+    expect(second.queryByRole('button', { name: /^00:03–/ })).toBeNull()
+    expect(second.getByText('Bấm Đánh giá tự động để tô các đoạn lệch lên bản thu.')).toBeInTheDocument()
+  })
+
+  it('says in the assignments list when a song cannot be read, and while it loads', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 'gone' }), asg({ id: 'as-2', title: 'Ôn Kinh Hoà Bình', songId: 'slow' })], 1, 1, 20))
+    vi.spyOn(songsApi, 'getSong').mockImplementation((id) => (id === 'gone' ? Promise.resolve(null) : new Promise(() => undefined)))
+    renderPractice()
+    fireEvent.click(await screen.findByRole('tab', { name: 'Bài tập đã giao' }))
+    expect(await screen.findByText('Không đọc được tên bài hát')).toBeInTheDocument()
+    expect(screen.getByText('Đang tải…')).toBeInTheDocument()
+    expect(screen.getAllByText('Cả bài')).toHaveLength(2)
+  })
+})
+
+describe('PracticePage review, third round', () => {
+  const assignmentPage = (items: object[]) => ({ items, pageNumber: 1, pageSize: 100, totalCount: items.length, totalPages: 1 }) as never
+  const asg = (fields: object) => ({ id: 'as-1', title: 'Tập bè Tenor', scope: 'all', dueDate: '2026-10-20T12:00:00Z', skillIds: [], memberIds: [], ...fields })
+  const material = (id: string, kind: 'sheetMusic' | 'interactiveScore' | 'sampleAudio' | 'rehearsalMaterial', fileName: string) => ({ id, kind, title: fileName, fileName, fileSizeBytes: 1, fileRevision: 2, targetSkillId: null, targetSkillName: null, url: 'https://files.example/' + fileName, lyricsText: null, createdAt: '2026-10-01T00:00:00Z' })
+  const panelOf = async (name: string) => within(await screen.findByRole('complementary', { name: `Nghe và nhận xét bản thu của ${name}` }))
+  const scored = (issues: object[]) => ({ score: 80, pitchScore: 80, rhythmScore: 80, coveragePercent: 90, trackName: 'Tenor', issues }) as never
+  const openOne = () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+  }
+
+  it('clears the stretches of a score when scoring again fails, and says why', async () => {
+    openOne()
+    vi.spyOn(practiceApi, 'scoreSubmission')
+      .mockResolvedValueOnce(scored([{ startSeconds: 3, endSeconds: 6, kind: 'Flat', amount: 1 }]))
+      .mockRejectedValueOnce(new ApiError(409, { code: 'PRACTICE_REFERENCE_CHANGED' }))
+    renderPractice()
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    fireEvent.click(await panel.findByRole('button', { name: 'Đánh giá tự động' }))
+    expect(await panel.findByRole('button', { name: '00:03–00:06: thấp 1 nửa cung' })).toBeInTheDocument()
+    fireEvent.click(panel.getByRole('button', { name: 'Đánh giá lại' }))
+    await waitFor(() => expect(panel.queryByRole('button', { name: /^00:03–/ })).toBeNull())
+    expect(panel.queryByText('80/100')).toBeNull()
+    expect(await panel.findByText(/./, { selector: '.ant-typography-danger' })).toBeInTheDocument()
+  })
+
+  it('scores once however quickly the button is pressed twice', async () => {
+    openOne()
+    let answer: (value: never) => void = () => undefined
+    const score = vi.spyOn(practiceApi, 'scoreSubmission').mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    renderPractice()
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    const button = await panel.findByRole('button', { name: 'Đánh giá tự động' })
+    fireEvent.click(button)
+    await waitFor(() => expect(button).toHaveClass('ant-btn-loading'))
+    fireEvent.click(button)
+    expect(score).toHaveBeenCalledTimes(1)
+    answer(scored([]))
+    expect(await panel.findByText('Không có đoạn nào lệch rõ so với bản mẫu.')).toBeInTheDocument()
+  })
+
+  it('plays a stretch without sending the review form it sits in', async () => {
+    openOne()
+    vi.spyOn(practiceApi, 'scoreSubmission').mockResolvedValue(scored([{ startSeconds: 3, endSeconds: 6, kind: 'Flat', amount: 1 }]))
+    const review = vi.spyOn(practiceApi, 'reviewSubmission').mockResolvedValue()
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    renderPractice()
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    fireEvent.click(await panel.findByRole('button', { name: 'Đánh giá tự động' }))
+    const stretch = await panel.findByRole('button', { name: '00:03–00:06: thấp 1 nửa cung' })
+    expect(stretch).toHaveAttribute('type', 'button')
+    fireEvent.click(stretch)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(review).not.toHaveBeenCalled()
+    expect(panel.queryByText('Vui lòng chọn kết quả.')).toBeNull()
+  })
+
+  it('shows two stretches that start at the same second, without a key clash', async () => {
+    openOne()
+    const errors = vi.spyOn(console, 'error')
+    vi.spyOn(practiceApi, 'scoreSubmission').mockResolvedValue(scored([
+      { startSeconds: 3, endSeconds: 6, kind: 'Flat', amount: 1 },
+      { startSeconds: 3, endSeconds: 6, kind: 'Flat', amount: 1.5 },
+    ]))
+    renderPractice()
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    fireEvent.click(await panel.findByRole('button', { name: 'Đánh giá tự động' }))
+    expect(await panel.findAllByRole('button', { name: /^00:03–00:06/ })).toHaveLength(2)
+    expect(errors.mock.calls.some((call) => String(call[0]).includes('same key'))).toBe(false)
+  })
+
+  it('rounds a stretch outward to whole seconds across the minute', async () => {
+    openOne()
+    vi.spyOn(practiceApi, 'scoreSubmission').mockResolvedValue(scored([{ startSeconds: 59.6, endSeconds: 60.2, kind: 'Rushing', amount: 21.6 }]))
+    renderPractice()
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    fireEvent.click(await panel.findByRole('button', { name: 'Đánh giá tự động' }))
+    expect(await panel.findByRole('button', { name: '00:59–01:01: nhanh 22%' })).toBeInTheDocument()
+  })
+
+  it('removes the previous recording and reference players when the next one opens', async () => {
+    const other = submission({ id: 'sub-2', memberName: 'Anna Mai', audioUrl: 'https://files.example/anna.mp3' })
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission(), other]))
+    vi.spyOn(practiceApi, 'getSubmission').mockImplementation(async (id) => (id === 'sub-2' ? other : submission()))
+    renderPractice()
+    await panelOf('Giuse Vũ Đình Khôi')
+    const first = screen.getByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' })
+    await within(first).findByText('Bản thu · 01:35')
+    fireEvent.click(screen.getByRole('button', { name: 'Nghe và nhận xét bản thu của Anna Mai' }))
+    await panelOf('Anna Mai')
+    // The first review, its wave or plain player and its reference, is gone with it: nothing of it can keep playing.
+    await waitFor(() => expect(first.isConnected).toBe(false))
+    expect(document.querySelectorAll('.hm-review-panel')).toHaveLength(1)
+    expect(document.querySelector('audio[src="https://files.example/khoi.mp3"]')).toBeNull()
+  })
+
+  it('finds no reference among materials of another song, nor one the assignment names but does not attach', async () => {
+    openOne()
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 's1', materialIds: ['other-song-score'], referenceMaterialId: 'x1' })]))
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([material('x1', 'interactiveScore', 'a.mxl')])
+    renderPractice()
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    expect(await panel.findByText('Bài tập chưa có bản MIDI hoặc MusicXML làm bản mẫu.')).toBeInTheDocument()
+  })
+
+  it('takes a MIDI rehearsal material as the reference, ".midi" included, the first attached when none is named', async () => {
+    openOne()
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 's1', materialIds: ['pdf', 'r1', 'r2'] })]))
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([material('r2', 'sampleAudio', 'b.mid'), material('pdf', 'sheetMusic', 'a.pdf'), material('r1', 'rehearsalMaterial', 'a.MIDI')])
+    renderPractice()
+    const panel = await panelOf('Giuse Vũ Đình Khôi')
+    expect(await panel.findByText('Bản mẫu · a.MIDI · cả bài')).toBeInTheDocument()
+  })
+
+  it('shows the kind of an assignment in the list, but not "Không chỉ định"', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue({ ...(assignmentPage([asg({ kind: 'Other' }), asg({ id: 'as-2', title: 'Ôn bài', kind: 'Any' })]) as object), pageSize: 20 } as never)
+    renderPractice()
+    fireEvent.click(await screen.findByRole('tab', { name: 'Bài tập đã giao' }))
+    expect(await screen.findByText('Khác')).toBeInTheDocument()
+    expect(screen.queryByText('Không chỉ định')).toBeNull()
+  })
+
+  it('opens the review inside an assignment\'s details, with the song of that assignment', async () => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+    vi.mocked(practiceApi.listAssignments).mockResolvedValue({ ...(assignmentPage([asg({ songId: 's1', fromMeasure: 5, toMeasure: 8 })]) as object), pageSize: 20 } as never)
+    vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
+    vi.spyOn(practiceApi, 'listAssignmentSubmissions').mockResolvedValue(page([submission()]))
+    vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission())
+    renderPractice()
+    fireEvent.click(await screen.findByRole('tab', { name: 'Bài tập đã giao' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem chi tiết Tập bè Tenor' }))
+    const drawer = within(await screen.findByRole('dialog', { name: 'Chi tiết bài tập' }))
+    const panel = within(await drawer.findByRole('complementary', { name: 'Nghe và nhận xét bản thu của Giuse Vũ Đình Khôi' }))
+    expect(await panel.findByText(/Trời Cao · Ô nhịp 5–8/)).toBeInTheDocument()
+    expect(document.querySelector('.hm-split--review.is-stacked')).not.toBeNull()
   })
 })

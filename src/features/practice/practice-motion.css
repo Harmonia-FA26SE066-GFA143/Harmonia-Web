@@ -134,55 +134,133 @@
 }
 
 /* ============================================================================
- * 3. Tactile Inline Audio Player
+ * 3. Review queue rows and the recording compared with the reference
  * ========================================================================== */
 
-.hm-inline-player {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
+.hm-review-queue .hm-review-queue__open {
+  height: auto;
+  padding: 0;
+  font-weight: 600;
+  color: var(--hm-text-primary);
+  white-space: normal;
+  text-align: left;
 }
 
-.hm-inline-player__controls {
+.hm-review-queue__song {
+  color: var(--hm-text-primary);
+}
+
+.hm-review-panel__song {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.hm-inline-player__btn {
-  transition:
-    background-color var(--hm-dur-fast) var(--hm-ease),
-    border-color var(--hm-dur-fast) var(--hm-ease),
-    color var(--hm-dur-fast) var(--hm-ease),
-    transform var(--hm-dur-fast) var(--hm-ease);
-}
-
-.hm-inline-player[data-state='playing'] .hm-inline-player__btn {
-  border-color: var(--hm-area-practice-cloth);
-  background: var(--hm-area-practice-tint);
-  color: var(--hm-area-practice-ink);
+  margin: 2px 0;
   font-weight: 600;
+  color: var(--hm-area-practice-ink);
 }
 
-.hm-inline-player[data-state='playing'] .hm-inline-player__eq {
-  color: var(--hm-area-practice-cloth);
+.hm-recording {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.hm-inline-player__track {
-  height: 3px;
-  width: 100%;
-  max-width: 172px;
-  border-radius: 999px;
-  background: var(--hm-border-default);
-  overflow: hidden;
+.hm-recording__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.hm-inline-player__fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--hm-area-practice-cloth);
-  transition: width 240ms linear;
+.hm-recording__wave {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 56px;
+  border-radius: var(--hm-radius-md);
+  background: var(--hm-surface-reading);
+}
+
+.hm-recording__time {
+  flex: none;
+  min-width: 92px;
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--hm-text-muted);
+}
+
+.hm-stretches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-stretch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--hm-border-default);
+  border-radius: var(--hm-radius-md);
+  background: var(--hm-surface-base);
+  font: inherit;
+  font-size: 13px;
+  color: var(--hm-text-primary);
+  cursor: pointer;
+  transition: border-color var(--hm-dur-fast) var(--hm-ease), background-color var(--hm-dur-fast) var(--hm-ease);
+}
+
+.hm-stretch:hover,
+.hm-stretch:focus-visible {
+  border-color: var(--hm-text-muted);
+  background: var(--hm-surface-reading);
+}
+
+.hm-stretch__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.hm-stretch.is-pitch .hm-stretch__swatch {
+  background: var(--hm-outcome-missed);
+}
+
+.hm-stretch.is-tempo .hm-stretch__swatch {
+  background: var(--hm-outcome-late);
+}
+
+.hm-stretch.is-other .hm-stretch__swatch {
+  background: var(--hm-outcome-excused);
+}
+
+.hm-score-tiles {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hm-score-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: var(--hm-radius-md);
+  background: var(--hm-surface-base);
+  border: 1px solid var(--hm-border-default);
+  font-size: 12.5px;
+  color: var(--hm-text-muted);
+}
+
+.hm-score-tile strong {
+  font-size: 18px;
+  color: var(--hm-text-primary);
+}
+
+.hm-score-tile.is-total strong {
+  font-size: 24px;
 }
 
 /* ============================================================================

@@ -78,12 +78,6 @@ export function useSubmission(id?: string) {
   })
 }
 
-/** Reads a submission now, for a fresh signed audio URL right before playback (the URL expires). */
-export function useFetchSubmission() {
-  const queryClient = useQueryClient()
-  return (id: string) => queryClient.fetchQuery({ queryKey: [...practiceKey, 'submission', id], queryFn: () => getSubmission(id), staleTime: 0 })
-}
-
 /** Reloads the queue and the open submission after every attempt: a refusal usually means it changed meanwhile. */
 function usePracticeChange<TVariables>(mutationFn: (variables: TVariables) => Promise<void>) {
   const queryClient = useQueryClient()
