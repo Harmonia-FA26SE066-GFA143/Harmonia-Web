@@ -235,3 +235,25 @@ describe('AttendancePage', () => {
     await waitFor(() => expect(save).toHaveBeenCalledWith('r1', { m1: 'present' }))
   })
 })
+
+describe('the Mass chosen on another page of the area (owner 2026-12-19)', () => {
+  it('opens a session of it, and a session of no Mass in the link keeps the choice', async () => {
+    sessionStorage.setItem('harmonia.draft.picked-program', 'p1')
+    const ofMass = { id: 'r1', eventId: 'p1', startAt: at(1, 19), endAt: at(1, 21), locationName: 'Nhà thờ', songs: [] }
+    const list = vi.spyOn(rehearsalsApi, 'listRehearsals').mockImplementation(async (filters) => (filters.eventId === 'p1' ? sessions(ofMass) : sessions()))
+    const get = vi.spyOn(attendanceApi, 'getAttendance').mockResolvedValue([])
+    renderAttendance()
+    await waitFor(() => expect(get).toHaveBeenCalledWith('r1'))
+    expect(list).toHaveBeenCalledWith({ eventId: 'p1' }, { pageNumber: 1, pageSize: 100 })
+    expect(sessionStorage.getItem('harmonia.draft.picked-program')).toBe('p1')
+  })
+
+  it('takes the Mass of a session in the link over the one remembered', async () => {
+    sessionStorage.setItem('harmonia.draft.picked-program', 'p9')
+    const list = vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(sessions({ id: 'r1', eventId: 'p1', startAt: at(1, 19), endAt: at(1, 21), locationName: 'Nhà thờ', songs: [] }))
+    vi.spyOn(attendanceApi, 'getAttendance').mockResolvedValue([])
+    renderAttendance('/director/attendance?rehearsalId=r1')
+    await waitFor(() => expect(list).toHaveBeenCalled())
+    expect(list.mock.calls.every(([filters]) => (filters as { eventId?: string }).eventId !== 'p9')).toBe(true)
+  })
+})

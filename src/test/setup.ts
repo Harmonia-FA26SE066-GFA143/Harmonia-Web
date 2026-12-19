@@ -9,6 +9,8 @@ configure({ asyncUtilTimeout: 3000 })
 // Vitest runs without globals, so Testing Library cannot register its automatic unmount between tests.
 afterEach(() => {
   cleanup()
+  // Pages keep choices for the tab (e.g. the Mass of "Hoạt động ca đoàn"); each test starts without them.
+  sessionStorage.clear()
 })
 
 // Ant Design schedules state updates with uncancelled timers (Form error list: up to 10 ms via

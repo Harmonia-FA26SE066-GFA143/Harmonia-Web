@@ -1,5 +1,6 @@
 import { Alert, App, Button, Card, Flex, Select, Table, Typography, type TableColumnsType } from 'antd'
 import { useMemo, useState } from 'react'
+import { rememberedProgramId, rememberProgram } from '@/features/liturgical-programs'
 import { useLocation, useSearchParams } from 'react-router'
 import { useAllChoirMembers } from '@/features/members'
 import { useSong, useSongs, useSongTitles } from '@/features/music-library'
@@ -82,7 +83,8 @@ export function AssignmentsTab() {
   const [params, setParams] = useSearchParams()
   const createdTitle = (location.state as { createdTitle?: string } | null)?.createdTitle
   const urlEventId = params.get('programId') ?? params.get('eventId') ?? undefined
-  const [eventId, setEventId] = useState<string | undefined>(urlEventId)
+  // The Mass of the link, else the one chosen on another page of the area (owner 2026-12-19).
+  const [eventId, setEventId] = useState<string | undefined>(urlEventId ?? rememberedProgramId())
   const [seenUrlEventId, setSeenUrlEventId] = useState(urlEventId)
   if (urlEventId !== seenUrlEventId) {
     setSeenUrlEventId(urlEventId)
@@ -113,6 +115,7 @@ export function AssignmentsTab() {
   }
 
   const changeEventId = (value?: string) => {
+    rememberProgram(value)
     setEventId(value)
     setPage(1)
     const next = new URLSearchParams(params)
@@ -291,6 +294,7 @@ export function AssignmentsTab() {
             onClearFilters={() => {
               const next = new URLSearchParams(params)
               for (const key of ['programId', 'eventId', 'songId']) next.delete(key)
+              rememberProgram(undefined)
               setEventId(undefined)
               setMore({})
               setPage(1)

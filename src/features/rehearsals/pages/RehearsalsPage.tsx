@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 import { generatePath, Link, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
-import { formatProgramDate, useProgramsById, useUpcomingPrograms } from '@/features/liturgical-programs'
+import { formatProgramDate, rememberedProgramId, rememberProgram, useProgramsById, useUpcomingPrograms } from '@/features/liturgical-programs'
 import { vietnamToday } from '@/lib/api/dates'
 import {
   CANCEL_LABEL,
@@ -49,7 +49,8 @@ export function RehearsalsPage() {
   const [view, setView] = useState<'week' | 'list'>((searchParams.get('view') === 'list' ? 'list' : 'week'))
   const [weekStart, setWeekStart] = useState(initialWeek.format('YYYY-MM-DD'))
   const [direction, setDirection] = useState<'next' | 'prev'>()
-  const [filters, setFilters] = useState<RehearsalFilters>({ eventId: searchParams.get('programId') ?? undefined })
+  // The Mass of the link, else the one chosen on another page of the area (owner 2026-12-19).
+  const [filters, setFilters] = useState<RehearsalFilters>({ eventId: searchParams.get('programId') ?? rememberedProgramId() })
   const [page, setPage] = useState(1)
   const weekFilters = { ...filters, fromDate: weekStart, toDate: dayjs(weekStart).add(6, 'day').format('YYYY-MM-DD') }
   const rehearsals = useRehearsals(filters, { pageNumber: page, pageSize })
@@ -87,6 +88,7 @@ export function RehearsalsPage() {
   const total = rehearsals.data?.totalCount ?? 0
   const filtered = Boolean(filters.eventId || filters.fromDate || filters.toDate)
   const changeFilters = (next: RehearsalFilters) => {
+    if (next.eventId !== filters.eventId) rememberProgram(next.eventId)
     setFilters(next)
     setPage(1)
     setSearchParams(

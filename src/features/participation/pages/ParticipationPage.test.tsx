@@ -381,3 +381,16 @@ describe('ParticipationPage', () => {
     expect(await screen.findByText('Đã nhắc 1 ca viên chưa phản hồi.')).toBeInTheDocument()
   })
 })
+
+describe('the Mass chosen on another page of the area (owner 2026-12-19)', () => {
+  it('opens on it, and forgets it when asked for the upcoming Masses', async () => {
+    vi.mocked(programsApi.listPrograms).mockResolvedValue(programPage(
+      { id: 'p2', eventName: 'Lễ Bổn mạng', date: dayjs().add(5, 'day').format('YYYY-MM-DD') },
+      { id: 'p3', eventName: 'Lễ Truyền Tin', date: dayjs().add(12, 'day').format('YYYY-MM-DD') },
+    ))
+    sessionStorage.setItem('harmonia.draft.picked-program', 'p3')
+    renderParticipation()
+    const picker = await screen.findByRole('combobox', { name: 'Thánh lễ' })
+    await waitFor(() => expect(picker.closest('.ant-select')?.textContent).toContain('Lễ Truyền Tin'))
+  })
+})

@@ -1,5 +1,6 @@
 import { Card, Checkbox, Flex, Input, Select, Table, Typography, type TableColumnsType } from 'antd'
 import { useMemo, useState } from 'react'
+import { rememberedProgramId, rememberProgram } from '@/features/liturgical-programs'
 import { useSearchParams } from 'react-router'
 import {
   EmptyCell,
@@ -149,10 +150,13 @@ export function ProgressTab() {
   const [userSelectedId, setUserSelectedId] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [onlyOverdue, setOnlyOverdue] = useState(false)
-  const eventId = userSelectedId !== null ? (userSelectedId || undefined) : (urlEventId ?? events.data?.[0]?.id)
+  // The link, else the Mass chosen on another page of the area while it is upcoming (owner 2026-12-19), else the nearest.
+  const remembered = events.data?.find((event) => event.id === rememberedProgramId())?.id
+  const eventId = userSelectedId !== null ? (userSelectedId || undefined) : (urlEventId ?? remembered ?? events.data?.[0]?.id)
   const progress = usePreparationProgress(eventId)
 
   const handleSelectEvent = (id?: string) => {
+    rememberProgram(id)
     setUserSelectedId(id ?? '')
     const next = new URLSearchParams(params)
     if (id) {
