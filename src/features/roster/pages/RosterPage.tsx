@@ -2,7 +2,7 @@ import { Alert, Button, Flex, Select } from 'antd'
 import { useMemo, type ReactNode } from 'react'
 import { generatePath, Link, useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
-import { formatProgramDate, PickedProgramFeedback, SongListStatusTag, usePickedProgram } from '@/features/liturgical-programs'
+import { formatProgramDate, PickedProgramFeedback, rememberProgram, SongListStatusTag, usePickedProgram } from '@/features/liturgical-programs'
 import { isPlanningDirector, LeadChoirNotice, NoChoirNotice, useEventChoirs } from '@/features/choirs'
 import { useAllChoirMembers } from '@/features/members'
 import { useParticipation } from '@/features/participation'
@@ -109,7 +109,10 @@ export function RosterPage() {
         lookup={lookup}
         looking={looking}
         missing={missing}
-        onShowUpcoming={() => setSearchParams({})}
+        onShowUpcoming={() => {
+          rememberProgram(undefined)
+          setSearchParams({})
+        }}
       />
       {programs.data !== undefined && !program && !searchParams.get('programId') && (
         <>

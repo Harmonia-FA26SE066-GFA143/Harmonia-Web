@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import dayjs from 'dayjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as choirsApi from '@/features/choirs/api/choirsApi'
@@ -759,5 +759,38 @@ describe('RosterPage', () => {
 
     fireEvent.click(within(confirm).getByRole('button', { name: 'Xác nhận thay' }))
     await waitFor(() => expect(replace).toHaveBeenCalledWith('a1', 'm4'))
+  })
+})
+
+describe('the Mass chosen on another page of the area (owner 2026-12-19)', () => {
+  const later = { id: 'p2', eventName: 'Lễ Bổn mạng', date: dayjs().add(9, 'day').format('YYYY-MM-DD'), songListStatus: 'approved' as const }
+  const nearest = { id: 'p1', eventName: 'Thánh lễ Hôn Phối', date: dayjs().add(5, 'day').format('YYYY-MM-DD'), songListStatus: 'approved' as const }
+  beforeEach(() => {
+    vi.mocked(programsApi.listPrograms).mockResolvedValue(programPage(nearest, later))
+    withRoster(roster)
+  })
+  const shown = async () => (await screen.findByRole('combobox', { name: 'Thánh lễ' })).closest('.ant-select')?.textContent
+
+  it('opens on it without a Mass in the link', async () => {
+    sessionStorage.setItem('harmonia.draft.picked-program', 'p2')
+    renderPage(<RosterPage />, '/director/roster')
+    await waitFor(async () => expect(await shown()).toContain('Lễ Bổn mạng'))
+  })
+
+  it('opens on the nearest Mass when the one remembered is no longer upcoming', async () => {
+    sessionStorage.setItem('harmonia.draft.picked-program', 'gone')
+    renderPage(<RosterPage />, '/director/roster')
+    await waitFor(async () => expect(await shown()).toContain('Thánh lễ Hôn Phối'))
+    // A default is no choice: nothing is remembered for the other pages.
+    expect(sessionStorage.getItem('harmonia.draft.picked-program')).toBe('gone')
+  })
+
+  it('remembers the Mass of the link, not the nearest one shown by default', async () => {
+    renderPage(<RosterPage />, '/director/roster')
+    await waitFor(async () => expect(await shown()).toContain('Thánh lễ Hôn Phối'))
+    expect(sessionStorage.getItem('harmonia.draft.picked-program')).toBeNull()
+    cleanup()
+    renderPage(<RosterPage />, '/director/roster', '/director/roster?programId=p2')
+    await waitFor(() => expect(sessionStorage.getItem('harmonia.draft.picked-program')).toBe('p2'))
   })
 })

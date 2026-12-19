@@ -3,7 +3,7 @@ import type { HubLiveStatus } from '@/lib/api/notificationHub'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { PickedProgramFeedback, usePickedProgram } from '@/features/liturgical-programs'
+import { PickedProgramFeedback, rememberProgram, usePickedProgram } from '@/features/liturgical-programs'
 import { isPlanningDirector, LeadChoirNotice, NoChoirNotice, useEventChoirs } from '@/features/choirs'
 import { useAllChoirMembers } from '@/features/members'
 import { formatDateTime, parseUtc, vietnamNow, vietnamToday } from '@/lib/api/dates'
@@ -228,7 +228,10 @@ export function ParticipationPage() {
         lookup={lookup}
         looking={looking}
         missing={missing}
-        onShowUpcoming={() => setSearchParams({})}
+        onShowUpcoming={() => {
+          rememberProgram(undefined)
+          setSearchParams({})
+        }}
       />
       {programs.data !== undefined && !program && !searchParams.get('programId') && (
         <>

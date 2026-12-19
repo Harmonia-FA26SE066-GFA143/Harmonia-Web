@@ -3,7 +3,7 @@ import dayjs from 'dayjs'
 import { useMemo } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { paths } from '@/app/router/paths'
-import { useProgram, useUpcomingPrograms } from '@/features/liturgical-programs'
+import { rememberedProgramId, rememberProgram, useProgram, useUpcomingPrograms } from '@/features/liturgical-programs'
 import { attendanceWindow, isRehearsalDay, useCachedRehearsal, useRecentRehearsals, useRehearsal, type Rehearsal } from '@/features/rehearsals'
 import { usePublicSettings } from '@/features/settings'
 import { ApiError } from '@/lib/api/errors'
@@ -35,11 +35,12 @@ function defaultSession(rehearsals: Rehearsal[]): Rehearsal | undefined {
 export function AttendancePage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const rehearsals = useRecentRehearsals(searchParams.get('programId') ?? undefined)
+  const rehearsalId = searchParams.get('rehearsalId')
+  // The Mass of the link, else the one chosen on another page of the area (owner 2026-12-19); a session in the link wins.
+  const programId = searchParams.get('programId') ?? (rehearsalId ? null : (rememberedProgramId() ?? null))
+  const rehearsals = useRecentRehearsals(programId ?? undefined)
   const programs = useUpcomingPrograms()
   const sessions = useMemo(() => rehearsals.data ?? [], [rehearsals.data])
-  const rehearsalId = searchParams.get('rehearsalId')
-  const programId = searchParams.get('programId')
 
   const listed = rehearsalId ? sessions.find((rehearsal) => rehearsal.id === rehearsalId) : undefined
   // A session named in the link but outside the loaded window (older than 30 days, no program) is read by id; another
@@ -73,6 +74,9 @@ export function AttendancePage() {
   const settingsKnown = settings?.attendanceStartCheck !== undefined
 
   const pick = (nextId: string) => {
+    // The session's Mass becomes the one the other pages open on; a session of no Mass leaves the choice as it was.
+    const eventId = pickerSessions.find((rehearsal) => rehearsal.id === nextId)?.eventId
+    if (eventId) rememberProgram(eventId)
     const next = new URLSearchParams(searchParams)
     next.set('rehearsalId', nextId)
     setSearchParams(next)

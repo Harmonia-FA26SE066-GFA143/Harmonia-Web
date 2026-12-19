@@ -793,3 +793,14 @@ describe('RehearsalPracticeRoomPage', () => {
     )
   })
 })
+
+describe('the Mass chosen on another page of the area (owner 2026-12-19)', () => {
+  it('filters by it without a Mass in the link, and forgets it when the filter is cleared', async () => {
+    sessionStorage.setItem('harmonia.draft.picked-program', 'p1')
+    const list = vi.spyOn(rehearsalsApi, 'listRehearsals').mockResolvedValue(page(rehearsals))
+    renderRehearsals()
+    await waitFor(() => expect(list).toHaveBeenCalledWith({ eventId: 'p1' }, { pageNumber: 1, pageSize: 20 }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá bộ lọc' }))
+    await waitFor(() => expect(sessionStorage.getItem('harmonia.draft.picked-program')).toBeNull())
+  })
+})

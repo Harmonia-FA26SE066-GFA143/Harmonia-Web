@@ -1,7 +1,9 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { vietnamNow, vietnamToday } from '@/lib/api/dates'
 import { getProgram, getSongCredits, listPrograms } from '../api/programsApi'
 import type { EventPage } from '../api/eventsApi'
+import { rememberedProgramId, rememberProgram } from '../pickedProgram'
 import type { EventFilters, LiturgicalProgram } from '../types'
 
 // Programs of the Choir Director pages. Song-list changes invalidate this key too, since rows show the list status.
@@ -48,7 +50,14 @@ export function usePickedProgram(requestedId: string | null) {
   const lookedUp = Boolean(requestedId) && programs.data !== undefined && !listed
   // The key of useProgram, so the detail page and the picker pages share one answer.
   const lookup = useQuery({ queryKey: [...programsKey, requestedId], queryFn: () => getProgram(requestedId ?? ''), enabled: lookedUp })
-  const program: LiturgicalProgram | undefined = requestedId ? (listed ?? lookup.data ?? undefined) : programs.data?.[0]
+  // Without one in the link, the Mass chosen on another page of the area, while it is still upcoming (owner 2026-12-19).
+  const remembered = requestedId ? undefined : programs.data?.find((program) => program.id === rememberedProgramId())
+  const program: LiturgicalProgram | undefined = requestedId ? (listed ?? lookup.data ?? undefined) : (remembered ?? programs.data?.[0])
+  // A Mass named in the link is a choice: the other pages open on it too. The nearest one shown by default is not.
+  const chosen = requestedId && program?.id === requestedId ? requestedId : undefined
+  useEffect(() => {
+    if (chosen) rememberProgram(chosen)
+  }, [chosen])
   const upcoming = programs.data ?? []
   return {
     programs,

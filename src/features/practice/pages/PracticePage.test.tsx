@@ -1414,3 +1414,37 @@ describe('PracticePage review, third round', () => {
     expect(document.querySelector('.hm-split--review.is-stacked')).not.toBeNull()
   })
 })
+
+describe('the Mass chosen on another page of the area (owner 2026-12-19)', () => {
+  beforeEach(() => {
+    vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([]))
+    vi.mocked(programsApi.listPrograms).mockResolvedValue(programPage(
+      { id: 'e1', date: '2099-10-25', eventName: 'Lễ Bổn mạng' },
+      { id: 'e2', date: '2099-11-01', eventName: 'Lễ Các Thánh' },
+    ))
+  })
+
+  it('still opens on the review queue, and narrows the assignments to that Mass', async () => {
+    sessionStorage.setItem('harmonia.draft.picked-program', 'e2')
+    renderPractice()
+    expect(await screen.findByRole('tab', { name: /Chờ nghe/, selected: true })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Bài tập đã giao' }))
+    await waitFor(() => expect(practiceApi.listAssignments).toHaveBeenCalledWith('e2', { pageNumber: 1, pageSize: 20 }, expect.anything()))
+  })
+
+  it('shows the readiness of that Mass', async () => {
+    sessionStorage.setItem('harmonia.draft.picked-program', 'e2')
+    const progress = vi.spyOn(practiceApi, 'listPreparationProgress').mockResolvedValue([])
+    renderPractice()
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tiến độ chuẩn bị' }))
+    await waitFor(() => expect(progress).toHaveBeenCalledWith('e2'))
+  })
+
+  it('takes the nearest Mass for readiness when the one remembered is past', async () => {
+    sessionStorage.setItem('harmonia.draft.picked-program', 'old')
+    const progress = vi.spyOn(practiceApi, 'listPreparationProgress').mockResolvedValue([])
+    renderPractice()
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tiến độ chuẩn bị' }))
+    await waitFor(() => expect(progress).toHaveBeenCalledWith('e1'))
+  })
+})
