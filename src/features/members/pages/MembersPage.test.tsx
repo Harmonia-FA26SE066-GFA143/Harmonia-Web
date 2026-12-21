@@ -52,6 +52,20 @@ describe('MembersPage', () => {
     expect(within(voices).queryByText('0')).toBeNull()
   })
 
+  it('does not count a profile kept after a role change as a member on leave (B46)', async () => {
+    vi.spyOn(api, 'searchMembers').mockImplementation(async (filters) =>
+      filters.status === 'inactive'
+        ? page([member({ id: 'd1', status: 'inactive', role: 'director' }), member({ id: 'm2', status: 'inactive' })])
+        : page([member()], 5),
+    )
+    vi.spyOn(api, 'listAllChoirMembers').mockResolvedValue([])
+    renderPage(<MembersPage />, '/m')
+
+    const status = await screen.findByLabelText('Tình trạng ca viên')
+    // Active and left read 5, skills waiting 2; of the 2 inactive profiles only the member is on leave.
+    await waitFor(() => expect(within(status).getByText('1')).toBeInTheDocument())
+  })
+
   it('counts voice parts from every active member', async () => {
     vi.spyOn(api, 'searchMembers').mockResolvedValue(page([member()]))
     vi.spyOn(api, 'listAllChoirMembers').mockResolvedValue([

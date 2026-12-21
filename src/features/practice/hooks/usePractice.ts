@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useUpcomingPrograms } from '@/features/liturgical-programs'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   commentSubmission,
   createAssignment,
@@ -65,6 +65,26 @@ export function useAllAssignments(eventId?: string) {
       const items = [...first.items, ...rest.flatMap((page) => page.items)]
       return { items, totalCount: first.totalCount }
     },
+  })
+}
+
+/**
+ * Recordings waiting for a grade on the assignments of one Mass: the backend lists the queue without its Mass, so each
+ * assignment of the Mass is counted (each member's newest attempt, as in the queue). Undefined until every count is in.
+ */
+export function usePendingSubmissionCount(eventId: string) {
+  const assignments = useAllAssignments(eventId)
+  const page = { pageNumber: 1, pageSize: 1 }
+  return useQueries({
+    queries: (assignments.data?.items ?? []).map(({ id }) => ({
+      // The key of `useSubmissions` for the same page, so a review reloads it with the rest.
+      queryKey: [...practiceKey, 'submissions', id, 'submitted', page, {}],
+      queryFn: () => listAssignmentSubmissions(id, 'submitted', page),
+    })),
+    combine: (results) =>
+      assignments.data && results.every((result) => result.isSuccess)
+        ? results.reduce((sum, result) => sum + (result.data?.totalCount ?? 0), 0)
+        : undefined,
   })
 }
 

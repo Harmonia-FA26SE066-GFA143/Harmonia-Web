@@ -32,6 +32,8 @@ import { memberStatuses, type MemberFilters, type MemberProfile, type MemberProf
 
 const pageSize = 20
 const onePage = { pageNumber: 1, pageSize: 1 }
+// shortcut: role changes beyond the first 100 inactive profiles still count as on leave; page through if a parish has more.
+const firstHundred = { pageNumber: 1, pageSize: 100 }
 const activeFilter = { search: '', status: 'active' as const }
 const onLeaveFilter = { search: '', status: 'inactive' as const }
 const leftFilter = { search: '', status: 'left' as const }
@@ -86,7 +88,10 @@ export function MembersPage() {
   // Undefined while loading or failed, so a cell reads "Chưa có dữ liệu", never a false 0 (R2.6).
   const allActive = useAllChoirMembers()
   const activeTotal = useMemberProfiles(activeFilter, onePage).data?.totalCount
-  const onLeave = useMemberProfiles(onLeaveFilter, onePage).data?.totalCount
+  // A profile whose account became a Director or Priest is kept as Inactive (BE UserService.ChangeRoleAsync) and the
+  // backend cannot filter by role: it is not a member on leave, so it is taken off the count.
+  const onLeavePage = useMemberProfiles(onLeaveFilter, firstHundred).data
+  const onLeave = onLeavePage && onLeavePage.totalCount - onLeavePage.items.filter((member) => member.role !== 'member').length
   const left = useMemberProfiles(leftFilter, onePage).data?.totalCount
   const pendingSkills = usePendingSkills(onePage).data?.totalCount
   const voices = allActive.isSuccess ? countVoiceParts(allActive.data, (member) => member.skills) : undefined

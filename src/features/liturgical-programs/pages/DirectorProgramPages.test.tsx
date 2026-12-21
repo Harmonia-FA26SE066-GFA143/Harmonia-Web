@@ -98,6 +98,17 @@ describe('DirectorProgramListPage', () => {
     expect(screen.queryByText('—')).toBeNull()
   })
 
+  it('reads the due date of an approved list as over, not as missing', async () => {
+    vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(
+      programPage({ ...program, date: '2099-12-25', songListStatus: 'approved', songListDueDate: '2099-12-18', isSongListOverdue: false }),
+    )
+    vi.spyOn(programsApi, 'getProgram').mockResolvedValue(program)
+    renderPage(<DirectorProgramListPage />, '/director/programs', '/director/programs?when=all')
+
+    const row = (await screen.findAllByRole('row')).find((item) => within(item).queryByText('Lễ Chúa Nhật XXVI')) as HTMLElement
+    expect(within(row).getByText('Không còn hạn')).toBeInTheDocument()
+  })
+
   it('pages on the server and marks cancelled programs', async () => {
     const list = vi
       .spyOn(programsApi, 'listPrograms')

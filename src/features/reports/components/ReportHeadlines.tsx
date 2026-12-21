@@ -47,7 +47,12 @@ export function ReportHeadlines({ kind, query }: Readonly<{ kind: DirectorReport
         parts={participationSeries.map((series) => ({ ...series, value: items.reduce((acc, row) => acc + cellCount(row, series.key), 0) }))}
         rate={percent(sum.confirmed, sum.sent)}
         rateLabel="Tỉ lệ xác nhận"
-        footnote={`${sum.sent} lượt mời đã gửi, ${memberScope(items.length, totalCount)}.`}
+        footnote={
+          // The rows are every active member, invited or not: say how many of them were asked.
+          totalCount > items.length
+            ? `${sum.sent} lượt mời đã gửi, ${memberScope(items.length, totalCount)}.`
+            : `${sum.sent} lượt mời đã gửi cho ${items.filter((row) => participationTotals([row]).sent > 0).length}/${totalCount} ca viên.`
+        }
       />
     )
   }

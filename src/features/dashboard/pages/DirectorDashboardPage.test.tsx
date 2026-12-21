@@ -102,6 +102,9 @@ describe('DirectorDashboardPage', () => {
   it('shows the five preparation steps of the next Mass, each with its counts and the page where it is done', async () => {
     counts(0, 7)
     nextMass()
+    // 7 recordings wait in the queue, 3 of them on the two assignments of this Mass.
+    const ofMass = vi.spyOn(practiceApi, 'listAssignments').mockResolvedValue({ ...emptyPage, items: [{ id: 'a1' }, { id: 'a2' }] as never, totalCount: 2, totalPages: 1 })
+    vi.spyOn(practiceApi, 'listAssignmentSubmissions').mockImplementation(async (id) => ({ ...emptyPage, totalCount: id === 'a1' ? 2 : 1 }))
     vi.spyOn(eventsApi, 'getPreparationStatus').mockResolvedValue(status())
     renderPage(<DirectorDashboardPage />, '/director')
 
@@ -126,11 +129,13 @@ describe('DirectorDashboardPage', () => {
     expect(steps.getByText('1/3 buổi đã tập')).toBeInTheDocument()
     expect(steps.getByText('Điểm danh: 20/24 lượt có mặt')).toBeInTheDocument()
     expect(steps.getByRole('link', { name: 'Điểm danh' })).toHaveAttribute('href', '/director/attendance?programId=p1')
-    // 5. Practice progress for this Mass, and the review queue of every program.
+    // 5. Practice progress for this Mass, and the recordings of this Mass waiting for a grade.
     expect(steps.getByRole('link', { name: 'Bài tập luyện tập' })).toHaveAttribute('href', '/director/practice?programId=p1')
     expect(steps.getByText('12/30 lượt đạt')).toBeInTheDocument()
     expect(steps.getByText('4 lượt quá hạn gửi')).toBeInTheDocument()
-    expect(await steps.findByRole('link', { name: '7 bản thu chờ nghe' })).toHaveAttribute('href', '/director/practice')
+    expect(await steps.findByRole('link', { name: '3 bản thu chờ nghe' })).toHaveAttribute('href', '/director/practice')
+    expect(steps.queryByRole('link', { name: '7 bản thu chờ nghe' })).not.toBeInTheDocument()
+    expect(ofMass).toHaveBeenCalledWith('p1', { pageNumber: 1, pageSize: 100 })
 
     expect(next.getByRole('link', { name: /Xem lễ/ })).toHaveAttribute('href', '/director/programs/p1')
     expect(screen.getByRole('link', { name: /Lễ Thánh Giuse/ })).toHaveAttribute('href', '/director/programs/p2')

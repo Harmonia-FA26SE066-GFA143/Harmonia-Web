@@ -87,7 +87,8 @@ export function ProgramTable({ programs, selectedId, onSelect, onOpen, onPropose
       width: 90,
       render: (_, program) => {
         const due = dueText(program, today)
-        if (!due) return <EmptyCell />
+        // A list approved or sent, or a Mass past or cancelled, has no deadline left: not a missing field.
+        if (!due) return program.songListDueDate ? <EmptyCell text="Không còn hạn" /> : <EmptyCell />
         return (
           <Typography.Text style={{ ...secondary, color: due.late ? 'var(--hm-area-attention-ink)' : colors.textMuted, fontWeight: due.late ? 600 : undefined }}>
             {due.text}

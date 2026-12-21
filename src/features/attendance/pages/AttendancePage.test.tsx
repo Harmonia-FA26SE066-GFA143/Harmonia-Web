@@ -256,4 +256,19 @@ describe('the Mass chosen on another page of the area (owner 2026-12-19)', () =>
     await waitFor(() => expect(list).toHaveBeenCalled())
     expect(list.mock.calls.every(([filters]) => (filters as { eventId?: string }).eventId !== 'p9')).toBe(true)
   })
+
+  it('names the Mass chosen, not the one of the session shown, when the chosen Mass has no session', async () => {
+    vi.spyOn(programsApi, 'listPrograms').mockResolvedValue(
+      programPage({ id: 'p1', eventName: 'Lễ Chúa Nhật', date: '2026-10-04' }, { id: 'p2', eventName: 'Lễ Giáng Sinh', date: '2026-10-11' }),
+    )
+    sessionStorage.setItem('harmonia.draft.picked-program', 'p2')
+    const ofOther = { id: 'r1', eventId: 'p1', startAt: at(-1, 19), endAt: at(-1, 21), locationName: 'Nhà thờ', songs: [] }
+    vi.spyOn(rehearsalsApi, 'listRehearsals').mockImplementation(async (filters) => (filters.eventId === 'p2' ? sessions() : sessions(ofOther)))
+    vi.spyOn(attendanceApi, 'getAttendance').mockResolvedValue([])
+    renderAttendance()
+
+    expect(await screen.findByText('Lễ “Lễ Giáng Sinh” chưa có buổi tập nào trong lịch điểm danh gần đây.')).toBeInTheDocument()
+    expect(screen.getByText(/Đang mở buổi tập gần nhất của lễ khác/)).toBeInTheDocument()
+    expect(screen.queryByText(/Lễ “Lễ Chúa Nhật” chưa có buổi tập/)).not.toBeInTheDocument()
+  })
 })

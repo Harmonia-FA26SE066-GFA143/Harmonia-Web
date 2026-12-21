@@ -1,24 +1,16 @@
 import { Button, Flex, Typography } from 'antd'
 import { useRef } from 'react'
-import { isMidiFile, useScoreOutline, useSongMaterials, type SongMaterial } from '@/features/music-library'
+import { useScoreOutline, useSongMaterials, type SongMaterial } from '@/features/music-library'
 import { Icon } from '@/shared/ui'
 import { clock } from '@/shared/utils/media'
 import { colors, typography } from '@/styles/tokens'
+import { pickReference, useNoScoringReference } from '../hooks/useScoringReference'
 import { referenceAudioUrl, useReferencePlayer } from '../hooks/useReferencePlayer'
 import { formatDuration, stretchKind } from '../practiceFormat'
 import { passageText, type PracticeAssignment, type ScoreIssue } from '../types'
 import { RecordingWaveform, type RecordingWaveformHandle } from './RecordingWaveform'
 
 const muted = { color: colors.textMuted, fontSize: typography.metadata.fontSize }
-
-/** A material the backend can score against: it rendered note data (a MIDI file or a MusicXML score). */
-const isReference = (material: SongMaterial) => material.kind === 'interactiveScore' || isMidiFile(material.fileName)
-
-/** The reference as the backend picks it (PracticeAssignmentRepository.GetScoringReferenceAsync): the chosen one, else the first attached that can be. */
-function pickReference(assignment: PracticeAssignment, materials: SongMaterial[]) {
-  const attached = (assignment.materialIds ?? []).flatMap((id) => materials.filter((material) => material.id === id))
-  return attached.find((material) => isReference(material) && (!assignment.referenceMaterialId || material.id === assignment.referenceMaterialId))
-}
 
 function ReferencePlayer({ material, assignment }: Readonly<{ material: SongMaterial; assignment: PracticeAssignment }>) {
   const isScore = material.kind === 'interactiveScore'
@@ -97,6 +89,7 @@ export interface ReviewCompareProps {
  * recording matches which of the reference, so each plays on its own.
  */
 export function ReviewCompare({ audioUrl, memberName, durationSeconds, stretches, scored, describe, assignment, assignmentPending }: Readonly<ReviewCompareProps>) {
+  const noReference = useNoScoringReference(assignment, assignmentPending)
   const wave = useRef<RecordingWaveformHandle>(null)
   return (
     <Flex vertical gap={12} className="hm-review-panel__audio">
@@ -116,7 +109,7 @@ export function ReviewCompare({ audioUrl, memberName, durationSeconds, stretches
             ))}
           </ul>
         )}
-        {!scored && <Typography.Text style={muted}>Bấm Đánh giá tự động để tô các đoạn lệch lên bản thu.</Typography.Text>}
+        {!scored && !noReference && <Typography.Text style={muted}>Bấm Đánh giá tự động để tô các đoạn lệch lên bản thu.</Typography.Text>}
         {scored && stretches.length === 0 && <Typography.Text style={muted}>Không có đoạn nào lệch rõ so với bản mẫu.</Typography.Text>}
       </div>
       <ReferenceSection assignment={assignment} assignmentPending={assignmentPending} />
