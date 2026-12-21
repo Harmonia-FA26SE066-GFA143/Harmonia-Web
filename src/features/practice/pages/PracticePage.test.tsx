@@ -96,11 +96,13 @@ describe('PracticePage', () => {
     vi.spyOn(practiceApi, 'listSubmissions').mockResolvedValue(page([submission({ audioUrl: 'https://files.example/old.mp3', durationSeconds: 1000 })]))
     const fresh = vi.spyOn(practiceApi, 'getSubmission').mockResolvedValue(submission({ audioUrl: 'https://files.example/fresh.mp3', durationSeconds: 1000 }))
     vi.mocked(practiceApi.listAssignments).mockResolvedValue({
-      items: [{ id: 'as-1', songId: 's1', title: 'Tập bè Tenor', scope: 'all', dueDate: '2026-10-20T12:00:00Z', skillIds: [], memberIds: [], fromMeasure: 9, toMeasure: 16 }],
+      items: [{ id: 'as-1', songId: 's1', title: 'Tập bè Tenor', scope: 'all', dueDate: '2026-10-20T12:00:00Z', skillIds: [], memberIds: [], materialIds: ['m1'], fromMeasure: 9, toMeasure: 16 }],
       pageNumber: 1, pageSize: 100, totalCount: 1, totalPages: 1,
     })
     vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
-    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([])
+    vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([
+      { id: 'm1', kind: 'rehearsalMaterial', title: 'tenor.mid', fileName: 'tenor.mid', fileSizeBytes: 1, fileRevision: 1, targetSkillId: null, targetSkillName: null, url: 'https://files.example/tenor.mid', lyricsText: null, createdAt: '2026-10-01T00:00:00Z' },
+    ] as never)
     vi.spyOn(practiceApi, 'scoreSubmission').mockResolvedValue({
       score: 82, pitchScore: 85, rhythmScore: 75, coveragePercent: 90, trackName: 'Tenor',
       issues: [{ startSeconds: 12.4, endSeconds: 17.2, kind: 'Flat', amount: 0.5 }],
@@ -112,8 +114,8 @@ describe('PracticePage', () => {
     expect(await panel.findByText(/Trời Cao · Ô nhịp 9–16/)).toBeInTheDocument()
     expect(screen.getAllByText(/Trời Cao · Ô nhịp 9–16/)).toHaveLength(2)
     expect(fresh).toHaveBeenCalledWith('sub-1')
-    // No MIDI or MusicXML among the song's materials: nothing to compare with, said so.
-    expect(await panel.findByText('Bài tập chưa có bản MIDI hoặc MusicXML làm bản mẫu.')).toBeInTheDocument()
+    // A MIDI reference has no measures to cut the passage from: the whole song plays.
+    expect(await panel.findByText('Bản mẫu · tenor.mid · cả bài')).toBeInTheDocument()
 
     // The plain player: a stretch still plays from its start.
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
@@ -289,9 +291,15 @@ describe('PracticePage', () => {
     vi.mocked(practiceApi.listAssignments).mockResolvedValue(assignmentPage([asg({ songId: 's1', materialIds: ['a1'] })]))
     vi.spyOn(songsApi, 'getSong').mockResolvedValue({ id: 's1', title: 'Trời Cao' } as never)
     vi.spyOn(songsApi, 'listMaterials').mockResolvedValue([material('a1', 'sampleAudio', 'mau.mp3')])
+    const score = vi.spyOn(practiceApi, 'scoreSubmission')
     renderPractice()
     const panel = await openPanel()
     expect(await panel.findByText('Bài tập chưa có bản MIDI hoặc MusicXML làm bản mẫu.')).toBeInTheDocument()
+    // The backend would refuse (PRACTICE_REFERENCE_MISSING): no invitation to try, and a button that cannot.
+    expect(panel.getByRole('button', { name: 'Đánh giá tự động' })).toBeDisabled()
+    expect(panel.getByText('Gắn bản MIDI hoặc MusicXML vào bài tập để đánh giá tự động.')).toBeInTheDocument()
+    expect(panel.queryByText('Bấm Đánh giá tự động để tô các đoạn lệch lên bản thu.')).not.toBeInTheDocument()
+    expect(score).not.toHaveBeenCalled()
   })
 
   it('scores a submission automatically on request, for reference only', async () => {

@@ -320,7 +320,7 @@ export function DirectorDashboardPage() {
               <ErrorState headingLevel={3} title="Không thể tải Thánh lễ kế tiếp" error={programs.error} hasData={false} onRetry={() => programs.refetch()} retrying={programs.isFetching} />
             </section>
           )}
-          {next && <NextMassPanel program={next} reviewCount={submissions.data?.totalCount} />}
+          {next && <NextMassPanel program={next} />}
           {programs.data !== undefined && !next && (
             // Only the Parish Priest creates and publishes programs (LiturgicalEventsController.cs:38-39), so the
             // Director's way forward is to read the programs or prepare songs, never to create one.

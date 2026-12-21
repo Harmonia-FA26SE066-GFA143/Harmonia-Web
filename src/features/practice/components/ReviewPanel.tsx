@@ -9,6 +9,7 @@ import { practiceErrorMessage } from '../practiceErrors'
 import { formatDateTime } from '@/lib/api/dates'
 import { formatDuration } from '../practiceFormat'
 import { practiceKindLabels, practiceStatusLabels, type PracticeAssignment, type ReviewResult, type ScoreIssue, type SubmissionScore } from '../types'
+import { useNoScoringReference } from '../hooks/useScoringReference'
 import { ReviewCompare } from './ReviewCompare'
 import type { SongLabel } from './SubmissionTable'
 
@@ -105,14 +106,14 @@ const issueText = (issue: ScoreIssue) =>
  * Advisory score against the assignment's MIDI reference (BE 5dc9d03), asked for on demand since the server analyses
  * the audio each time; it is not stored and does not decide the result.
  */
-function AutoScore({ submissionId, score }: Readonly<{ submissionId: string; score: ReturnType<typeof useScoreSubmission> }>) {
+function AutoScore({ submissionId, score, noReference }: Readonly<{ submissionId: string; score: ReturnType<typeof useScoreSubmission>; noReference: boolean }>) {
   const result = score.data
   const unreliable = result !== undefined && result.coveragePercent < minCoveragePercent
   return (
     <Flex vertical gap={spacing.xs} className={result ? 'hm-review-panel__autoscore has-result' : 'hm-review-panel__autoscore'}>
       <Flex align="center" justify="space-between" gap={spacing.sm} wrap>
         <Typography.Text strong>Đánh giá tự động (tham khảo)</Typography.Text>
-        <Button size="small" loading={score.isPending} onClick={() => score.mutate(submissionId)}>
+        <Button size="small" loading={score.isPending} disabled={noReference} onClick={() => score.mutate(submissionId)}>
           {result ? 'Đánh giá lại' : 'Đánh giá tự động'}
         </Button>
       </Flex>
@@ -147,7 +148,12 @@ function AutoScore({ submissionId, score }: Readonly<{ submissionId: string; sco
       {score.isError && (
         <Typography.Text type="danger">{practiceErrorMessage(score.error, 'Không đánh giá tự động được. Vui lòng thử lại.')}</Typography.Text>
       )}
-      {!result && !score.isError && (
+      {!result && noReference && (
+        <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
+          Gắn bản MIDI hoặc MusicXML vào bài tập để đánh giá tự động.
+        </Typography.Text>
+      )}
+      {!result && !noReference && !score.isError && (
         <Typography.Text style={{ color: colors.textMuted, fontSize: typography.metadata.fontSize }}>
           So với bản mẫu của bài tập: giọng hát tính 70% cao độ, 30% nhịp; nhạc cụ tính 60% hợp âm, 40% nhịp; rồi nhân với phần bài đã hát hoặc chơi. Chỉ để tham khảo, không lưu và không thay kết quả nhận xét.
         </Typography.Text>
@@ -171,6 +177,7 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, assig
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const submission = useSubmission(submissionId)
   const score = useScoreSubmission()
+  const noReference = useNoScoringReference(assignment, assignmentPending)
   // One array per score: the wave redraws its tinted stretches only when the score changes.
   const stretches = useMemo(() => score.data?.issues?.filter((issue) => !isWholeRecording(issue)) ?? [], [score.data])
   const review = useReviewSubmission()
@@ -260,7 +267,7 @@ export function ReviewPanel({ submissionId, initialResult, initialComment, assig
               assignment={assignment}
               assignmentPending={assignmentPending}
             />
-            <AutoScore submissionId={data.id} score={score} />
+            <AutoScore submissionId={data.id} score={score} noReference={noReference} />
             {data.feedbacks.length > 0 && (
               <div>
                 <p className="hm-rubric">Nhận xét trước đó</p>

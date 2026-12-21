@@ -11,6 +11,7 @@ import {
   type LiturgicalProgram,
   type ProgramListItem,
 } from '@/features/liturgical-programs'
+import { usePendingSubmissionCount } from '@/features/practice'
 import { vietnamToday } from '@/lib/api/dates'
 import { StaffGlowDivider, StaggerGroup } from '@/shared/motion'
 import { ChantStaff, ErrorState, Icon } from '@/shared/ui'
@@ -54,9 +55,11 @@ function TimelineStep({ step }: Readonly<{ step: PreparationStep }>) {
  * where it is done, and the one primary for the most urgent open step. The program's identity and song-list step need
  * only the list row, so they stand while the preparation status loads or fails.
  */
-export function NextMassPanel({ program, reviewCount }: Readonly<{ program: ProgramListItem; reviewCount?: number }>) {
+export function NextMassPanel({ program }: Readonly<{ program: ProgramListItem }>) {
   const navigate = useNavigate()
   const prep = usePreparationStatus(program.id)
+  // Only the recordings of this Mass: the queue on the overview holds those of every Mass.
+  const reviewCount = usePendingSubmissionCount(program.id)
   const date = dayjs(program.date)
   const hour = massTimeOf(program.time)
   const steps = preparationSteps({ program, status: prep.data, failed: prep.isError, reviewCount })

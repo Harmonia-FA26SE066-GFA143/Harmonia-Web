@@ -65,6 +65,10 @@ export function AttendancePage() {
   // Past rehearsals are outside `useUpcomingPrograms`: load the event directly so the header never claims "Không gắn chương trình".
   const pastProgram = useProgram(targetEventId && programs.isSuccess && !upcomingMatch ? targetEventId : '')
   const program = upcomingMatch ?? pastProgram.data ?? undefined
+  // The Mass that was asked for, which the session shown may not belong to: the warning below names this one.
+  const chosenUpcoming = programs.data?.find((item) => item.id === programId)
+  const chosenPast = useProgram(programId && programId !== targetEventId && programs.isSuccess && !chosenUpcoming ? programId : '')
+  const chosenProgram = programId === program?.id ? program : (chosenUpcoming ?? chosenPast.data ?? undefined)
   // B49, done in BE 14dabd3: the two settings that open attendance are public to signed-in users. While they are not
   // read (or an older backend leaves them out) the sheet is not locked and the server decides on save
   // (409 REHEARSAL_NOT_STARTED, RehearsalAttendanceService.cs:54-59).
@@ -110,11 +114,11 @@ export function AttendancePage() {
           showIcon
           style={{ marginBottom: spacing.md }}
           title={
-            program
-              ? `Lễ “${program.eventName}” chưa có buổi tập nào trong lịch điểm danh gần đây.`
+            chosenProgram
+              ? `Lễ “${chosenProgram.eventName}” chưa có buổi tập nào trong lịch điểm danh gần đây.`
               : 'Lễ này chưa có buổi tập nào trong lịch điểm danh gần đây.'
           }
-          description="Tạo buổi tập cho lễ trong Lịch tập rồi quay lại đây để điểm danh."
+          description={`${selected ? 'Đang mở buổi tập gần nhất của lễ khác. ' : ''}Tạo buổi tập cho lễ trong Lịch tập rồi quay lại đây để điểm danh.`}
           action={
             <Button
               size="small"
