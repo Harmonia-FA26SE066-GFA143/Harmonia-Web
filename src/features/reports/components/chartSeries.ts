@@ -6,7 +6,7 @@ export interface ChartSeries<K extends string = string> {
   color: string
 }
 
-// Labels are the backend's column titles of the same counts (GET /api/reports/columns), as in the tables below.
+// Labels in the owner's words (2026-12-10); the tables use them too for these keys, over GET /api/reports/columns titles.
 export const attendanceSeries: ChartSeries<'presentCount' | 'lateCount' | 'excusedCount' | 'absentCount'>[] = [
   { key: 'presentCount', label: 'Có mặt', color: outcomeColors.good },
   { key: 'lateCount', label: 'Đi trễ', color: outcomeColors.late },

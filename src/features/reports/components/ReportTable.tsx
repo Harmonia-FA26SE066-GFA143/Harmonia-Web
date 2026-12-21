@@ -2,6 +2,7 @@ import { Button, Table, Typography, type TableColumnsType, type TablePaginationC
 import { ACTIONS_COLUMN_TITLE, EmptyCell, MISSING_FIELD_LABEL, UNKNOWN_METRIC_LABEL } from '@/shared/ui'
 import { dateColumnKeys } from '../reportDefinitions'
 import type { ReportColumn, ReportRow } from '../types'
+import { attendanceSeries, participationSeries, practiceSeries } from './chartSeries'
 
 const descriptiveFieldKeys = new Set(['composer', 'lyricist', 'locationName', 'liturgicalSeasonName', 'notes'])
 
@@ -16,6 +17,9 @@ export interface ReportTableProps {
   onOpenProgram?: (programId: string) => void
 }
 
+// A count the charts above also show keeps the chart's word (owner vocabulary 2026-12-10) over the backend's title.
+const seriesLabels = new Map([...attendanceSeries, ...practiceSeries, ...participationSeries].map(({ key, label }) => [key as string, label]))
+
 /** Report rows rendered as returned; counts, dates and times use tabular figures; empty cells show `<EmptyCell text={UNKNOWN_METRIC_LABEL} />` ("Chưa có dữ liệu"). */
 export function ReportTable({ columns, rows, pagination, loading, onOpenProgram }: Readonly<ReportTableProps>) {
   const tableColumns: TableColumnsType<ReportRow> = [
@@ -23,7 +27,7 @@ export function ReportTable({ columns, rows, pagination, loading, onOpenProgram 
       const numeric = dateColumnKeys.has(column.key) || rows.some((row) => typeof row.cells[column.key] === 'number')
       return {
         key: column.key,
-        title: column.title,
+        title: seriesLabels.get(column.key) ?? column.title,
         align: numeric ? ('right' as const) : undefined,
         render: (_: unknown, row: ReportRow) => {
           const value = row.cells[column.key]

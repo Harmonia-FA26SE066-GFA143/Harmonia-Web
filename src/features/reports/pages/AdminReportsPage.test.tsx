@@ -43,7 +43,7 @@ describe('AdminReportsPage', () => {
     expect(await screen.findByText('Chưa có lần xuất báo cáo nào.')).toBeInTheDocument()
   })
 
-  it('loads the report of the selected tab, page by page on the server, with the columns of the backend', async () => {
+  it('loads the report of the selected tab, page by page on the server, with the columns of the backend in the approved words', async () => {
     const getReport = vi.spyOn(reportsApi, 'getReport').mockImplementation(async (kind: AdminReportKind) =>
       kind === 'participation'
         ? { ...empty, totalCount: 1, items: [{ id: 'm1', cells: { fullName: 'Simon Đức', confirmedCount: 3, declinedCount: 1 } }] }
@@ -59,7 +59,10 @@ describe('AdminReportsPage', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Xác nhận tham gia' }))
     expect(await screen.findByText('Simon Đức')).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Họ tên' })).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'Từ chối' })).toBeInTheDocument()
+    // A count the charts also show is named in the owner's words (2026-12-10), not the backend's title.
+    expect(screen.getByRole('columnheader', { name: 'Sẽ tham gia' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Báo vắng' })).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader', { name: 'Từ chối' })).toBeNull()
     expect(getReport).toHaveBeenCalledWith('participation', {}, { pageNumber: 1, pageSize: 20 })
     expect(getColumns).toHaveBeenCalledWith('participation')
   })
@@ -326,6 +329,23 @@ describe('DirectorReportsPage', () => {
     // The waiting recordings are told once, never in both the reminder line and the empty state.
     expect(screen.queryAllByText(/bản thu đang chờ nhận xét/).length).toBeLessThanOrEqual(1)
     if (text.includes('đang chờ nhận xét')) expect(screen.getByRole('link', { name: 'Nghe và nhận xét' })).toBeInTheDocument()
+  })
+
+  it('says how many of the members listed were invited at all', async () => {
+    vi.spyOn(reportsApi, 'getReport').mockImplementation(async (kind: AdminReportKind) =>
+      kind === 'participation'
+        ? memberPage([
+            { memberId: 'm1', fullName: 'Simon Đức', invitedCount: 2, confirmedCount: 1, declinedCount: 0, unsureCount: 1 },
+            { memberId: 'm2', fullName: 'Anna Mai', invitedCount: 0, confirmedCount: 3, declinedCount: 1, unsureCount: 0 },
+            { memberId: 'm3', fullName: 'Maria Lan', invitedCount: 0, confirmedCount: 0, declinedCount: 0, unsureCount: 0 },
+          ])
+        : empty,
+    )
+    vi.spyOn(reportsApi, 'getReportColumns').mockResolvedValue([{ key: 'fullName', title: 'Họ tên' }])
+    vi.spyOn(reportsApi, 'getActivityTrend').mockResolvedValue([])
+    renderPage(<DirectorReportsPage />, '/director/reports', '/director/reports?tab=participation&by=month&date=2026-10-15')
+
+    expect(await screen.findByText('8 lượt mời đã gửi cho 2/3 ca viên.')).toBeInTheDocument()
   })
 
   it('sums participation for its headlines and watch, with an honest scope note and no attendance chart', async () => {
