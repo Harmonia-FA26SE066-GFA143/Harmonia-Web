@@ -221,6 +221,8 @@ export interface LiturgicalDay {
   celebrationName: string
   /** E.g. "Lễ trọng"; absent on a weekday. */
   rank?: string
+  /** The calendar's rank code, kept in English: Solemnity, Feast, Obligatory Memorial or Optional Memorial. */
+  rankKey?: string
   /** The calendar's season code, kept in English: Advent, Christmas, Lent, Easter or OrdinaryTime. */
   seasonKey?: string
   /** E.g. "Mùa Thường Niên". */

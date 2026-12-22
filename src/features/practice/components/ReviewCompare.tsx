@@ -1,11 +1,9 @@
-import { Button, Flex, Typography } from 'antd'
+import { App, Flex, Typography } from 'antd'
 import { useRef } from 'react'
 import { useScoreOutline, useSongMaterials, type SongMaterial } from '@/features/music-library'
-import { Icon } from '@/shared/ui'
-import { clock } from '@/shared/utils/media'
 import { colors, typography } from '@/styles/tokens'
 import { pickReference, useNoScoringReference } from '../hooks/useScoringReference'
-import { referenceAudioUrl, useReferencePlayer } from '../hooks/useReferencePlayer'
+import { referenceAudioUrl } from '../hooks/useReferencePlayer'
 import { formatDuration, stretchKind } from '../practiceFormat'
 import { passageText, type PracticeAssignment, type ScoreIssue } from '../types'
 import { RecordingWaveform, type RecordingWaveformHandle } from './RecordingWaveform'
@@ -13,6 +11,7 @@ import { RecordingWaveform, type RecordingWaveformHandle } from './RecordingWave
 const muted = { color: colors.textMuted, fontSize: typography.metadata.fontSize }
 
 function ReferencePlayer({ material, assignment }: Readonly<{ material: SongMaterial; assignment: PracticeAssignment }>) {
+  const { message } = App.useApp()
   const isScore = material.kind === 'interactiveScore'
   // A passage is counted in the measures of the score it was chosen on; a score replaced since has other measures.
   const replaced = assignment.referenceFileRevision != null && assignment.referenceFileRevision !== material.fileRevision
@@ -21,12 +20,10 @@ function ReferencePlayer({ material, assignment }: Readonly<{ material: SongMate
   const outlineOfScore = outline.data?.revision === material.fileRevision ? outline.data : undefined
   const from = outlineOfScore?.measures.find(({ measure }) => measure === assignment.fromMeasure)
   const to = outlineOfScore?.measures.find(({ measure }) => measure === assignment.toMeasure)
-  const stretch = from && to && from.start < to.end ? { measure: from.measure, start: from.start, end: to.end } : undefined
+  const stretch = from && to && from.start < to.end ? { start: from.start, end: to.end } : undefined
   // Without the times of the passage the whole song plays, and the label says so.
   const timesPending = Boolean(passage) && outline.isPending
   const wholeSong = !passage || (!timesPending && !stretch)
-  const player = useReferencePlayer(() => referenceAudioUrl(material, isScore ? material.fileRevision : undefined))
-  const playing = player.state === 'playing'
   let label = passage && !wholeSong ? ` · ${passage}` : ' · cả bài'
   if (replaced) label = ' · cả bài (bản nhạc đã được thay sau khi chọn đoạn tập)'
   else if (passage && wholeSong && !timesPending) label = ` · cả bài (không đọc được ${passage.toLowerCase()})`
@@ -36,23 +33,16 @@ function ReferencePlayer({ material, assignment }: Readonly<{ material: SongMate
         Bản mẫu · {material.title}
         {label}
       </Typography.Text>
-      <div className="hm-recording__row">
-        <Button
-          shape="circle"
-          icon={<Icon name={playing ? 'pause' : 'play-solid'} />}
-          loading={player.state === 'loading' || timesPending}
-          onClick={() => {
-            if (playing) player.pause()
-            else if (player.state === 'paused') void player.resume()
-            else void player.start(wholeSong ? undefined : stretch)
-          }}
-          aria-label={`${playing ? 'Tạm dừng' : 'Phát'} bản mẫu${passage && !wholeSong ? ` ${passage}` : ''}`}
-        />
-        <Typography.Text style={muted}>
-          {player.time === undefined ? 'Nghe để so với bản thu' : clock(Math.max(0, player.time - (wholeSong ? 0 : (stretch?.start ?? 0))))}
-        </Typography.Text>
-      </div>
-      <audio {...player.audioProps} />
+      {/* Drawn like the recording, from the rendered audio, once it is first played: the file is a WAV of several megabytes. */}
+      <RecordingWaveform
+        key={`${material.id}-${material.fileRevision}`}
+        loadUrl={() => referenceAudioUrl(material, isScore ? material.fileRevision : undefined)}
+        onLoadError={() => message.error('Không thể phát bản nhạc mẫu. Vui lòng thử lại.')}
+        label={`bản mẫu${passage && !wholeSong ? ` ${passage}` : ''}`}
+        passage={wholeSong ? undefined : stretch}
+        waiting={timesPending}
+        durationSeconds={null}
+      />
     </div>
   )
 }
@@ -95,7 +85,7 @@ export function ReviewCompare({ audioUrl, memberName, durationSeconds, stretches
     <Flex vertical gap={12} className="hm-review-panel__audio">
       <div className="hm-recording">
         <Typography.Text style={muted}>Bản thu · {formatDuration(durationSeconds)}</Typography.Text>
-        <RecordingWaveform ref={wave} url={audioUrl} title={memberName} stretches={stretches} durationSeconds={durationSeconds} />
+        <RecordingWaveform ref={wave} url={audioUrl} label={`bản thu của ${memberName}`} stretches={stretches} durationSeconds={durationSeconds} />
         {stretches.length > 0 && (
           <ul className="hm-stretches" aria-label="Đoạn lệch so với bản mẫu">
             {/* Two stretches may share a start and a kind: the index keeps them apart, the list never reorders. */}

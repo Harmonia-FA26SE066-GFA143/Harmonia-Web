@@ -125,6 +125,8 @@ export interface LookupItem {
   defaultOrder?: number
   /** Song themes only: the theme above it, or null at the top. */
   parentId?: string | null
+  /** Liturgical seasons only: the calendar season it stands for (LiturgicalSeasonDto.CalendarKey), e.g. Christmas. */
+  calendarKey?: string | null
 }
 
 /** Fixed on every environment (Harmonia-BE doc/api.md, Lookups); instrument requirements accept only this category. */

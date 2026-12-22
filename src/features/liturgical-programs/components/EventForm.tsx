@@ -2,9 +2,11 @@ import { App, Button, DatePicker, Flex, Input, Select, TimePicker } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import { choirOptionLabel, useChoirs } from '@/features/choirs'
-import { useCatalogOptions, useMassSchedules, type CatalogOption, type MassSchedule } from '@/features/system-categories'
+import { useCatalogOptions, useLookup, useMassSchedules, type CatalogOption, type MassSchedule } from '@/features/system-categories'
 import { vietnamNow, vietnamToday } from '@/lib/api/dates'
 import { colors, spacing, typography } from '@/styles/tokens'
+import { suggestFromDay, type DaySuggestion } from '../daySuggestion'
+import { useLiturgicalDays } from '../hooks/useLiturgicalDays'
 import type { EventFormValues, LiturgicalEvent } from '../types'
 
 const weekdays: MassSchedule['dayOfWeek'][] = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -13,7 +15,11 @@ const weekdays: MassSchedule['dayOfWeek'][] = ['Sunday', 'Monday', 'Tuesday', 'W
  * Creating: the Admin's weekly Mass times for the chosen day as one-click fills of time, place, Mass type and (when
  * empty) title (audit C-3). The Priest still sees and may change every field; nothing is saved by a click.
  */
-function MassSchedulePicks({ form, onDirty }: Readonly<{ form: ReturnType<typeof Form.useForm<FormFields>>[0]; onDirty?: () => void }>) {
+function MassSchedulePicks({
+  form,
+  onDirty,
+  suggested,
+}: Readonly<{ form: ReturnType<typeof Form.useForm<FormFields>>[0]; onDirty?: () => void; suggested: MutableRefObject<DaySuggestion> }>) {
   const { modal } = App.useApp()
   const date: Dayjs | undefined = Form.useWatch('date', form)
   const schedules = useMassSchedules()
@@ -25,7 +31,9 @@ function MassSchedulePicks({ form, onDirty }: Readonly<{ form: ReturnType<typeof
   if (picks.length === 0) return null
   const label = (options: { value: unknown; label: unknown }[], id: string) => options.find((option) => option.value === id)?.label
   const apply = (schedule: MassSchedule) => {
-    const typed = (form.getFieldValue('title') as string | undefined)?.trim()
+    // A title the calendar suggested is not one the Priest typed: the weekly time's own title replaces it.
+    const title = (form.getFieldValue('title') as string | undefined)?.trim()
+    const typed = title && title !== suggested.current.title
     form.setFieldsValue({
       time: dayjs(schedule.time.slice(0, 5), 'HH:mm'),
       locationId: schedule.locationId,
@@ -42,7 +50,9 @@ function MassSchedulePicks({ form, onDirty }: Readonly<{ form: ReturnType<typeof
     const differs =
       (time && time.format('HH:mm') !== schedule.time.slice(0, 5)) ||
       (form.getFieldValue('locationId') && form.getFieldValue('locationId') !== schedule.locationId) ||
-      (form.getFieldValue('massTypeId') && form.getFieldValue('massTypeId') !== schedule.massTypeId)
+      (form.getFieldValue('massTypeId') &&
+        form.getFieldValue('massTypeId') !== suggested.current.massTypeId &&
+        form.getFieldValue('massTypeId') !== schedule.massTypeId)
     if (!differs) return apply(schedule)
     modal.confirm({
       title: 'Thay giờ, nơi và loại Thánh lễ đã chọn?',
@@ -194,6 +204,34 @@ export function EventForm({
     if (onlyChoirId && !form.isFieldTouched('choirIds')) form.setFieldsValue({ choirIds: [onlyChoirId], leadChoirId: onlyChoirId })
   }, [onlyChoirId, form])
 
+  // Creating: title, season and Mass type from the synced liturgical calendar for the chosen day and time. A field is
+  // filled only while empty or still holding the last suggestion, so nothing the Priest chose is replaced.
+  const suggested = useRef<DaySuggestion>({})
+  const date: Dayjs | undefined = Form.useWatch('date', form)
+  const time: Dayjs | undefined = Form.useWatch('time', form)
+  const dateKey = date?.format('YYYY-MM-DD')
+  const days = useLiturgicalDays(dateKey ?? '', date?.add(1, 'day').format('YYYY-MM-DD') ?? '', !event && Boolean(dateKey))
+  const seasonItems = useLookup('seasons').data
+  const massTypeItems = useLookup('massTypes').data
+  const timeKey = time?.format('HH:mm')
+  useEffect(() => {
+    if (event || !dateKey || !days.data || !seasonItems || !massTypeItems) return
+    const next = suggestFromDay({
+      day: days.data.get(dateKey),
+      nextDay: days.data.get(dayjs(dateKey).add(1, 'day').format('YYYY-MM-DD')),
+      time: timeKey,
+      seasons: seasonItems,
+      massTypes: massTypeItems,
+    })
+    const update: Partial<FormFields> = {}
+    for (const field of ['title', 'seasonId', 'massTypeId'] as const) {
+      const current = form.getFieldValue(field) as string | undefined
+      if (!current || current === suggested.current[field]) update[field] = next[field]
+    }
+    suggested.current = next
+    form.setFieldsValue(update)
+  }, [event, dateKey, timeKey, days.data, seasonItems, massTypeItems, form])
+
   // Keeps the lead among the chosen choirs, and picks the only one when a single choir serves.
   const chooseChoirs = (choirIds: string[]) => {
     const lead = form.getFieldValue('leadChoirId') as string | undefined
@@ -254,7 +292,7 @@ export function EventForm({
             <Select {...SELECT_POPUP_PROPS} placeholder="Chọn nơi cử hành" options={locations} notFoundContent={emptyCatalog} />
           </Form.Item>
         </Flex>
-        {!event && <MassSchedulePicks form={form} onDirty={onDirty} />}
+        {!event && <MassSchedulePicks form={form} onDirty={onDirty} suggested={suggested} />}
       </section>
       <section className="hm-form-section">
         <h2 className="hm-rubric">Phụng vụ</h2>
