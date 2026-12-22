@@ -6,6 +6,7 @@ import * as categoriesApi from '@/features/system-categories/api/categoriesApi'
 import { ApiError } from '@/lib/api/errors'
 import { renderPage } from '@/test/renderPage'
 import * as eventsApi from '../api/eventsApi'
+import * as liturgicalDaysApi from '../api/liturgicalDaysApi'
 import type { LiturgicalEvent } from '../types'
 import { CreateProgramPage } from './CreateProgramPage'
 
@@ -42,6 +43,8 @@ beforeEach(() => {
           : [],
   )
   vi.spyOn(categoriesApi, 'listMassSchedules').mockResolvedValue([])
+  // No year synced unless a test says so: nothing is suggested.
+  vi.spyOn(liturgicalDaysApi, 'listLiturgicalDays').mockResolvedValue([])
   vi.spyOn(choirsApi, 'listChoirs').mockResolvedValue([
     { id: 'choir-1', name: 'Ca đoàn Cecilia', isActive: true, directorId: 'u1' },
     { id: 'choir-off', name: 'Ca đoàn cũ', isActive: false },
@@ -130,6 +133,36 @@ describe('CreateProgramPage', () => {
       }),
     )
     expect(await screen.findByTestId('location')).toHaveTextContent('/priest/programs/new-1')
+  }, FILL_FORM_TIMEOUT_MS)
+
+  it('fills title, season and Mass type from the synced calendar of the day, and keeps what the Priest typed', async () => {
+    vi.mocked(categoriesApi.listLookup).mockImplementation(async (kind) =>
+      kind === 'worshipLocations'
+        ? [{ id: 'loc-1', name: 'Nhà thờ chính' }]
+        : kind === 'massTypes'
+          ? [{ id: 'mass-1', name: 'Lễ Chúa nhật' }, { id: 'mass-feast', name: 'Lễ kính' }]
+          : kind === 'seasons'
+            ? [{ id: 's-advent', name: 'Mùa Vọng', calendarKey: 'Advent' }, { id: 's-christmas', name: 'Mùa Giáng Sinh', calendarKey: 'Christmas' }]
+            : [],
+    )
+    vi.mocked(liturgicalDaysApi.listLiturgicalDays).mockResolvedValue([
+      { date: future, celebrationName: 'Thánh Gia Thất', rank: 'Lễ kính', rankKey: 'Feast', seasonKey: 'Christmas', seasonName: 'Mùa Giáng Sinh' },
+    ])
+    const create = vi.spyOn(eventsApi, 'createEvent').mockResolvedValue(created)
+    renderPage(<CreateProgramPage />, route, `${route}?date=${future}`)
+
+    await waitFor(() => expect(field('Tiêu đề')).toHaveValue('Thánh Gia Thất'))
+    expect(screen.getByTitle('Mùa Giáng Sinh')).toBeInTheDocument()
+    expect(screen.getByTitle('Lễ kính')).toBeInTheDocument()
+    // A title of the Priest's own is not replaced when the time changes the suggestion.
+    fireEvent.change(field('Tiêu đề'), { target: { value: 'Lễ Bổn mạng gia đình' } })
+    enterTime('08:00')
+    await choose('Nơi cử hành', 'Nhà thờ chính')
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu bản nháp' }))
+
+    await waitFor(() =>
+      expect(create.mock.calls[0]?.[0]).toMatchObject({ title: 'Lễ Bổn mạng gia đình', seasonId: 's-christmas', massTypeId: 'mass-feast' }),
+    )
   }, FILL_FORM_TIMEOUT_MS)
 
   it('tells which season the backend filled in when none was chosen', async () => {

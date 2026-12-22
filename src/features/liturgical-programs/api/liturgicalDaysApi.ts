@@ -10,6 +10,7 @@ import type { LiturgicalDay } from '../types'
 interface LiturgicalDayDto {
   date: string
   celebrationNameVi: string
+  rank: string | null
   rankVi: string | null
   /** Advent, Christmas, Lent, Easter or OrdinaryTime (LiturgicalCalendarApiClient.ToSeason); the Triduum is Lent. */
   seasonName: string | null
@@ -25,6 +26,7 @@ export async function listLiturgicalDays(fromDate: string, toDate: string): Prom
     date: dto.date,
     celebrationName: dto.celebrationNameVi,
     rank: dto.rankVi ?? undefined,
+    rankKey: dto.rank ?? undefined,
     seasonKey: dto.seasonName ?? undefined,
     seasonName: dto.seasonNameVi ?? undefined,
     color: dto.color ?? undefined,

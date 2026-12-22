@@ -6179,6 +6179,16 @@ h2.ant-typography.landing-close__title {
   grid-template-columns: minmax(0, 1fr) 320px;
 }
 
+/* The picked day stays beside the month while it scrolls, also on short laptop screens where other side panels flow
+   with the page (max-height: 840px below): it is short, and scrolls inside itself on a day with many Masses. */
+@media (min-width: 1100px) {
+  .hm-split.priest-calendar__split > .hm-preview {
+    position: sticky;
+    max-height: calc(100vh - var(--hm-header-height) - var(--hm-subnav-height) - 32px);
+    overflow-y: auto;
+  }
+}
+
 /* An event chip, coloured by status as EventStatusTag colours it; draft and cancelled also carry an icon. */
 .priest-event {
   padding: 2px 5px;
