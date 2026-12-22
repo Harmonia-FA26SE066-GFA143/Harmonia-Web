@@ -63,7 +63,7 @@ afterEach(() => vi.restoreAllMocks())
 describe('RecordingWaveform', () => {
   it('draws the stretches once the wave is ready, and plays one only to its end', async () => {
     const ref = createRef<RecordingWaveformHandle>()
-    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" title="An" stretches={[flat]} durationSeconds={95} />)
+    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" label="bản thu của An" stretches={[flat]} durationSeconds={95} />)
     await settle()
     expect(fake.created).toEqual(['https://files.example/a.mp3'])
     act(() => fake.handlers.ready(95))
@@ -80,7 +80,7 @@ describe('RecordingWaveform', () => {
 
   it('plays a stretch asked for before the wave is ready, once it is', async () => {
     const ref = createRef<RecordingWaveformHandle>()
-    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" title="An" stretches={[flat]} durationSeconds={95} />)
+    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" label="bản thu của An" stretches={[flat]} durationSeconds={95} />)
     await settle()
     act(() => ref.current?.playStretch(12.4, 17.2))
     expect(fake.play).not.toHaveBeenCalled()
@@ -91,7 +91,7 @@ describe('RecordingWaveform', () => {
 
   it('lets the user seek past the end of a stretch without stopping there', async () => {
     const ref = createRef<RecordingWaveformHandle>()
-    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" title="An" stretches={[flat]} durationSeconds={95} />)
+    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" label="bản thu của An" stretches={[flat]} durationSeconds={95} />)
     await settle()
     act(() => fake.handlers.ready(95))
     act(() => ref.current?.playStretch(12.4, 17.2))
@@ -101,15 +101,15 @@ describe('RecordingWaveform', () => {
   })
 
   it('keeps the first signed link when the submission is read again, so playback is not restarted', async () => {
-    const { rerender } = render(<RecordingWaveform url="https://files.example/a.mp3?sig=1" title="An" stretches={[]} durationSeconds={95} />)
+    const { rerender } = render(<RecordingWaveform url="https://files.example/a.mp3?sig=1" label="bản thu của An" stretches={[]} durationSeconds={95} />)
     await settle()
-    rerender(<RecordingWaveform url="https://files.example/a.mp3?sig=2" title="An" stretches={[]} durationSeconds={95} />)
+    rerender(<RecordingWaveform url="https://files.example/a.mp3?sig=2" label="bản thu của An" stretches={[]} durationSeconds={95} />)
     await settle()
     expect(fake.created).toEqual(['https://files.example/a.mp3?sig=1'])
   })
 
   it('stops when another player of the page starts', async () => {
-    render(<RecordingWaveform url="https://files.example/a.mp3" title="An" stretches={[]} durationSeconds={95} />)
+    render(<RecordingWaveform url="https://files.example/a.mp3" label="bản thu của An" stretches={[]} durationSeconds={95} />)
     await settle()
     act(() => fake.handlers.ready(95))
     const other = document.createElement('audio')
@@ -136,7 +136,7 @@ describe('RecordingWaveform', () => {
     const ref = createRef<RecordingWaveformHandle>()
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined)
-    render(<RecordingWaveform ref={ref} url="https://files.example/long.m4a" title="An" stretches={[flat]} durationSeconds={1800} />)
+    render(<RecordingWaveform ref={ref} url="https://files.example/long.m4a" label="bản thu của An" stretches={[flat]} durationSeconds={1800} />)
     await settle()
     expect(fake.created).toEqual([])
     const audio = screen.getByLabelText('Bản thu của An') as HTMLAudioElement
@@ -156,7 +156,7 @@ describe('RecordingWaveform', () => {
     const ref = createRef<RecordingWaveformHandle>()
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined)
-    render(<RecordingWaveform ref={ref} url="https://files.example/long.m4a" title="An" stretches={[flat]} durationSeconds={1800} />)
+    render(<RecordingWaveform ref={ref} url="https://files.example/long.m4a" label="bản thu của An" stretches={[flat]} durationSeconds={1800} />)
     const audio = screen.getByLabelText('Bản thu của An') as HTMLAudioElement
     act(() => ref.current?.playStretch(12.4, 17.2))
     fireEvent.seeked(audio)
@@ -167,7 +167,7 @@ describe('RecordingWaveform', () => {
   })
 
   it('falls back to the plain player when the file cannot be read', async () => {
-    render(<RecordingWaveform url="https://files.example/bad.m4a" title="An" stretches={[]} durationSeconds={95} />)
+    render(<RecordingWaveform url="https://files.example/bad.m4a" label="bản thu của An" stretches={[]} durationSeconds={95} />)
     await settle()
     act(() => fake.handlers.error())
     expect(screen.getByLabelText('Bản thu của An')).toHaveAttribute('src', 'https://files.example/bad.m4a')
@@ -178,36 +178,36 @@ describe('RecordingWaveform, second round', () => {
   const sharp: ScoreIssue = { startSeconds: 50, endSeconds: 55, kind: 'Sharp', amount: 0.4 }
 
   it('draws a wave up to 900 s and none above, the limit itself included in the wave', async () => {
-    render(<RecordingWaveform url="https://files.example/at.mp3" title="An" stretches={[]} durationSeconds={900} />)
+    render(<RecordingWaveform url="https://files.example/at.mp3" label="bản thu của An" stretches={[]} durationSeconds={900} />)
     await settle()
     expect(fake.created).toEqual(['https://files.example/at.mp3'])
     cleanupAll()
     fake.created.splice(0)
-    render(<RecordingWaveform url="https://files.example/over.mp3" title="Bình" stretches={[]} durationSeconds={901} />)
+    render(<RecordingWaveform url="https://files.example/over.mp3" label="bản thu của Bình" stretches={[]} durationSeconds={901} />)
     await settle()
     expect(fake.created).toEqual([])
     expect(screen.getByLabelText('Bản thu của Bình')).toBeInTheDocument()
   })
 
   it('draws a wave when the length is unknown', async () => {
-    render(<RecordingWaveform url="https://files.example/u.mp3" title="An" stretches={[]} durationSeconds={null} />)
+    render(<RecordingWaveform url="https://files.example/u.mp3" label="bản thu của An" stretches={[]} durationSeconds={null} />)
     await settle()
     expect(fake.created).toEqual(['https://files.example/u.mp3'])
   })
 
   it('replaces the tinted stretches when the recording is scored again', async () => {
-    const { rerender } = render(<RecordingWaveform url="https://files.example/a.mp3" title="An" stretches={[flat]} durationSeconds={95} />)
+    const { rerender } = render(<RecordingWaveform url="https://files.example/a.mp3" label="bản thu của An" stretches={[flat]} durationSeconds={95} />)
     await settle()
     act(() => fake.handlers.ready(95))
-    rerender(<RecordingWaveform url="https://files.example/a.mp3" title="An" stretches={[sharp]} durationSeconds={95} />)
+    rerender(<RecordingWaveform url="https://files.example/a.mp3" label="bản thu của An" stretches={[sharp]} durationSeconds={95} />)
     expect(fake.regions).toEqual([{ start: 50, end: 55 }])
-    rerender(<RecordingWaveform url="https://files.example/a.mp3" title="An" stretches={[]} durationSeconds={95} />)
+    rerender(<RecordingWaveform url="https://files.example/a.mp3" label="bản thu của An" stretches={[]} durationSeconds={95} />)
     expect(fake.regions).toEqual([])
   })
 
   it('plays the whole recording from the main button, with no stretch end left over', async () => {
     const ref = createRef<RecordingWaveformHandle>()
-    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" title="An" stretches={[flat]} durationSeconds={95} />)
+    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" label="bản thu của An" stretches={[flat]} durationSeconds={95} />)
     await settle()
     act(() => fake.handlers.ready(95))
     act(() => ref.current?.playStretch(12.4, 17.2))
@@ -218,7 +218,7 @@ describe('RecordingWaveform, second round', () => {
 
   it('takes the later of two stretches asked for while loading', async () => {
     const ref = createRef<RecordingWaveformHandle>()
-    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" title="An" stretches={[flat, sharp]} durationSeconds={95} />)
+    render(<RecordingWaveform ref={ref} url="https://files.example/a.mp3" label="bản thu của An" stretches={[flat, sharp]} durationSeconds={95} />)
     await settle()
     act(() => ref.current?.playStretch(12.4, 17.2))
     act(() => ref.current?.playStretch(50, 55))
@@ -228,7 +228,7 @@ describe('RecordingWaveform, second round', () => {
   })
 
   it('shows the playing state and the time on the button and the clock', async () => {
-    render(<RecordingWaveform url="https://files.example/a.mp3" title="An" stretches={[]} durationSeconds={95} />)
+    render(<RecordingWaveform url="https://files.example/a.mp3" label="bản thu của An" stretches={[]} durationSeconds={95} />)
     await settle()
     expect(screen.getByText('–:–')).toBeInTheDocument()
     act(() => fake.handlers.ready(95))
@@ -244,7 +244,7 @@ describe('RecordingWaveform, second round', () => {
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined)
     const other = document.createElement('audio')
     document.body.append(other)
-    render(<RecordingWaveform url="https://files.example/a.mp3" title="An" stretches={[]} durationSeconds={95} />)
+    render(<RecordingWaveform url="https://files.example/a.mp3" label="bản thu của An" stretches={[]} durationSeconds={95} />)
     await settle()
     act(() => fake.handlers.ready(95))
     act(() => fake.handlers.play())
@@ -255,7 +255,7 @@ describe('RecordingWaveform, second round', () => {
   })
 
   it('stops listening to the page once it is gone', async () => {
-    const { unmount } = render(<RecordingWaveform url="https://files.example/a.mp3" title="An" stretches={[]} durationSeconds={95} />)
+    const { unmount } = render(<RecordingWaveform url="https://files.example/a.mp3" label="bản thu của An" stretches={[]} durationSeconds={95} />)
     await settle()
     act(() => fake.handlers.ready(95))
     unmount()
@@ -266,7 +266,7 @@ describe('RecordingWaveform, second round', () => {
 
   it('says the file is missing instead of loading forever when the link is empty', async () => {
     const ref = createRef<RecordingWaveformHandle>()
-    render(<RecordingWaveform ref={ref} url="" title="An" stretches={[flat]} durationSeconds={95} />)
+    render(<RecordingWaveform ref={ref} url="" label="bản thu của An" stretches={[flat]} durationSeconds={95} />)
     await settle()
     expect(fake.created).toEqual([])
     expect(screen.getByText('Không tải được tệp bản thu. Vui lòng mở lại sau.')).toBeInTheDocument()
@@ -274,10 +274,52 @@ describe('RecordingWaveform, second round', () => {
   })
 
   it('ignores a wave that finishes loading after the review was closed', async () => {
-    const { unmount } = render(<RecordingWaveform url="https://files.example/a.mp3" title="An" stretches={[flat]} durationSeconds={95} />)
+    const { unmount } = render(<RecordingWaveform url="https://files.example/a.mp3" label="bản thu của An" stretches={[flat]} durationSeconds={95} />)
     await settle()
     unmount()
     expect(() => act(() => fake.handlers.ready(95))).not.toThrow()
     expect(fake.regions).toEqual([])
+  })
+
+  it('loads the reference only when it is first played, then plays and shades its passage', async () => {
+    const loadUrl = vi.fn(() => Promise.resolve('https://files.example/ref.wav'))
+    render(<RecordingWaveform loadUrl={loadUrl} label="bản mẫu Ô nhịp 2–3" passage={{ start: 4, end: 12 }} durationSeconds={null} />)
+    await settle()
+    // Nothing is fetched or drawn while nobody plays it.
+    expect(loadUrl).not.toHaveBeenCalled()
+    expect(fake.created).toEqual([])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Phát bản mẫu Ô nhịp 2–3' }))
+    await settle()
+    expect(fake.created).toEqual(['https://files.example/ref.wav'])
+    act(() => fake.handlers.ready(30))
+    expect(fake.regions).toEqual([{ start: 4, end: 12 }])
+    expect(fake.setTime).toHaveBeenCalledWith(4)
+    expect(fake.play).toHaveBeenCalledTimes(1)
+    act(() => fake.handlers.timeupdate(12.1))
+    expect(fake.pause).toHaveBeenCalledTimes(1)
+
+    // Played again from its end: the passage starts over.
+    fake.setTime.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Phát bản mẫu Ô nhịp 2–3' }))
+    expect(fake.setTime).toHaveBeenCalledWith(4)
+    expect(loadUrl).toHaveBeenCalledTimes(1)
+  })
+
+  it('says when the reference link cannot be had, and tries again on the next play', async () => {
+    const loadUrl = vi.fn().mockRejectedValueOnce(new Error('503')).mockResolvedValue('https://files.example/ref.wav')
+    const onLoadError = vi.fn()
+    render(<RecordingWaveform loadUrl={loadUrl} onLoadError={onLoadError} label="bản mẫu" durationSeconds={null} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Phát bản mẫu' }))
+    await settle()
+    expect(onLoadError).toHaveBeenCalledTimes(1)
+    expect(fake.created).toEqual([])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Phát bản mẫu' }))
+    await settle()
+    expect(fake.created).toEqual(['https://files.example/ref.wav'])
+    act(() => fake.handlers.ready(30))
+    expect(fake.setTime).toHaveBeenCalledWith(0)
+    expect(fake.play).toHaveBeenCalledTimes(1)
   })
 })
